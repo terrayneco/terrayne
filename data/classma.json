@@ -1,21 +1,21 @@
 {
- "generated": "2026-11-23",
+ "generated": "2026-11-30",
  "boroughs": [
   {
    "borough": "Barnet",
    "filed_12m": 31,
    "homes_12m": 282,
-   "decided_24m": 48,
-   "approval_rate": 0.75,
-   "median_days": 56,
-   "pending": 14
+   "decided_24m": 50,
+   "approval_rate": 0.76,
+   "median_days": 57,
+   "pending": 12
   },
   {
    "borough": "Croydon",
    "filed_12m": 30,
    "homes_12m": 824,
-   "decided_24m": 73,
-   "approval_rate": 0.74,
+   "decided_24m": 72,
+   "approval_rate": 0.75,
    "median_days": 92,
    "pending": 7
   },
@@ -23,19 +23,19 @@
    "borough": "Islington",
    "filed_12m": 25,
    "homes_12m": 169,
-   "decided_24m": 69,
-   "approval_rate": 0.638,
+   "decided_24m": 68,
+   "approval_rate": 0.647,
    "median_days": 55,
    "pending": 11
   },
   {
    "borough": "Hammersmith & Fulham",
-   "filed_12m": 23,
-   "homes_12m": 616,
-   "decided_24m": 62,
-   "approval_rate": 0.532,
-   "median_days": 74,
-   "pending": 26
+   "filed_12m": 22,
+   "homes_12m": 608,
+   "decided_24m": 61,
+   "approval_rate": 0.557,
+   "median_days": 75,
+   "pending": 24
   },
   {
    "borough": "Wandsworth",
@@ -48,8 +48,8 @@
   },
   {
    "borough": "Richmond",
-   "filed_12m": 20,
-   "homes_12m": 39,
+   "filed_12m": 19,
+   "homes_12m": 38,
    "decided_24m": 40,
    "approval_rate": 0.8,
    "median_days": 50,
@@ -57,28 +57,19 @@
   },
   {
    "borough": "Westminster",
-   "filed_12m": 16,
-   "homes_12m": 149,
-   "decided_24m": 51,
-   "approval_rate": 0.784,
+   "filed_12m": 17,
+   "homes_12m": 150,
+   "decided_24m": 52,
+   "approval_rate": 0.769,
    "median_days": 53,
-   "pending": 5
-  },
-  {
-   "borough": "Lambeth",
-   "filed_12m": 16,
-   "homes_12m": 55,
-   "decided_24m": 19,
-   "approval_rate": 0.737,
-   "median_days": 179,
-   "pending": 9
+   "pending": 4
   },
   {
    "borough": "Haringey",
    "filed_12m": 16,
    "homes_12m": 36,
-   "decided_24m": 29,
-   "approval_rate": 0.828,
+   "decided_24m": 27,
+   "approval_rate": 0.852,
    "median_days": 56,
    "pending": 3
   },
@@ -86,26 +77,35 @@
    "borough": "Ealing",
    "filed_12m": 15,
    "homes_12m": 399,
-   "decided_24m": 39,
-   "approval_rate": 0.846,
+   "decided_24m": 38,
+   "approval_rate": 0.842,
    "median_days": 56,
    "pending": 12
+  },
+  {
+   "borough": "Lambeth",
+   "filed_12m": 15,
+   "homes_12m": 53,
+   "decided_24m": 17,
+   "approval_rate": 0.706,
+   "median_days": 179,
+   "pending": 9
   },
   {
    "borough": "Greenwich",
    "filed_12m": 13,
    "homes_12m": 50,
-   "decided_24m": 20,
-   "approval_rate": 0.65,
+   "decided_24m": 21,
+   "approval_rate": 0.667,
    "median_days": 55,
-   "pending": 5
+   "pending": 4
   },
   {
    "borough": "Kingston",
    "filed_12m": 12,
    "homes_12m": 62,
-   "decided_24m": 23,
-   "approval_rate": 0.652,
+   "decided_24m": 21,
+   "approval_rate": 0.714,
    "median_days": 56,
    "pending": 0
   },
@@ -119,11 +119,20 @@
    "pending": 4
   },
   {
+   "borough": "Hillingdon",
+   "filed_12m": 10,
+   "homes_12m": 0,
+   "decided_24m": 16,
+   "approval_rate": 0.938,
+   "median_days": 58,
+   "pending": 4
+  },
+  {
    "borough": "Newham",
    "filed_12m": 9,
    "homes_12m": 226,
-   "decided_24m": 22,
-   "approval_rate": 0.409,
+   "decided_24m": 21,
+   "approval_rate": 0.429,
    "median_days": 55,
    "pending": 1
   },
@@ -134,34 +143,16 @@
    "decided_24m": 15,
    "approval_rate": 0.8,
    "median_days": 56,
-   "pending": 3
+   "pending": 2
   },
   {
    "borough": "Enfield",
    "filed_12m": 9,
    "homes_12m": 21,
-   "decided_24m": 25,
-   "approval_rate": 0.68,
+   "decided_24m": 24,
+   "approval_rate": 0.708,
    "median_days": 54,
    "pending": 4
-  },
-  {
-   "borough": "Hillingdon",
-   "filed_12m": 9,
-   "homes_12m": 0,
-   "decided_24m": 16,
-   "approval_rate": 0.938,
-   "median_days": 58,
-   "pending": 3
-  },
-  {
-   "borough": "Southwark",
-   "filed_12m": 8,
-   "homes_12m": 12,
-   "decided_24m": 10,
-   "approval_rate": 0.9,
-   "median_days": 36,
-   "pending": 3
   },
   {
    "borough": "Hounslow",
@@ -175,11 +166,11 @@
   {
    "borough": "Redbridge",
    "filed_12m": 7,
-   "homes_12m": 70,
+   "homes_12m": 71,
    "decided_24m": 12,
    "approval_rate": 0.667,
    "median_days": 49,
-   "pending": 1
+   "pending": 2
   },
   {
    "borough": "Bexley",
@@ -191,22 +182,40 @@
    "pending": 2
   },
   {
-   "borough": "Merton",
-   "filed_12m": 3,
-   "homes_12m": 3,
-   "decided_24m": 24,
-   "approval_rate": 0.792,
-   "median_days": 55,
+   "borough": "Southwark",
+   "filed_12m": 7,
+   "homes_12m": 11,
+   "decided_24m": 10,
+   "approval_rate": 0.9,
+   "median_days": 36,
    "pending": 3
   },
   {
    "borough": "Brent",
    "filed_12m": 3,
-   "homes_12m": 3,
+   "homes_12m": 5,
    "decided_24m": 4,
    "approval_rate": null,
    "median_days": null,
    "pending": 2
+  },
+  {
+   "borough": "Camden",
+   "filed_12m": 2,
+   "homes_12m": 9,
+   "decided_24m": 1,
+   "approval_rate": null,
+   "median_days": null,
+   "pending": 5
+  },
+  {
+   "borough": "Merton",
+   "filed_12m": 2,
+   "homes_12m": 3,
+   "decided_24m": 24,
+   "approval_rate": 0.792,
+   "median_days": 55,
+   "pending": 3
   },
   {
    "borough": "Kensington & Chelsea",
@@ -216,15 +225,6 @@
    "approval_rate": 0.8,
    "median_days": 98,
    "pending": 1
-  },
-  {
-   "borough": "Camden",
-   "filed_12m": 1,
-   "homes_12m": 7,
-   "decided_24m": 1,
-   "approval_rate": null,
-   "median_days": null,
-   "pending": 4
   },
   {
    "borough": "Bromley",
@@ -273,12 +273,20 @@
   }
  ],
  "london": {
-  "filed_12m": 323,
-  "homes_12m": 3313,
-  "approval_rate": 0.697,
+  "filed_12m": 321,
+  "homes_12m": 3307,
+  "approval_rate": 0.705,
   "median_days": 56
  },
  "latest": [
+  {
+   "borough": "Camden",
+   "site": "Malden Road",
+   "homes": 2,
+   "status": "Pending",
+   "valid": "2026-11-24",
+   "ref": "2026/4959/P"
+  },
   {
    "borough": "Southwark",
    "site": "Whitehorse Mews",
@@ -355,7 +363,7 @@
    "borough": "Westminster",
    "site": "Porchester Road",
    "homes": 32,
-   "status": "Pending",
+   "status": "Refused",
    "valid": "2026-10-16",
    "ref": "26/07020/P3JPA"
   },
@@ -366,14 +374,6 @@
    "status": "Pending",
    "valid": "2026-10-07",
    "ref": "HGY/2026/2615"
-  },
-  {
-   "borough": "Hammersmith & Fulham",
-   "site": "LANE HOUSE Parsons Green Lane",
-   "homes": 3,
-   "status": "Pending",
-   "valid": "2026-10-07",
-   "ref": "P/2026/02574/PACU1"
   }
  ]
 }
