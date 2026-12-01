@@ -22,6 +22,10 @@
     if (!(k in cache)) { try { cache[k] = await J(CITIES[city].dir + "pts/" + x + "_" + y + ".json"); } catch (e) { cache[k] = []; } }
     return cache[k];
   }
+  /* Minor works that add no real floorspace or homes (plant, ductwork, lighting, temporary events, signs, conditions...).
+     Same idea as NOISE in scripts/publish.py, so reports and Monday Briefs agree on what counts as a scheme. */
+  var NOISE = /pursuant to|details of condition|discharge of|\bs106\b|section 106|section 73|variation of condition|deed of|certificate of lawful|lawful development|advertisement|illuminated|signage|fascia|shopfront|cladding|solar panel|\btrees?\b|telecom|street hub|pre-application|ductwork|\bplant\b|air.?condition|extract(ion)? (duct|system|flue)|\bflues?\b|aerials?|antenna|lighting scheme|temporary use|seasonal|market stalls|balustrade/i;
+  function noise(r) { return (r[2] || 0) <= 0 && NOISE.test(r[10] || ""); }
   /* Build everything a report needs for a postcode and radius (km). */
   async function build(pc, R) {
     pc = normPC(pc);
@@ -34,7 +38,7 @@
     var dLat = R / 110.57, dLon = R / (111.32 * Math.cos(g.lat * Math.PI / 180)), a = tile(g.lat + dLat, g.lon - dLon), b = tile(g.lat - dLat, g.lon + dLon), all = [];
     for (var x = a[0]; x <= b[0]; x++) for (var y = a[1]; y <= b[1]; y++) all = all.concat(await pts(city, x, y));
     var near = all.map(function (r) { return { r: r, d: km(g.lat, g.lon, r[0], r[1]) }; })
-      .filter(function (o) { return o.d <= R && o.r[5] !== "Refused" && o.r[5] !== "Withdrawn"; })
+      .filter(function (o) { return o.d <= R && o.r[5] !== "Refused" && o.r[5] !== "Withdrawn" && !noise(o.r); })
       .sort(function (p, q) { return (q.r[2] - p.r[2]) || (q.r[3] - p.r[3]); });
     var s = { homes: 0, ma: 0, com: 0, major: 0, approved: 0, pending: 0 };
     near.forEach(function (o) {

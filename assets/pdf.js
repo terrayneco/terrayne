@@ -31,6 +31,13 @@
       copy = el.cloneNode(true); copy.classList.add("pdfcopy");
       copy.style.cssText += ";width:700px;max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0";
       wrap.appendChild(copy); document.body.appendChild(wrap);
+      // Keep each heading on the same page as a short block under it (no heading stranded at the foot of a page).
+      [].slice.call(copy.querySelectorAll("h2,h3")).forEach(function (hd) {
+        var nx = hd.nextElementSibling;
+        if (!nx || nx.offsetHeight > 360) return;
+        var k = document.createElement("div"); k.className = "pdfkeep";
+        hd.parentNode.insertBefore(k, hd); k.appendChild(hd); k.appendChild(nx);
+      });
       // Sharper text: render at up to 4x, but keep the canvas under ~16 million pixels,
       // the limit on iPhones and iPads (above it the capture fails and we'd fall back to printing).
       var h = Math.max(copy.scrollHeight, 1), sc = Math.max(2, Math.min(4, Math.floor(Math.sqrt(16e6 / (760 * h)) * 10) / 10));
@@ -39,7 +46,7 @@
         image: { type: "jpeg", quality: 1 },
         html2canvas: { scale: sc, useCORS: true, backgroundColor: "#ffffff", logging: false, scrollX: 0, scrollY: 0, windowWidth: 760 },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".bh", ".kpi", ".score", ".sig", "h2", ".hd"] }
+        pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".bh", ".kpi", ".score", ".sig", "h2", ".hd", ".pdfkeep"] }
       }).from(copy).toContainer().get("container", function (c) {
         // html2pdf centres its working area on screen; pin it to the left so the capture lines up on any screen width.
         c.style.margin = "0"; c.style.left = "0"; c.style.right = "auto";
