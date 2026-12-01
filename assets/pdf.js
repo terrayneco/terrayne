@@ -31,10 +31,13 @@
       copy = el.cloneNode(true); copy.classList.add("pdfcopy");
       copy.style.cssText += ";width:700px;max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0";
       wrap.appendChild(copy); document.body.appendChild(wrap);
+      // Sharper text: render at up to 4x, but keep the canvas under ~16 million pixels,
+      // the limit on iPhones and iPads (above it the capture fails and we'd fall back to printing).
+      var h = Math.max(copy.scrollHeight, 1), sc = Math.max(2, Math.min(4, Math.floor(Math.sqrt(16e6 / (760 * h)) * 10) / 10));
       return window.html2pdf().set({
         margin: [12, 12, 14, 12], filename: filename,
-        image: { type: "jpeg", quality: 0.96 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", logging: false, scrollX: 0, scrollY: 0, windowWidth: 760 },
+        image: { type: "jpeg", quality: 1 },
+        html2canvas: { scale: sc, useCORS: true, backgroundColor: "#ffffff", logging: false, scrollX: 0, scrollY: 0, windowWidth: 760 },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
         pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".bh", ".kpi", ".score", ".sig", "h2", ".hd"] }
       }).from(copy).toContainer().get("container", function (c) {
