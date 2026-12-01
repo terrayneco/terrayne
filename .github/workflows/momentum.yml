@@ -32,6 +32,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install chart library (for the weekly Class MA share images)
+        continue-on-error: true
+        run: pip install --quiet matplotlib
+
       - name: Build index, store briefs (and email on Mondays)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -50,7 +54,7 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/ london/ class-ma/ developers/ monday-brief/ postcode-report/ sitemap.xml robots.txt
+          git add data/ london/ class-ma/ developers/ monday-brief/ postcode-report/ sitemap.xml robots.txt assets/og-class-ma.png assets/class-ma-chart.png
           if git diff --cached --quiet; then
             echo "No data changes."
           else

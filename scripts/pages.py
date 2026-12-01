@@ -254,7 +254,7 @@ def footer():
             '<rect x="96" y="45" width="20" height="98" fill="currentColor"/></svg></a></span></div></footer>')
 
 
-def page(title, desc, path, body, jsonld=None):
+def page(title, desc, path, body, jsonld=None, image="/assets/og.png"):
     head, nav, nav_js = shell()
     # light up the menu item for the section this page belongs to
     sec = "/" + path.strip("/").split("/")[0] + "/" if path.strip("/") else None
@@ -263,7 +263,7 @@ def page(title, desc, path, body, jsonld=None):
     url = SITE + path
     meta = (f"<title>{e(title)}</title>\n<meta name=\"description\" content=\"{e(desc)}\">\n<link rel=\"canonical\" href=\"{url}\">\n"
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="Terrayne"><meta property="og:title" content="{e(title)}">'
-            f'<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/assets/og.png">'
+            f'<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}{image}">'
             f'<meta name="twitter:card" content="summary_large_image">\n')
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n' if jsonld else ""
     head = head.replace('<meta name="viewport"', meta + '<meta name="viewport"', 1)
@@ -994,6 +994,22 @@ def london_page(pub, hist=None):
 
 # ---------------------------------------------------------------- Class MA landing page
 
+def share_box(upd):
+    """Share, download and cite block for the Class MA tracker."""
+    url = SITE + "/class-ma/"
+    txt = f"Source: Terrayne Class MA tracker (terrayne.co/class-ma), using GLA Planning London Datahub data, updated {upd}."
+    li = "https://www.linkedin.com/sharing/share-offsite/?url=" + urllib.parse.quote(url, safe="")
+    return (f'<div class="apc cite" style="margin-top:18px"><div style="flex:1 1 420px"><div class="eyebrow">Share or quote these figures</div>'
+            f'<p style="margin:6px 0 0;color:#c8d4e8">Free to quote and share, with credit and a link. Use this line:</p><code id="cmcite">{e(txt)}</code></div>'
+            f'<div style="display:flex;gap:10px;flex-wrap:wrap">'
+            f'<a class="btn sm" href="{li}" target="_blank" rel="noopener" data-ev="classma_share_linkedin">Share on LinkedIn</a>'
+            f'<a class="btn ghost sm" href="/assets/class-ma-chart.png" download="terrayne-class-ma-boroughs.png" data-ev="classma_chart_download">Download chart</a>'
+            f'<button class="btn ghost sm" type="button" id="cmcopy" data-ev="classma_cite_copy">Copy line</button></div></div>'
+            '<script>(function(){var b=document.getElementById("cmcopy");if(!b)return;b.onclick=function(){var t=document.getElementById("cmcite").textContent;'
+            '(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent="Copied"},function(){var r=document.createRange();'
+            'r.selectNodeContents(document.getElementById("cmcite"));var s=getSelection();s.removeAllRanges();s.addRange(r)});setTimeout(function(){b.textContent="Copy line"},2000)}})();</script>')
+
+
 def classma_page(cm):
     L = cm.get("london", {})
     upd = day(cm.get("generated", ""))
@@ -1046,6 +1062,7 @@ def classma_page(cm):
 <section class="ap-s" id="boroughs"><div class="wrap">
 <h2>Every London borough</h2><p class="ap-sub">Sorted by applications filed in the last 12 months. Approval rate and decision time cover the last 24 months, shown where at least 5 were decided. <a href="#method" style="color:var(--accent)">How these are counted</a>.</p>
 <div class="apc apw"><table class="ap-t stack"><thead><tr><th>Borough</th><th class="n">Filed (12m)</th><th class="n">Homes</th><th class="n">Approved</th><th class="n">Median decision</th><th class="n">Pending</th></tr></thead><tbody>{rows}</tbody></table></div>
+{share_box(upd)}
 </div></section>
 <section class="ap-s" id="method"><div class="wrap">
 <div class="eyebrow">Method</div><h2>How the figures are counted</h2>
@@ -1081,7 +1098,7 @@ def classma_page(cm):
 <p class="small muted" style="margin-top:22px">Source: GLA Planning London Datahub. Contains public sector information licensed under the Open Government Licence v3.0. Statuses can change, so check the council record by reference. Not legal or planning advice.</p></div></section>"""
     return page("Class MA tracker: London office-to-home approvals by borough | Terrayne",
                 f"Class MA approval rates and decision times for every London borough, plus every new office-to-home filing. {nf(L.get('filed_12m'))} applications in the last 12 months. Updated {upd}.",
-                "/class-ma/", body, faq_ld(qs))
+                "/class-ma/", body, faq_ld(qs), image="/assets/og-class-ma.png")
 
 
 # ---------------------------------------------------------------- write everything
@@ -1376,6 +1393,13 @@ def write_all():
         (ROOT / slug).mkdir(exist_ok=True)
         (ROOT / slug / "index.html").write_text(html_)
     (ROOT / "class-ma").mkdir(exist_ok=True)
+    try:  # weekly share images (social preview + downloadable chart); skipped if matplotlib isn't installed
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import og
+        og.classma_images(cm, str(ROOT))
+    except Exception as ex:
+        print("share images skipped:", ex)
     (ROOT / "class-ma" / "index.html").write_text(classma_page(cm))
     lastmod = pub["generated"]
     urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/class-ma/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
