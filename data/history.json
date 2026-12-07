@@ -92,6 +92,21 @@
     "King’s Cross": 67,
     "Colindale": 67
    }
+  },
+  {
+   "d": "2026-12-07",
+   "a": {
+    "Ilford": 82,
+    "Wembley": 74,
+    "Nine Elms": 70,
+    "Croydon": 70,
+    "Elephant": 69,
+    "Tottenham Hale": 69,
+    "Old Kent Road": 67,
+    "Brent Cross": 67,
+    "Hammersmith": 67,
+    "Stratford": 66
+   }
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
  "city": "manchester",
- "generated": "2026-11-30",
+ "generated": "2026-12-07",
  "window_days": 365,
  "radius_km": 1.72,
  "tiles": 184,
@@ -51,7 +51,7 @@
    "tfl_unmatched": 0
   },
   "population": {
-   "years": "2021→2024",
+   "years": "2022→2025",
    "lsoas": 2104
   },
   "prices": {
@@ -60,16 +60,16 @@
    "window": "2024-10-27→2026-10-27"
   },
   "brownfield": {
-   "sites": 2504,
-   "homes": 136482
+   "sites": 2476,
+   "homes": 135057
   }
  },
  "errors": {},
  "bench": {
-  "brownfield": 5.2,
+  "brownfield": 5.0,
   "newbuild": 0.0,
   "transport": 0.23066666666666658,
-  "population": 0.026649307471434125,
+  "population": 0.022943066383537714,
   "prices": 0.03480865405194145,
   "price_level": 235000.0
  },
@@ -100,11 +100,11 @@
     "newbuild_sales": 65,
     "transport": null,
     "stations": 0,
-    "population": 0.221,
+    "population": 0.1703,
     "prices": 0.0392,
     "median_price": 210000.0,
     "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
+    "population_span": "2022→2025"
    },
    "det": {
     "brownfield": [
@@ -150,8 +150,8 @@
      "top": []
     },
     "population": {
-     "now": 39322,
-     "before": 32206,
+     "now": 40656,
+     "before": 34740,
      "lsoas": 18
     },
     "prices": {
@@ -181,7 +181,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Salford Quays & MediaCity scores highest on brownfield land identified for housing (top 1% of Greater Manchester). 80 brownfield register sites nearby (204.7 ha) could take about 20,666 homes, 12,070 of them with planning permission. 65 new-build homes sold in the last 12 months. Official statistics: population +22.1% (2021→2024); resale prices +3.9% on a year earlier, median £210,000."
+   "t": "Salford Quays & MediaCity scores highest on brownfield land identified for housing (top 1% of Greater Manchester). 80 brownfield register sites nearby (204.7 ha) could take about 20,666 homes, 12,070 of them with planning permission. 65 new-build homes sold in the last 12 months. Official statistics: population +17.0% (2022→2025); resale prices +3.9% on a year earlier, median £210,000."
   },
   {
    "n": "Bolton",
@@ -189,14 +189,14 @@
    "b": "Bolton",
    "lat": 53.578,
    "lon": -2.429,
-   "s": 76,
+   "s": 75,
    "c": null,
    "u": "46.0 ha",
    "x": [
     93,
     79,
     49,
-    93,
+    84,
     57
    ],
    "hd": 100,
@@ -208,11 +208,11 @@
     "newbuild_sales": 1,
     "transport": 0.229,
     "stations": 1,
-    "population": 0.0841,
+    "population": 0.0512,
     "prices": 0.0442,
     "median_price": 145000.0,
     "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
+    "population_span": "2022→2025"
    },
    "det": {
     "brownfield": [
@@ -264,8 +264,8 @@
      ]
     },
     "population": {
-     "now": 45609,
-     "before": 42069,
+     "now": 45599,
+     "before": 43377,
      "lsoas": 23
     },
     "prices": {
@@ -301,7 +301,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Bolton town centre scores highest on brownfield land identified for housing (top 7% of Greater Manchester). 79 brownfield register sites nearby (46.0 ha). 1 new-build homes sold in the last 12 months. Official statistics: population +8.4% (2021→2024); rail use +22.9%; resale prices +4.4% on a year earlier, median £145,000."
+   "t": "Bolton town centre scores highest on brownfield land identified for housing (top 7% of Greater Manchester). 79 brownfield register sites nearby (46.0 ha). 1 new-build homes sold in the last 12 months. Official statistics: population +5.1% (2022→2025); rail use +22.9%; resale prices +4.4% on a year earlier, median £145,000."
   },
   {
    "n": "Ashton",
@@ -309,14 +309,14 @@
    "b": "Tameside",
    "lat": 53.488,
    "lon": -2.095,
-   "s": 75,
+   "s": 74,
    "c": null,
    "u": "7.6 ha",
    "x": [
-    62,
+    63,
     84,
     89,
-    73,
+    69,
     73
    ],
    "hd": 87,
@@ -328,11 +328,11 @@
     "newbuild_sales": 2,
     "transport": 0.4678,
     "stations": 1,
-    "population": 0.0478,
+    "population": 0.0376,
     "prices": 0.0588,
     "median_price": 188500.0,
     "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
+    "population_span": "2022→2025"
    },
    "det": {
     "brownfield": [
@@ -384,8 +384,8 @@
      ]
     },
     "population": {
-     "now": 41464,
-     "before": 39574,
+     "now": 41487,
+     "before": 39985,
      "lsoas": 23
     },
     "prices": {
@@ -421,121 +421,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Ashton-under-Lyne scores highest on growth in rail use (top 11% of Greater Manchester). 36 brownfield register sites nearby (7.6 ha) could take about 1,464 homes, 227 of them with planning permission. 2 new-build homes sold in the last 12 months. Official statistics: population +4.8% (2021→2024); rail use +46.8%; resale prices +5.9% on a year earlier, median £188,500."
-  },
-  {
-   "n": "Cheetham Hill",
-   "f": "Cheetham Hill & Strangeways",
-   "b": "Manchester",
-   "lat": 53.503,
-   "lon": -2.238,
-   "s": 73,
-   "c": null,
-   "u": "69.4 ha",
-   "x": [
-    97,
-    99,
-    null,
-    89,
-    2
-   ],
-   "hd": 42,
-   "off": {
-    "brownfield_homes": 15450,
-    "brownfield_permissioned": 14020,
-    "brownfield_sites": 59,
-    "brownfield_ha": 69.4,
-    "newbuild_sales": 87,
-    "transport": null,
-    "stations": 0,
-    "population": 0.074,
-    "prices": -0.0678,
-    "median_price": 247500.0,
-    "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
-   },
-   "det": {
-    "brownfield": [
-     [
-      "Red Bank (Victoria North)",
-      3250,
-      "non permissioned",
-      "Manchester City Council",
-      5.950587
-     ],
-     [
-      "Great Ducie Street Masterplan Area",
-      2000,
-      "non permissioned",
-      "Manchester City Council",
-      6.525389
-     ],
-     [
-      "New Town (Victoria North)",
-      1800,
-      "non permissioned",
-      "Manchester City Council",
-      3.671046
-     ],
-     [
-      "Vauxhall Gardens/Sandhills (Victoria North)",
-      1250,
-      "non permissioned",
-      "Manchester City Council",
-      6.99219
-     ],
-     [
-      "Former Gas Works, Gould Street - New Town (Victoria North)",
-      1202,
-      "Planning Permission",
-      "Manchester City Council",
-      3.083265
-     ]
-    ],
-    "transport": {
-     "now": 0,
-     "before": 0,
-     "top": []
-    },
-    "population": {
-     "now": 62244,
-     "before": 57954,
-     "lsoas": 28
-    },
-    "prices": {
-     "types": [
-      [
-       "Flats",
-       98,
-       150000,
-       171750
-      ],
-      [
-       "Terraced",
-       53,
-       204000,
-       200000
-      ],
-      [
-       "Semi-detached",
-       36,
-       260000,
-       270000
-      ],
-      [
-       "Detached",
-       5,
-       217000,
-       null
-      ]
-     ],
-     "new_build": 87,
-     "sales": 279
-    }
-   },
-   "raw": {},
-   "schemes": [],
-   "t": "Cheetham Hill & Strangeways scores highest on new-build homes being sold (top 1% of Greater Manchester). 59 brownfield register sites nearby (69.4 ha) could take about 15,450 homes, 14,020 of them with planning permission. 87 new-build homes sold in the last 12 months. Official statistics: population +7.4% (2021→2024); resale prices −6.8% on a year earlier, median £247,500."
+   "t": "Ashton-under-Lyne scores highest on growth in rail use (top 11% of Greater Manchester). 36 brownfield register sites nearby (7.6 ha) could take about 1,464 homes, 227 of them with planning permission. 2 new-build homes sold in the last 12 months. Official statistics: population +3.8% (2022→2025); rail use +46.8%; resale prices +5.9% on a year earlier, median £188,500."
   },
   {
    "n": "City Centre",
@@ -550,7 +436,7 @@
     99,
     100,
     30,
-    100,
+    99,
     3
    ],
    "hd": 39,
@@ -562,11 +448,11 @@
     "newbuild_sales": 277,
     "transport": 0.166,
     "stations": 5,
-    "population": 0.3524,
+    "population": 0.2187,
     "prices": -0.025,
     "median_price": 250000.0,
     "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
+    "population_span": "2022→2025"
    },
    "det": {
     "brownfield": [
@@ -638,8 +524,8 @@
      ]
     },
     "population": {
-     "now": 94392,
-     "before": 69795,
+     "now": 99007,
+     "before": 81238,
      "lsoas": 43
     },
     "prices": {
@@ -675,7 +561,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Manchester city centre scores highest on new-build homes being sold (top 1% of Greater Manchester). 343 brownfield register sites nearby (192.4 ha) could take about 52,887 homes, 39,481 of them with planning permission. 277 new-build homes sold in the last 12 months. Official statistics: population +35.2% (2021→2024); rail use +16.6%; resale prices −2.5% on a year earlier, median £250,000."
+   "t": "Manchester city centre scores highest on new-build homes being sold (top 1% of Greater Manchester). 343 brownfield register sites nearby (192.4 ha) could take about 52,887 homes, 39,481 of them with planning permission. 277 new-build homes sold in the last 12 months. Official statistics: population +21.9% (2022→2025); rail use +16.6%; resale prices −2.5% on a year earlier, median £250,000."
   },
   {
    "n": "Wigan",
@@ -690,7 +576,7 @@
     95,
     79,
     44,
-    71,
+    67,
     50
    ],
    "hd": 98,
@@ -702,11 +588,11 @@
     "newbuild_sales": 1,
     "transport": 0.2214,
     "stations": 3,
-    "population": 0.0452,
+    "population": 0.0351,
     "prices": 0.0365,
     "median_price": 160500.0,
     "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
+    "population_span": "2022→2025"
    },
    "det": {
     "brownfield": [
@@ -768,8 +654,8 @@
      ]
     },
     "population": {
-     "now": 36848,
-     "before": 35255,
+     "now": 36909,
+     "before": 35659,
      "lsoas": 22
     },
     "prices": {
@@ -805,7 +691,121 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Wigan town centre scores highest on brownfield land identified for housing (top 5% of Greater Manchester). 29 brownfield register sites nearby (50.8 ha) could take about 2,241 homes, 521 of them with planning permission. 1 new-build homes sold in the last 12 months. Official statistics: population +4.5% (2021→2024); rail use +22.1%; resale prices +3.6% on a year earlier, median £160,500."
+   "t": "Wigan town centre scores highest on brownfield land identified for housing (top 5% of Greater Manchester). 29 brownfield register sites nearby (50.8 ha) could take about 2,241 homes, 521 of them with planning permission. 1 new-build homes sold in the last 12 months. Official statistics: population +3.5% (2022→2025); rail use +22.1%; resale prices +3.6% on a year earlier, median £160,500."
+  },
+  {
+   "n": "Cheetham Hill",
+   "f": "Cheetham Hill & Strangeways",
+   "b": "Manchester",
+   "lat": 53.503,
+   "lon": -2.238,
+   "s": 69,
+   "c": null,
+   "u": "69.4 ha",
+   "x": [
+    97,
+    99,
+    null,
+    72,
+    2
+   ],
+   "hd": 42,
+   "off": {
+    "brownfield_homes": 15450,
+    "brownfield_permissioned": 14020,
+    "brownfield_sites": 59,
+    "brownfield_ha": 69.4,
+    "newbuild_sales": 87,
+    "transport": null,
+    "stations": 0,
+    "population": 0.0391,
+    "prices": -0.0678,
+    "median_price": 247500.0,
+    "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
+    "population_span": "2022→2025"
+   },
+   "det": {
+    "brownfield": [
+     [
+      "Red Bank (Victoria North)",
+      3250,
+      "non permissioned",
+      "Manchester City Council",
+      5.950587
+     ],
+     [
+      "Great Ducie Street Masterplan Area",
+      2000,
+      "non permissioned",
+      "Manchester City Council",
+      6.525389
+     ],
+     [
+      "New Town (Victoria North)",
+      1800,
+      "non permissioned",
+      "Manchester City Council",
+      3.671046
+     ],
+     [
+      "Vauxhall Gardens/Sandhills (Victoria North)",
+      1250,
+      "non permissioned",
+      "Manchester City Council",
+      6.99219
+     ],
+     [
+      "Former Gas Works, Gould Street - New Town (Victoria North)",
+      1202,
+      "Planning Permission",
+      "Manchester City Council",
+      3.083265
+     ]
+    ],
+    "transport": {
+     "now": 0,
+     "before": 0,
+     "top": []
+    },
+    "population": {
+     "now": 61592,
+     "before": 59275,
+     "lsoas": 28
+    },
+    "prices": {
+     "types": [
+      [
+       "Flats",
+       98,
+       150000,
+       171750
+      ],
+      [
+       "Terraced",
+       53,
+       204000,
+       200000
+      ],
+      [
+       "Semi-detached",
+       36,
+       260000,
+       270000
+      ],
+      [
+       "Detached",
+       5,
+       217000,
+       null
+      ]
+     ],
+     "new_build": 87,
+     "sales": 279
+    }
+   },
+   "raw": {},
+   "schemes": [],
+   "t": "Cheetham Hill & Strangeways scores highest on new-build homes being sold (top 1% of Greater Manchester). 59 brownfield register sites nearby (69.4 ha) could take about 15,450 homes, 14,020 of them with planning permission. 87 new-build homes sold in the last 12 months. Official statistics: population +3.9% (2022→2025); resale prices −6.8% on a year earlier, median £247,500."
   },
   {
    "n": "Hulme",
@@ -832,11 +832,11 @@
     "newbuild_sales": 0,
     "transport": 0.4679,
     "stations": 2,
-    "population": 0.1974,
+    "population": 0.114,
     "prices": 0.0021,
     "median_price": 227750.0,
     "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
+    "population_span": "2022→2025"
    },
    "det": {
     "brownfield": [
@@ -893,8 +893,8 @@
      ]
     },
     "population": {
-     "now": 92066,
-     "before": 76888,
+     "now": 94528,
+     "before": 84856,
      "lsoas": 42
     },
     "prices": {
@@ -930,7 +930,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Hulme & Moss Side scores highest on population growth (top 1% of Greater Manchester). 131 brownfield register sites nearby (56.6 ha) could take about 14,108 homes, 10,740 of them with planning permission. 0 new-build homes sold in the last 12 months. Official statistics: population +19.7% (2021→2024); rail use +46.8%; resale prices +0.2% on a year earlier, median £227,750."
+   "t": "Hulme & Moss Side scores highest on population growth (top 1% of Greater Manchester). 131 brownfield register sites nearby (56.6 ha) could take about 14,108 homes, 10,740 of them with planning permission. 0 new-build homes sold in the last 12 months. Official statistics: population +11.4% (2022→2025); rail use +46.8%; resale prices +0.2% on a year earlier, median £227,750."
   },
   {
    "n": "Rochdale",
@@ -957,11 +957,11 @@
     "newbuild_sales": 0,
     "transport": 0.2398,
     "stations": 1,
-    "population": 0.0511,
+    "population": 0.0436,
     "prices": 0.0568,
     "median_price": 150125.0,
     "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
+    "population_span": "2022→2025"
    },
    "det": {
     "brownfield": [
@@ -1013,8 +1013,8 @@
      ]
     },
     "population": {
-     "now": 49696,
-     "before": 47280,
+     "now": 50009,
+     "before": 47921,
      "lsoas": 26
     },
     "prices": {
@@ -1050,7 +1050,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Rochdale town centre scores highest on brownfield land identified for housing (top 17% of Greater Manchester). 38 brownfield register sites nearby (19.4 ha) could take about 1,034 homes, 204 of them with planning permission. 0 new-build homes sold in the last 12 months. Official statistics: population +5.1% (2021→2024); rail use +24.0%; resale prices +5.7% on a year earlier, median £150,125."
+   "t": "Rochdale town centre scores highest on brownfield land identified for housing (top 17% of Greater Manchester). 38 brownfield register sites nearby (19.4 ha) could take about 1,034 homes, 204 of them with planning permission. 0 new-build homes sold in the last 12 months. Official statistics: population +4.4% (2022→2025); rail use +24.0%; resale prices +5.7% on a year earlier, median £150,125."
   },
   {
    "n": "Ancoats",
@@ -1077,11 +1077,11 @@
     "newbuild_sales": 8,
     "transport": 0.1012,
     "stations": 3,
-    "population": 0.1745,
+    "population": 0.1002,
     "prices": -0.052,
     "median_price": 225000.0,
     "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
+    "population_span": "2022→2025"
    },
    "det": {
     "brownfield": [
@@ -1143,8 +1143,8 @@
      ]
     },
     "population": {
-     "now": 48256,
-     "before": 41088,
+     "now": 48534,
+     "before": 44113,
      "lsoas": 25
     },
     "prices": {
@@ -1180,121 +1180,132 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Ancoats & New Islington scores highest on brownfield land identified for housing (top 1% of Greater Manchester). 183 brownfield register sites nearby (162.4 ha) could take about 30,557 homes, 28,147 of them with planning permission. 8 new-build homes sold in the last 12 months. Official statistics: population +17.4% (2021→2024); rail use +10.1%; resale prices −5.2% on a year earlier, median £225,000."
+   "t": "Ancoats & New Islington scores highest on brownfield land identified for housing (top 1% of Greater Manchester). 183 brownfield register sites nearby (162.4 ha) could take about 30,557 homes, 28,147 of them with planning permission. 8 new-build homes sold in the last 12 months. Official statistics: population +10.0% (2022→2025); rail use +10.1%; resale prices −5.2% on a year earlier, median £225,000."
   },
   {
-   "n": "Oldham",
-   "f": "Oldham town centre",
-   "b": "Oldham",
-   "lat": 53.5409,
-   "lon": -2.1114,
-   "s": 63,
+   "n": "Altrincham",
+   "f": "Altrincham",
+   "b": "Trafford",
+   "lat": 53.387,
+   "lon": -2.349,
+   "s": 61,
    "c": null,
-   "u": "27.4 ha",
+   "u": "9.3 ha",
    "x": [
-    88,
-    37,
-    null,
-    81,
-    41
+    66,
+    89,
+    53,
+    35,
+    60
    ],
-   "hd": 98,
+   "hd": 3,
    "off": {
-    "brownfield_homes": 2365,
-    "brownfield_permissioned": 986,
-    "brownfield_sites": 48,
-    "brownfield_ha": 27.4,
-    "newbuild_sales": 0,
-    "transport": null,
-    "stations": 0,
-    "population": 0.0573,
-    "prices": 0.0278,
-    "median_price": 154750.0,
+    "brownfield_homes": 0,
+    "brownfield_permissioned": 0,
+    "brownfield_sites": 23,
+    "brownfield_ha": 9.3,
+    "newbuild_sales": 4,
+    "transport": 0.2363,
+    "stations": 2,
+    "population": 0.0135,
+    "prices": 0.0471,
+    "median_price": 470000.0,
     "transport_span": "ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026",
-    "population_span": "2021→2024"
+    "population_span": "2022→2025"
    },
    "det": {
     "brownfield": [
      [
-      "Land between Prince Street, Oldham Way and Mumps metrolink stop (forme",
-      331,
+      "Land at Oakfield Road (Altair) Moss Lane, Altrincham",
+      0,
       "permissioned",
-      "Oldham Metropolitan Borough Council",
-      0.98
+      "Trafford Metropolitan Borough Council",
+      2.5
      ],
      [
-      "Land at North Werneth Zone 6 (Hartford Mill, Edward St)",
-      285,
+      "Land at Oakfield Road (Altair) Moss Lane, Altrincham",
+      0,
       "permissioned",
-      "Oldham Metropolitan Borough Council",
-      2.7
+      "Trafford Metropolitan Borough Council",
+      1.25
      ],
      [
-      "Land at Southgate Street and Waterloo Street, Oldham",
-      250,
+      "Lynnfield House, Milton House, Church Street, Altrincham, WA14 4DZ",
+      0,
+      "permissioned",
+      "Trafford Metropolitan Borough Council",
+      0.9
+     ],
+     [
+      "Oakfield Road/Balmoral Road, Altrincham",
+      0,
       "not permissioned",
-      "Oldham Metropolitan Borough Council",
-      0.82
+      "Trafford Metropolitan Borough Council",
+      0.85
      ],
      [
-      "Tommyfield Market, Albion Street, Oldham, OL1 3BG",
-      244,
-      "not permissioned",
-      "Oldham Metropolitan Borough Council",
-      1.12
-     ],
-     [
-      "Former Leisure Centre site, Lord Street, Oldham",
-      231,
+      "Regent Road Car Park, Altrincham",
+      0,
       "permissioned",
-      "Oldham Metropolitan Borough Council",
-      1.5
+      "Trafford Metropolitan Borough Council",
+      0.61
      ]
     ],
     "transport": {
-     "now": 0,
-     "before": 0,
-     "top": []
+     "now": 439288,
+     "before": 355320,
+     "top": [
+      [
+       "Altrincham",
+       338922,
+       273008
+      ],
+      [
+       "Navigation Road",
+       100366,
+       82312
+      ]
+     ]
     },
     "population": {
-     "now": 62993,
-     "before": 59577,
-     "lsoas": 28
+     "now": 36652,
+     "before": 36165,
+     "lsoas": 20
     },
     "prices": {
      "types": [
       [
        "Flats",
-       5,
-       89500,
-       107950
+       114,
+       250000,
+       241250
       ],
       [
        "Terraced",
-       126,
-       135000,
-       135000
+       176,
+       450000,
+       460000
       ],
       [
        "Semi-detached",
-       42,
-       200000,
-       180000
+       134,
+       552500,
+       490000
       ],
       [
        "Detached",
-       10,
-       279000,
-       null
+       50,
+       1005000,
+       915000
       ]
      ],
-     "new_build": 0,
-     "sales": 183
+     "new_build": 4,
+     "sales": 478
     }
    },
    "raw": {},
    "schemes": [],
-   "t": "Oldham town centre scores highest on brownfield land identified for housing (top 12% of Greater Manchester). 48 brownfield register sites nearby (27.4 ha) could take about 2,365 homes, 986 of them with planning permission. 0 new-build homes sold in the last 12 months. Official statistics: population +5.7% (2021→2024); resale prices +2.8% on a year earlier, median £154,750."
+   "t": "Altrincham scores highest on new-build homes being sold (top 11% of Greater Manchester). 23 brownfield register sites nearby (9.3 ha). 4 new-build homes sold in the last 12 months. Official statistics: population +1.4% (2022→2025); rail use +23.6%; resale prices +4.7% on a year earlier, median £470,000."
   }
  ],
  "tracked": 19
