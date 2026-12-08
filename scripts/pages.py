@@ -269,7 +269,7 @@ def page(title, desc, path, body, jsonld=None, image="/assets/og.png"):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n' if jsonld else ""
     head = head.replace('<meta name="viewport"', meta + '<meta name="viewport"', 1)
     return (f"{head}{EXTRA_CSS}\n{ld}</head>\n<body>\n{nav}\n<main>\n{body}\n</main>\n{footer()}\n{nav_js}\n{DD_JS}\n{DD2_JS}\n"
-            f'<script src="/assets/track.js"></script><script src="/assets/brief.js"></script><script src="/assets/i18n.js"></script>\n{CF_BEACON}\n</body>\n</html>\n')
+            f'<script src="/assets/track.js"></script><script src="/assets/brief.js"></script><script src="/assets/i18n.js"></script><script src="/assets/motion.js"></script>\n{CF_BEACON}\n</body>\n</html>\n')
 
 
 def faq_html(qs):

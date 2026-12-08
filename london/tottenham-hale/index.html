@@ -308,7 +308,7 @@ nav ul a{padding:7px 14px}
 .rate{display:inline-block;width:64px;height:6px;border-radius:4px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}.rate i{display:block;height:100%;background:#5fd6b8;border-radius:4px}
 /* compact nav for laptop widths */
 .ncta,.nsign,nav ul a,.dd>button{white-space:nowrap}
-@media(min-width:1001px) and (max-width:1320px){
+@media(min-width:1001px) and (max-width:1520px){
  nav .wrap{padding:0 20px;gap:12px}
  nav .logo{height:40px}
  nav ul{padding:4px}
@@ -569,7 +569,7 @@ function shut(){d.classList.remove("open");b.setAttribute("aria-expanded",false)
 b.onclick=function(e){e.stopPropagation();var o=d.classList.toggle("open");b.setAttribute("aria-expanded",o);if(d1){d1.classList.remove("open");var b1=d1.querySelector("button");if(b1)b1.setAttribute("aria-expanded",false)}};
 document.addEventListener("click",shut);if(d1){var b1=d1.querySelector("button");if(b1)b1.addEventListener("click",shut)}
 d.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){shut();var n=document.querySelector("nav");if(n)n.classList.remove("open")})})})();</script>
-<script src="/assets/track.js"></script><script src="/assets/brief.js"></script><script src="/assets/i18n.js"></script>
+<script src="/assets/track.js"></script><script src="/assets/brief.js"></script><script src="/assets/i18n.js"></script><script src="/assets/motion.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed3ce7710a55414f8f881c84da8964aa"}'></script>
 </body>
 </html>
