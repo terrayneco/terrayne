@@ -204,18 +204,28 @@ Return ONLY a JSON object with these keys (strings unless stated; cite reference
 async function translate(lang: string, texts: string[]) {
   const name = LANGS[lang];
   if (!name) return { error: "Unsupported language." };
-  const clean = texts.map((t) => String(t ?? "").slice(0, 2000)).slice(0, 400);
+  const clean = texts.map((t) => String(t ?? "").slice(0, 2000)).slice(0, 600);
+  const uniq = [...new Set(clean)];  // repeated phrases ("Approved", scheme types) are translated once
+  const system = `You translate a London property report from English into ${name} for an overseas buyer or investor. Translate every string. Keep numbers, units (m², km), postcodes, council reference numbers, scheme and street names, and the product names "Terrayne", "TERRAYNE / AI", "Momentum", "Postcode Report" exactly as written. Use the natural, professional property vocabulary of ${name}. You will get a JSON array of strings. Return ONLY a JSON array of strings with exactly the same number of items, in the same order.`;
+  // One batch: saved only when the model returns the right number of strings; otherwise split it in half and try again.
+  async function batch(part: string[]): Promise<string[]> {
+    try {
+      return await cached(`tr2:${lang}:${await sha(JSON.stringify(part))}`, async () => {
+        const arr = parseJSON(await claude(system, JSON.stringify(part), FAST, 2000));
+        if (!Array.isArray(arr) || arr.length !== part.length) throw new Error("tr_mismatch");
+        return arr.map(String);
+      });
+    } catch (e) {
+      if (part.length === 1 || String((e as Error).message) === "ai_off") return part;
+      const h = Math.ceil(part.length / 2);
+      return [...await batch(part.slice(0, h)), ...await batch(part.slice(h))];
+    }
+  }
   const parts: string[][] = [];
-  for (let i = 0; i < clean.length; i += 60) parts.push(clean.slice(i, i + 60));
-  const done = await Promise.all(parts.map(async (part) => {
-    return await cached(`tr:${lang}:${await sha(JSON.stringify(part))}`, async () => {
-      const raw = await claude(`You translate a London property report from English into ${name} for an overseas buyer or investor. Keep numbers, units (m², km), postcodes, council reference numbers, scheme and street names, and the product names "Terrayne", "Momentum", "Postcode Report" exactly as written. Use the natural, professional property vocabulary of ${name}. Return ONLY a JSON array of strings, the same length and order as the input.`,
-        JSON.stringify(part), FAST, 8000);
-      const arr = parseJSON(raw);
-      return Array.isArray(arr) && arr.length === part.length ? arr.map(String) : part;
-    });
-  }));
-  return { texts: done.flat() };
+  for (let i = 0; i < uniq.length; i += 30) parts.push(uniq.slice(i, i + 30));
+  const done = (await Promise.all(parts.map(batch))).flat();
+  const map = new Map(uniq.map((u, i) => [u, done[i] ?? u]));
+  return { texts: clean.map((c) => map.get(c) ?? c) };
 }
 const ASK_SCHEMA = `Turn the user's question about London planning applications into ONE JSON filter. Keys (all optional):
 "boroughs": array of London borough names; "kinds": array of "ma" (office-to-home / Class MA), "major" (major scheme), "res" (new homes), "com" (commercial);
