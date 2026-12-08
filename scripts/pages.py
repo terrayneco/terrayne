@@ -924,7 +924,7 @@ def london_page(pub, hist=None):
 
 <section class="ap-s"><div class="wrap">
 <div class="eyebrow">The heat map</div><h2>All of London, square by square.</h2><p class="ap-sub">The same map as on the homepage, drawn large: every part of London scored on the same seven signals. White-ringed dots are this week’s top 10; dashed dots are also tracked, with scores in Pro. Tap a neighbourhood for its page.</p>
-<div class="apc ixmap"><div class="ixh"><div><small class="mono">Spatial intelligence layer</small><h3>Greater London: tracked neighbourhoods</h3></div>{map_legend()}</div>
+<div class="apc ixmap"><div class="ixh"><div><small class="mono">Live map</small><h3>Greater London: tracked neighbourhoods</h3></div>{map_legend()}</div>
 <div class="ixwrap">{london_map(pub)}<div id="ixtip" hidden></div></div>
 <p class="maphint">Every square is about 3 km across, coloured by its Momentum score: brighter means changing faster. Hover or tap one to explore.</p></div>
 {heat_summary()}
@@ -1041,7 +1041,7 @@ def classma_page(cm):
            "Councils add applications to the GLA’s Planning London Datahub every day. Terrayne collects and processes them early every Monday, and everything is updated by 7am UK time."),
           ("What do I get free, and what’s in Pro?",
            "The borough table and the latest filings are free, with no account. Pro (£29 a month) adds the Monday Brief, including new filings near the sites you save, the full "
-           "planning signal feed with “why it matters”, unlimited postcode checks and PDF reports. Team (£99 a month) covers up to 5 people and adds same-day email alerts when a big scheme near your saved places is filed, approved or refused.")]
+           "planning feed with “why it matters”, unlimited postcode checks and PDF reports. Team (£99 a month) covers up to 5 people and adds same-day email alerts when a big scheme near your saved places is filed, approved or refused.")]
     body = f"""<section class="ap-h"><div class="wrap">
 <div class="crumb"><a href="/">Terrayne</a> › Class MA tracker</div>
 <div class="eyebrow">For planning consultants and developers · Updated {e(upd)}</div>
@@ -1223,7 +1223,7 @@ def developers_page(pub, cm, feed):
 <div class="apw"><table class="ap-t stack"><thead><tr><th>Borough</th><th class="n">Filed</th><th class="n">Homes</th><th class="n">Approved</th><th class="n">Median</th></tr></thead><tbody>{brow}</tbody></table></div>
 <p class="small muted" style="margin:12px 0 0"><a href="/class-ma/" style="color:var(--accent)">Every borough in the Class MA tracker →</a></p></div>
 <div class="apc"><div class="eyebrow">Filed recently</div><h3 style="margin:8px 0 4px">The kind of scheme Terrayne flags</h3>{feed_list(feat)}
-<p class="small muted" style="margin:10px 0 0"><a href="/planning.html" style="color:var(--accent)">The full planning signal feed →</a></p></div>
+<p class="small muted" style="margin:10px 0 0"><a href="/planning.html" style="color:var(--accent)">The full planning feed →</a></p></div>
 </div></section>
 
 <section class="ap-s"><div class="wrap apg">
@@ -1238,7 +1238,7 @@ def developers_page(pub, cm, feed):
 <section class="ap-s"><div class="wrap apg dpg">
 <div class="apc ix-plans" style="display:block"><div class="eyebrow">Team · £99 a month</div><h2 style="margin:6px 0 10px">Built for a small firm working on sites together.</h2>
 {ticks(["Up to 5 people, each with their own login", "A shared watchlist and unlimited saved places", "Same-day email alerts when a big scheme near a saved place is filed, approved or refused",
-        "The Monday Brief for every neighbourhood you follow, by email, PDF or Slack", "Unlimited postcode checks and Postcode Reports, with custom catchment sizes",
+        "The Monday Brief for every neighbourhood you follow, by email, PDF or Slack", "Unlimited postcode checks and Postcode Reports, with your own search radius",
         "Reports and investment-committee memos with your firm’s name and logo, ready to share with clients", "Every tracked neighbourhood, with history and 12-month trends",
         "Ask TERRAYNE / AI anything about London planning, and unlimited AI Planning Appraisals"])}
 <div class="ap-cta"><a class="btn" href="/account.html?signup&amp;plan=enterprise">Start with Team</a><a class="btn ghost" href="/#pricing">Compare plans</a></div></div>
@@ -1308,7 +1308,7 @@ def brief_page(pub, feed):
              ("Decided this week", "Significant schemes nearby that were approved or refused, in green and red."),
              ("New filings, explained", "Every new scheme for homes, office-to-home or sizeable commercial space, with why it matters and a council link."),
              ("Near your saved places", "New filings within the walking distance you chose around each site you save."),
-             ("Location to watch", "One neighbourhood each week worth a closer look, and three where momentum meets price headroom."),
+             ("Location to watch", "One neighbourhood each week worth a closer look, and up to three that are changing fast but still cheaper than most of London."),
              ("The biggest in London", "The three largest new schemes anywhere in London, so even a quiet week tells you something.")])}
 </div>
 <div><div class="eyebrow">A real sample</div><h2>Built from this week’s filings.</h2>{sample}</div>
