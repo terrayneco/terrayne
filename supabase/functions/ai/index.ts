@@ -16,10 +16,16 @@ const MODEL = Deno.env.get("AI_MODEL") ?? "claude-sonnet-5-5";
 const FAST = Deno.env.get("AI_MODEL_FAST") ?? "claude-haiku-5-5";
 const SAMPLE = "CR0 1LF";
 const ASK_PER_DAY = Number(Deno.env.get("AI_ASK_PER_DAY") ?? 40);
+// Chosen for London's overseas buyers and the agents who sell to them: Hong Kong, Singapore, mainland China, the Gulf,
+// India and Pakistan, Malaysia and Indonesia, Thailand, Turkey, Europe, Russia and the CIS, Japan, Korea and Latin America.
+// Keep in step with LANGS in assets/i18n.js.
 const LANGS: Record<string, string> = {
-  "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese (Hong Kong usage)", ar: "Arabic", fr: "French",
-  es: "Spanish", it: "Italian", de: "German", pt: "Portuguese", ru: "Russian", hi: "Hindi", tr: "Turkish", ja: "Japanese", ko: "Korean",
+  "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese (Hong Kong usage)", ar: "Arabic (Modern Standard, as used in the Gulf)",
+  hi: "Hindi", ur: "Urdu", ms: "Malay (Bahasa Melayu)", id: "Indonesian", th: "Thai", tr: "Turkish", fr: "French", it: "Italian",
+  es: "Spanish", pt: "Portuguese", de: "German", ru: "Russian", ja: "Japanese", ko: "Korean",
 };
+const SITE_PER_IP = Number(Deno.env.get("AI_SITE_PER_IP") ?? 4000);    // new strings one visitor can have translated per day
+const SITE_PER_DAY = Number(Deno.env.get("AI_SITE_PER_DAY") ?? 30000); // new strings across all visitors per day
 const KIND: Record<string, string> = { ma: "office-to-home (Class MA)", major: "major scheme", res: "new homes", com: "commercial space" };
 
 const RULES = `You are Terrayne's analyst. Terrayne is London property intelligence: planning applications from the GLA Planning London Datahub plus the Terrayne Momentum Index (planning, station use, population and resale-price signals, 0-100).
@@ -227,6 +233,60 @@ async function translate(lang: string, texts: string[]) {
   const map = new Map(uniq.map((u, i) => [u, done[i] ?? u]));
   return { texts: clean.map((c) => map.get(c) ?? c) };
 }
+/* Whole-website translation (assets/i18n.js): public, so every string is cached on its own and shared by every
+   visitor; only strings nobody has asked for yet cost anything, and those are capped per visitor and per day. */
+async function siteTranslate(lang: string, texts: string[], req: Request) {
+  const name = LANGS[lang];
+  if (!name) return { error: "Unsupported language." };
+  const clean = [...new Set(texts.map((t) => String(t ?? "").trim()).filter((t) => t && t.length <= 800))].slice(0, 200);
+  const keys = await Promise.all(clean.map(async (c) => `s1:${lang}:${await sha(c)}`));
+  const got = new Map<string, string>();
+  try {
+    const { data } = await admin.from("ai_cache").select("key,value").in("key", keys);
+    (data ?? []).forEach((r: { key: string; value: unknown }) => typeof r.value === "string" && got.set(r.key, r.value));
+  } catch (_) { /* table not created yet */ }
+  const missing = clean.filter((_, i) => !got.has(keys[i]));
+  let limited = false;
+  if (missing.length) {
+    const day = new Date().toISOString().slice(0, 10);
+    const ip = await sha((req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() + day);
+    let allow = missing.length;
+    try {
+      const { data } = await admin.from("ai_site").select("ip,n").eq("day", day).in("ip", [ip, "*"]);
+      const mine = data?.find((r: { ip: string }) => r.ip === ip)?.n ?? 0, all = data?.find((r: { ip: string }) => r.ip === "*")?.n ?? 0;
+      allow = Math.max(0, Math.min(missing.length, SITE_PER_IP - mine, SITE_PER_DAY - all));
+      if (allow) await admin.from("ai_site").upsert([{ ip, day, n: mine + allow }, { ip: "*", day, n: all + allow }]);
+    } catch (_) { /* table not created yet: rely on the Anthropic spend limit */ }
+    limited = allow < missing.length;
+    const todo = missing.slice(0, allow);
+    const system = `You translate the website of Terrayne, a London property intelligence service (planning applications, neighbourhood scores, reports for developers, agents and investors), from English into ${name}. Each item is one piece of a web page: a heading, sentence, button, label or table cell. Translate every item naturally and concisely for property professionals and overseas buyers. Keep numbers, prices (£), units, postcodes, council reference numbers, street and place names, email addresses and URLs exactly as written. Keep these product names in English: "Terrayne", "TERRAYNE / AI", "Monday Brief", "Postcode Report", "Planning Appraisal", "Momentum Index", "Momentum score", "Class MA", "Pro", "Team". You get a JSON array of strings; return ONLY a JSON array of strings with exactly the same number of items, in the same order.`;
+    async function run(part: string[]): Promise<string[]> {
+      try {
+        const arr = parseJSON(await claude(system, JSON.stringify(part), FAST, 2000));
+        if (!Array.isArray(arr) || arr.length !== part.length) throw new Error("tr_mismatch");
+        return arr.map(String);
+      } catch (e) {
+        if (part.length === 1 || String((e as Error).message) === "ai_off") return part.map(() => "");
+        const h = Math.ceil(part.length / 2);
+        return [...await run(part.slice(0, h)), ...await run(part.slice(h))];
+      }
+    }
+    const parts: string[][] = [];
+    for (let i = 0; i < todo.length; i += 40) parts.push(todo.slice(i, i + 40));
+    const done = (await Promise.all(parts.map(run))).flat();
+    const rows: { key: string; value: string }[] = [];
+    todo.forEach((s, i) => {
+      if (!done[i]) return;
+      const k = keys[clean.indexOf(s)];
+      got.set(k, done[i]);
+      rows.push({ key: k, value: done[i] });
+    });
+    if (rows.length) try { await admin.from("ai_cache").upsert(rows); } catch (_) { /* optional */ }
+  }
+  const out: Record<string, string> = {};
+  clean.forEach((c, i) => { const v = got.get(keys[i]); if (v) out[c] = v; });
+  return { map: out, limited };
+}
 const ASK_SCHEMA = `Turn the user's question about London planning applications into ONE JSON filter. Keys (all optional):
 "boroughs": array of London borough names; "kinds": array of "ma" (office-to-home / Class MA), "major" (major scheme), "res" (new homes), "com" (commercial);
 "status": array of "Approved","Pending","Refused","Withdrawn","At appeal"; "min_homes","max_homes","min_m2": numbers;
@@ -276,6 +336,7 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   const mode = String(b.mode || "");
   try {
+    if (mode === "site") return json(await siteTranslate(String(b.lang || ""), Array.isArray(b.texts) ? b.texts : [], req));
     if (mode === "ask") {
       const p = await planOf(req);
       if (p.plan !== "enterprise") return json({ error: "Ask Terrayne is part of the Team plan." }, 403);

@@ -269,7 +269,7 @@ def page(title, desc, path, body, jsonld=None, image="/assets/og.png"):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n' if jsonld else ""
     head = head.replace('<meta name="viewport"', meta + '<meta name="viewport"', 1)
     return (f"{head}{EXTRA_CSS}\n{ld}</head>\n<body>\n{nav}\n<main>\n{body}\n</main>\n{footer()}\n{nav_js}\n{DD_JS}\n{DD2_JS}\n"
-            f'<script src="/assets/track.js"></script><script src="/assets/brief.js"></script>\n{CF_BEACON}\n</body>\n</html>\n')
+            f'<script src="/assets/track.js"></script><script src="/assets/brief.js"></script><script src="/assets/i18n.js"></script>\n{CF_BEACON}\n</body>\n</html>\n')
 
 
 def faq_html(qs):
@@ -1344,7 +1344,7 @@ def report_page(pub, feed):
           ("How do I pay?", "By card through Stripe, £12 per report, with no subscription. Terrayne never sees your card details."),
           ("Can I give it to a client?", "Yes. You can share it within your organisation and with your own client for their project, as long as it keeps its Terrayne source credits. It can’t be resold or published online."),
           ("What if something goes wrong?", "If a report fails to load or is wrong because of a fault on our side, email hello@terrayne.co and we’ll fix it or refund you."),
-          ("Can I read it in another language?", "Yes. TERRAYNE / AI translates the whole report into 13 languages, including Simplified and Traditional Chinese, Arabic, French, Spanish and Hindi, and the PDF downloads in that language. Translations are machine-made; the English version is the reference."),
+          ("Can I read it in another language?", "Yes. TERRAYNE / AI translates the whole report into 17 languages, including Simplified and Traditional Chinese, Arabic, Hindi, Urdu, Malay, Thai, Turkish, French and Spanish, and the PDF downloads in that language. Translations are machine-made; the English version is the reference."),
           ("What is the TERRAYNE / AI read?", "A short plain-English summary at the top of the report, written by AI only from the figures and schemes in the report, with council references. It can make mistakes, so check schemes on the council register."),
           ("I need lots of reports.", "Pro (£29 a month) includes unlimited postcode checks and reports. Team adds reports and investment-committee memos with your firm’s name and logo, plus unlimited AI Planning Appraisals.")]
     body = f"""<section class="ap-h"><div class="wrap">
@@ -1362,7 +1362,7 @@ def report_page(pub, feed):
         "<b>Price headroom</b>: how local prices compare with the rest of London",
         "<b>Demand, opportunities and risks</b>, in plain English",
         "<b>A TERRAYNE / AI read</b> of the area at the top, citing the schemes that matter",
-        "<b>13 languages</b>: Chinese, Arabic, French and more, for overseas buyers",
+        "<b>17 languages</b>: Chinese, Arabic, French and more, for overseas buyers",
         "<b>Sources and dates</b> for every figure, and a clean A4 PDF to save"])}</div>
 <div><div class="eyebrow">How it works</div><h2>Three steps, one minute.</h2>
 {steps_html([("Enter a postcode", "Any London postcode, and pick a walking distance: 400 m, 800 m or 1.6 km."),
@@ -1404,7 +1404,7 @@ def appraisal_page(pub, cm, feed):
           ("Where does the information come from?", "Only Terrayne’s data: significant planning applications from the GLA Planning London Datahub over the last 24 months, Terrayne’s office-to-home (Class MA) approval rates and decision times by borough, and the Momentum Index (planning, station use, population and resale prices). The AI is told to use nothing else."),
           ("What doesn’t it cover?", "The data has no building heights, reasons for refusal, officer reports, applicants or land values, so the appraisal never states them. It tells you which records to read on the council register instead. It isn’t a planning consultant’s advice, a legal search or a valuation."),
           ("Can AI get it wrong?", "Yes. Every scheme it mentions carries its council reference so you can check it, and the full Postcode Report underneath lists every scheme with its status and distance. Treat it as a fast first look, not a final view."),
-          ("What do I get for £99?", "The Planning Appraisal and the full Postcode Report for that site, as PDFs you can keep, share within your organisation and with your client for that project. You can also read or download both in 13 languages."),
+          ("What do I get for £99?", "The Planning Appraisal and the full Postcode Report for that site, as PDFs you can keep, share within your organisation and with your client for that project. You can also read or download both in 17 languages."),
           ("Is it included in a plan?", "Yes. Team (£99 a month, up to 5 people) includes unlimited Planning Appraisals, plus Ask TERRAYNE / AI for questions across London’s planning data."),
           ("Can I see one first?", "Yes: open the sample appraisal for CR0 1LF in Croydon. It’s a real appraisal built from live data.")]
     body = f"""<section class="ap-h"><div class="wrap">
@@ -1424,11 +1424,11 @@ def appraisal_page(pub, cm, feed):
         "<b>Office-to-home (Class MA)</b>: the borough’s approval rate and decision time against London",
         "<b>Market signals</b>: the area’s Momentum score and which way it’s heading",
         "<b>Risks and next steps</b>: what could go against a scheme, and which records to read",
-        "<b>The full Postcode Report</b> underneath, and both as PDFs in 13 languages"])}</div>
+        "<b>The full Postcode Report</b> underneath, and both as PDFs in 17 languages"])}</div>
 <div><div class="eyebrow">How it works</div><h2>Three steps, one minute.</h2>
 {steps_html([("Enter a postcode", "Any London postcode, and a walking distance: 400 m, 800 m or 1.6 km."),
              ("Pay £99, or use Team", "By card through Stripe, no account needed. Unlimited on Team."),
-             ("Read and download", "TERRAYNE / AI writes the appraisal while you wait. Download it as a PDF, in English or one of 12 other languages.")])}</div>
+             ("Read and download", "TERRAYNE / AI writes the appraisal while you wait. Download it as a PDF, in English or one of 16 other languages.")])}</div>
 </div></section>
 
 <section class="ap-s"><div class="wrap">

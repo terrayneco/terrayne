@@ -428,7 +428,7 @@ billing:function(){
  $("bl-sub").textContent=live||team?"":"Monthly or yearly, cancel any time. Prices in GBP; no VAT is added.";
  $("bl-cur").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><div class="note">Current plan</div><div class="score">'+cur+' '+(st==="past_due"?'<span class="pill warn">Payment due</span>':p.cancel_at_period_end?'<span class="pill warn">Cancelling</span>':'')+'</div><div class="note">'+esc(line)+'</div></div>'+(live&&!team?'<button class="btn ghost" id="portal">Manage subscription</button>':'')+'</div>';
  var I=S.interval,plans=[["free","Free","£0",["3 postcode checks a month","Top 10 neighbourhoods, and compare them","Preview of the signal feed and Class MA tracker","Sample Monday Brief"]],
-  ["pro","Pro","£"+pr.pro[I].toLocaleString()+"<small> / "+I+"</small>",["All tracked neighbourhoods, with history and 12-month trends","Unlimited postcode checks and comparisons","Monday Brief by 7am UK time for up to 10 neighbourhoods, filtered to the schemes you choose, and the full signal feed","Live Class MA leads","10 saved places, with new filings in your brief","PDF reports and CSV export","TERRAYNE / AI summary on every report, in 13 languages"]],
+  ["pro","Pro","£"+pr.pro[I].toLocaleString()+"<small> / "+I+"</small>",["All tracked neighbourhoods, with history and 12-month trends","Unlimited postcode checks and comparisons","Monday Brief by 7am UK time for up to 10 neighbourhoods, filtered to the schemes you choose, and the full signal feed","Live Class MA leads","10 saved places, with new filings in your brief","PDF reports and CSV export","TERRAYNE / AI summary on every report, in 17 languages"]],
   ["enterprise","Team","£"+pr.enterprise[I].toLocaleString()+"<small> / "+I+"</small>",["Everything in Pro, for up to 5 people","Shared team watchlist and saved places","Same-day alerts near your saved places","Unlimited saved places","Custom catchments, branded reports, Slack brief","Ask TERRAYNE / AI and unlimited AI Planning Appraisals"]]];
  if(S.plan==="investor")plans.splice(1,0,["investor","Investor","Your current plan",["You’re on an older plan, which keeps working.","Switch to Pro any time for the full product."]]);
  $("bl-plans").innerHTML=plans.map(function(x){var isCur=x[0]===S.plan,btn="";
@@ -529,5 +529,6 @@ boot();
 </script>
 <script src="assets/track.js"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed3ce7710a55414f8f881c84da8964aa"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="assets/i18n.js"></script>
 </body>
 </html>

@@ -405,6 +405,7 @@ def main():
     print(f"stored snapshot and {len(rows)} briefs for {week}")
     try:  # TERRAYNE / AI answers are cached for 90 days (supabase/2026-12-ai.sql)
         sb("DELETE", f"/rest/v1/ai_cache?created_at=lt.{(week - dt.timedelta(days=90)).isoformat()}", headers={"Prefer": "return=minimal"})
+        sb("DELETE", f"/rest/v1/ai_site?day=lt.{(week - dt.timedelta(days=30)).isoformat()}", headers={"Prefer": "return=minimal"})
     except Exception as e:  # noqa: BLE001  (table not created yet)
         print(f"AI cache clean-up skipped: {e}")
     try:  # anonymous funnel counts are kept for two years (privacy policy)

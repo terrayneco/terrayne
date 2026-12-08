@@ -73,7 +73,7 @@ td[data-l=Status],td[data-l=Type]{min-width:4.5em}td[data-l=Status]{white-space:
 </style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
 </head>
-<body>
+<body data-lang-own>
 <div class="bar"><a href="./"><img src="assets/logo-white.svg" alt="Terrayne"></a><div class="r" id="actions"></div></div>
 <form class="form" id="f"><input id="pc" placeholder="London postcode, e.g. SE1 7PB" aria-label="Postcode" maxlength="9"><select id="r" aria-label="Radius"><option value="400">400 m</option><option value="800" selected>800 m</option><option value="1600">1.6 km</option></select><button class="btn dark" type="submit">Build report</button></form>
 <p class="msg" id="msg" role="status"></p>
@@ -155,7 +155,7 @@ function sources(d){return '<div class="ft">Sources: '+(d.city==="london"?'GLA P
 function report(d,full){var rm=d.R*1000+" m";
  var h='<div class="page">'+header(d,"Postcode Report",plan==="enterprise")+'<h1>'+esc(d.pc)+'</h1><p class="sub">'+esc([d.g.ward,d.g.district].filter(Boolean).join(", "))+' · catchment of '+rm+' (about a '+(d.R<=0.4?"5":d.R<=0.8?"10":"20")+'-minute walk)</p>'+
   summary(d)+(full?'<div class="ai" id="ai-read"><div class="aih">TERRAYNE / AI</div><p class="aiw"><i><b></b><b></b><b></b></i>Writing a summary of the area around '+esc(d.pc)+'. This takes about 10–20 seconds.</p><div class="aibar"><em></em></div></div>':'')+'<h2>What’s planned within '+rm+'</h2>'+schemes(d,full?0:3);
- if(!full){h+='<div class="lock noprint"><h3>'+(d.near.length>3?(d.near.length-3)+' more schemes, the full signal breakdown and a PDF':'Full signal breakdown and a PDF')+'</h3><p>Unlock this report for £12, no subscription. It includes a TERRAYNE / AI summary and translation into 13 languages. Or get unlimited reports, alerts and the whole of London with Pro at £29 a month.</p><button class="btn dark" id="buy">Unlock this report · £12</button> <a class="btn" style="border:1px solid var(--line)" href="./#pricing">See Pro</a></div>'}
+ if(!full){h+='<div class="lock noprint"><h3>'+(d.near.length>3?(d.near.length-3)+' more schemes, the full signal breakdown and a PDF':'Full signal breakdown and a PDF')+'</h3><p>Unlock this report for £12, no subscription. It includes a TERRAYNE / AI summary and translation into 17 languages. Or get unlimited reports, alerts and the whole of London with Pro at £29 a month.</p><button class="btn dark" id="buy">Unlock this report · £12</button> <a class="btn" style="border:1px solid var(--line)" href="./#pricing">See Pro</a></div>'}
  else h+='<h2>Momentum signals</h2>'+signals(d)+(d.nearest&&d.nearest.d<3?'<p class="note" style="margin-top:10px">Nearest tracked neighbourhood: '+esc(d.nearest.a.f)+' ('+d.nearest.d.toFixed(1)+' km).</p>':'')+oppSection(d)+'<h2>Risks and unknowns</h2>'+lst(risks(d))+(d.city==="london"?'<div class="upsell noprint"><p><b>TERRAYNE / AI Planning Appraisal.</b> What’s been approved and refused around this site, the precedent it sets and what to check next, written in a minute.</p><a class="btn dark" href="?pc='+encodeURIComponent(d.pc)+'&r='+(d.R*1000)+'&type=appraisal">Planning Appraisal</a></div>':'');
  return h+sources(d)+'</div>'}
 
@@ -170,14 +170,13 @@ function memo(d){var s=d.stats,ts=d.ts,rm=d.R*1000+" m";
  '<h2>7. Recommendation</h2><div class="memo-line"></div><div class="memo-line"></div><div class="memo-line"></div><p class="note">Prepared for internal discussion.</p>'+sources(d)+'</div>'}
 
 /* ---------- TERRAYNE / AI (supabase/functions/ai): summary, Planning Appraisal, translation ---------- */
-var LANGS=[["en","English"],["zh-Hans","简体中文"],["zh-Hant","繁體中文"],["ar","العربية"],["fr","Français"],["es","Español"],["it","Italiano"],["de","Deutsch"],["pt","Português"],["ru","Русский"],["hi","हिन्दी"],["tr","Türkçe"],["ja","日本語"],["ko","한국어"]];
 async function ai(body){await lib();sb=sb||window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
  body.session=Q.get("session")||undefined;var x=await sb.functions.invoke("ai",{body:body});
  if(x.error||!x.data||x.data.error)throw new Error((x.data&&x.data.error)||"ai");return x.data}
 function aiText(t){return esc(t).replace(/\[([A-Za-z0-9\/\-\. ]{3,40})\]/g,'<span class="ref">$1</span>')}
 var AINOTE='<p class="note">Written by TERRAYNE / AI from the data in this report. It can make mistakes: check schemes on the council register by reference. Information, not advice.</p>';
 async function aiRead(d){if(!$("ai-read"))return;
- try{var x=await ai({mode:"verdict",postcode:d.pc,radius:d.R*1000}),el=$("ai-read");if(!el)return;if(!x.text||!String(x.text).trim())throw new Error("empty");el.innerHTML='<div class="aih">TERRAYNE / AI</div><p>'+aiText(x.text)+'</p>'+AINOTE;if(LANG!=="en")translate(LANG,el)}
+ try{var x=await ai({mode:"verdict",postcode:d.pc,radius:d.R*1000}),el=$("ai-read");if(!el)return;if(!x.text||!String(x.text).trim())throw new Error("empty");el.innerHTML='<div class="aih">TERRAYNE / AI</div><p>'+aiText(x.text)+'</p>'+AINOTE}
  catch(e){if($("ai-read"))$("ai-read").remove()}}
 function li2(a,f){return (a&&a.length)?'<ul>'+a.map(f).join("")+'</ul>':''}
 var VCL={Supportive:"g",Mixed:"a",Challenging:"r"};
@@ -198,22 +197,8 @@ function renderAppraisal(a){var h='';
  if(a.confidence)h+='<p class="note">'+aiText(a.confidence)+'</p>';
  return '<div class="aih">TERRAYNE / AI</div>'+h+AINOTE}
 async function aiAppraisal(d){var el=$("ap");if(!el)return;
- try{var x=await ai({mode:"appraisal",postcode:d.pc,radius:d.R*1000});el.innerHTML=renderAppraisal(x.appraisal||{});if(window.tyTrack)tyTrack("appraisal_view","",true);if(LANG!=="en")translate(LANG,el)}
+ try{var x=await ai({mode:"appraisal",postcode:d.pc,radius:d.R*1000});el.innerHTML=renderAppraisal(x.appraisal||{});if(window.tyTrack)tyTrack("appraisal_view","",true)}
  catch(e){el.innerHTML='<div class="aih">TERRAYNE / AI</div><p>'+(String(e.message).indexOf("switched on")>-1?"The Planning Appraisal is coming soon.":"The appraisal couldn’t be written just now. Please refresh in a minute.")+'</p>'}}
-/* Translation: every visible text in the report is translated in place; English puts the original words back. */
-var LANG="en",ORIG=new WeakMap();
-function textNodes(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return /[A-Za-z]{2,}/.test(ORIG.has(n)?ORIG.get(n):n.nodeValue)&&!n.parentNode.closest(".ref")?1:3}}),a=[];while(w.nextNode())a.push(w.currentNode);return a}
-async function translate(lang,root){var nodes=textNodes(root||$("out"));if(!nodes.length)return;
- nodes.forEach(function(n){if(!ORIG.has(n))ORIG.set(n,n.nodeValue)});
- var x=await ai({mode:"translate",lang:lang,postcode:window.__d.pc,texts:nodes.map(function(n){return ORIG.get(n)})});
- (x.texts||[]).forEach(function(t,i){if(nodes[i])nodes[i].nodeValue=t})}
-async function setLang(lang){var o=$("out"),sel=$("lang");
- if(lang==="en"){textNodes(o).forEach(function(n){if(ORIG.has(n))n.nodeValue=ORIG.get(n)});o.removeAttribute("dir");o.removeAttribute("lang");LANG="en";$("msg").textContent="";return}
- sel.disabled=true;$("msg").innerHTML='<span class="aiw" style="justify-content:center"><i><b></b><b></b><b></b></i>Translating the report with TERRAYNE / AI. This takes about 20–30 seconds.</span>';
- try{await translate(lang);LANG=lang;o.setAttribute("dir",lang==="ar"?"rtl":"ltr");o.lang=lang;$("msg").textContent="Machine-translated by TERRAYNE / AI. The English version is the reference.";if(window.tyTrack)tyTrack("report_translate",lang,true)}
- catch(e){setLang("en");sel.value="en";$("msg").textContent="Translation isn’t available just now. Please try again in a minute."}
- sel.disabled=false}
-
 async function run(){var pc=TerrayneReport.normPC(Q.get("pc")),r=parseInt(Q.get("r")||"800",10);if([400,800,1600].indexOf(r)<0)r=800;var type=Q.get("type");
  if(!pc){if(type==="appraisal"){$("msg").style.color="var(--ink2)";$("msg").textContent="Enter a London postcode for a TERRAYNE / AI Planning Appraisal of the site.";document.title="Planning Appraisal · Terrayne"}$("pc").focus();return}
  $("pc").value=pc;$("r").value=String(r);$("msg").textContent="Building report…";
@@ -229,22 +214,22 @@ async function run(){var pc=TerrayneReport.normPC(Q.get("pc")),r=parseInt(Q.get(
  $("out").innerHTML=(acc.why==="sample"?'<div class="page" style="padding:16px 22px;margin-bottom:14px;border:1px dashed #4f9be8"><b>Sample report.</b> This is a real, full report for '+SAMPLE_PC+' (Croydon), using live data. <a href="report.html">Get one for your postcode for £12</a>.</div>':"")+(type==="memo"?memo(d):type==="appraisal"?appraisalPage(d):report(d,acc.full));
  document.title=(type==="memo"?"IC memo ":type==="appraisal"?"Planning Appraisal ":"Postcode Report ")+d.pc+" · Terrayne";
  var full=acc.full||type==="appraisal";
- var act='';if(full&&type!=="memo")act+='<select id="lang" aria-label="Report language">'+LANGS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join("")+'</select>';
+ var act='';
  if(full||type==="memo")act+='<button class="btn" id="pdf">Download PDF</button>';
  if(type==="appraisal")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+(Q.get("session")?"&session="+encodeURIComponent(Q.get("session")):"")+'">Postcode Report</a>';
  if(plan==="enterprise"&&type!=="memo")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'&type=memo">IC memo</a>';
  if(type==="memo")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'">Postcode Report</a>';
  act+='<a class="btn ghost" href="account.html">Account</a>';$("actions").innerHTML=act;
- if($("pdf"))$("pdf").onclick=function(){var pg=$("out").querySelectorAll(".page"),el=pg[pg.length-1];window.tyPDF?tyPDF(el,(type==="memo"?"Terrayne IC memo ":type==="appraisal"?"Terrayne Planning Appraisal ":"Terrayne Postcode Report ")+d.pc+(LANG!=="en"?" ("+LANG+")":"")+".pdf",this):window.print()};
+ if($("pdf"))$("pdf").onclick=function(){var pg=$("out").querySelectorAll(".page"),el=pg[pg.length-1];window.tyPDF?tyPDF(el,(type==="memo"?"Terrayne IC memo ":type==="appraisal"?"Terrayne Planning Appraisal ":"Terrayne Postcode Report ")+d.pc+(window.tyI18n&&tyI18n.lang!=="en"?" ("+tyI18n.lang+")":"")+".pdf",this):window.print()};
  if($("buy"))$("buy").onclick=function(){buy(d.pc,r)};
- if($("lang"))$("lang").onchange=function(){setLang(this.value)};
+ if(window.tyI18n)$("actions").insertBefore(tyI18n.picker(),$("actions").firstChild);
  if(type==="appraisal")aiAppraisal(d);else if(acc.full&&type!=="memo"&&d.city==="london")aiRead(d);else if($("ai-read"))$("ai-read").remove();
 }
 $("f").onsubmit=function(e){e.preventDefault();var pc=TerrayneReport.normPC($("pc").value);if(!pc)return;history.replaceState(null,"","?pc="+encodeURIComponent(pc)+"&r="+$("r").value+(Q.get("type")?"&type="+Q.get("type"):""));Q=new URLSearchParams(location.search);run()};
 run();
 })();
 </script>
-<script src="assets/pdf.js"></script><script src="assets/track.js"></script>
+<script src="assets/pdf.js"></script><script src="assets/track.js"></script><script src="assets/i18n.js"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed3ce7710a55414f8f881c84da8964aa"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
