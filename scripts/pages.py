@@ -246,7 +246,7 @@ document.addEventListener("click",function(){dd.classList.remove("open");b.setAt
 
 def footer():
     links = [("/about.html", "About"), ("/london/", "Momentum Index"), ("/monday-brief/", "Monday Brief"), ("/postcode-report/", "Postcode Report"),
-             ("/developers/", "For firms"), ("/class-ma/", "Class MA"), ("/planning.html", "Planning tracker"),
+             ("/planning-appraisal/", "Planning Appraisal"), ("/developers/", "For firms"), ("/class-ma/", "Class MA"), ("/planning.html", "Planning tracker"),
              ("/methodology.html", "Methodology"), ("/terms.html", "Terms"), ("/privacy.html", "Privacy")]
     return ('<footer><div class="wrap"><span>© 2026 Terrayne. Property intelligence.</span><span class="fl">'
             + "".join(f'<a href="{h}">{t}</a>' for h, t in links)
@@ -1388,6 +1388,67 @@ def report_page(pub, feed):
                 "/postcode-report/", body, faq_ld(qs))
 
 
+SAMPLE_APPRAISAL = "/report.html?pc=CR0%201LF&amp;r=800&amp;sample=1&amp;type=appraisal"
+
+
+def appraisal_page(pub, cm, feed):
+    """/planning-appraisal/: the TERRAYNE / AI Planning Appraisal (report.html?type=appraisal), £99 or unlimited on Team."""
+    L = cm.get("london", {}) or {}
+    try:
+        n_apps = sum(len(json.loads(f.read_text())) for f in (ROOT / "data" / "pts").glob("*.json"))
+    except (OSError, ValueError):
+        n_apps = 0
+    rate = f"{round(L['approval_rate'] * 100)}%" if L.get("approval_rate") is not None else "n/a"
+    nb = sum(1 for b in cm.get("boroughs", []) if b.get("approval_rate") is not None)
+    qs = [("What is the Planning Appraisal?", "A short written assessment of a London site’s planning surroundings: what has been filed, approved and refused within a 5, 10 or 20-minute walk, the precedent that sets, the borough’s office-to-home (Class MA) record, the area’s Momentum signals, the risks and what to check next. TERRAYNE / AI writes it from Terrayne’s data in about a minute, with the council reference for every scheme it mentions."),
+          ("Where does the information come from?", "Only Terrayne’s data: significant planning applications from the GLA Planning London Datahub over the last 24 months, Terrayne’s office-to-home (Class MA) approval rates and decision times by borough, and the Momentum Index (planning, station use, population and resale prices). The AI is told to use nothing else."),
+          ("What doesn’t it cover?", "The data has no building heights, reasons for refusal, officer reports, applicants or land values, so the appraisal never states them. It tells you which records to read on the council register instead. It isn’t a planning consultant’s advice, a legal search or a valuation."),
+          ("Can AI get it wrong?", "Yes. Every scheme it mentions carries its council reference so you can check it, and the full Postcode Report underneath lists every scheme with its status and distance. Treat it as a fast first look, not a final view."),
+          ("What do I get for £99?", "The Planning Appraisal and the full Postcode Report for that site, as PDFs you can keep, share within your organisation and with your client for that project. You can also read or download both in 13 languages."),
+          ("Is it included in a plan?", "Yes. Team (£99 a month, up to 5 people) includes unlimited Planning Appraisals, plus Ask TERRAYNE / AI for questions across London’s planning data."),
+          ("Can I see one first?", "Yes: open the sample appraisal for CR0 1LF in Croydon. It’s a real appraisal built from live data.")]
+    body = f"""<section class="ap-h"><div class="wrap">
+<div class="crumb"><a href="/">Terrayne</a> › Planning Appraisal</div>
+<div class="eyebrow">TERRAYNE / AI Planning Appraisal · £99</div>
+<h1>A London site’s planning prospects, in about a minute.</h1>
+<p class="ap-lead">Enter a postcode. TERRAYNE / AI reads every significant application filed, approved and refused around the site and writes a plain-English appraisal: the precedent nearby, the borough’s office-to-home (Class MA) record, the risks and what to check next, with a council reference for every scheme it mentions.</p>
+<div class="ap-cta"><a class="btn" href="/report.html?type=appraisal" data-ev="appraisal_start" data-evd="appraisal-page">Appraise a site · £99</a><a class="btn ghost" href="{SAMPLE_APPRAISAL}" data-ev="appraisal_sample" data-evd="appraisal-page">See a sample appraisal</a></div>
+<div class="kn k4" style="margin-top:30px"><div class="apc"><b>{nf(n_apps)}</b><span>significant London applications it reads from</span></div><div class="apc"><b>24 months</b><span>of filings and decisions</span></div><div class="apc"><b>{rate}</b><span>of decided Class MA applications approved across London</span></div><div class="apc"><b>{nb}</b><span>boroughs with a Class MA approval rate</span></div></div>
+</div></section>
+
+<section class="ap-s" style="padding-top:20px"><div class="wrap apg rpg">
+<div class="apc"><div class="eyebrow">What’s inside</div>{ticks(["<b>A verdict</b>: supportive, mixed or challenging for residential-led development, judged from nearby decisions",
+        "<b>Precedents</b>: the approved and pending schemes that matter most, and why",
+        "<b>Refused nearby</b>: what was turned down, and what that suggests",
+        "<b>Scale</b>: the largest and densest schemes proposed around the site",
+        "<b>Office-to-home (Class MA)</b>: the borough’s approval rate and decision time against London",
+        "<b>Market signals</b>: the area’s Momentum score and which way it’s heading",
+        "<b>Risks and next steps</b>: what could go against a scheme, and which records to read",
+        "<b>The full Postcode Report</b> underneath, and both as PDFs in 13 languages"])}</div>
+<div><div class="eyebrow">How it works</div><h2>Three steps, one minute.</h2>
+{steps_html([("Enter a postcode", "Any London postcode, and a walking distance: 400 m, 800 m or 1.6 km."),
+             ("Pay £99, or use Team", "By card through Stripe, no account needed. Unlimited on Team."),
+             ("Read and download", "TERRAYNE / AI writes the appraisal while you wait. Download it as a PDF, in English or one of 12 other languages.")])}</div>
+</div></section>
+
+<section class="ap-s"><div class="wrap">
+<h2>Who it’s for</h2>
+<div class="apg3">
+<div class="apc"><div class="eyebrow">Developers and land buyers</div><p class="small muted" style="margin:8px 0 0">A fast read on a site before you spend on consultants: what the council has approved and refused nearby, and how big schemes around it have gone.</p></div>
+<div class="apc"><div class="eyebrow">Planning consultants</div><p class="small muted" style="margin:8px 0 0">A first-pass desk study in a minute, with references to pull, so your hours go on judgement rather than searching registers.</p></div>
+<div class="apc"><div class="eyebrow">Agents and investors</div><p class="small muted" style="margin:8px 0 0">Back up a site’s story for a buyer or investment committee, including overseas buyers in their own language.</p></div>
+</div>
+<div class="ap-cta"><a class="btn" href="/report.html?type=appraisal" data-ev="appraisal_start" data-evd="appraisal-page-2">Appraise a site · £99</a><a class="btn ghost" href="/#pricing">Unlimited on Team</a></div>
+</div></section>
+
+<section class="ap-s"><div class="wrap"><h2>Questions about the appraisal</h2>{faq_html(qs)}
+<p class="small muted" style="margin-top:26px">Written by TERRAYNE / AI from the GLA Planning London Datahub and Terrayne’s Momentum Index (<a href="/methodology.html#sources" style="color:inherit;text-decoration:underline">full data credits</a>). It can make mistakes: check schemes on the council register by reference. Information, not planning, legal or investment advice.</p>
+</div></section>"""
+    return page("AI Planning Appraisal for any London site: precedents, refusals and risks | Terrayne",
+                "TERRAYNE / AI reads every significant planning application filed, approved and refused around a London site and writes a planning appraisal in about a minute, with council references. £99, or unlimited on Team.",
+                "/planning-appraisal/", body, faq_ld(qs))
+
+
 KIND_NAME = {"ma": "Office-to-home (Class MA)", "major": "Major scheme", "res": "New homes", "com": "Commercial space"}
 
 
@@ -1405,7 +1466,7 @@ def write_all():
         (d / "index.html").write_text(area_page(m, a, ranked.index(m[0]) + 1 if a else None, pub, cm, feed))
     hist = update_history(pub)
     (ROOT / "london" / "index.html").write_text(london_page(pub, hist))
-    for slug, html_ in (("developers", developers_page(pub, cm, feed)), ("monday-brief", brief_page(pub, feed)), ("postcode-report", report_page(pub, feed))):
+    for slug, html_ in (("developers", developers_page(pub, cm, feed)), ("monday-brief", brief_page(pub, feed)), ("postcode-report", report_page(pub, feed)), ("planning-appraisal", appraisal_page(pub, cm, feed))):
         (ROOT / slug).mkdir(exist_ok=True)
         (ROOT / slug / "index.html").write_text(html_)
     (ROOT / "class-ma").mkdir(exist_ok=True)
@@ -1418,7 +1479,7 @@ def write_all():
         print("share images skipped:", ex)
     (ROOT / "class-ma" / "index.html").write_text(classma_page(cm))
     lastmod = pub["generated"]
-    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/class-ma/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
+    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /admin.html\nDisallow: /account.html\nDisallow: /unsubscribe.html\n\n"
