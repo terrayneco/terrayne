@@ -169,7 +169,7 @@ async function ai(body){await lib();sb=sb||window.supabase.createClient(C.supaba
 function aiText(t){return esc(t).replace(/\[([A-Za-z0-9\/\-\. ]{3,40})\]/g,'<span class="ref">$1</span>')}
 var AINOTE='<p class="note">Written by TERRAYNE / AI from the data in this report. It can make mistakes: check schemes on the council register by reference. Information, not advice.</p>';
 async function aiRead(d){if(!$("ai-read"))return;
- try{var x=await ai({mode:"verdict",postcode:d.pc,radius:d.R*1000}),el=$("ai-read");if(!el)return;el.innerHTML='<div class="aih">TERRAYNE / AI</div><p>'+aiText(x.text)+'</p>'+AINOTE;if(LANG!=="en")translate(LANG,el)}
+ try{var x=await ai({mode:"verdict",postcode:d.pc,radius:d.R*1000}),el=$("ai-read");if(!el)return;if(!x.text||!String(x.text).trim())throw new Error("empty");el.innerHTML='<div class="aih">TERRAYNE / AI</div><p>'+aiText(x.text)+'</p>'+AINOTE;if(LANG!=="en")translate(LANG,el)}
  catch(e){if($("ai-read"))$("ai-read").remove()}}
 function li2(a,f){return (a&&a.length)?'<ul>'+a.map(f).join("")+'</ul>':''}
 var VCL={Supportive:"g",Mixed:"a",Challenging:"r"};

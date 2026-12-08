@@ -103,16 +103,23 @@ async function facts(pc: string, R: number) {
 }
 
 /* ---------- Claude ---------- */
+// Newer models may think before they write, which uses up max_tokens; so allow plenty of room, and if a reply still
+// comes back with no text, try once more with double the room. An empty answer is an error, never a result.
 async function claude(system: string, user: string, model = MODEL, max = 1200): Promise<string> {
   if (!KEY) throw new Error("ai_off");
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model, max_tokens: max, system, messages: [{ role: "user", content: user }] }),
-  });
-  if (!r.ok) throw new Error("ai_error " + r.status + " " + (await r.text()).slice(0, 200));
-  const d = await r.json();
-  return (d.content ?? []).map((c: { text?: string }) => c.text ?? "").join("").trim();
+  for (const room of [Math.max(max * 4, 4000), Math.max(max * 8, 8000)]) {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model, max_tokens: room, system, messages: [{ role: "user", content: user }] }),
+    });
+    if (!r.ok) throw new Error("ai_error " + r.status + " " + (await r.text()).slice(0, 300));
+    const d = await r.json();
+    const text = (d.content ?? []).filter((c: { type?: string }) => c.type === "text").map((c: { text?: string }) => c.text ?? "").join("").trim();
+    if (text) return text;
+    console.error("empty AI reply", model, d.stop_reason, JSON.stringify(d.content ?? []).slice(0, 200));
+  }
+  throw new Error("ai_empty");
 }
 function parseJSON(s: string) {
   const m = s.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
@@ -126,11 +133,13 @@ async function sha(s: string) {
 }
 async function cached<T>(key: string, make: () => Promise<T>): Promise<T> {
   try {
+    key = "v2:" + key;  // bump to ignore answers cached by an earlier version
     const { data } = await admin.from("ai_cache").select("value").eq("key", key).maybeSingle();
     if (data?.value) return data.value as T;
   } catch (_) { /* table not created yet */ }
   const v = await make();
-  try { await admin.from("ai_cache").upsert({ key, value: v }); } catch (_) { /* optional */ }
+  const empty = v == null || (typeof v === "string" && !v.trim()) || (typeof v === "object" && !Object.keys(v as object).length);
+  if (!empty) try { await admin.from("ai_cache").upsert({ key, value: v }); } catch (_) { /* optional */ }
   return v;
 }
 async function underLimit(uid: string) {
