@@ -53,6 +53,13 @@ td small{color:var(--mute)}
 .ai{border:1px solid #c9d8ee;background:linear-gradient(180deg,#f3f7fd,#fff);border-radius:12px;padding:14px 18px;margin:14px 0 4px}
 .aih{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--blue);margin:0 0 6px}.ai p{margin:0;color:var(--ink)}.ai .note{margin-top:8px}
 .ref{font-weight:600;white-space:nowrap}
+.aiw{display:flex;align-items:center;gap:10px;margin:0;color:var(--ink2)}
+.aiw i{display:inline-flex;gap:4px}.aiw i b{width:7px;height:7px;border-radius:50%;background:var(--blue);opacity:.25;animation:aidot 1.2s infinite}
+.aiw i b:nth-child(2){animation-delay:.2s}.aiw i b:nth-child(3){animation-delay:.4s}
+@keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.aibar{height:3px;border-radius:3px;background:#dfe8f5;overflow:hidden;margin-top:12px}.aibar em{display:block;height:100%;width:30%;background:var(--blue);border-radius:3px;animation:aibar 1.6s ease-in-out infinite}
+@keyframes aibar{0%{margin-left:-30%}100%{margin-left:100%}}
+@media(prefers-reduced-motion:reduce){.aiw i b,.aibar em{animation:none;opacity:.6}}
 .pill{display:inline-block;border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:600;background:var(--soft)}
 .pill.g{background:#e3f5ee;color:#13795b}.pill.a{background:#fdf0e3;color:#a8551d}.pill.r{background:#fbe6e6;color:#b23a3a}
 .upsell{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:22px}
@@ -146,7 +153,7 @@ function sources(d){return '<div class="ft">Sources: '+(d.city==="london"?'GLA P
 
 function report(d,full){var rm=d.R*1000+" m";
  var h='<div class="page">'+header(d,"Postcode Report",plan==="enterprise")+'<h1>'+esc(d.pc)+'</h1><p class="sub">'+esc([d.g.ward,d.g.district].filter(Boolean).join(", "))+' · catchment of '+rm+' (about a '+(d.R<=0.4?"5":d.R<=0.8?"10":"20")+'-minute walk)</p>'+
-  summary(d)+(full?'<div class="ai" id="ai-read"><div class="aih">TERRAYNE / AI</div><p class="note" style="margin:0">Reading the planning data around '+esc(d.pc)+'…</p></div>':'')+'<h2>What’s planned within '+rm+'</h2>'+schemes(d,full?0:3);
+  summary(d)+(full?'<div class="ai" id="ai-read"><div class="aih">TERRAYNE / AI</div><p class="aiw"><i><b></b><b></b><b></b></i>Writing a summary of the area around '+esc(d.pc)+'. This takes about 10–20 seconds.</p><div class="aibar"><em></em></div></div>':'')+'<h2>What’s planned within '+rm+'</h2>'+schemes(d,full?0:3);
  if(!full){h+='<div class="lock noprint"><h3>'+(d.near.length>3?(d.near.length-3)+' more schemes, the full signal breakdown and a PDF':'Full signal breakdown and a PDF')+'</h3><p>Unlock this report for £12, no subscription. It includes a TERRAYNE / AI summary and translation into 13 languages. Or get unlimited reports, alerts and the whole of London with Pro at £29 a month.</p><button class="btn dark" id="buy">Unlock this report · £12</button> <a class="btn" style="border:1px solid var(--line)" href="./#pricing">See Pro</a></div>'}
  else h+='<h2>Momentum signals</h2>'+signals(d)+(d.nearest&&d.nearest.d<3?'<p class="note" style="margin-top:10px">Nearest tracked neighbourhood: '+esc(d.nearest.a.f)+' ('+d.nearest.d.toFixed(1)+' km).</p>':'')+oppSection(d)+'<h2>Risks and unknowns</h2>'+lst(risks(d))+(d.city==="london"?'<div class="upsell noprint"><p><b>TERRAYNE / AI Planning Appraisal.</b> What’s been approved and refused around this site, the precedent it sets and what to check next, written in a minute.</p><a class="btn dark" href="?pc='+encodeURIComponent(d.pc)+'&r='+(d.R*1000)+'&type=appraisal">Planning Appraisal</a></div>':'');
  return h+sources(d)+'</div>'}
@@ -174,7 +181,7 @@ async function aiRead(d){if(!$("ai-read"))return;
 function li2(a,f){return (a&&a.length)?'<ul>'+a.map(f).join("")+'</ul>':''}
 var VCL={Supportive:"g",Mixed:"a",Challenging:"r"};
 function appraisalPage(d){return '<div class="page">'+header(d,"Planning Appraisal",plan==="enterprise")+'<h1>'+esc(d.pc)+': Planning Appraisal</h1><p class="sub">'+esc([d.g.ward,d.g.district].filter(Boolean).join(", "))+' · catchment of '+(d.R*1000)+' m</p>'+summary(d)+
- '<div class="ai" id="ap"><div class="aih">TERRAYNE / AI</div><p class="note" style="margin:0">Reading every application filed, approved and refused around '+esc(d.pc)+'. This takes about a minute…</p></div>'+
+ '<div class="ai" id="ap"><div class="aih">TERRAYNE / AI</div><p class="aiw"><i><b></b><b></b><b></b></i>Writing your Planning Appraisal: reading every application filed, approved and refused around '+esc(d.pc)+'. This takes about a minute, so keep this page open.</p><div class="aibar"><em></em></div></div>'+
  '<h2>Schemes nearby</h2>'+schemes(d,12)+sources(d)+'</div>'}
 function renderAppraisal(a){var h='';
  if(a.verdict)h+='<p style="margin:0 0 10px"><span class="pill '+(VCL[a.verdict]||"")+'">'+esc(a.verdict)+'</span> <span class="note">for residential-led development, judged from nearby decisions</span></p>';
@@ -201,7 +208,7 @@ async function translate(lang,root){var nodes=textNodes(root||$("out"));if(!node
  (x.texts||[]).forEach(function(t,i){if(nodes[i])nodes[i].nodeValue=t})}
 async function setLang(lang){var o=$("out"),sel=$("lang");
  if(lang==="en"){textNodes(o).forEach(function(n){if(ORIG.has(n))n.nodeValue=ORIG.get(n)});o.removeAttribute("dir");o.removeAttribute("lang");LANG="en";$("msg").textContent="";return}
- sel.disabled=true;$("msg").textContent="Translating with TERRAYNE / AI…";
+ sel.disabled=true;$("msg").innerHTML='<span class="aiw" style="justify-content:center"><i><b></b><b></b><b></b></i>Translating the report with TERRAYNE / AI. This takes about 20–30 seconds.</span>';
  try{await translate(lang);LANG=lang;o.setAttribute("dir",lang==="ar"?"rtl":"ltr");o.lang=lang;$("msg").textContent="Machine-translated by TERRAYNE / AI. The English version is the reference.";if(window.tyTrack)tyTrack("report_translate",lang,true)}
  catch(e){setLang("en");sel.value="en";$("msg").textContent="Translation isn’t available just now. Please try again in a minute."}
  sel.disabled=false}
