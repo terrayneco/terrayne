@@ -45,6 +45,9 @@ async function site<T>(path: string, ttl = 3600): Promise<T | null> {
 type Row = [number, number, number, number, string, string, string, string, string, string, string];
 const km = (a: number, b: number, c: number, d: number) => Math.hypot((d - b) * 111.32 * Math.cos((a + c) / 2 * Math.PI / 180), (c - a) * 110.57);
 const tileOf = (lat: number, lon: number) => { const n = 8192; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n)]; };
+// Same rule as NOISE in assets/report-core.js (and scripts/publish.py), so AI counts match the report's own boxes.
+const NOISE = /pursuant to|details of condition|discharge of|\bs106\b|section 106|section 73|variation of condition|deed of|certificate of lawful|lawful development|advertisement|illuminated|signage|fascia|shopfront|cladding|solar panel|\btrees?\b|telecom|street hub|pre-application|ductwork|\bplant\b|air.?condition|extract(ion)? (duct|system|flue)|\bflues?\b|aerials?|antenna|lighting scheme|temporary use|seasonal|market stalls|balustrade/i;
+const noise = (r: Row) => (r[2] || 0) <= 0 && NOISE.test(r[10] || "");
 const normPC = (pc: unknown) => String(pc ?? "").toUpperCase().replace(/\s+/g, " ").trim();
 const boroughKey = (s: string) => s.toLowerCase().replace(/ and /g, " & ").replace(/^city of /, "").trim();
 
@@ -80,7 +83,7 @@ async function facts(pc: string, R: number) {
   const g = await geo(pc);
   if (!g) return { error: "We couldn't find that postcode." };
   if (!(g.lat > 51.28 && g.lat < 51.70 && g.lon > -0.52 && g.lon < 0.34)) return { error: "AI reports cover London postcodes." };
-  const near = (await rowsNear(g.lat, g.lon, R)).sort((p, q) => (q.r[2] - p.r[2]) || (q.r[3] - p.r[3]));
+  const near = (await rowsNear(g.lat, g.lon, R)).filter((o) => !noise(o.r)).sort((p, q) => (q.r[2] - p.r[2]) || (q.r[3] - p.r[3]));
   const live = near.filter((o) => o.r[5] !== "Refused" && o.r[5] !== "Withdrawn");
   const refused = near.filter((o) => o.r[5] === "Refused");
   const T = await site<any>("data/tiles.json");
@@ -133,7 +136,7 @@ async function sha(s: string) {
 }
 async function cached<T>(key: string, make: () => Promise<T>): Promise<T> {
   try {
-    key = "v2:" + key;  // bump to ignore answers cached by an earlier version
+    key = "v3:" + key;  // bump to ignore answers cached by an earlier version
     const { data } = await admin.from("ai_cache").select("value").eq("key", key).maybeSingle();
     if (data?.value) return data.value as T;
   } catch (_) { /* table not created yet */ }
