@@ -206,11 +206,11 @@ async function translate(lang: string, texts: string[]) {
   if (!name) return { error: "Unsupported language." };
   const clean = texts.map((t) => String(t ?? "").slice(0, 2000)).slice(0, 600);
   const uniq = [...new Set(clean)];  // repeated phrases ("Approved", scheme types) are translated once
-  const system = `You translate a London property report from English into ${name} for an overseas buyer or investor. Translate every string. Keep numbers, units (m², km), postcodes, council reference numbers, scheme and street names, and the product names "Terrayne", "TERRAYNE / AI", "Momentum", "Postcode Report" exactly as written. Use the natural, professional property vocabulary of ${name}. You will get a JSON array of strings. Return ONLY a JSON array of strings with exactly the same number of items, in the same order.`;
+  const system = `You translate a London property report from English into ${name} for an overseas buyer or investor. Translate every string. Keep numbers, units (m², km), postcodes, council reference numbers, scheme and street names, and the product names "Terrayne", "TERRAYNE / AI", "Momentum", "Postcode Report" exactly as written. Always translate the label "ref" (council reference), status words and scheme types, consistently every time they appear. Use the natural, professional property vocabulary of ${name}. You will get a JSON array of strings. Return ONLY a JSON array of strings with exactly the same number of items, in the same order.`;
   // One batch: saved only when the model returns the right number of strings; otherwise split it in half and try again.
   async function batch(part: string[]): Promise<string[]> {
     try {
-      return await cached(`tr2:${lang}:${await sha(JSON.stringify(part))}`, async () => {
+      return await cached(`tr3:${lang}:${await sha(JSON.stringify(part))}`, async () => {
         const arr = parseJSON(await claude(system, JSON.stringify(part), FAST, 2000));
         if (!Array.isArray(arr) || arr.length !== part.length) throw new Error("tr_mismatch");
         return arr.map(String);
