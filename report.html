@@ -223,7 +223,7 @@ async function run(){var pc=TerrayneReport.normPC(Q.get("pc")),r=parseInt(Q.get(
  if(type==="appraisal"){var okA=acc.why==="sample"||plan==="enterprise"||acc.kind==="appraisal";
   if(d.city!=="london"){$("out").innerHTML='<div class="page"><h1>Planning Appraisals cover London</h1><p class="sub">Try a London postcode.</p></div>';return}
   if(!okA){$("out").innerHTML='<div class="page"><div class="aih" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--blue)">TERRAYNE / AI</div><h1>Planning Appraisal: '+esc(d.pc)+'</h1><p class="sub">What’s been filed, approved and refused within '+r+' m of this site, the precedent it sets, the borough’s office-to-home (Class MA) record, the risks and what to check next. Written from Terrayne’s planning data in about a minute, as a PDF you can keep.</p><p>'+d.near.length+' live or approved schemes are within '+r+' m.</p><button class="btn dark" id="buy">Get the Planning Appraisal · £'+((C.prices&&C.prices.appraisal)||99)+'</button> <a class="btn" style="border:1px solid var(--line)" href="./#pricing">Included in Team</a><p class="note" style="margin-top:14px">Includes the full Postcode Report. Information, not planning advice.</p></div>';
-   if(window.tyTrack)tyTrack("appraisal_locked");$("buy").onclick=function(){if(window.tyTrack)tyTrack("appraisal_checkout");buy(d.pc,r,"appraisal")};$("actions").innerHTML='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'">Report</a><a class="btn ghost" href="account.html">Account</a>';return}
+   if(window.tyTrack)tyTrack("appraisal_locked");$("buy").onclick=function(){if(window.tyTrack)tyTrack("appraisal_checkout");buy(d.pc,r,"appraisal")};$("actions").innerHTML='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'">Postcode Report</a><a class="btn ghost" href="account.html">Account</a>';return}
  }
  if(type==="memo"&&plan!=="enterprise"){$("out").innerHTML='<div class="page"><h1>IC memos are part of Team</h1><p class="sub">Team plans get one-click Investment Committee memos with their own branding, for £99 a month. <a href="./#pricing">See plans</a>.</p></div>';return}
  $("out").innerHTML=(acc.why==="sample"?'<div class="page" style="padding:16px 22px;margin-bottom:14px;border:1px dashed #4f9be8"><b>Sample report.</b> This is a real, full report for '+SAMPLE_PC+' (Croydon), using live data. <a href="report.html">Get one for your postcode for £12</a>.</div>':"")+(type==="memo"?memo(d):type==="appraisal"?appraisalPage(d):report(d,acc.full));
@@ -231,9 +231,9 @@ async function run(){var pc=TerrayneReport.normPC(Q.get("pc")),r=parseInt(Q.get(
  var full=acc.full||type==="appraisal";
  var act='';if(full&&type!=="memo")act+='<select id="lang" aria-label="Report language">'+LANGS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join("")+'</select>';
  if(full||type==="memo")act+='<button class="btn" id="pdf">Download PDF</button>';
- if(type==="appraisal")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+(Q.get("session")?"&session="+encodeURIComponent(Q.get("session")):"")+'">Report</a>';
+ if(type==="appraisal")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+(Q.get("session")?"&session="+encodeURIComponent(Q.get("session")):"")+'">Postcode Report</a>';
  if(plan==="enterprise"&&type!=="memo")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'&type=memo">IC memo</a>';
- if(type==="memo")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'">Report</a>';
+ if(type==="memo")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'">Postcode Report</a>';
  act+='<a class="btn ghost" href="account.html">Account</a>';$("actions").innerHTML=act;
  if($("pdf"))$("pdf").onclick=function(){var pg=$("out").querySelectorAll(".page"),el=pg[pg.length-1];window.tyPDF?tyPDF(el,(type==="memo"?"Terrayne IC memo ":type==="appraisal"?"Terrayne Planning Appraisal ":"Terrayne Postcode Report ")+d.pc+(LANG!=="en"?" ("+LANG+")":"")+".pdf",this):window.print()};
  if($("buy"))$("buy").onclick=function(){buy(d.pc,r)};
