@@ -168,3 +168,13 @@ The brief email now has a "Download this brief as a PDF" button (to `brief.html`
 1. Supabase → SQL Editor: run `supabase/2026-11-alerts.sql`.
 2. Redeploy the `send-briefs` Edge Function with the latest code (it now also sends same-day alerts and the first brief). Keep "Verify JWT" off.
 3. Nothing to add in GitHub: the alerts workflow uses the existing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET secrets.
+
+## TERRAYNE / AI (December 2026)
+AI summaries on Postcode Reports, translation into 13 languages, the Planning Appraisal, Ask TERRAYNE / AI (Team) and the AI line in each Monday Brief.
+1. Anthropic: create an API key at console.anthropic.com → API keys. Under Billing, add credit and set a monthly spend limit (start with about £20).
+2. Supabase → SQL Editor: run `supabase/2026-12-ai.sql` (answer cache and the daily question limit).
+3. Supabase → Edge Functions → Secrets: add `ANTHROPIC_API_KEY` (the key from step 1). Optional: `AI_MODEL`, `AI_MODEL_FAST`, `AI_ASK_PER_DAY` (default 40).
+4. Deploy a new Edge Function called `ai` with `supabase/functions/ai/index.ts` (and the `_shared` folder, like the others). Keep "Verify JWT" off. Redeploy `create-report-checkout` and `verify-report` too.
+5. Stripe → Product catalogue: create "Planning Appraisal", a one-off price of £99. Copy its price ID (price_…) into a new Edge Function secret `PRICE_APPRAISAL`. If you choose another price, change `appraisal` in `assets/config.js` and the £99 on the homepage and /postcode-report/ to match.
+6. GitHub → repo Settings → Secrets and variables → Actions: add `ANTHROPIC_API_KEY` for the Monday Brief AI line. Without it the brief is sent as before.
+Test: open the sample report (report.html?pc=CR0%201LF&sample=1): the TERRAYNE / AI box should fill in, and the language menu should translate it. Then the sample appraisal (&type=appraisal).

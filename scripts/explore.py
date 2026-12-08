@@ -132,6 +132,8 @@ def build_points(today, outdir):
     for k, v in by.items():
         v.sort(key=lambda r: (-(r[2] or 0), -(r[3] or 0)))
         (outdir / f"{k}.json").write_text(json.dumps(v, ensure_ascii=False, separators=(",", ":")))
+    # List of tile files, so the AI function (supabase/functions/ai) can read every London scheme for Ask Terrayne.
+    (outdir.parent / "pts-index.json").write_text(json.dumps(sorted(f"{k}.json" for k in by)))
     return sum(len(v) for v in by.values()), len(by)
 
 

@@ -47,6 +47,12 @@ When giving Charlie the Mac copy command, pin it to the pushed commit (`https://
 - First brief: account.html `firstBrief()` calls send-briefs `{first:true}` (user JWT) once a Pro/Team user has a watchlist; the function sends the latest week's brief once per account (`first_briefs` table).
 - New public pages should load `assets/track.js` (after config.js) and the Cloudflare beacon.
 
+## TERRAYNE / AI
+- The AI brand name is written "TERRAYNE / AI" on the site. Edge Function `supabase/functions/ai` (Anthropic API, secret `ANTHROPIC_API_KEY`; models `AI_MODEL` / `AI_MODEL_FAST`) has four modes: `verdict` (the read at the top of a full Postcode Report), `translate` (report text into 13 languages; report.html's language menu translates text nodes in place and English restores them), `appraisal` (the Planning Appraisal: report.html?type=appraisal; Team, the sample CR0 1LF, or a £99 one-off via create-report-checkout `kind:"appraisal"`, secret `PRICE_APPRAISAL`, price in config.js `prices.appraisal`) and `ask` (Ask TERRAYNE / AI on account.html#ask, Team only, `AI_ASK_PER_DAY` limit).
+- The AI writes only from Terrayne data it is given (pts tiles via `data/pts-index.json`, tiles.json, classma.json), cites council refs in [brackets] (shown bold), and carries the "information, not advice" note. Answers are cached in `ai_cache` (90 days, cleaned by publish.py); questions counted in `ai_usage` (`supabase/2026-12-ai.sql`).
+- Monday Brief: publish.py `ai_line()` adds a TERRAYNE / AI note inside each area's first paragraph (so the land-use filter keeps it) when the GitHub secret `ANTHROPIC_API_KEY` is set; stored as `data.ai`.
+- privacy.html lists Anthropic as a processor; terms.html section 4 and 9 cover AI text and appraisals. Keep them in step.
+
 ## Cities
 - London: full index (planning + official stats). Manchester (beta): `scripts/city.py` builds data/manchester/ from brownfield registers (scored on hectares), Land Registry new-build sales, ORR rail, ONS population, LR resale prices. Greater Manchester has no open planning-applications feed.
 - `scripts/signals.py` has a CITIES config; `signals.configure(city)` switches every loader. Add a city there + in `CITY_AREAS` (city.py) + `CITYCFG`/`CK_CITIES` in the page JS.

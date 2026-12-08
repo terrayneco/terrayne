@@ -1333,7 +1333,9 @@ def report_page(pub, feed):
           ("How do I pay?", "By card through Stripe, £12 per report, with no subscription. Terrayne never sees your card details."),
           ("Can I give it to a client?", "Yes. You can share it within your organisation and with your own client for their project, as long as it keeps its Terrayne source credits. It can’t be resold or published online."),
           ("What if something goes wrong?", "If a report fails to load or is wrong because of a fault on our side, email hello@terrayne.co and we’ll fix it or refund you."),
-          ("I need lots of reports.", "Pro (£29 a month) includes unlimited postcode checks and reports. Team adds reports and investment-committee memos with your firm’s name and logo.")]
+          ("Can I read it in another language?", "Yes. TERRAYNE / AI translates the whole report into 13 languages, including Simplified and Traditional Chinese, Arabic, French, Spanish and Hindi, and the PDF downloads in that language. Translations are machine-made; the English version is the reference."),
+          ("What is the TERRAYNE / AI read?", "A short plain-English summary at the top of the report, written by AI only from the figures and schemes in the report, with council references. It can make mistakes, so check schemes on the council register."),
+          ("I need lots of reports.", "Pro (£29 a month) includes unlimited postcode checks and reports. Team adds reports and investment-committee memos with your firm’s name and logo, plus unlimited AI Planning Appraisals.")]
     body = f"""<section class="ap-h"><div class="wrap">
 <div class="crumb"><a href="/">Terrayne</a> › Postcode Report</div>
 <div class="eyebrow">The Postcode Report · £12</div>
@@ -1348,6 +1350,8 @@ def report_page(pub, feed):
         "<b>The area’s Momentum score</b>, with all seven signals and whether each is rising or falling",
         "<b>Price headroom</b>: how local prices compare with the rest of London",
         "<b>Demand, opportunities and risks</b>, in plain English",
+        "<b>A TERRAYNE / AI read</b> of the area at the top, citing the schemes that matter",
+        "<b>13 languages</b>: Chinese, Arabic, French and more, for overseas buyers",
         "<b>Sources and dates</b> for every figure, and a clean A4 PDF to save"])}</div>
 <div><div class="eyebrow">How it works</div><h2>Three steps, one minute.</h2>
 {steps_html([("Enter a postcode", "Any London postcode, and pick a walking distance: 400 m, 800 m or 1.6 km."),
@@ -1360,7 +1364,7 @@ def report_page(pub, feed):
 <div class="apg3">
 <div class="apc"><div class="eyebrow">Buying or renting</div><p class="small muted" style="margin:8px 0 0">See what’s planned around a home before you commit: new blocks, conversions next door, shops and offices on the way.</p></div>
 <div class="apc"><div class="eyebrow">Agents</div><p class="small muted" style="margin:8px 0 0">Back up a valuation or a listing with what’s planned within walking distance, and how the area compares with London.</p></div>
-<div class="apc"><div class="eyebrow">Developers and investors</div><p class="small muted" style="margin:8px 0 0">A fast first look at a site’s surroundings and pipeline before you spend on a full appraisal. Need several? Pro includes unlimited reports.</p></div>
+<div class="apc"><div class="eyebrow">Developers and investors</div><p class="small muted" style="margin:8px 0 0">A fast first look at a site’s surroundings and pipeline. For more depth, the <a href="/report.html?pc=CR0%201LF&amp;r=800&amp;sample=1&amp;type=appraisal" style="color:inherit;text-decoration:underline">TERRAYNE / AI Planning Appraisal</a> (£99) covers precedents, refusals and what to check next. Pro includes unlimited reports.</p></div>
 </div>
 <div class="ap-cta"><a class="btn" href="/report.html" data-ev="report_start" data-evd="report-page-2">Get a report · £12</a><a class="btn ghost" href="/#check">Try a free postcode check first</a></div>
 </div></section>

@@ -134,7 +134,7 @@ svg.spark{display:block}
 <section id="v-app" class="hide">
 <div class="layout">
 <nav class="side" id="side">
-<a href="#overview">Overview</a><a href="#watchlist">Watchlist</a><a href="#places">Saved places</a><a href="#briefs">Monday Briefs</a><a href="#index">Index &amp; history</a><a href="#profile">Profile</a><a href="#billing">Subscription</a><a href="#team" id="nav-team" class="hide">Team</a>
+<a href="#overview">Overview</a><a href="#watchlist">Watchlist</a><a href="#places">Saved places</a><a href="#briefs">Monday Briefs</a><a href="#ask">Ask TERRAYNE / AI</a><a href="#index">Index &amp; history</a><a href="#profile">Profile</a><a href="#billing">Subscription</a><a href="#team" id="nav-team" class="hide">Team</a>
 </nav>
 <div>
 <div class="msg" id="g-msg"></div>
@@ -159,6 +159,17 @@ svg.spark{display:block}
 <div id="p-briefs" class="pane hide">
 <div class="eyebrow">Monday Briefs</div><h1>Every brief so far</h1><p class="sub">Each Monday’s brief, built from new planning filings and the latest Momentum Index.</p>
 <div id="b-body"></div>
+</div>
+
+<div id="p-ask" class="pane hide">
+<div class="eyebrow">TERRAYNE / AI</div><h1>Ask about London planning</h1><p class="sub">Ask in plain English. Answers come only from Terrayne’s planning data (the last 24 months of significant applications across London), with council references you can check.</p>
+<div id="ask-lock" class="card hide"><h3>Ask TERRAYNE / AI is part of Team</h3><p class="note" style="margin:0 0 14px">Team members can ask questions like “office-to-home (Class MA) approvals over 20 homes in Lambeth this year” and get an answer with every matching application.</p><a class="btn" href="#billing">See Team</a></div>
+<form class="card" id="ask-form"><div class="msg" id="ask-msg"></div>
+<div class="field"><label for="ask-q">Your question</label><input id="ask-q" maxlength="400" placeholder="e.g. Hotel schemes refused in Westminster since January" required></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px" id="ask-ex"></div>
+<button class="btn" id="ask-go">Ask</button></form>
+<div id="ask-out" style="margin-top:16px"></div>
+<p class="note" style="margin-top:12px">Written by TERRAYNE / AI. It can make mistakes, and the data has no heights, refusal reasons or applicants: check the council register by reference. Information, not advice.</p>
 </div>
 
 <div id="p-index" class="pane hide">
@@ -297,7 +308,19 @@ function lock(what){return '<div class="card lock"><span class="pill">Pro</span>
 
 /* ---------- panes ---------- */
 function P_places(){P.places()}
+var ASK_EX=["Office-to-home (Class MA) approvals over 20 homes in Lambeth","Big schemes filed near E14 9SH since September","Student housing applications pending in Southwark","Refused schemes of 50+ homes in Barnet"];
 var P={
+ask:function(){var team=S.plan==="enterprise";$("ask-lock").classList.toggle("hide",team);$("ask-form").classList.toggle("hide",!team);if(!team)return;
+ $("ask-ex").innerHTML=ASK_EX.map(function(q){return '<button type="button" class="btn ghost" style="padding:7px 12px;font-size:12.5px">'+esc(q)+'</button>'}).join("");
+ $("ask-ex").querySelectorAll("button").forEach(function(b){b.onclick=function(){$("ask-q").value=b.textContent;$("ask-form").requestSubmit()}});
+ $("ask-form").onsubmit=async function(e){e.preventDefault();var q=$("ask-q").value.trim();if(!q)return;msg("ask-msg","");$("ask-go").disabled=true;
+  $("ask-out").innerHTML='<div class="card"><p class="note" style="margin:0">Searching every significant London application…</p></div>';
+  var x=await sb.functions.invoke("ai",{body:{mode:"ask",question:q}});$("ask-go").disabled=false;
+  if(x.error||!x.data||x.data.error){$("ask-out").innerHTML="";var em=x.data&&x.data.error;if(!em&&x.error&&x.error.context&&x.error.context.json){try{em=(await x.error.context.json()).error}catch(_){}}msg("ask-msg",em||"TERRAYNE / AI couldn’t answer just now. Please try again.");return}
+  var d=x.data,ref=function(t){return esc(t).replace(/\[([A-Za-z0-9\/\-\. ]{3,40})\]/g,'<b style="white-space:nowrap">$1</b>')};
+  if(window.tyTrack)tyTrack("ai_ask","",true);
+  $("ask-out").innerHTML='<div class="card"><div class="eyebrow">TERRAYNE / AI</div><p style="margin:6px 0 0">'+ref(d.answer)+'</p></div>'+(d.rows&&d.rows.length?'<div class="card" style="margin-top:12px;overflow-x:auto"><h3>'+d.total.toLocaleString("en-GB")+' matching application'+(d.total===1?'':'s')+(d.total>d.rows.length?' (top '+d.rows.length+')':'')+'</h3><table><thead><tr><th>Site</th><th>Homes</th><th>m²</th><th>Type</th><th>Status</th><th>Filed</th></tr></thead><tbody>'+d.rows.map(function(r){return '<tr><td><b>'+esc(r.site||"Site")+'</b><br><span class="note">'+esc(r.borough)+' · ref '+esc(r.ref)+(r.dist!=null?' · '+r.dist+' m away':'')+'</span><br><span class="note">'+esc(r.desc)+'</span></td><td>'+(r.homes||"—")+'</td><td>'+(r.m2?r.m2.toLocaleString("en-GB"):"—")+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.status)+'</td><td style="white-space:nowrap">'+esc(r.filed)+'</td></tr>'}).join("")+'</tbody></table></div>':'')};
+},
 overview:function(){
  var d=latest(),pr=S.profile,first=(pr.full_name||"").split(" ")[0];
  $("hello").textContent=first?"Welcome back, "+first:"Welcome back";
@@ -405,8 +428,8 @@ billing:function(){
  $("bl-sub").textContent=live||team?"":"Monthly or yearly, cancel any time. Prices in GBP; no VAT is added.";
  $("bl-cur").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><div class="note">Current plan</div><div class="score">'+cur+' '+(st==="past_due"?'<span class="pill warn">Payment due</span>':p.cancel_at_period_end?'<span class="pill warn">Cancelling</span>':'')+'</div><div class="note">'+esc(line)+'</div></div>'+(live&&!team?'<button class="btn ghost" id="portal">Manage subscription</button>':'')+'</div>';
  var I=S.interval,plans=[["free","Free","£0",["3 postcode checks a month","Top 10 neighbourhoods, and compare them","Preview of the signal feed and Class MA tracker","Sample Monday Brief"]],
-  ["pro","Pro","£"+pr.pro[I].toLocaleString()+"<small> / "+I+"</small>",["All tracked neighbourhoods, with history and 12-month trends","Unlimited postcode checks and comparisons","Monday Brief by 7am UK time for up to 10 neighbourhoods, filtered to the schemes you choose, and the full signal feed","Live Class MA leads","10 saved places, with new filings in your brief","PDF reports and CSV export"]],
-  ["enterprise","Team","£"+pr.enterprise[I].toLocaleString()+"<small> / "+I+"</small>",["Everything in Pro, for up to 5 people","Shared team watchlist and saved places","Same-day alerts near your saved places","Unlimited saved places","Custom catchments, branded reports, Slack brief"]]];
+  ["pro","Pro","£"+pr.pro[I].toLocaleString()+"<small> / "+I+"</small>",["All tracked neighbourhoods, with history and 12-month trends","Unlimited postcode checks and comparisons","Monday Brief by 7am UK time for up to 10 neighbourhoods, filtered to the schemes you choose, and the full signal feed","Live Class MA leads","10 saved places, with new filings in your brief","PDF reports and CSV export","TERRAYNE / AI summary on every report, in 13 languages"]],
+  ["enterprise","Team","£"+pr.enterprise[I].toLocaleString()+"<small> / "+I+"</small>",["Everything in Pro, for up to 5 people","Shared team watchlist and saved places","Same-day alerts near your saved places","Unlimited saved places","Custom catchments, branded reports, Slack brief","Ask TERRAYNE / AI and unlimited AI Planning Appraisals"]]];
  if(S.plan==="investor")plans.splice(1,0,["investor","Investor","Your current plan",["You’re on an older plan, which keeps working.","Switch to Pro any time for the full product."]]);
  $("bl-plans").innerHTML=plans.map(function(x){var isCur=x[0]===S.plan,btn="";
   if(team)btn="";else if(isCur){btn='<button class="btn ghost" disabled>Current plan</button>';
@@ -464,7 +487,7 @@ $("del").onclick=async function(){if(!confirm("Delete your Terrayne account? Any
  if(r.error){msg("g-msg","Couldn’t delete the account. Please contact us.");return}await sb.auth.signOut();location.href="./"};
 
 /* ---------- routing ---------- */
-var panes=["overview","watchlist","places","briefs","index","profile","billing","team"];
+var panes=["overview","watchlist","places","briefs","ask","index","profile","billing","team"];
 async function route(){var h=(location.hash||"#overview").slice(1);if(panes.indexOf(h)<0)h="overview";
  if(h==="team"&&!(S.plan==="enterprise"&&!S.profile.team_owner))h="overview";
  panes.forEach(function(p){$("p-"+p).classList.toggle("hide",p!==h)});

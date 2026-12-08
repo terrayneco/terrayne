@@ -267,7 +267,40 @@ def location_to_watch(full, prev, recent=()):
     return watch, scout
 
 
-def brief_for(a, prev, items, decided=(), keys=None):
+AI_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+AI_MODEL = os.environ.get("AI_MODEL", "claude-sonnet-5-5")
+
+
+def ai_line(a, prev, items, decided=(), keys=None):
+    """TERRAYNE / AI: two or three sentences on what this week means for one area, written only from its brief data.
+    Needs the ANTHROPIC_API_KEY secret; without it (or on any error) the brief is sent without it."""
+    if not AI_KEY or not (items or decided):
+        return ""
+    d = (a["s"] - prev["s"]) if prev else a["c"]
+    tr = dict(zip(keys or [], a.get("tr") or []))
+    row = lambda i: (f"[{i.get('ref')}] {i.get('site')}: {i.get('kind')}, {i.get('units') or 0} homes, {i.get('com') or 0} m² commercial, "
+                     f"{i.get('status')}. {str(i.get('desc') or '')[:200]}")
+    facts = "\n".join([f"Area: {a['f']}. Momentum {a['s']}/100, {'up' if d > 0 else 'down' if d < 0 else 'unchanged'} {abs(d)} pts. "
+                       f"12-month trends: {json.dumps(tr)}.",
+                       "New filings this week:", *[row(i) for i in items[:12]],
+                       "Decided this week:", *[row(i) for i in list(decided)[:8]]])
+    body = {"model": AI_MODEL, "max_tokens": 300,
+            "system": "You write the 'What this means' line of Terrayne's Monday Brief, a London property and planning newsletter. "
+                      "Use ONLY the facts given. Cite council references in square brackets. British English, plain words, no hype. "
+                      "Write \"office-to-home (Class MA)\", never \"office-to-resi\". Information, not advice: never tell anyone to buy, sell or apply.",
+            "messages": [{"role": "user", "content": facts + "\n\nIn 2 or 3 sentences (under 70 words), say what this week's filings and decisions mean for this area: the pattern, the one scheme that matters most, and what to watch. No heading."}]}
+    try:
+        req = urllib.request.Request("https://api.anthropic.com/v1/messages", json.dumps(body).encode(),
+                                     {"x-api-key": AI_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            out = json.loads(r.read().decode())
+        return "".join(c.get("text", "") for c in out.get("content", [])).strip()
+    except Exception as e:  # noqa: BLE001
+        print(f"AI line skipped for {a['f']}: {type(e).__name__}: {e}")
+        return ""
+
+
+def brief_for(a, prev, items, decided=(), keys=None, ai=""):
     d = (a["s"] - prev["s"]) if prev else a["c"]
     when = "since last week" if prev else "over 30 days"
     move = f"up {d} pts" if d > 0 else f"down {-d} pts" if d < 0 else "unchanged"
@@ -280,7 +313,10 @@ def brief_for(a, prev, items, decided=(), keys=None):
     dn = [names[k] for k, v in tr.items() if v == "d" and k in names]
     trend = " ".join(x for x in [f"Rising over 12 months: {', '.join(up)}." if up else "",
                                  f"Falling: {', '.join(dn)}." if dn else ""] if x)
-    p = [f"<p>Momentum Index <b>{a['s']}/100</b> ({move} {when}). {H.escape(trend)}</p>"]
+    # The AI line sits inside the first paragraph, which the land-use filter (assets/uses.js, send-briefs) always keeps.
+    ai_html = (f"<br><br><b style='color:#4c9bff;letter-spacing:.08em;font-size:12px'>TERRAYNE / AI</b><br>"
+               + re.sub(r"\[([A-Za-z0-9/\-. ]{3,40})\]", r"<b>\1</b>", H.escape(ai))) if ai else ""
+    p = [f"<p>Momentum Index <b>{a['s']}/100</b> ({move} {when}). {H.escape(trend)}{ai_html}</p>"]
     if decided:
         p.append(f"<p><b>Decided this week</b></p><ul style='padding-left:18px'>" + "".join(li(i, True) for i in decided) + "</ul>")
     if items:
@@ -358,14 +394,19 @@ def main():
         items = new_filings(area, since, seen)
         dec = decisions(area, since, dseen)
         pa = prev.get(a["n"])
-        title, body = brief_for(a, pa, items, dec, full.get("keys"))
+        ai = ai_line(a, pa, items, dec, full.get("keys"))
+        title, body = brief_for(a, pa, items, dec, full.get("keys"), ai)
         rows.append({"week": week.isoformat(), "area": a["n"], "title": title, "body": body,
                      "data": {"score": a["s"], "move": (a["s"] - pa["s"]) if pa else a["c"], "name": a["f"],
                               "refs": [i["ref"] for i in items], "items": items,
                               "drefs": [i["ref"] for i in dec], "decided": dec,
-                              "lrefs": [i["ref"] for i in top], "london": top, "watch": watch, "scout": scout}})
+                              "lrefs": [i["ref"] for i in top], "london": top, "watch": watch, "scout": scout, "ai": ai}})
     sb("POST", "/rest/v1/briefs?on_conflict=week,area", rows, up)
     print(f"stored snapshot and {len(rows)} briefs for {week}")
+    try:  # TERRAYNE / AI answers are cached for 90 days (supabase/2026-12-ai.sql)
+        sb("DELETE", f"/rest/v1/ai_cache?created_at=lt.{(week - dt.timedelta(days=90)).isoformat()}", headers={"Prefer": "return=minimal"})
+    except Exception as e:  # noqa: BLE001  (table not created yet)
+        print(f"AI cache clean-up skipped: {e}")
     try:  # anonymous funnel counts are kept for two years (privacy policy)
         sb("DELETE", f"/rest/v1/events?created_at=lt.{(week - dt.timedelta(days=730)).isoformat()}", headers={"Prefer": "return=minimal"})
     except Exception as e:  # noqa: BLE001  (table not created yet)

@@ -1,0 +1,281 @@
+// Terrayne AI. Every answer is written only from Terrayne's own data (planning feed, Class MA odds, Momentum Index),
+// and every claim about a scheme cites its council reference. Needs the ANTHROPIC_API_KEY function secret.
+//
+// POST { mode: "verdict",   postcode, radius, session? }          -> { text }            full Postcode Report access
+// POST { mode: "translate", lang, texts: string[], postcode, session? } -> { texts }      full Postcode Report access
+// POST { mode: "appraisal", postcode, radius, session? }          -> { appraisal }       Team, or a bought Planning Appraisal
+// POST { mode: "ask", question }                                  -> { answer, rows, total }   Team only
+//
+// Access: the sample postcode (CR0 1LF) is open to all; otherwise a signed-in paid plan (Authorization header) or a paid
+// Stripe Checkout session for this postcode (report.html passes ?session=). Answers are cached in ai_cache
+// (supabase/2026-12-ai.sql); Ask is limited per user per day via ai_usage. Both tables are optional: without them it still works.
+import { admin, cors, currentUser, json, SITE, stripe } from "../_shared/common.ts";
+
+const KEY = Deno.env.get("ANTHROPIC_API_KEY");
+const MODEL = Deno.env.get("AI_MODEL") ?? "claude-sonnet-5-5";
+const FAST = Deno.env.get("AI_MODEL_FAST") ?? "claude-haiku-5-5";
+const SAMPLE = "CR0 1LF";
+const ASK_PER_DAY = Number(Deno.env.get("AI_ASK_PER_DAY") ?? 40);
+const LANGS: Record<string, string> = {
+  "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese (Hong Kong usage)", ar: "Arabic", fr: "French",
+  es: "Spanish", it: "Italian", de: "German", pt: "Portuguese", ru: "Russian", hi: "Hindi", tr: "Turkish", ja: "Japanese", ko: "Korean",
+};
+const KIND: Record<string, string> = { ma: "office-to-home (Class MA)", major: "major scheme", res: "new homes", com: "commercial space" };
+
+const RULES = `You are Terrayne's analyst. Terrayne is London property intelligence: planning applications from the GLA Planning London Datahub plus the Terrayne Momentum Index (planning, station use, population and resale-price signals, 0-100).
+Rules:
+- Use ONLY the facts provided. Never invent schemes, numbers, policies, prices or heights. If something is not in the facts, say it is not in Terrayne's data.
+- When you mention a scheme, cite its council reference in square brackets, e.g. [24/01234/FUL].
+- British English, plain words, short sentences. No hype. Write "office-to-home (Class MA)", never "office-to-resi".
+- This is information, not planning, legal or investment advice: never tell anyone to buy, sell or apply.`;
+
+/* ---------- data, read from the public site ---------- */
+const memo: Record<string, unknown> = {};
+async function site<T>(path: string, ttl = 3600): Promise<T | null> {
+  const hit = memo[path] as { t: number; v: T } | undefined;
+  if (hit && Date.now() - hit.t < ttl * 1000) return hit.v;
+  try {
+    const r = await fetch(`${SITE}/${path}`);
+    if (!r.ok) return null;
+    const v = await r.json() as T;
+    memo[path] = { t: Date.now(), v };
+    return v;
+  } catch (_) { return null; }
+}
+type Row = [number, number, number, number, string, string, string, string, string, string, string];
+const km = (a: number, b: number, c: number, d: number) => Math.hypot((d - b) * 111.32 * Math.cos((a + c) / 2 * Math.PI / 180), (c - a) * 110.57);
+const tileOf = (lat: number, lon: number) => { const n = 8192; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n)]; };
+const normPC = (pc: unknown) => String(pc ?? "").toUpperCase().replace(/\s+/g, " ").trim();
+const boroughKey = (s: string) => s.toLowerCase().replace(/ and /g, " & ").replace(/^city of /, "").trim();
+
+async function geo(pc: string) {
+  const r = await fetch("https://api.postcodes.io/postcodes/" + encodeURIComponent(pc));
+  if (!r.ok) return null;
+  const d = (await r.json()).result;
+  return { lat: d.latitude as number, lon: d.longitude as number, postcode: d.postcode as string, ward: d.admin_ward as string, district: d.admin_district as string };
+}
+async function rowsNear(lat: number, lon: number, R: number) {
+  const dLat = R / 110.57, dLon = R / (111.32 * Math.cos(lat * Math.PI / 180));
+  const a = tileOf(lat + dLat, lon - dLon), b = tileOf(lat - dLat, lon + dLon);
+  const jobs: Promise<Row[] | null>[] = [];
+  for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) jobs.push(site<Row[]>(`data/pts/${x}_${y}.json`, 21600).then((r) => r ?? site<Row[]>(`data/pts/${x}_${y}.json`, 21600)));
+  return (await Promise.all(jobs)).flatMap((r) => r ?? []).map((r) => ({ r, d: km(lat, lon, r[0], r[1]) })).filter((o) => o.d <= R);
+}
+async function allRows(): Promise<Row[]> {
+  const idx = await site<string[]>("data/pts-index.json", 21600);
+  if (!idx) return [];
+  const out: Row[] = [];
+  for (let i = 0; i < idx.length; i += 12) {  // a few at a time, with one retry, so no tile is silently missed
+    const got = await Promise.all(idx.slice(i, i + 12).map(async (f) =>
+      (await site<Row[]>(`data/pts/${f}`, 21600)) ?? (await site<Row[]>(`data/pts/${f}`, 21600))));
+    got.forEach((r) => r && out.push(...r));
+  }
+  return out;
+}
+const line = (r: Row, d?: number) =>
+  `[${r[7]}] ${r[9] || "Site"}, ${r[8]} | ${KIND[r[4]] ?? r[4]} | ${r[2] > 0 ? r[2] + " homes" : r[2] < 0 ? r[2] + " homes (net loss)" : "no new homes"}${r[3] ? ", " + r[3] + " m² commercial" : ""} | ${r[5]} | filed ${r[6]}${d != null ? ` | ${Math.round(d * 1000)} m away` : ""} | ${String(r[10] || "").slice(0, 220)}`;
+
+/* Everything the AI may say about a postcode, as plain text facts. */
+async function facts(pc: string, R: number) {
+  const g = await geo(pc);
+  if (!g) return { error: "We couldn't find that postcode." };
+  if (!(g.lat > 51.28 && g.lat < 51.70 && g.lon > -0.52 && g.lon < 0.34)) return { error: "AI reports cover London postcodes." };
+  const near = (await rowsNear(g.lat, g.lon, R)).sort((p, q) => (q.r[2] - p.r[2]) || (q.r[3] - p.r[3]));
+  const live = near.filter((o) => o.r[5] !== "Refused" && o.r[5] !== "Withdrawn");
+  const refused = near.filter((o) => o.r[5] === "Refused");
+  const T = await site<any>("data/tiles.json");
+  const t = tileOf(g.lat, g.lon), ts = T?.tiles?.["13/" + t[0] + "/" + t[1]] ?? null;
+  const CM = await site<any>("data/classma.json");
+  const bk = boroughKey(g.district || "");
+  const bm = (CM?.boroughs ?? []).find((b: any) => boroughKey(b.borough) === bk);
+  const homes = live.reduce((s, o) => s + Math.max(0, o.r[2]), 0), com = live.reduce((s, o) => s + Math.max(0, o.r[3]), 0);
+  const approvedHomes = live.filter((o) => /Approved|Started|permission/.test(o.r[5])).reduce((s, o) => s + Math.max(0, o.r[2]), 0);
+  const sigs = ts && T?.labels ? T.labels.map((l: string, i: number) => `${l}: ${ts.x?.[i] ?? "n/a"}/100${ts.tr?.[i] ? ` (12-month trend ${({ u: "rising", f: "flat", d: "falling" } as any)[ts.tr[i]] ?? ts.tr[i]})` : ""}`).join("; ") : "";
+  const txt = [
+    `Postcode ${g.postcode}, ${[g.ward, g.district].filter(Boolean).join(", ")}. Catchment radius ${Math.round(R * 1000)} m. Data updated ${T?.generated ?? "recently"}.`,
+    ts ? `Momentum score for the surrounding area: ${ts.s}/100${ts.c12 != null ? `, ${ts.c12 > 0 ? "up" : ts.c12 < 0 ? "down" : "unchanged"} ${Math.abs(ts.c12)} points over 12 months` : ""}. Price headroom ${ts.hd ?? "n/a"}/100 (cheaper than that % of London). Data confidence ${ts.cf?.[0] ?? "n/a"}. Signals: ${sigs}.` : "No Momentum score for this exact area (too little activity).",
+    `Within the catchment (last 24 months, live or approved): ${live.length} significant schemes, ${homes} net new homes proposed, ${approvedHomes} of them approved or started, ${com} m² new commercial space. ${refused.length} refused.`,
+    bm ? `${bm.borough} office-to-home (Class MA): ${bm.approval_rate != null ? Math.round(bm.approval_rate * 100) + "% of decided applications approved" : "too few decisions to give a rate"} (London ${CM?.london?.approval_rate != null ? Math.round(CM.london.approval_rate * 100) : "n/a"}%), median ${bm.median_days ?? "n/a"} days to decide, ${bm.filed_12m} filed in 12 months, ${bm.pending} pending.` : "",
+    "Schemes nearby (largest first):", ...live.slice(0, 40).map((o) => line(o.r, o.d)),
+    refused.length ? "Refused nearby:" : "", ...refused.slice(0, 15).map((o) => line(o.r, o.d)),
+  ].filter(Boolean).join("\n");
+  return { g, txt, live: live.length, refused: refused.length, borough: g.district };
+}
+
+/* ---------- Claude ---------- */
+async function claude(system: string, user: string, model = MODEL, max = 1200): Promise<string> {
+  if (!KEY) throw new Error("ai_off");
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model, max_tokens: max, system, messages: [{ role: "user", content: user }] }),
+  });
+  if (!r.ok) throw new Error("ai_error " + r.status + " " + (await r.text()).slice(0, 200));
+  const d = await r.json();
+  return (d.content ?? []).map((c: { text?: string }) => c.text ?? "").join("").trim();
+}
+function parseJSON(s: string) {
+  const m = s.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+  try { return m ? JSON.parse(m[0]) : null; } catch (_) { return null; }
+}
+
+/* ---------- cache, limits, access ---------- */
+async function sha(s: string) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function cached<T>(key: string, make: () => Promise<T>): Promise<T> {
+  try {
+    const { data } = await admin.from("ai_cache").select("value").eq("key", key).maybeSingle();
+    if (data?.value) return data.value as T;
+  } catch (_) { /* table not created yet */ }
+  const v = await make();
+  try { await admin.from("ai_cache").upsert({ key, value: v }); } catch (_) { /* optional */ }
+  return v;
+}
+async function underLimit(uid: string) {
+  try {
+    const since = new Date(Date.now() - 86400000).toISOString();
+    const { count } = await admin.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", uid).gte("created_at", since);
+    if ((count ?? 0) >= ASK_PER_DAY) return false;
+    await admin.from("ai_usage").insert({ user_id: uid, mode: "ask" });
+  } catch (_) { /* table not created yet */ }
+  return true;
+}
+async function planOf(req: Request) {
+  const u = await currentUser(req);
+  if (!u) return { uid: null as string | null, plan: "free" };
+  const { data } = await admin.rpc("effective_plan", { uid: u.user.id });
+  return { uid: u.user.id, plan: (data as string) || "free" };
+}
+async function bought(session: unknown, pc: string, kind: "report" | "appraisal") {
+  if (!/^cs_[A-Za-z0-9_]+$/.test(String(session || ""))) return false;
+  try {
+    const s = await stripe.checkout.sessions.retrieve(String(session));
+    const k = s.metadata?.kind || "report";
+    const fresh = Date.now() / 1000 - s.created < 30 * 86400;
+    return s.payment_status === "paid" && s.metadata?.postcode === pc && fresh && (k === kind || k === "appraisal");
+  } catch (_) { return false; }
+}
+
+/* ---------- modes ---------- */
+async function verdict(pc: string, R: number) {
+  const f = await facts(pc, R);
+  if ("error" in f) return f;
+  const T = await site<any>("data/tiles.json");
+  return { text: await cached(`verdict:${pc}:${R}:${T?.generated}`, () => claude(RULES,
+    `${f.txt}\n\nWrite "Terrayne's read" for the top of this Postcode Report: 3 or 4 sentences, under 110 words, no heading, no bullet points. Say what kind of change is happening around this postcode, how big the pipeline is and how much is approved, the single most important scheme (with its reference), and the one thing a buyer, investor or developer should check next. End with nothing else.`, MODEL, 400)) };
+}
+async function appraisal(pc: string, R: number) {
+  const f = await facts(pc, R);
+  if ("error" in f) return f;
+  const T = await site<any>("data/tiles.json");
+  const out = await cached(`appraisal:${pc}:${R}:${T?.generated}`, async () => {
+    const raw = await claude(RULES, `${f.txt}
+
+Write a Planning Appraisal of this site's catchment for a developer or planning consultant deciding whether to pursue a scheme here.
+Return ONLY a JSON object with these keys (strings unless stated; cite references in square brackets):
+"verdict": one of "Supportive", "Mixed", "Challenging", "Too little evidence" for residential-led development here, judged only from these decisions;
+"summary": 3-4 sentences;
+"precedents": array of up to 5 objects {"ref","what","why_it_matters"} for the most relevant approved or pending schemes;
+"refusals": array of up to 4 objects {"ref","what","lesson"} (empty if none; the reason for refusal is NOT in the data, so the lesson must only describe what was refused, e.g. its scale or use);
+"scale": 2-3 sentences on the largest and densest schemes nearby (homes, commercial floorspace) as a guide to what has been proposed or approved; do not state heights, which are not in the data;
+"class_ma": 1-2 sentences on the borough's office-to-home (Class MA) record;
+"market": 2 sentences on the Momentum signals and their trend;
+"risks": array of 3-5 short strings;
+"next_steps": array of 3-5 short strings, e.g. documents to read on the council register;
+"confidence": one sentence on how much evidence this is based on.`, MODEL, 2500);
+    return parseJSON(raw) ?? { summary: raw };
+  });
+  return { appraisal: out, postcode: f.g.postcode, area: [f.g.ward, f.g.district].filter(Boolean).join(", "), schemes: f.live, refused: f.refused };
+}
+async function translate(lang: string, texts: string[]) {
+  const name = LANGS[lang];
+  if (!name) return { error: "Unsupported language." };
+  const clean = texts.map((t) => String(t ?? "").slice(0, 2000)).slice(0, 400);
+  const parts: string[][] = [];
+  for (let i = 0; i < clean.length; i += 60) parts.push(clean.slice(i, i + 60));
+  const done = await Promise.all(parts.map(async (part) => {
+    return await cached(`tr:${lang}:${await sha(JSON.stringify(part))}`, async () => {
+      const raw = await claude(`You translate a London property report from English into ${name} for an overseas buyer or investor. Keep numbers, units (m², km), postcodes, council reference numbers, scheme and street names, and the product names "Terrayne", "Momentum", "Postcode Report" exactly as written. Use the natural, professional property vocabulary of ${name}. Return ONLY a JSON array of strings, the same length and order as the input.`,
+        JSON.stringify(part), FAST, 8000);
+      const arr = parseJSON(raw);
+      return Array.isArray(arr) && arr.length === part.length ? arr.map(String) : part;
+    });
+  }));
+  return { texts: done.flat() };
+}
+const ASK_SCHEMA = `Turn the user's question about London planning applications into ONE JSON filter. Keys (all optional):
+"boroughs": array of London borough names; "kinds": array of "ma" (office-to-home / Class MA), "major" (major scheme), "res" (new homes), "com" (commercial);
+"status": array of "Approved","Pending","Refused","Withdrawn","At appeal"; "min_homes","max_homes","min_m2": numbers;
+"since","until": "YYYY-MM-DD" (date filed; data covers the last 24 months); "words": array of keywords that must all appear in the description or site name (e.g. "hotel", "student", "co-living");
+"near_postcode": a UK postcode; "radius_m": number (default 800 with near_postcode);
+"sort": "homes" | "m2" | "newest" (default "homes"). Return ONLY the JSON object.`;
+async function ask(question: string) {
+  const q = question.trim().slice(0, 400);
+  const f = parseJSON(await claude(RULES, `${ASK_SCHEMA}\nToday is ${new Date().toISOString().slice(0, 10)}.\nQuestion: ${q}`, FAST, 400)) ?? {};
+  let rows = await allRows();
+  if (!rows.length) return { answer: "The planning data couldn't be loaded just now. Please try again in a minute.", rows: [], total: 0 };
+  const has = (a: unknown) => Array.isArray(a) && a.length > 0;
+  if (has(f.boroughs)) { const B = f.boroughs.map((b: string) => boroughKey(b)); rows = rows.filter((r) => B.includes(boroughKey(r[8]))); }
+  if (has(f.kinds)) rows = rows.filter((r) => f.kinds.includes(r[4]));
+  if (has(f.status)) rows = rows.filter((r) => f.status.includes(r[5]));
+  if (f.min_homes != null) rows = rows.filter((r) => r[2] >= Number(f.min_homes));
+  if (f.max_homes != null) rows = rows.filter((r) => r[2] <= Number(f.max_homes));
+  if (f.min_m2 != null) rows = rows.filter((r) => r[3] >= Number(f.min_m2));
+  if (f.since) rows = rows.filter((r) => r[6] && r[6] >= f.since);
+  if (f.until) rows = rows.filter((r) => r[6] && r[6] <= f.until);
+  if (has(f.words)) rows = rows.filter((r) => f.words.every((w: string) => (r[9] + " " + r[10]).toLowerCase().includes(String(w).toLowerCase())));
+  let dist: Map<Row, number> | null = null;
+  if (f.near_postcode) {
+    const g = await geo(normPC(f.near_postcode));
+    if (g) { const R = (Number(f.radius_m) || 800) / 1000; dist = new Map(); rows = rows.filter((r) => { const d = km(g.lat, g.lon, r[0], r[1]); dist!.set(r, d); return d <= R; }); }
+  }
+  rows.sort(f.sort === "newest" ? (a, b) => (b[6] || "").localeCompare(a[6] || "") : f.sort === "m2" ? (a, b) => b[3] - a[3] : (a, b) => b[2] - a[2] || b[3] - a[3]);
+  const total = rows.length, homes = rows.reduce((s, r) => s + Math.max(0, r[2]), 0), m2 = rows.reduce((s, r) => s + Math.max(0, r[3]), 0);
+  const byStatus: Record<string, number> = {}; rows.forEach((r) => byStatus[r[5]] = (byStatus[r[5]] ?? 0) + 1);
+  const top = rows.slice(0, 30);
+  const answer = await claude(RULES, `Question: ${q}
+Filter applied: ${JSON.stringify(f)}
+Matching applications: ${total} (statuses: ${JSON.stringify(byStatus)}), ${homes} net new homes, ${m2} m² commercial.
+Top matches:
+${top.map((r) => line(r, dist?.get(r))).join("\n") || "(none)"}
+
+Answer the question in 2-5 sentences from these results only, citing references in square brackets. If the filter can't fully answer it (for example it asks about heights, refusal reasons, prices of homes or applicants, which aren't in the data), say so briefly. If there are no matches, say so and suggest a broader question.`, MODEL, 700);
+  return {
+    answer, total, filter: f,
+    rows: top.map((r) => ({ ref: r[7], borough: r[8], site: r[9], kind: KIND[r[4]] ?? r[4], homes: r[2], m2: r[3], status: r[5], filed: r[6], desc: String(r[10] || "").slice(0, 200), dist: dist?.get(r) != null ? Math.round(dist.get(r)! * 1000) : null })),
+  };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!KEY) return json({ error: "AI isn't switched on yet." }, 503);
+  const b = await req.json().catch(() => ({}));
+  const mode = String(b.mode || "");
+  try {
+    if (mode === "ask") {
+      const p = await planOf(req);
+      if (p.plan !== "enterprise") return json({ error: "Ask Terrayne is part of the Team plan." }, 403);
+      if (!(await underLimit(p.uid!))) return json({ error: `You've reached today's limit of ${ASK_PER_DAY} questions. It resets in 24 hours.` }, 429);
+      return json(await ask(String(b.question || "")));
+    }
+    const pc = normPC(b.postcode);
+    if (!/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(pc)) return json({ error: "Please enter a full UK postcode." }, 400);
+    const R = [400, 800, 1600].includes(Number(b.radius)) ? Number(b.radius) / 1000 : 0.8;
+    const sample = pc === SAMPLE;
+    if (mode === "appraisal") {
+      const ok = sample || (await planOf(req)).plan === "enterprise" || await bought(b.session, pc, "appraisal");
+      if (!ok) return json({ error: "locked" }, 403);
+      return json(await appraisal(pc, R));
+    }
+    const ok = sample || (await planOf(req)).plan !== "free" || await bought(b.session, pc, "report");
+    if (!ok) return json({ error: "locked" }, 403);
+    if (mode === "verdict") return json(await verdict(pc, R));
+    if (mode === "translate") return json(await translate(String(b.lang || ""), Array.isArray(b.texts) ? b.texts : []));
+    return json({ error: "Unknown mode." }, 400);
+  } catch (e) {
+    console.error(e);
+    return json({ error: "The AI couldn't answer just now. Please try again." }, 502);
+  }
+});
