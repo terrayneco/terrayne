@@ -1226,11 +1226,21 @@ def developers_page(pub, cm, feed):
 <p class="small muted" style="margin:10px 0 0"><a href="/planning.html" style="color:var(--accent)">The full planning signal feed →</a></p></div>
 </div></section>
 
+<section class="ap-s"><div class="wrap apg">
+<div class="apc"><div class="eyebrow">TERRAYNE / AI Planning Appraisal</div><h3 style="margin:8px 0 6px">A site’s planning prospects, in a minute.</h3>
+<p class="small muted" style="margin:0 0 12px">For a site you’re weighing up: what’s been filed, approved and refused around it, the precedent that sets, the borough’s office-to-home (Class MA) record, the risks and what to check next. Written from Terrayne’s data with council references, as a PDF. £99, or unlimited on Team.</p>
+<div class="ap-cta"><a class="btn" href="/report.html?pc=CR0%201LF&amp;r=800&amp;sample=1&amp;type=appraisal" data-ev="appraisal_sample" data-evd="developers">See a sample appraisal</a><a class="btn ghost" href="/report.html?type=appraisal">Appraise a site</a></div></div>
+<div class="apc"><div class="eyebrow">Ask TERRAYNE / AI (Team)</div><h3 style="margin:8px 0 6px">Ask London’s planning data a question.</h3>
+<p class="small muted" style="margin:0 0 12px">“Office-to-home (Class MA) approvals over 20 homes in Lambeth this year.” “Hotel schemes refused in Westminster.” Plain-English answers from every significant London application in the last 24 months, with the matching applications and their references.</p>
+<p class="small muted" style="margin:0">AI answers use only Terrayne’s data and can make mistakes: check the council register. Information, not planning advice.</p></div>
+</div></section>
+
 <section class="ap-s"><div class="wrap apg dpg">
 <div class="apc ix-plans" style="display:block"><div class="eyebrow">Team · £99 a month</div><h2 style="margin:6px 0 10px">Built for a small firm working on sites together.</h2>
 {ticks(["Up to 5 people, each with their own login", "A shared watchlist and unlimited saved places", "Same-day email alerts when a big scheme near a saved place is filed, approved or refused",
         "The Monday Brief for every neighbourhood you follow, by email, PDF or Slack", "Unlimited postcode checks and Postcode Reports, with custom catchment sizes",
-        "Reports and investment-committee memos with your firm’s name and logo, ready to share with clients", "Every tracked neighbourhood, with history and 12-month trends"])}
+        "Reports and investment-committee memos with your firm’s name and logo, ready to share with clients", "Every tracked neighbourhood, with history and 12-month trends",
+        "Ask TERRAYNE / AI anything about London planning, and unlimited AI Planning Appraisals"])}
 <div class="ap-cta"><a class="btn" href="/account.html?signup&amp;plan=enterprise">Start with Team</a><a class="btn ghost" href="/#pricing">Compare plans</a></div></div>
 <div class="apc"><div class="eyebrow">Founding partners</div><h2 style="margin:6px 0 10px">Help shape what we build.</h2>
 <p class="muted" style="margin:0 0 12px">We’re working closely with a small number of London developers and planning consultancies as founding partners: a guided setup, a direct line to us, and a say in what we build next.</p>
@@ -1291,9 +1301,10 @@ def brief_page(pub, feed):
 </div></section>
 
 <section class="ap-s" style="padding-top:20px"><div class="wrap apg bpg">
-<div><div class="eyebrow">What’s in it</div><h2>Seven parts, in about two minutes.</h2>
+<div><div class="eyebrow">What’s in it</div><h2>Eight parts, in about two minutes.</h2>
 {steps_html([("Your week in one line", "How many schemes were filed and decided across your neighbourhoods, and which one moved most."),
              ("Score and direction", "Each neighbourhood’s Momentum score, how it moved, and which signals are rising or falling."),
+             ("What this means", "A short TERRAYNE / AI note on each neighbourhood’s week: the pattern, the scheme that matters most, and what to watch."),
              ("Decided this week", "Significant schemes nearby that were approved or refused, in green and red."),
              ("New filings, explained", "Every new scheme for homes, office-to-home or sizeable commercial space, with why it matters and a council link."),
              ("Near your saved places", "New filings within the walking distance you chose around each site you save."),

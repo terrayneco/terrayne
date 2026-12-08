@@ -215,7 +215,7 @@ async function setLang(lang){var o=$("out"),sel=$("lang");
  sel.disabled=false}
 
 async function run(){var pc=TerrayneReport.normPC(Q.get("pc")),r=parseInt(Q.get("r")||"800",10);if([400,800,1600].indexOf(r)<0)r=800;var type=Q.get("type");
- if(!pc){$("pc").focus();return}
+ if(!pc){if(type==="appraisal"){$("msg").style.color="var(--ink2)";$("msg").textContent="Enter a London postcode for a TERRAYNE / AI Planning Appraisal of the site.";document.title="Planning Appraisal · Terrayne"}$("pc").focus();return}
  $("pc").value=pc;$("r").value=String(r);$("msg").textContent="Building report…";
  var d=await TerrayneReport.build(pc,r/1000);if(d.error){$("msg").textContent=d.error;return}
  var acc=await access(pc);$("msg").textContent="";
