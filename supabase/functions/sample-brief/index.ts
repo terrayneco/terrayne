@@ -31,7 +31,7 @@ function email(area: string, week: string, title: string, body: string, token: s
 <img src="https://terrayne.co/assets/email-logo.png" width="180" height="60" alt="Terrayne" style="display:block;border:0;color:#ffffff;font-size:18px;margin:0 0 14px">
 <p style="letter-spacing:.2em;font-size:11px;color:#9fd0ff;text-transform:uppercase;margin:0 0 8px">Sample Monday Brief · ${d}</p>
 <h1 style="font-size:24px;margin:0 0 10px">Here’s what’s changing in ${esc(area)}.</h1>
-<p style="font-size:14px;line-height:1.6;color:#c8d4e8;margin:0 0 20px">This is the brief Pro subscribers got this Monday for one neighbourhood. Pro sends one like it for every area on your watchlist, every Monday by 7am, plus alerts when something new is filed near the places you save.</p>
+<p style="font-size:14px;line-height:1.6;color:#c8d4e8;margin:0 0 20px">This is the brief Pro subscribers got this Monday for one neighbourhood. Pro sends one like it for every area on your watchlist, every Monday by 7am, plus alerts when something new is filed near the places you save and a TERRAYNE / AI summary on every Postcode Report.</p>
 <div style="background:#0d1830;border:1px solid #1c2b4d;border-radius:16px;padding:18px 20px;margin:0 0 20px">
 <p style="font-size:12px;color:#8c9ab3;margin:0 0 4px">${esc(area)}</p><h2 style="font-size:17px;margin:0 0 8px">${esc(title)}</h2>
 <div style="font-size:14px;line-height:1.55;color:#c8d4e8">${body}</div></div>

@@ -900,8 +900,8 @@ def london_page(pub, hist=None):
            "no gaps, Medium one or two, Low three or more. It isn’t a forecast."),
           ("What’s free and what’s in Pro?",
            f"This week’s top 10 is free, with every neighbourhood page and 3 postcode checks a month. Pro (£29 a month) adds all {tracked} neighbourhoods with history "
-           f"and 12-month trends, unlimited postcode checks and comparisons, a watchlist and the Monday Brief. Team (£99 a month) is for up to 5 people and adds "
-           f"same-day alerts near your saved places.")]
+           f"and 12-month trends, unlimited postcode checks and comparisons, a watchlist and the Monday Brief, and a TERRAYNE / AI summary on every report. Team (£99 a month) is for up to 5 people and adds "
+           f"same-day alerts near your saved places, Ask TERRAYNE / AI and unlimited Planning Appraisals.")]
 
     body = f"""<section class="ap-h"><div class="wrap">
 <div class="crumb"><a href="/">Terrayne</a> › Momentum Index</div>
@@ -972,7 +972,7 @@ def london_page(pub, hist=None):
 
 <section class="ap-s"><div class="wrap">
 <div class="apc ix-plans"><div><div class="eyebrow">Follow the Index</div><h2 style="margin:6px 0 8px">Every score, every week, in your inbox.</h2>
-<p class="muted" style="margin:0;max-width:620px">Pro (£29 a month) unlocks all {tracked} neighbourhoods with history and trends, unlimited postcode checks and comparisons, and a watchlist with the Monday Brief: what moved, what was filed and what was decided, by 7am UK time. Team (£99 a month) adds same-day alerts for up to 5 people.</p></div>
+<p class="muted" style="margin:0;max-width:620px">Pro (£29 a month) unlocks all {tracked} neighbourhoods with history and trends, unlimited postcode checks and comparisons, and a watchlist with the Monday Brief: what moved, what was filed and what was decided, by 7am UK time. Team (£99 a month) is for up to 5 people and adds same-day alerts, Ask TERRAYNE / AI and unlimited Planning Appraisals.</p></div>
 <div class="ap-cta" style="margin-top:0"><a class="btn" href="/account.html?signup&amp;plan=pro">Get Pro</a><a class="btn ghost" href="/#pricing">Compare plans</a></div></div>
 <div style="margin-top:22px">{brief_box("", "See a real Monday Brief first.", "Pick a neighbourhood and we’ll email you this week’s brief. No account or card needed.")}</div>
 </div></section>
@@ -1041,7 +1041,7 @@ def classma_page(cm):
            "Councils add applications to the GLA’s Planning London Datahub every day. Terrayne collects and processes them early every Monday, and everything is updated by 7am UK time."),
           ("What do I get free, and what’s in Pro?",
            "The borough table and the latest filings are free, with no account. Pro (£29 a month) adds the Monday Brief, including new filings near the sites you save, the full "
-           "planning feed with “why it matters”, unlimited postcode checks and PDF reports. Team (£99 a month) covers up to 5 people and adds same-day email alerts when a big scheme near your saved places is filed, approved or refused.")]
+           "planning feed with “why it matters”, unlimited postcode checks and PDF reports. Team (£99 a month) covers up to 5 people and adds same-day email alerts when a big scheme near your saved places is filed, approved or refused, plus Ask TERRAYNE / AI and unlimited Planning Appraisals.")]
     body = f"""<section class="ap-h"><div class="wrap">
 <div class="crumb"><a href="/">Terrayne</a> › Class MA tracker</div>
 <div class="eyebrow">For planning consultants and developers · Updated {e(upd)}</div>
@@ -1090,7 +1090,7 @@ def classma_page(cm):
 <section class="ap-s"><div class="wrap">
 <div class="apc" style="text-align:center;padding:clamp(26px,4vw,44px)">
 <h2 style="font-size:clamp(26px,3.6vw,38px)">Get new Class MA filings near your sites, every Monday.</h2>
-<p class="ap-sub" style="margin:0 auto 6px">Pro is £29 a month, or £290 a year. Cancel any time. Team is £99 a month for up to 5 people.</p>
+<p class="ap-sub" style="margin:0 auto 6px">Pro is £29 a month, or £290 a year. Team is £99 a month for up to 5 people. Cancel any time.</p>
 <p class="ap-sub" style="margin:0 auto 6px">Work at a planning consultancy or developer? We’re taking on a small number of London firms as founding partners, with a guided setup and a say in what we build next.</p>
 <div class="ap-cta" style="justify-content:center"><a class="btn" href="/account.html?signup&amp;plan=pro">Get Pro</a><a class="btn ghost" href="/account.html?signup">Start free</a>
 <a class="btn ghost" href="mailto:charlie@terrayne.co?subject=Terrayne%20walkthrough" data-ev="demo_click">Book a 15-minute walkthrough</a></div></div>
@@ -1240,7 +1240,7 @@ def developers_page(pub, cm, feed):
 {ticks(["Up to 5 people, each with their own login", "A shared watchlist and unlimited saved places", "Same-day email alerts when a big scheme near a saved place is filed, approved or refused",
         "The Monday Brief for every neighbourhood you follow, by email, PDF or Slack", "Unlimited postcode checks and Postcode Reports, with your own search radius",
         "Reports and investment-committee memos with your firm’s name and logo, ready to share with clients", "Every tracked neighbourhood, with history and 12-month trends",
-        "Ask TERRAYNE / AI anything about London planning, and unlimited AI Planning Appraisals"])}
+        "Ask TERRAYNE / AI anything about London planning, and unlimited Planning Appraisals"])}
 <div class="ap-cta"><a class="btn" href="/account.html?signup&amp;plan=enterprise">Start with Team</a><a class="btn ghost" href="/#pricing">Compare plans</a></div></div>
 <div class="apc"><div class="eyebrow">Founding partners</div><h2 style="margin:6px 0 10px">Help shape what we build.</h2>
 <p class="muted" style="margin:0 0 12px">We’re working closely with a small number of London developers and planning consultancies as founding partners: a guided setup, a direct line to us, and a say in what we build next.</p>
@@ -1323,9 +1323,9 @@ def brief_page(pub, feed):
 </div></section>
 
 <section class="ap-s"><div class="wrap apg">
-<div class="apc"><div class="eyebrow">Pro · £29 a month</div><h3 style="margin:8px 0 8px">For one person</h3>{ticks(["The Monday Brief for up to 10 neighbourhoods", "New filings near 10 saved places", "Every past brief, as PDFs", "All tracked neighbourhoods, unlimited postcode checks and reports"])}
+<div class="apc"><div class="eyebrow">Pro · £29 a month</div><h3 style="margin:8px 0 8px">For one person</h3>{ticks(["The Monday Brief for up to 10 neighbourhoods", "New filings near 10 saved places", "Every past brief, as PDFs", "All tracked neighbourhoods, unlimited postcode checks and reports", "A TERRAYNE / AI summary on every report, in 17 languages"])}
 <div class="ap-cta"><a class="btn" href="/account.html?signup&amp;plan=pro">Get Pro</a></div></div>
-<div class="apc"><div class="eyebrow">Team · £99 a month</div><h3 style="margin:8px 0 8px">For up to 5 people</h3>{ticks(["Everything in Pro, shared across your team", "Unlimited saved places", "Same-day alerts near your saved places", "The brief in Slack, and branded reports"])}
+<div class="apc"><div class="eyebrow">Team · £99 a month</div><h3 style="margin:8px 0 8px">For up to 5 people</h3>{ticks(["Everything in Pro, shared across your team", "Unlimited saved places", "Same-day alerts near your saved places", "The brief in Slack, and branded reports", "Ask TERRAYNE / AI and unlimited Planning Appraisals"])}
 <div class="ap-cta"><a class="btn ghost" href="/account.html?signup&amp;plan=enterprise">Get Team</a></div></div>
 </div></section>
 
@@ -1346,7 +1346,7 @@ def report_page(pub, feed):
           ("What if something goes wrong?", "If a report fails to load or is wrong because of a fault on our side, email hello@terrayne.co and we’ll fix it or refund you."),
           ("Can I read it in another language?", "Yes. TERRAYNE / AI translates the whole report into 17 languages, including Simplified and Traditional Chinese, Arabic, Hindi, Urdu, Malay, Thai, Turkish, French and Spanish, and the PDF downloads in that language. Translations are machine-made; the English version is the reference."),
           ("What is the TERRAYNE / AI read?", "A short plain-English summary at the top of the report, written by AI only from the figures and schemes in the report, with council references. It can make mistakes, so check schemes on the council register."),
-          ("I need lots of reports.", "Pro (£29 a month) includes unlimited postcode checks and reports. Team adds reports and investment-committee memos with your firm’s name and logo, plus unlimited AI Planning Appraisals.")]
+          ("I need lots of reports.", "Pro (£29 a month) includes unlimited postcode checks and reports. Team adds reports and investment-committee memos with your firm’s name and logo, plus unlimited Planning Appraisals.")]
     body = f"""<section class="ap-h"><div class="wrap">
 <div class="crumb"><a href="/">Terrayne</a> › Postcode Report</div>
 <div class="eyebrow">The Postcode Report · £12</div>
@@ -1444,7 +1444,7 @@ def appraisal_page(pub, cm, feed):
 <section class="ap-s"><div class="wrap"><h2>Questions about the appraisal</h2>{faq_html(qs)}
 <p class="small muted" style="margin-top:26px">Written by TERRAYNE / AI from the GLA Planning London Datahub and Terrayne’s Momentum Index (<a href="/methodology.html#sources" style="color:inherit;text-decoration:underline">full data credits</a>). It can make mistakes: check schemes on the council register by reference. Information, not planning, legal or investment advice.</p>
 </div></section>"""
-    return page("AI Planning Appraisal for any London site: precedents, refusals and risks | Terrayne",
+    return page("Planning Appraisal for any London site: precedents, refusals and risks | Terrayne",
                 "TERRAYNE / AI reads every significant planning application filed, approved and refused around a London site and writes a planning appraisal in about a minute, with council references. £99, or unlimited on Team.",
                 "/planning-appraisal/", body, faq_ld(qs))
 
