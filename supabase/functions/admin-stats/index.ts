@@ -3,13 +3,22 @@
 // POST { action: "comp", user_id, plan }    -> give a free (complimentary) plan: "pro" | "enterprise" | "free"
 import Stripe from "npm:stripe@14.25.0";
 import { admin, cors, currentUser, json, stripe } from "../_shared/common.ts";
+import { TZ_COUNTRY } from "../_shared/tzcountry.ts";
 
 const DAY = 86400000;
 const monthly = (p: Stripe.Price, qty: number) =>
   ((p.unit_amount ?? 0) * qty) / 100 / (p.recurring?.interval === "year" ? 12 * (p.recurring.interval_count ?? 1) : (p.recurring?.interval_count ?? 1));
 
+// Country an account was created in, from the browser time zone sent at sign-up (no IP lookup).
+function where(m?: Record<string, unknown>) {
+  const tz = typeof m?.signup_tz === "string" ? m.signup_tz : "";
+  const loc = typeof m?.signup_locale === "string" ? m.signup_locale : "";
+  const lc = /^[a-z]{2,3}-([A-Z]{2})$/.exec(loc)?.[1] ?? "";
+  return { country: TZ_COUNTRY[tz] || (tz ? "" : lc), signup_tz: tz || null, signup_lang: typeof m?.signup_lang === "string" ? m.signup_lang : null };
+}
+
 async function allUsers() {
-  const out: { id: string; email?: string; created_at: string; last_sign_in_at?: string; email_confirmed_at?: string }[] = [];
+  const out: { id: string; email?: string; created_at: string; last_sign_in_at?: string; email_confirmed_at?: string; user_metadata?: Record<string, unknown> }[] = [];
   for (let page = 1; page < 50; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
     if (error || !data.users.length) break;
@@ -139,6 +148,7 @@ Deno.serve(async (req) => {
     people: profiles.map((p) => ({
       ...p, effective_plan: effective(p), watchlist: perUser[p.id] ?? 0,
       last_sign_in_at: authById.get(p.id)?.last_sign_in_at ?? null, confirmed: !!authById.get(p.id)?.email_confirmed_at,
+      ...where(authById.get(p.id)?.user_metadata),
       devices_7d: sess.get(p.id)?.devices ?? 0, ips_7d: sess.get(p.id)?.ips ?? 0, sharing: SHARE(sess.get(p.id)),
     })).sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)),
   });

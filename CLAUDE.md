@@ -62,6 +62,7 @@ When giving Charlie the Mac copy command, pin it to the pushed commit (`https://
 ## Accounts (Supabase + Stripe)
 - `account.html`, `admin.html`, `report.html`, `about.html`, `planning.html` (Class MA tracker + signal feed; copies the homepage styles, nav and those two sections), `methodology.html`, `terms.html`, `privacy.html`, `assets/config.js`, `assets/report-core.js`, `supabase/` live in THIS repo only (methodology.html copies the homepage's styles and nav; regenerate it if those change) (not in the iCloud folder); edit them here.
 - Setup steps are in `SETUP.md`. `assets/config.js` holds only the public Supabase URL + anon key; never put secret keys in the repo.
+- Sign-up country: account.html `origin()` sends the device time zone, site language and browser locale as user metadata (`signup_tz`, `signup_lang`, `signup_locale`) on sign-up and magic-link sign-up; admin-stats `where()` maps the time zone to a country (`_shared/tzcountry.ts`, generated from the tz database). admin.html shows it as the Users table's Country column, a country filter, CSV columns and the "Where accounts are created" card. No IP lookup.
 - Neighbourhoods are listed in `AREAS` in the script; add or move one there.
 
 ## Don't

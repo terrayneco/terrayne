@@ -238,6 +238,8 @@ var sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
 /* CAPTCHA: Cloudflare Turnstile, switched on by turnstileSiteKey in assets/config.js */
 var CAP=null,capId=null;
 function capOpt(){return CAP?{captchaToken:CAP}:{}}
+// Where an account was made, for the admin page: the device time zone and site language (no IP lookup).
+function origin(){var o={};try{o.signup_tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}try{o.signup_lang=(window.tyI18n&&tyI18n.lang)||localStorage.getItem("ty-lang")||"en"}catch(e){}try{o.signup_locale=(navigator.language||"").slice(0,20)}catch(e){}return o}
 function capReset(){if(capId!==null&&window.turnstile){window.turnstile.reset(capId)}CAP=null}
 function capNeed(){if(C.turnstileSiteKey&&!CAP){msg("a-msg","Please complete the security check above the button.");return true}return false}
 if(C.turnstileSiteKey){$("a-cap").classList.remove("hide");var ts=document.createElement("script");ts.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";ts.async=true;
@@ -257,7 +259,7 @@ $("a-form").onsubmit=async function(e){e.preventDefault();var em=$("a-email").va
  if(mode==="up"&&pw.length<10){msg("a-msg","Use a password of at least 10 characters.");return}
  if(capNeed())return;
  $("a-go").disabled=true;
- if(mode==="up"){r=await sb.auth.signUp({email:em,password:pw,options:Object.assign({data:{full_name:$("a-name").value.trim()},emailRedirectTo:location.origin+location.pathname},capOpt())});
+ if(mode==="up"){r=await sb.auth.signUp({email:em,password:pw,options:Object.assign({data:Object.assign({full_name:$("a-name").value.trim()},origin()),emailRedirectTo:location.origin+location.pathname},capOpt())});
   if(!r.error&&window.tyTrack)tyTrack("account_created");if(!r.error&&!r.data.session){setMode("in");$("a-email").value=em;msg("a-msg","Almost done: we’ve emailed you a link to confirm your address. Click it, then sign in here. Can’t see it after a minute? Check your junk or spam folder.",true);resendBtn(em)}}
  else r=await sb.auth.signInWithPassword({email:em,password:pw,options:capOpt()});
  capReset();$("a-go").disabled=false;if(r.error){var t=nice(r.error.message);msg("a-msg",t);if(/not confirmed/i.test(r.error.message))resendBtn(em)}};
@@ -272,7 +274,7 @@ function resendBtn(em){var m=$("a-msg"),b=document.createElement("button");b.typ
  b.onclick=async function(){b.disabled=true;var x=await sb.auth.resend({type:"signup",email:em,options:{emailRedirectTo:location.origin+location.pathname}});
   b.textContent=x.error?nice(x.error.message):"Sent again. Check your inbox and junk folder."};m.appendChild(document.createElement("br"));m.appendChild(b)}
 $("a-magic").onclick=async function(e){e.preventDefault();var em=$("a-email").value.trim();if(!em){msg("a-msg","Enter your email first.");return}if(capNeed())return;
- var r=await sb.auth.signInWithOtp({email:em,options:Object.assign({emailRedirectTo:location.origin+location.pathname},capOpt())});capReset();msg("a-msg",r.error?nice(r.error.message):"Sign-in link sent. Check your inbox, and your junk folder if it isn’t there within a minute.",!r.error)};
+ var r=await sb.auth.signInWithOtp({email:em,options:Object.assign({data:origin(),emailRedirectTo:location.origin+location.pathname},capOpt())});capReset();msg("a-msg",r.error?nice(r.error.message):"Sign-in link sent. Check your inbox, and your junk folder if it isn’t there within a minute.",!r.error)};
 $("a-forgot").onclick=async function(e){e.preventDefault();var em=$("a-email").value.trim();if(!em){msg("a-msg","Enter your email first.");return}if(capNeed())return;
  var r=await sb.auth.resetPasswordForEmail(em,Object.assign({redirectTo:location.origin+location.pathname},capOpt()));capReset();msg("a-msg",r.error?r.error.message:"Password reset link sent.",!r.error)};
 $("r-form").onsubmit=async function(e){e.preventDefault();var r=await sb.auth.updateUser({password:$("r-pass").value});
