@@ -333,7 +333,7 @@ overview:function(){
  $("o-stats").innerHTML='<div class="card"><div class="note">Plan</div><div class="score">'+pl+'</div></div><div class="card"><div class="note">Watchlist</div><div class="score">'+S.watch.length+'<em> neighbourhoods</em></div></div><div class="card"><div class="note">Briefs</div><div class="score">'+(paid()?(S.briefs?uniqWeeks().length:"—"):"Sample")+'<em> '+(paid()?"weeks":"")+'</em></div></div>';
  var A=(d&&d.areas)||[];
  $("o-watch").innerHTML=!paid()?'<p class="note">The watchlist is part of Pro. <a href="#billing">Upgrade</a></p>':S.watch.length?S.watch.map(function(n){var a=A.find(function(x){return x.n===n});return '<div class="row"><span>'+esc(a?a.f:n)+'</span><span>'+(a?'<b>'+a.s+'</b>/100 '+chg(a.c):'')+'</span></div>'}).join(""):'<p class="note">You’re not following any neighbourhoods yet. <a href="#watchlist">Add some</a>.</p>';
- if(!paid()){$("o-brief").innerHTML='<p class="note">See a sample on the <a href="./#brief">home page</a>, or <a href="#billing">upgrade</a> to receive yours every Monday.</p>';return}
+ if(!paid()){$("o-brief").innerHTML='<p class="note">See a sample on the <a href="./monday-brief/">home page</a>, or <a href="#billing">upgrade</a> to receive yours every Monday.</p>';return}
  var wk=S.briefs&&S.briefs.length?S.briefs[0].week:null;
  if(!wk){$("o-brief").innerHTML='<p class="note">'+(S.watch.length?'Your first brief is on its way.':'Add neighbourhoods to your <a href="#watchlist">watchlist</a> and we’ll email you this week’s brief straight away.')+' After that, it arrives every Monday by 7am UK time.</p>';return}
  var mineB=S.briefs.filter(function(x){return x.week===wk&&S.watch.indexOf(x.area)>=0}),all=!mineB.length,WB=all?S.briefs.filter(function(x){return x.week===wk}):mineB;

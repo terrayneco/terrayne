@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="7MiKjv2ix9eOnqwLMKq4R9hqzx1KGHUhSHifYKFj4JM" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://cloudflareinsights.com https://api.postcodes.io https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}}</script>
+<title>Explore and compare London neighbourhoods | Terrayne</title>
+<link rel="canonical" href="https://terrayne.co/compare.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Terrayne"><meta property="og:title" content="Terrayne — London property intelligence and planning data"><meta property="og:description" content="See where London is changing, and why, before everyone else does. Check what’s planned around any London postcode, free."><meta property="og:url" content="https://terrayne.co/"><meta property="og:image" content="https://terrayne.co/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Terrayne: see how London is changing"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://terrayne.co/assets/og.png">
+<meta name="description" content="Terrayne tracks every significant London planning application, alongside station use, population and sale prices, for developers, site finders and planning consultants. Weekly Monday Brief, Postcode Reports and office-to-home (Class MA) approval rates. Check any postcode free.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Terrayne">
+<style>.cmph{padding:clamp(36px,7vh,72px) 0 10px}
+
+:root{color-scheme:dark;--bg:#0b1628;--panel:#101e35;--panel2:#14243f;--line:#24365a;--text:#fff;--mute:#9fb0c8;--accent:#f5b544;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:80px;background:var(--bg)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Helvetica Neue",Inter,Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;background:rgba(6,13,26,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{height:52px;mix-blend-mode:screen;display:block}@media(max-width:600px){.logo{height:42px}}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute)}
+nav ul a:hover{color:#fff}
+.btn{display:inline-block;background:#fff;color:#0b1628;font-weight:600;font-size:15px;padding:14px 26px;border-radius:999px;transition:.2s}
+.btn:hover{background:var(--accent)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+.btn.ghost:hover{border-color:#fff;background:transparent}
+.hero{position:relative;overflow:hidden;padding:110px 0 0}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:22px}
+h1{font-size:clamp(42px,8vw,92px);line-height:1.02;letter-spacing:-.03em;margin:0 0 26px;font-weight:700;max-width:900px}
+h1 span{color:var(--mute)}.hero h1 span{display:block}.hero h1,.hero h1 span{text-wrap:balance}
+.lead{font-size:clamp(17px,2.2vw,21px);color:var(--mute);max-width:620px;margin:0 0 36px}
+.cta{display:flex;gap:14px;flex-wrap:wrap;position:relative;z-index:2}
+.cta .tlink{align-self:center;color:#c9d3e3;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(200,212,232,.35);padding:10px 6px}.cta .tlink:hover{color:#fff}
+.sky{display:block;width:100%;height:auto;margin-top:-40px;position:relative}
+section{padding:110px 0}
+h2{font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.025em;margin:0 0 18px;font-weight:700}
+.sub{color:var(--mute);font-size:18px;max-width:640px;margin:0 0 56px}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:32px}
+.card h3{margin:0 0 10px;font-size:22px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--mute);font-size:16px}
+.num{font-size:13px;color:var(--accent);letter-spacing:.18em;margin-bottom:46px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+@media(max-width:820px){.split{grid-template-columns:1fr;gap:36px}nav ul{display:none}section{padding:80px 0}}
+.index{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:28px;padding:34px}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.score b{font-size:84px;letter-spacing:-.04em;line-height:1}
+.score i{font-style:normal;color:var(--mute)}
+.tag{font-size:12px;color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+.bar{margin-top:20px}
+.bar div.l{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:7px}
+.bar div.t{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar div.t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b07d24,var(--accent))}
+.note{font-size:12px;color:var(--mute);margin-top:22px}
+.memo{background:#fff;color:#0d1a2f;border-radius:22px;padding:30px;font-size:15px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.memo small{color:#5b6882;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.memo h4{margin:8px 0 14px;font-size:20px}
+.memo p{margin:0 0 12px;color:#26324d}
+.memo hr{border:0;border-top:1px solid #e3e9f2;margin:16px 0}
+.price{font-size:46px;font-weight:700;letter-spacing:-.03em;margin:14px 0 4px}
+.price small{font-size:16px;color:var(--mute);font-weight:400}
+.card ul{list-style:none;padding:0;margin:22px 0 0;color:var(--mute);font-size:15px}
+.card li{padding:9px 0;border-top:1px solid var(--line)}
+.card.feat{background:var(--panel2);border-color:#3b5486}
+.badge{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;border:1px solid #3b5486;color:var(--accent);padding:5px 12px;border-radius:99px;margin-bottom:16px}
+.final{background:var(--panel);border:1px solid var(--line);border-radius:32px;padding:clamp(36px,7vw,84px);text-align:center}
+.final p{color:var(--mute);max-width:520px;margin:0 auto 30px;font-size:18px}
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pill{font-size:11px;border:1px solid var(--line);color:var(--mute);padding:5px 12px;border-radius:99px;margin-left:12px}
+nav .wrap>a:first-child{display:flex;align-items:center}
+.dash-h{margin-bottom:34px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}@media(min-width:1001px){.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tab{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 20px;text-align:left;color:#fff;font:inherit;cursor:pointer;transition:.2s}
+.tab:hover{border-color:#3b5486}
+.tab.on{border-color:#f5b544;background:var(--panel2)}
+.tab .r{display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:8px}
+.chg{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#3ddc97;background:rgba(61,220,151,.12);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.tab .s{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 10px}
+.tab .s b{font-size:30px;font-weight:600;letter-spacing:-.02em}.tab .s b em{font-style:normal;font-size:13px;color:var(--mute);font-weight:400;font-family:ui-monospace,Menlo,monospace}
+.tab .s span{font-size:10px;color:var(--mute)}
+.tab .m{height:5px;border-radius:9px;background:var(--line);overflow:hidden}.tab .m i{display:block;height:100%;background:#5b6478;border-radius:9px}
+.tab.on .m i{background:#f5b544}
+.dash{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
+@media(max-width:900px){.dash{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:28px}
+.ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.ph small{font-size:11px;color:var(--mute)}
+.ph h3{margin:6px 0 0;font-size:20px;font-weight:500}
+.leg{font-size:12px;color:var(--mute);display:flex;gap:16px;font-family:ui-monospace,Menlo,monospace}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#map{width:100%;height:auto;display:block}
+#map g.mk{cursor:pointer}
+.dh{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.dh h3{margin:6px 0 12px;font-size:26px;font-weight:500;letter-spacing:-.01em}
+.big{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:14px 18px;text-align:center}
+.big b{font-size:44px;font-weight:600;line-height:1}.big em{font-style:normal;color:var(--mute);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.big div{font-size:10px;color:var(--accent);background:rgba(245,181,68,.15);border-radius:8px;padding:4px 8px;margin-top:8px}
+.units{font-size:11px;color:var(--mute);margin-left:8px}
+.wlb{margin-top:12px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line,#24365a);background:transparent;color:var(--accent);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.wlb:hover{border-color:var(--accent)}.wlb.on{color:#3ddc97;border-color:rgba(61,220,151,.5)}.wln{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+.sig{margin-bottom:18px}.sig .l{display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px}.sig .l span:last-child{font-family:ui-monospace,Menlo,monospace}
+.sig .t{height:7px;border-radius:9px;background:var(--line);overflow:hidden}.sig .t i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.take{border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:6px}
+.take .top{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-bottom:12px}.take .top span:first-child{color:#f5b544}
+.take p{margin:0;color:#c9d3e3;font-size:15.5px}
+.feedhead{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;margin-bottom:40px}
+@media(max-width:900px){.feedhead{grid-template-columns:1fr;gap:24px}}
+.feedhead .sub{margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+@media(max-width:900px){.pills{justify-content:flex-start}}
+.fp{background:var(--panel);border:1px solid var(--line);color:#c9d3e3;font:inherit;font-size:14px;padding:12px 20px;border-radius:99px;cursor:pointer;transition:.2s}
+.fp:hover{border-color:#3b5486}
+.fp.on{background:#fff;color:#0d1a2f;border-color:#fff}
+.tw{background:var(--panel);border:1px solid var(--line);border-radius:28px;overflow-x:auto}
+.tw table{width:100%;min-width:900px;border-collapse:collapse}
+.tw th{text-align:left;font-size:11px;color:var(--mute);padding:22px 20px;background:var(--panel2);font-weight:700}
+.tw td{padding:24px 20px;border-top:1px solid var(--line);vertical-align:middle;font-size:15px}
+.tw td:first-child{color:#fff;font-size:16px}
+.tw td.sc{color:#a9b6cf}
+.tg{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:6px 12px;border-radius:9px;border:1px solid;white-space:nowrap}
+.tg.ma{color:#3ddc97;background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.4)}
+.tg.mr{color:#f5b544;background:rgba(245,181,68,.1);border-color:rgba(245,181,68,.4)}
+.tg.tr{color:#b79cff;background:rgba(183,156,255,.1);border-color:rgba(183,156,255,.4)}
+.tg.rg{color:#f0b86e;background:rgba(240,184,110,.1);border-color:rgba(240,184,110,.4)}
+.mn{font-family:ui-monospace,Menlo,monospace}
+.ai{color:#f5b544;font-weight:700}
+.tk{color:#c9d3e3;font-size:15px;line-height:1.55;min-width:260px}
+
+.bgrid{display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start}
+@media(max-width:900px){.bgrid{grid-template-columns:1fr;gap:36px}.nr{display:none}}
+.nr{display:flex;align-items:center;gap:22px}.nr span{font-size:11px;color:var(--mute)}
+.teal{color:#3ddc97}
+.wl{font-size:12px;color:var(--mute);margin:34px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--mute);background:var(--panel);border:1px solid var(--line);padding:12px 20px;border-radius:99px;cursor:pointer;transition:.2s}
+.chip:hover{border-color:#3b5486}
+.chip.on{color:#f5b544;background:rgba(245,181,68,.12);border-color:#b07d24}
+.bl{list-style:none;padding:28px 0 0;margin:34px 0 0;border-top:1px solid var(--line);color:#b4bfd3}
+.bl li{padding:8px 0 8px 26px;position:relative}.bl li::before{content:"";position:absolute;left:0;top:18px;width:8px;height:8px;border-radius:50%;background:#f5b544}
+.mail{background:var(--panel);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+.mb{display:flex;align-items:center;gap:8px;padding:16px 22px;background:var(--panel2);border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mute)}
+.mb i{width:11px;height:11px;border-radius:50%;background:#2c4068}.mb span{margin-left:10px}.mb em{margin-left:auto;font-style:normal;color:#f5b544;font-size:12px}
+.mh{padding:30px 30px 26px;border-bottom:1px solid var(--line)}
+.mh .t{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute);margin-bottom:22px}.mh .t b{color:#fff;letter-spacing:.2em}
+.mh h3{margin:0 0 10px;font-size:clamp(22px,3vw,30px);font-weight:500;line-height:1.2}.mh h3 span{color:#f5b544}
+.mh p{margin:0;color:var(--mute);font-size:14px}
+.mbody{padding:26px 30px 30px;display:grid;gap:16px;background:#0d1a2f}
+.bc{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:22px 24px;animation:fi .3s}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.bc .r{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.bc .r b{font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.bc .ix{font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;margin-left:10px;background:#0d1a2f}
+.bc h4{margin:0 0 8px;font-size:18px;font-weight:500;color:#f5b544}
+.bc p{margin:0;color:var(--mute);font-size:14.5px}
+nav ul{gap:22px}nav ul a{padding:6px 0;border-bottom:1px solid transparent;transition:.2s}nav ul a.act{color:#fff;border-bottom-color:var(--accent)}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:12px;width:44px;height:44px;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0}
+.burger i{display:block;width:18px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+nav.open .burger i:nth-child(1){transform:translateY(7px) rotate(45deg)}nav.open .burger i:nth-child(2){opacity:0}nav.open .burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mcta{display:none}
+@media(max-width:1180px){.nr span{display:none}}
+@media(max-width:1000px){nav ul{display:none}.burger{display:flex}nav.open ul{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;background:rgba(6,13,26,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:8px 24px 20px;font-size:17px}nav.open ul li{border-top:1px solid var(--line)}nav.open ul a{display:block;padding:16px 0;border-bottom:0}.mcta{display:block}.mcta a{color:var(--accent)}}
+
+nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;height:72px}
+nav .wrap .brand{justify-self:start}
+nav ul{gap:4px;font-size:14.5px}
+nav ul a{padding:9px 16px;border:0;border-radius:99px;color:var(--mute)}
+nav ul a:hover{color:#fff;background:rgba(255,255,255,.05)}
+nav ul a.act{color:#fff;background:var(--panel2)}
+.nr{justify-self:end;gap:10px}
+.ncta{padding:11px 22px;font-size:14px}
+@media(max-width:1000px){nav .wrap{display:flex;justify-content:space-between}.ncta{display:none}nav.open ul a{padding:16px 0;border-radius:0;background:none}}
+@media(max-width:900px){.nr{display:flex}}
+.cust .card h3{font-size:20px}
+.road .tg2{display:inline-block;font-size:11px;color:var(--accent);border:1px solid #3b5486;padding:4px 11px;border-radius:99px;margin-top:18px;letter-spacing:.1em;text-transform:uppercase}
+.road .card.now{background:var(--panel2);border-color:#3b5486}
+.plan .btn{margin-top:26px;text-align:center;width:100%}
+.plan .price{font-size:38px}
+
+/* ---- Responsive fit: every screen size ---- */
+html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}}
+nav{transition:transform .35s cubic-bezier(.2,.7,.2,1)}nav.hide{transform:translateY(-102%)}
+img,svg{max-width:100%}
+/* Hero fills exactly one screen and scales with both width AND height */
+.hero{min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);display:flex;flex-direction:column;padding:clamp(36px,9vh,110px) 0 0}
+.hero>.wrap{width:100%;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{margin-bottom:clamp(14px,2.4vh,22px)}
+.hero h1{font-size:clamp(36px,min(7.6vw,10vh),104px);max-width:min(1000px,100%);margin-bottom:clamp(16px,3vh,26px)}
+.hero .lead{font-size:clamp(16px,min(2vw,2.6vh),21px);margin-bottom:clamp(22px,4vh,36px)}
+.aig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin-top:clamp(18px,3vh,28px)}.aig .card{position:relative}.aig .card h3{margin-top:6px}.aitag{display:inline-block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(245,181,68,.35);border-radius:99px;padding:3px 9px;margin-left:6px;vertical-align:middle}.aicta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}.aicta .note{flex-basis:100%;margin:4px 0 0}
+.proof{list-style:none;padding:0;margin:clamp(18px,3vh,28px) 0 0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:var(--mute);max-width:1120px}.proof li{position:relative;padding-left:16px}.proof li:before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:#3ddc97}.proof b{color:#c9d3e3;font-weight:600}.proof a{color:var(--mute);text-decoration:underline}
+@media(min-width:1001px){.hero h1{max-width:none;font-size:clamp(36px,min(5.3vw,8.2vh),88px)}.hero .lead{max-width:min(1120px,100%)}}
+.sky{flex:0 0 auto;overflow:visible;height:clamp(110px,24vh,300px);width:100%;margin-top:clamp(-40px,-3vh,-16px)}
+/* Grids never force sideways scrolling */
+.dash>*,.split>*,.bgrid>*,.feedhead>*,.grid>*{min-width:0}
+.tabs{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}@media(min-width:1001px){.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.grid.g3[style]{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))!important}
+.mb{flex-wrap:wrap}
+.dh{flex-wrap:wrap}
+/* Big screens: use a little more width */
+@media(min-width:1600px){.wrap{max-width:1240px}}
+/* Tablets and phones */
+@media(max-width:700px){
+ section{padding:64px 0}
+ .wrap{padding:0 20px}
+ .card,.panel{padding:24px;border-radius:20px}
+ .index,.final{border-radius:22px}
+ .sub{font-size:16.5px;margin-bottom:36px}
+ .score b{font-size:64px}
+ .mh{padding:24px 20px 20px}.mbody{padding:18px 16px 20px}.bc{padding:18px}
+ .cta .btn{flex:1 1 auto;text-align:center;padding:13px 20px;font-size:14.5px}
+ .cta .tlink{flex:1 1 100%;text-align:center;padding:4px 0}
+ /* Signal feed table becomes stacked cards */
+ .tw{background:none;border:0;border-radius:0;overflow:visible}
+ .tw table,.tw tbody,.tw tr,.tw td{display:block;width:100%;min-width:0}
+ .tw thead{display:none}
+ .tw tr{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:12px}
+ .tw td{border:0;padding:6px 0;font-size:14.5px}
+ .tw td[data-l]::before{content:attr(data-l);display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+ .tw td:first-child{font-size:18px;font-weight:600;padding-top:0}
+ .tw td.tk{min-width:0;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+ .fp{padding:10px 16px;font-size:13px}
+ .tabs{grid-template-columns:1fr 1fr;gap:10px}.tab{padding:14px;border-radius:16px}.tab .r{font-size:13.5px;flex-wrap:wrap}.tab .s b{font-size:24px}.tab .s span{display:none}
+ .bc .r{flex-wrap:wrap}.bc .ix{white-space:nowrap}.bc .r>span{display:flex;flex-wrap:wrap;gap:6px}.bc .ix{margin-left:0}
+ .chip{padding:10px 16px;font-size:13px}
+}
+@media(max-width:380px){
+ .wrap{padding:0 16px}
+ .card,.panel{padding:20px}
+ .big b{font-size:36px}
+ .dh h3{font-size:22px}
+ .leg{flex-wrap:wrap;gap:8px}
+ .price{font-size:38px}
+}
+/* Upright tablets: no forced full-height hero */
+@media(min-width:701px) and (orientation:portrait){.hero{min-height:auto;padding-top:96px}.hero>.wrap{flex:0 0 auto}.sky{margin-top:24px}}
+/* Short landscape screens (phones turned sideways) */
+@media(max-height:500px) and (orientation:landscape){.hero{min-height:auto}.sky{height:90px}}
+/* sleek nav */
+nav{background:rgba(6,13,26,.72);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid rgba(255,255,255,.06)}
+nav .wrap{max-width:1360px;height:64px;padding:0 32px}
+nav .logo{height:52px}@media(max-width:600px){nav .logo{height:44px}}
+nav ul{gap:2px;font-size:13.5px;letter-spacing:.01em}
+nav ul a{padding:7px 14px}
+.ncta{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.18);padding:8px 16px;font-size:13px;font-weight:500;letter-spacing:.01em}
+.ncta:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#fff}
+@media(max-width:1000px){nav .wrap{padding:0 20px}}
+/* access form */
+.accf{margin:22px auto 0;max-width:760px}.accg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.accg input{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 16px;color:#fff;font:inherit;font-size:15px;outline:none;width:100%}.accg input:focus{border-color:#f5b544}.accg input::placeholder{color:#9fb0c8}.accm{font-size:14px;color:var(--accent);margin:12px 0 0;min-height:1em}@media(max-width:600px){.accg{grid-template-columns:1fr}}
+/* signal breakdowns */
+.sigb{display:block;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sigb .l span:first-child:after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg);margin:0 0 3px 10px;transition:transform .2s}
+.sigb[aria-expanded="true"] .l span:first-child:after{transform:rotate(-135deg);margin-bottom:-1px}
+.sigb:hover .l span:first-child{color:#fff}.sigb:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.sigd{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0 4px;font-size:13.5px;color:#c9d3e3;line-height:1.55}
+.sigd p{margin:0 0 10px}.sigd .kv{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0 0 10px}.sigd .kv span:nth-child(even){font-family:ui-monospace,Menlo,monospace;color:#fff;text-align:right}
+.sigd table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 10px}.sigd th{text-align:left;color:var(--mute);font-weight:500;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}.sigd td{padding:5px 6px 5px 0;border-bottom:1px solid var(--line)}.sigd td.n,.sigd th.n{text-align:right;font-family:ui-monospace,Menlo,monospace}
+.sigd .src{font-size:11.5px;color:var(--mute);margin:0}
+.up{color:#3ddc97}.dn{color:#ff8a7a}
+.mapx-h{font-size:10px;letter-spacing:.18em;color:var(--mute);margin:22px 0 10px;font-family:ui-monospace,Menlo,monospace}
+.contrib{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.contrib i{display:block;height:100%}
+.clist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin-top:10px;font-size:12.5px;color:#c9d3e3}
+.clist div{display:flex;justify-content:space-between;gap:8px}.clist b{font-family:ui-monospace,Menlo,monospace;font-weight:500;color:#fff}
+.clist em{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.rank{width:100%;border-collapse:collapse;font-size:13.5px}.rank td{padding:8px 4px;border-bottom:1px solid var(--line)}.rank tr{cursor:pointer}.rank tr:hover td{background:rgba(255,255,255,.03)}.rank tr.on td{color:#fff}.rank td.n{text-align:right;font-family:ui-monospace,Menlo,monospace}
+@media(min-width:901px){.dash{align-items:start}.mapp{position:sticky;top:96px}}
+/* solutions dropdown */
+.dd{position:relative}.dd>button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:7px}
+.dd>button:after{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px}
+.ddm{display:none;list-style:none;margin:0;padding:8px}
+@media(min-width:1001px){.dd>button{padding:9px 18px;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(200,212,232,.62);border-radius:99px}.dd>button:hover,.dd.open>button{color:#fff;background:rgba(255,255,255,.04)}
+.ddm{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:340px;background:rgba(10,20,38,.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);border-radius:18px;box-shadow:0 24px 60px -20px rgba(0,0,0,.8);z-index:20}
+.dd.open .ddm,.dd:focus-within .ddm{display:block}
+.ddm a{display:block!important;padding:12px 14px!important;border-radius:12px!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;color:#fff!important;background:none!important;box-shadow:none!important}
+.ddm a small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.ddm a:hover{background:rgba(255,255,255,.05)!important}}
+@media(max-width:1000px){.dd>button{display:none}.ddm{display:block;padding:0}.ddm small{display:none}}
+/* postcode check */
+.ckf{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.ckf input,.ckf select{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;color:#fff;font:inherit;font-size:16px;outline:none}
+.ckf input{flex:1 1 220px;text-transform:uppercase;letter-spacing:.04em}.ckf input::placeholder{text-transform:none;letter-spacing:0;color:#9fb0c8}.ckf input:focus,.ckf select:focus{border-color:#f5b544}
+.ckex{font-size:13px;color:var(--mute)}.ckex button{background:none;border:1px solid var(--line);color:#c9d3e3;border-radius:99px;padding:4px 10px;margin:0 4px 4px 0;font:inherit;font-size:12.5px;cursor:pointer}.ckex button:hover{border-color:#f5b544;color:#fff}
+.ckres{display:grid;grid-template-columns:1fr 1.35fr;gap:18px;margin-top:22px}@media(max-width:900px){.ckres{grid-template-columns:1fr}}
+.ckbig{display:flex;align-items:baseline;gap:6px}.ckbig b{font-size:56px;font-weight:600;letter-spacing:-.03em;line-height:1}.ckbig em{font-style:normal;color:var(--mute);font-family:ui-monospace,Menlo,monospace}
+.ckstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.ckstats div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.ckstats b{display:block;font-size:24px;font-weight:600;letter-spacing:-.01em}.ckstats span{font-size:12.5px;color:var(--mute)}
+.cklist{list-style:none;margin:0;padding:0}.cklist li{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.cklist li:last-child{border-bottom:0}
+.cklist .t{display:flex;justify-content:space-between;gap:12px}.cklist .t b{font-weight:600}.cklist small{color:var(--mute)}
+.ckmsg{color:var(--accent);font-size:14px;min-height:1em;margin:6px 0 0}
+/* solutions */
+.soltabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.soltabs button{background:none;border:1px solid var(--line);color:#c9d3e3;border-radius:99px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer}
+.soltabs button[aria-selected="true"]{background:linear-gradient(180deg,rgba(245,181,68,.17),rgba(245,181,68,.05));color:#fff;border-color:rgba(245,181,68,.35);box-shadow:0 0 24px -6px rgba(245,181,68,.45)}
+@media(min-width:601px){.soltabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:900px){.soltabs{grid-template-columns:repeat(4,minmax(0,1fr))}.soltabs button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:600px){.soltabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -24px 18px;padding:2px 24px 6px;scroll-padding-inline:24px;scroll-snap-type:x proximity}.soltabs::-webkit-scrollbar{display:none}.soltabs button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}}
+.solp{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.solp[hidden]{display:none!important}.solp{transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .45s cubic-bezier(.2,.7,.2,1)}.solp.pre{opacity:0;transform:translateY(10px)}section[id]{scroll-margin-top:88px}@media(max-width:900px){.solp{grid-template-columns:1fr}}
+.trw{font-style:normal;font-family:inherit;margin-left:4px;font-size:11.5px;letter-spacing:.02em;white-space:nowrap;font-weight:500}
+.cfb{display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.02em;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.06);white-space:nowrap;line-height:1.4}.cfb{text-decoration:none}.cfb .cfq{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid currentColor;font-size:10px;opacity:.7;margin-left:2px}.cfb i{width:7px;height:7px;border-radius:50%;flex:0 0 auto}.cfr{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.5}.cfr a{color:var(--accent)}
+.cmpb{padding:clamp(18px,3vw,30px)}.cmpf{display:flex;gap:10px;flex-wrap:wrap}.cmpf input{flex:1 1 240px;min-width:0;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;color:#fff;font:inherit;padding:13px 16px}.cmpf input:focus{outline:none;border-color:rgba(245,181,68,.5)}
+.cmpq{margin:14px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cmpq button,.cmpchips button{background:none;border:1px solid var(--line);color:#c9d3e3;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.cmpq button:hover{color:#fff;border-color:rgba(245,181,68,.4)}.cmpq button[disabled]{opacity:.35;cursor:default}
+.cmpchips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}.cmpchips button{color:#fff;background:rgba(245,181,68,.08);border-color:rgba(245,181,68,.3)}.cmpchips button span{color:var(--mute);margin-left:6px}
+.cmpt{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px;table-layout:fixed}.cmpt th,.cmpt td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cmpt th:first-child,.cmpt td:first-child{width:30%;color:var(--mute);font-weight:400;padding-left:0}.cmpt thead th{color:#fff;font-weight:600;font-size:15px}.cmpt thead small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
+.cmpt .bar{height:5px;border-radius:9px;background:#172846;margin-top:6px;overflow:hidden}.cmpt .bar i{display:block;height:100%;border-radius:9px}.cmpt .win{color:var(--accent);font-weight:600}.cmpt .cmpbig{font-size:28px;font-weight:700;letter-spacing:-.02em;color:#fff}.cmpt .cmpbig small{font-size:13px;color:var(--mute);font-weight:400}.cmpt tr.grp td{color:#4a5d82;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding-top:18px;border-bottom:0}
+.cmpsum{margin-top:18px;padding:16px 18px;border-radius:14px;background:rgba(245,181,68,.06);border:1px solid rgba(245,181,68,.18);color:#c9d3e3;font-size:14.5px}.cmpsum b{color:#fff}.cmpsum ul{margin:8px 0 0;padding-left:18px}.cmpsum li{margin-bottom:4px}
+@media(max-width:600px){.cmpt{font-size:12.5px}.cmpt th,.cmpt td{padding:9px 5px}.cmpt th:first-child,.cmpt td:first-child{width:28%}.cmpt .cmpbig{font-size:22px}.cmpt thead th{font-size:13px}.cmpt .cfb{display:inline-block;white-space:normal;font-size:12px;padding:0;background:none}.cmpt .cfb i{display:inline-block;margin-right:5px;vertical-align:1px}}
+.qa h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 10px}.qa p{color:#c9d3e3;font-size:14.5px;margin:0 0 16px}.qal{display:flex;gap:14px;flex-wrap:wrap}.qal a{color:var(--accent);font-size:14px}.qa{display:flex;flex-direction:column}.qa .qal{margin-top:auto}
+.solp h3{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;margin:0 0 10px;line-height:1.15}
+.solp ul{margin:16px 0 0;padding-left:18px;color:#c9d3e3}.solp li{margin-bottom:10px}
+.solp .tools a{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);color:#fff}.solp .tools a:last-of-type{border-bottom:0}.solp .tools a span{color:var(--mute);font-size:13px}.solp .panel>small{display:block;line-height:1.7;margin-bottom:8px}@media(max-width:600px){.solp .tools a{flex-direction:column;align-items:flex-start;gap:3px}}
+/* class MA tracker */
+.makpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}@media(max-width:800px){.makpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.makpi div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}.makpi b{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em}.makpi span{font-size:12.5px;color:var(--mute)}
+.matw{background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow-x:auto}
+.mat{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}.mat th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}.mat th.n,.mat td.n{text-align:right;font-variant-numeric:tabular-nums}
+.mat td{padding:11px 16px;border-bottom:1px solid var(--line)}.mat tr:last-child td{border-bottom:0}.mat th[aria-sort]:after{content:" ↓";color:var(--accent)}
+.rate{display:inline-block;width:64px;height:6px;border-radius:4px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}.rate i{display:block;height:100%;background:#3ddc97;border-radius:4px}
+/* compact nav for laptop widths */
+.ncta,.nsign,nav ul a,.dd>button{white-space:nowrap}
+@media(min-width:1001px) and (max-width:1520px){
+ nav .wrap{padding:0 20px;gap:12px}
+ nav .logo{height:40px}
+ nav ul{padding:4px}
+ nav ul a,.dd>button{padding:8px 12px!important;font-size:10.5px!important;letter-spacing:.12em!important}
+ .nsign{font-size:10.5px;letter-spacing:.12em}
+ .ncta{padding:9px 14px!important;font-size:10.5px!important;letter-spacing:.12em!important}
+ .nr{gap:12px!important}
+}
+/* city switcher */
+.cities{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;margin:0 0 22px;background:rgba(255,255,255,.02)}
+.cities button{background:none;border:0;color:#c9d3e3;font:inherit;font-size:13.5px;padding:8px 16px;border-radius:99px;cursor:pointer}
+.cities button small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-left:4px}
+.cities button[aria-selected="true"]{background:linear-gradient(180deg,rgba(245,181,68,.17),rgba(245,181,68,.05));color:#fff;box-shadow:inset 0 0 0 1px rgba(245,181,68,.3),0 0 24px -6px rgba(245,181,68,.45)}.cities button[aria-selected="true"] small{color:var(--accent)}
+@media(max-width:600px){.cities{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:22px;gap:4px}.cities button{border-radius:18px;padding:11px 8px;text-align:center}.cities button small{display:block;margin:2px 0 0}}
+.cities button:disabled{cursor:default;opacity:.55}
+/* class MA show-all */
+.mamore{text-align:center;margin-top:14px}
+.mamore button{background:none;border:1px solid var(--line);color:#c9d3e3;border-radius:99px;padding:10px 20px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.mamore button:hover{border-color:#f5b544;color:#fff}
+.chev{display:inline-block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-4px}.chev.up{transform:rotate(-135deg);margin-top:3px}
+#mat{scroll-margin-top:100px}
+/* subtle motion */
+@media (prefers-reduced-motion:no-preference){
+ .js .rv{opacity:0;transform:translateY(18px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+ .js .rv.on{opacity:1;transform:none}
+ .card{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s}
+ .card:hover{transform:translateY(-3px);border-color:rgba(245,181,68,.28);box-shadow:0 22px 44px -28px rgba(0,0,0,.9)}
+ .btn{transition:transform .2s ease,background .2s,border-color .2s,box-shadow .25s}
+ .btn:hover{transform:translateY(-1px)}
+ .btn:not(.ghost):hover{box-shadow:0 10px 26px -12px rgba(245,181,68,.45)}
+ .sky{animation:skyin 1.6s cubic-bezier(.2,.7,.2,1) both .2s}
+ @keyframes skyin{from{opacity:.0;transform:translateY(24px)}to{opacity:1;transform:none}}
+ .tab{transition:transform .25s,border-color .25s,background .25s}.tab:hover{transform:translateY(-2px)}
+ .mk circle{transition:r .25s}
+}
+/* footer links */
+footer .fl{display:flex;align-items:center;gap:22px;flex-wrap:wrap}footer .fl a{color:var(--mute);transition:color .2s}footer .fl a:hover{color:#fff}
+footer .ig{display:inline-flex;align-items:center;gap:8px}
+/* methodology */
+.wt{display:grid;gap:6px;margin-top:10px;font-size:14px}.wt div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.wt div:last-child{border-bottom:0}.wt b{font-family:ui-monospace,Menlo,monospace;font-weight:500;color:#fff;white-space:nowrap}.wt span{color:#c9d3e3}
+.bt{display:grid;gap:10px}.bt div{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:12px;font-size:14px}.bt span{color:#c9d3e3}.bt i{display:block;height:10px;border-radius:0 4px 4px 0;background:#3ddc97}.bt b{font-family:ui-monospace,Menlo,monospace;font-weight:500;color:#fff;text-align:right}
+@media(max-width:600px){.bt div{grid-template-columns:96px 1fr 56px}}
+.cityline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;padding:18px 24px;border:1px solid rgba(255,255,255,.08);border-radius:16px;color:var(--mute);font-size:14px}.cityline .mono{font-size:11px;letter-spacing:.14em;text-transform:uppercase}.cityline b{color:#fff;font-weight:500;margin-right:4px}
+/* pricing: four tiers */
+.plan .g4{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}.plan .g4.g3p{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1180px){.plan .g4{grid-template-columns:repeat(2,minmax(0,1fr))}.plan .g4.g3p{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.plan .g4.g3p{grid-template-columns:1fr}}
+@media(max-width:640px){.plan .g4{grid-template-columns:1fr}}
+@media(max-width:640px){.plan .g4{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:12px;margin:0 -16px;padding:16px 16px 10px;scrollbar-width:none}.plan .g4::-webkit-scrollbar{display:none}.plan .g4>.card{flex:0 0 84%;scroll-snap-align:center}}
+.plan .card{display:flex;flex-direction:column}.plan .card ul{margin-bottom:6px}.plan .card .btn{margin-top:auto!important}.plan .card>p:not(.pline){min-height:3.2em}
+.plan .card{position:relative}.plan .card .badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);margin:0;font-size:10px;padding:5px 12px;background:#14243f;white-space:nowrap}.plan .g4{padding-top:14px}
+.plan .pline{font-size:13px;color:var(--mute);margin:0 0 12px;min-height:1.2em}
+.bill{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;margin:0 0 22px;background:rgba(255,255,255,.02)}
+.bill button{background:none;border:0;color:#c9d3e3;font:inherit;font-size:14px;padding:9px 18px;border-radius:99px;cursor:pointer}
+.bill button small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#3ddc97;margin-left:6px}
+.bill button[aria-checked="true"]{background:#fff;color:#0d1a2f}.bill button[aria-checked="true"] small{color:#1f9e68}
+.oneoff{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;padding:16px 22px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.02)}
+.oneoff p{margin:0;color:#c9d3e3}.oneoff b{color:#fff}.oneoff .btn{width:auto!important;margin:0!important}
+.oneoff.firms{border-color:rgba(245,181,68,.45);background:rgba(245,181,68,.06);scroll-margin-top:100px}.oneoff p{flex:1 1 420px}
+/* postcode check distance */
+.ckrad{position:relative;display:inline-flex;align-items:stretch;padding:4px;border-radius:99px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px -16px rgba(0,0,0,.8)}
+.ckind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:99px;background:linear-gradient(180deg,rgba(245,181,68,.17),rgba(245,181,68,.05));box-shadow:inset 0 0 0 1px rgba(245,181,68,.3),0 0 24px -6px rgba(245,181,68,.45);transition:transform .45s cubic-bezier(.22,.8,.2,1),width .45s cubic-bezier(.22,.8,.2,1);pointer-events:none}
+.ckrad button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:92px;padding:6px 20px;border:0;border-radius:99px;background:none;cursor:pointer;font:inherit;color:rgba(200,212,232,.58);transition:color .3s}
+.ckrad button b{font-size:14.5px;font-weight:500;letter-spacing:.01em;color:inherit}
+.ckrad button small{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(200,212,232,.38);transition:color .3s}
+.ckrad button:hover{color:#fff}
+.ckrad button[aria-checked="true"]{color:#fff}
+.ckrad button[aria-checked="true"] small{color:var(--accent)}
+.ckrad button:focus-visible{outline:1px solid rgba(245,181,68,.6);outline-offset:-3px}
+@media(max-width:600px){.ckrad{width:100%}.ckrad button{flex:1;min-width:0;padding:6px 6px}}
+/* premium nav */
+.nsign{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(200,212,232,.72);white-space:nowrap}.nsign:hover{color:#fff}@media(max-width:1000px){.nsign{display:none}}
+nav{background:linear-gradient(180deg,rgba(8,16,32,.82),rgba(6,13,26,.66));border-bottom:0}
+nav:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,181,68,.22) 30%,rgba(255,255,255,.12) 50%,rgba(245,181,68,.22) 70%,transparent)}
+@media(min-width:1001px){
+nav .wrap{height:76px}
+nav ul{gap:0;padding:5px;border-radius:99px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 30px -12px rgba(0,0,0,.6)}
+nav ul a{display:block;padding:9px 18px;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(200,212,232,.62);border-radius:99px;transition:color .25s,background .25s,box-shadow .25s}
+nav ul a:hover{color:#fff;background:rgba(255,255,255,.04)}
+nav ul a.act{color:#fff;background:linear-gradient(180deg,rgba(245,181,68,.14),rgba(245,181,68,.05));box-shadow:inset 0 0 0 1px rgba(245,181,68,.22),0 0 18px -4px rgba(245,181,68,.35)}
+.ncta{padding:10px 20px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;border-color:rgba(255,255,255,.22);border-radius:99px}
+.ncta:hover{border-color:rgba(245,181,68,.5);box-shadow:0 0 20px -6px rgba(245,181,68,.5)}
+}
+
+/* ---- Phone/tablet menu: clean full-height list, Solutions opens as an accordion ---- */
+@media(max-width:1000px){
+nav.open #menu{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;height:calc(100vh - 72px);height:calc(100dvh - 72px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#0b1628;border:0;border-top:1px solid rgba(255,255,255,.06);border-radius:0;box-shadow:none;padding:6px 24px 40px;margin:0}
+nav.open #menu>li{border:0;border-bottom:1px solid rgba(255,255,255,.08)}
+nav.open #menu>li.mcta:last-child{border-bottom:0}
+nav.open #menu a,nav.open #dd>button,nav.open #dd2>button{display:flex!important;align-items:center;justify-content:space-between;width:100%;padding:17px 0!important;font-size:17px!important;font-weight:500;letter-spacing:0!important;text-transform:none!important;color:#fff!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;white-space:normal}
+nav.open #dd>button:after,nav.open #dd2>button:after{width:7px;height:7px;margin:-4px 4px 0 0;transition:transform .25s}
+nav.open #dd.open>button:after,nav.open #dd2.open>button:after{transform:rotate(-135deg);margin-top:4px}
+nav.open .ddm{display:none!important;position:static!important;transform:none!important;width:auto!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 0 10px 2px!important;margin:0!important}
+nav.open #dd.open .ddm,nav.open #dd2.open .ddm{display:block!important}
+nav.open .ddm li{border:0!important}
+nav.open #menu .ddm a{padding:11px 0 11px 14px!important;font-size:15.5px!important;font-weight:400;color:rgba(200,212,232,.75)!important;border-left:1px solid rgba(255,255,255,.12)!important}
+nav.open .ddm a small{display:none}
+nav.open #menu .mcta a{color:var(--accent)!important}
+nav.open #menu>li.mcta+li.mcta a{margin:6px 0 4px;justify-content:center;border:1px solid rgba(245,181,68,.35)!important;border-radius:99px!important;padding:14px 0!important}
+}
+
+/* nav spans the full width: logo hard left, sign-in hard right */
+nav .wrap{max-width:none!important;padding-left:clamp(20px,2.4vw,40px)!important;padding-right:clamp(20px,2.4vw,40px)!important}
+
+/* T mark, bottom right of the footer */
+footer .fl{align-items:center}footer .fl a.tmark{color:#fff}.tmark{display:inline-flex;margin-left:6px;transition:color .25s,transform .25s}.tmark svg{width:44px;height:23px;display:block}footer .fl a.tmark:hover{color:var(--accent);transform:translateY(-2px)}
+@media(max-width:600px){footer .wrap{align-items:flex-end}.tmark{margin-left:auto}}
+
+/* ---- Momentum map: heat squares, tooltip, expand, zoom ---- */
+.mapwrap{position:relative}
+#map rect.ht{cursor:pointer;transition:stroke .15s}#map rect.ht:hover,#map rect.ht.on{stroke:#fff;stroke-width:1.5}
+#map{touch-action:pan-y}.mapp.full #map{touch-action:none}
+#maptip{position:absolute;z-index:5;min-width:190px;max-width:240px;background:rgba(10,20,38,.97);border:1px solid rgba(245,181,68,.25);border-radius:14px;padding:12px 14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.8);font-size:13px}
+#maptip .tt-h{font-weight:600;color:#fff;display:flex;align-items:center;gap:8px}#maptip .tt-h i{width:9px;height:9px;border-radius:50%}
+#maptip .tt-p{color:var(--mute);margin:3px 0 8px}#maptip .tt-s{color:#c9d3e3;margin-bottom:10px}#maptip .tt-s a{color:var(--accent);text-decoration:underline}
+#maptip .tt-b{width:100%;background:#fff;color:#0d1a2f;border:0;border-radius:99px;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.mapexp{position:absolute;top:8px;right:8px;background:rgba(10,20,38,.85);border:1px solid rgba(255,255,255,.14);color:#c9d3e3;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+.mapexp:hover{color:#fff;border-color:rgba(245,181,68,.4)}
+.mapctl{position:absolute;bottom:8px;right:8px;display:flex;flex-direction:column;gap:4px}
+.mapctl button{width:32px;height:32px;border-radius:10px;background:rgba(10,20,38,.85);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.maphint{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.mapp.full{position:fixed;inset:12px;z-index:60;overflow:auto;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax rgba(3,7,15,.75)}
+.mapp.full .mapwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.mapp.full #map{max-height:calc(100vh - 170px);width:auto;max-width:100%;height:100%}
+.mapp.full #mapx{display:none}
+html.mapopen{overflow:hidden}
+.leg .lg-grad{display:inline-flex;align-items:center;gap:6px}.leg .lg-grad b{display:inline-block;width:70px;height:8px;border-radius:99px;background:linear-gradient(90deg,rgb(22,36,64),rgb(42,62,102) 38%,rgb(92,112,148) 58%,rgb(150,158,168) 72%,rgb(216,190,140) 85%,rgb(245,181,68))}.leg .lg-grad em{font-style:normal}.leg{flex-wrap:wrap;row-gap:6px}
+
+/* FAQ */
+.fqs{border-top:1px solid var(--line)}
+.fq{border-bottom:1px solid var(--line)}
+.fq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-size:17px;color:#fff}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary:after{content:"+";font-size:22px;color:var(--mute);transition:transform .25s}
+.fq[open] summary:after{transform:rotate(45deg)}
+.fq p{margin:0 0 20px;color:#c9d3e3;max-width:760px;line-height:1.6}.fq p a{color:var(--accent);text-decoration:underline}
+
+/* ---- Momentum Index, phones: compact ---- */
+@media(max-width:600px){
+#index .tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:10px;margin:0 -16px 18px;padding:2px 16px 6px}
+#index .tabs::-webkit-scrollbar{display:none}
+#index .tab{flex:0 0 42%;scroll-snap-align:start}
+#index #mapx,#index .maphint{display:none}
+#index .take p.clamp,#minote.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+#minote.clamp{-webkit-line-clamp:3}
+.morebtn{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:8px 0 0;cursor:pointer;text-decoration:underline}
+}
+</style>
+<script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
+<script src="assets/config.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://terrayne.co/#org","name":"Terrayne","url":"https://terrayne.co/","logo":"https://terrayne.co/assets/icon-192.png","description":"London property intelligence: planning applications, station use, population and sale prices for developers, site finders and planning consultants.","email":"hello@terrayne.co","areaServed":"London","sameAs":["https://www.linkedin.com/company/terrayne"]},{"@type":"WebSite","@id":"https://terrayne.co/#site","name":"Terrayne","url":"https://terrayne.co/","publisher":{"@id":"https://terrayne.co/#org"}}]}</script>
+<script>function _h(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}</script>
+<script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=9436b45c"><script src="/assets/theme.js?v=993f406c"></script>
+<style>
+/* Midnight Ledger homepage (Dec 2026) */
+.lh{position:relative;overflow:hidden;padding:clamp(40px,8vh,84px) 0 clamp(32px,6vh,56px)}
+.lh .radar{position:absolute;right:-180px;top:-160px;width:640px;height:640px;pointer-events:none;opacity:.9}
+@media (prefers-reduced-motion:no-preference){.lh .radar .sw{transform-origin:200px 200px;animation:tyRadar 14s linear infinite}}
+.lh .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:center}
+.lh .kick{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--accent);margin:0 0 16px;text-transform:uppercase}
+.lh h1{font-size:clamp(40px,5.4vw,68px);line-height:1.03;letter-spacing:-.02em;margin:0;max-width:none}
+.lh h1 span{color:#9fb0c8}
+.lh .lead{margin:22px 0 0;font-size:clamp(16px,1.6vw,19px);line-height:1.6;color:#c9d3e3;max-width:600px}
+.lh .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;align-items:center}
+.lh .cta .tlink{color:#c9d3e3;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.lcard{background:#101e35;border:1px solid #24365a;border-radius:14px;padding:24px;min-width:0;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.lcard .t{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#9fb0c8}
+.lcard .t .m{font-family:var(--mono);letter-spacing:.06em}
+.lcard .lbig{display:flex;align-items:baseline;gap:12px;margin:14px 0 10px}
+.lcard .lbig b{font-family:var(--mono);font-weight:500;font-size:56px;line-height:1;color:var(--accent);letter-spacing:-.02em}
+.lcard .lbig span{font-size:13px;color:#9fb0c8;line-height:1.4}
+.lcard .r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #24365a;font-size:14px}
+.lcard .r span:first-child{color:#c9d3e3}.lcard .r span:last-child{font-family:var(--mono);color:#fff;text-align:right;white-space:nowrap}
+.lcard .r.soon span{color:#6b7fa3!important}
+.lcard .r.soon em{font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;border:1px solid #2c3f66;border-radius:6px;padding:2px 6px;margin-left:6px;color:#9fb0c8}
+.lcard .go{display:block;margin-top:14px;font-size:13px;color:var(--accent)}
+.cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid #1e2c46;border-bottom:1px solid #1e2c46}
+.cov div{padding:22px 0}.cov b{display:block;font-family:var(--mono);font-weight:500;font-size:30px;color:#fff}.cov span{display:block;font-size:13px;color:#9fb0c8;margin-top:4px;padding-right:12px}
+#products .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+#products .pc{background:#101e35;border:1px solid #24365a;border-radius:14px;padding:22px;color:#fff;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,transform .2s}
+#products .pc:hover{border-color:var(--accent);transform:translateY(-2px)}
+#products .pc .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#products .pc .n{font-family:var(--serif);font-weight:600;font-size:21px}
+#products .pc p{margin:0;font-size:14px;line-height:1.55;color:#c9d3e3}
+#products .pc .f{margin-top:auto;font-family:var(--mono);font-size:12px;color:#9fb0c8}
+#products .pc.flag{background:#13223d;border-color:var(--accent)}
+#products .pc.flag .st-chip{color:#0b1628;background:var(--accent);border-color:var(--accent)}#products .pc.flag .st-chip::before{background:#0b1628}
+.tlx{background:#101e35;border:1px solid #24365a;border-radius:16px;padding:clamp(22px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px}
+.tlx h2{margin:10px 0 14px;font-size:clamp(28px,3.2vw,40px);line-height:1.12}.tlc{align-self:start}.tlx p{color:#c9d3e3;line-height:1.65;margin:0 0 12px}
+.tlc{background:#0b1628;border:1px solid #24365a;border-radius:12px;padding:22px;min-width:0}
+.tlc .hd{display:flex;justify-content:space-between;font-size:12px;color:#9fb0c8}.tlc .hd span:last-child{font-family:var(--mono)}
+.tlc .row{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;font-size:13px;margin-top:10px}
+.tlc .row>span:first-child{color:#c9d3e3}.tlc .row>span:last-child{font-family:var(--mono);text-align:right;color:#9fb0c8}
+.tlc .bar{height:10px;border-radius:3px;background:#1b2b47;position:relative}.tlc .bar i{position:absolute;top:0;height:10px;border-radius:3px;background:var(--accent)}.tlc .bar i.r{background:#ff8a7a}
+.tlc .ft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #24365a}
+.tlc .ft span{display:block;font-size:12px;color:#9fb0c8}.tlc .ft b{font-family:var(--mono);font-weight:500;font-size:19px;color:#fff}
+@media(max-width:560px){.lcard .r.soon span:last-child{display:none}.cov{grid-template-columns:repeat(2,minmax(0,1fr))}.cov b{font-size:26px}}
+@media(max-width:900px){.lh .wrap,.tlx{grid-template-columns:1fr}.lh .radar{width:420px;height:420px;right:-200px;top:-140px}.tlc .row{grid-template-columns:110px 1fr 46px}}
+</style>
+<style>
+/* Ledger extras: stage clock, grade scale, monitor example, status colour lines */
+#products .pc{position:relative;overflow:hidden}
+#products .pc::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#3b5486}
+#products .pc:has(.st-live)::before{background:#3ddc97}#products .pc:has(.st-beta)::before{background:#f5b544}#products .pc.flag::before{background:linear-gradient(90deg,#f5b544,#ff8a7a)}
+.ttb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+.ttb div{background:#0b1628;border:1px solid #24365a;border-top:3px solid #3ddc97;border-radius:10px;padding:12px}
+.ttb div.w{border-top-color:#f5b544}
+.ttb span{display:block;font-size:11.5px;color:#9fb0c8;line-height:1.35;min-height:2.7em}
+.tlx .tlc{grid-column:1/-1}.ttb b{white-space:nowrap;display:block;font-family:var(--mono);font-weight:500;font-size:19px;color:#fff;margin-top:6px}
+.ttb em{display:block;font-style:normal;font-family:var(--mono);font-size:10.5px;color:#f5b544;margin-top:4px}
+.slip{margin-top:14px;background:rgba(245,181,68,.08);border:1px solid rgba(245,181,68,.35);border-radius:10px;padding:12px 14px;font-size:13.5px;color:#e9dcc0}
+.slip b{font-family:var(--mono);color:var(--accent);font-weight:600}
+.gx{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.gpanel{background:#101e35;border:1px solid #24365a;border-radius:14px;padding:22px;min-width:0}
+.gpanel h3{margin:0;font-size:21px}.gpanel .sm{font-size:13px;color:#9fb0c8;margin:6px 0 14px}
+.gpanel .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gscale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.gscale div{border-radius:10px;padding:14px 10px;text-align:center;border:1px solid}
+.gscale b{display:block;font-family:var(--serif);font-size:30px;line-height:1}.gscale span{display:block;font-size:11.5px;margin-top:6px;color:#c9d3e3}
+.g-a{border-color:rgba(61,220,151,.45)!important;background:rgba(61,220,151,.08)}.g-a b{color:#3ddc97}
+.g-b{border-color:rgba(216,201,163,.45)!important;background:rgba(216,201,163,.07)}.g-b b{color:#d8c9a3}
+.g-c{border-color:rgba(245,181,68,.45)!important;background:rgba(245,181,68,.08)}.g-c b{color:#f5b544}
+.g-d{border-color:rgba(255,138,122,.45)!important;background:rgba(255,138,122,.08)}.g-d b{color:#ff8a7a}
+.gl{list-style:none;padding:0;margin:0;font-size:13.5px;color:#c9d3e3}.gl li{padding:6px 0;border-top:1px solid #1e2c46}.gl li b{font-family:var(--mono);margin-right:8px}
+.mon{width:100%;border-collapse:collapse;font-size:13.5px}
+.mon th{text-align:left;font-weight:500;font-size:12px;color:#9fb0c8;padding:8px 8px 8px 0;border-bottom:1px solid #24365a}
+.mon td{padding:11px 8px 11px 0;border-bottom:1px solid #1e2c46;font-family:var(--mono);font-size:13px;color:#fff;vertical-align:top}
+.mon td:last-child{font-family:var(--sans);color:#c9d3e3}
+.mon .up{color:#3ddc97}.mon .dn{color:#ff8a7a}
+.mon .ga{color:#3ddc97}.mon .gc{color:#f5b544}
+.exl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9fb0c8;border:1px solid #2c3f66;border-radius:6px;padding:3px 7px;white-space:nowrap}
+@media(max-width:900px){.gx{grid-template-columns:1fr}.ttb{grid-template-columns:repeat(2,minmax(0,1fr))}.ttb div:last-child{grid-column:1/-1}}
+@media(max-width:560px){.mon th:nth-child(3),.mon td:nth-child(3){display:none}}
+</style>
+<style>
+.ixw td{padding:9px 0;border-bottom:1px solid #1e2c46;font-size:14px;color:#fff}.ixw td:last-child{text-align:right;font-family:var(--mono)}
+.ixw{width:100%;border-collapse:collapse}
+.srcl2{list-style:none;padding:0;margin:0}.srcl2 li{font-family:var(--mono);font-size:12.5px;color:#c9d3e3;padding:7px 0;border-top:1px solid #1e2c46}.srcl2 li b{color:#fff;font-weight:600;margin-right:8px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="#top" class="brand"><img class="logo" alt="Terrayne" src="assets/logo-white.svg"></a>
+<ul id="menu"><li class="dd" id="dd"><button type="button" aria-expanded="false" aria-controls="ddm">Products</button><ul class="ddm" id="ddm"><li><a href="products/property/">Property<small>Index, postcode checks, Monday Brief, reports</small></a></li><li><a href="products/live/">Live<small>Approval odds and Class MA rates</small></a></li><li><a href="products/timeline/">Timeline<small>How long a scheme will take, and delay cost</small></a></li><li><a href="products/grades/">Grades<small>A–D timeline grade for any site</small></a></li><li><a href="products/monitor/">Monitor<small>Watch every site or loan, alerts the same day</small></a></li><li><a href="products/signals/">Signals<small>Pipeline data for investors</small></a></li><li><a href="products/api/">Index &amp; API<small>Terrayne data in your own systems</small></a></li></ul></li><li><a href="solutions/">Solutions</a></li><li class="dd" id="dd2"><button type="button" aria-expanded="false" aria-controls="ddm2">Tools</button><ul class="ddm" id="ddm2"><li><a href="#check">Postcode check<small>Score any London postcode, free</small></a></li><li><a href="#compare">Compare<small>Up to 3 areas side by side</small></a></li><li><a href="planning.html">Planning tracker<small>The latest significant filings, explained</small></a></li><li><a href="class-ma/">Class MA tracker<small>Office-to-home approval rates by borough</small></a></li><li><a href="monday-brief/">Monday Brief<small>Your areas, by 7am UK time every Monday</small></a></li><li><a href="postcode-report/">Postcode Report<small>£12 one-off PDF for any postcode</small></a></li><li><a href="planning-appraisal/">Planning Appraisal<small>TERRAYNE / AI reads a site’s planning record</small></a></li></ul></li><li><a href="london/">Index</a></li><li><a href="methodology.html">Method</a></li><li><a href="#pricing">Pricing</a></li><li><a href="about.html">About</a></li><li class="mcta"><a href="account.html">Sign in</a></li><li class="mcta"><a href="account.html?signup">Start free</a></li></ul>
+<div class="nr"><a class="nsign" href="account.html">Sign in</a><a class="btn ncta" href="mailto:charlie@terrayne.co?subject=Terrayne%20demo&amp;body=Hi%2C%20I%27d%20like%20a%20short%20demo%20of%20Terrayne.%20Our%20firm%3A%20" data-ev="demo">Book a demo</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
+</div></nav>
+
+<header class="cmph" id="top"><div class="wrap"><div class="crumb" style="font-size:13px;color:var(--mute);margin:0 0 14px"><a href="./">Terrayne</a> › Explore &amp; compare</div><div class="eyebrow">Explore &amp; compare</div><h1 class="ash2">The live map, every tracked neighbourhood, and up to three areas side by side.</h1></div></header>
+
+
+
+
+
+
+
+
+
+
+<section id="index" style="padding-top:0"><div class="wrap">
+<div class="eyebrow">The Development Momentum Index</div>
+<div class="cities" id="cities" role="tablist" aria-label="City"><button data-c="london" aria-selected="true">London</button><button data-c="manchester" aria-selected="false">Manchester <small>experimental</small></button></div><p class="note" style="margin:-10px 0 22px;font-size:13px">London first. More UK cities to follow.</p>
+<h2 class="dash-h" style="margin-bottom:18px">One score for how fast a neighbourhood is changing.</h2>
+<p class="sub" style="margin-bottom:34px">A score from 0 to 100 for how fast a neighbourhood is changing, built from seven signals across five official sources: planning filings, station use, population and sale prices. A score of 90 means more momentum than about 90% of London. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="london/" style="text-decoration:underline;color:#f5b544">See the full Index, with every signal and this week’s movers →</a></p>
+<div class="tabs" id="tabs"></div>
+<div class="dash" id="signals">
+<div class="panel mapp"><div class="ph"><div><small class="mono">Live map</small><h3 id="maph">Greater London: tracked neighbourhoods</h3></div><div class="leg"><span class="lg-grad"><em>Quieter</em><b></b><em>Changing fastest</em></span><span><i style="background:#f5b544"></i>80+ Changing fast</span><span><i style="background:#d8c9a3"></i>65–79 Changing</span><span><i style="background:#8fa3c4"></i>50–64 Steady</span><span><i style="background:#6b7fa3"></i>Under 50 Quiet</span></div></div>
+<div class="mapwrap"><svg id="map" viewBox="0 0 640 440"></svg><div id="maptip" hidden></div><div class="mapctl"><button type="button" id="mapzin" aria-label="Zoom in">+</button><button type="button" id="mapzout" aria-label="Zoom out">−</button></div><button type="button" class="mapexp" id="mapexp" aria-expanded="false">⤢ Expand</button></div><p class="maphint">Every square is about 3 km across, coloured by its band: brighter means changing faster. Hover or tap one to explore. <span class="mhpro">Exact scores and signal breakdowns are <a href="#pricing">Pro</a>; a free postcode check shows them for 3 postcodes a month.</span></p><div id="mapx"></div></div>
+<div class="panel" id="detail"></div>
+</div>
+<p class="note" id="minote" style="margin-top:18px"></p>
+<p class="note" style="margin-top:6px">Momentum measures how much is changing in an area, not where prices will go. A high score isn’t a guarantee of price growth or investment returns. Each score also shows its <a href="methodology.html#confidence" style="color:inherit;text-decoration:underline">data confidence</a>: how complete the data behind it is. <a href="methodology.html" style="color:inherit;text-decoration:underline">How the score works</a>. <a href="london/" style="color:var(--accent)">See every neighbourhood’s page →</a></p>
+</div></section>
+
+<section id="compare" style="padding-top:0"><div class="wrap">
+<div class="eyebrow">Compare areas</div>
+<h2>Two or three places, side by side.</h2>
+<p class="sub">Shortlisting sites or weighing up streets? Put up to three areas next to each other and see where each one leads, using the same signals and the same scale.</p>
+<div class="panel cmpb">
+<form class="cmpf" id="cmpf"><input id="cmppc" placeholder="Postcode or area, e.g. Woolwich" autocomplete="off" aria-label="Postcode or area to compare" maxlength="40"><button class="btn" type="submit">Add</button></form>
+<div class="cmpq"><span class="note">Or add a neighbourhood:</span> <span id="cmpn"></span></div>
+<div id="cmpchips" class="cmpchips"></div>
+<p class="ckmsg" id="cmpmsg" role="status"></p>
+<div id="cmpout"></div>
+</div>
+</div></section>
+
+
+
+
+
+<footer><div class="wrap"><span>© 2026 Terrayne. Property intelligence.</span><span class="fl"><a href="about.html">About</a><a href="london/">Momentum Index</a><a href="monday-brief/">Monday Brief</a><a href="postcode-report/">Postcode Report</a><a href="developers/">For firms</a><a href="class-ma/">Class MA</a><a href="planning.html">Planning tracker</a><a href="methodology.html">Methodology</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a class="ig" href="https://www.linkedin.com/company/terrayne" target="_blank" rel="noopener" aria-label="Terrayne on LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a><a class="tmark" href="#top" aria-label="Back to top"><svg viewBox="0 0 270 143" aria-hidden="true"><path d="M0 40L270 0V46H0Z" fill="currentColor"/><rect x="96" y="45" width="20" height="98" fill="currentColor"/></svg></a></span></div></footer>
+<script>
+async function placePC(q){/* place or neighbourhood name -> nearest postcode (London only), via postcodes.io / OS Open Names */
+ q=String(q||"").replace(/[’‘]/g,"'").trim();if(q.length<3)return null;
+ try{var r=await fetch("https://api.postcodes.io/places?limit=10&q="+encodeURIComponent(q));if(!r.ok)return null;var L=((await r.json()).result||[]).filter(function(p){return p.latitude>51.28&&p.latitude<51.70&&p.longitude>-0.52&&p.longitude<0.34});
+  if(!L.length)return null;var rank={"Suburban Area":0,"Town":0,"Village":1,"Hamlet":2,"Other Settlement":2,"City":3};L.sort(function(a,b){var x=(a.name_1||"").toLowerCase()===q.toLowerCase()?-1:0,y=(b.name_1||"").toLowerCase()===q.toLowerCase()?-1:0;return (x-y)||((rank[a.local_type]==null?4:rank[a.local_type])-(rank[b.local_type]==null?4:rank[b.local_type]))});
+  var p=L[0],g=await fetch("https://api.postcodes.io/postcodes?lon="+p.longitude+"&lat="+p.latitude+"&radius=1000&limit=1");if(!g.ok)return null;var pc=((await g.json()).result||[])[0];
+  return pc?{pc:pc.postcode,name:p.name_1+(p.district_borough?", "+p.district_borough:"")}:null}catch(e){return null}}
+var TRW={u:["↑","Rising","#3ddc97"],f:["→","Stable","#9fb0c8"],d:["↓","Falling","#ff8a7a"]};function trw(t,short){var w=TRW[t];if(!w)return "";return ' <em class="trw" style="color:'+w[2]+'" title="'+w[1]+' over the last year">'+w[0]+(short?"":" "+w[1])+'</em>'}
+var CFN={H:["Data confidence: High","#3ddc97"],M:["Data confidence: Medium","#f5b544"],L:["Data confidence: Low","#ff8a7a"]};function cfq(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}function cfb(cf,more,short){if(!cf||!CFN[cf[0]])return "";var c=CFN[cf[0]],r=cf[1]||[];return '<a class="cfb" href="methodology.html#confidence" style="color:'+c[1]+'" title="'+cfq("How complete the data behind this score is, not a forecast. "+(r.length?r.join(". ")+".":"All seven signals have solid data."))+'"><i style="background:'+c[1]+'"></i>'+(short?c[0].replace("Data confidence: ",""):c[0])+'<span class="cfq">?</span></a>'+(more&&r.length?'<div class="cfr">'+r.map(cfq).join(". ")+'. <a href="methodology.html#confidence">What this means</a></div>':'')}
+/*MI*/var MI={"generated":"2026-11-20","window_days":365,"radius_km":1.72,"tiles":181,"weights":{"act":0.15,"pipe":0.2,"ma":0.1,"com":0.1,"transport":0.15,"population":0.15,"prices":0.15},"labels":["Planning Activity","Development Pipeline","Class MA (office-to-home)","Commercial Floorspace","Transport Demand","Population Growth","Price Momentum"],"keys":["act","pipe","ma","com","transport","population","prices"],"sources":{"act":"GLA Planning London Datahub","pipe":"GLA Planning London Datahub","ma":"GLA Planning London Datahub","com":"GLA Planning London Datahub","transport":"TfL Annual Station Counts; ORR Estimates of Station Usage; DfT NaPTAN","population":"ONS small-area population estimates (Nomis); ONS Open Geography","prices":"HM Land Registry Price Paid Data; OS Code-Point Open"},"official":{"transport":{"tfl":"TfL 2023→2025","orr":"ORR Apr 2023 to Mar 2024 → Apr 2025 to Mar 2026","stations":576,"tfl_unmatched":13,"tiles":162},"population":{"years":"2021→2024","lsoas":4994,"tiles":171},"prices":{"sales":149896,"latest_sale":"2026-09-30","window":"2024-09-30→2026-09-30","tiles":170}},"errors":{},"bench":{"act":84,"pipe":36.0,"ma":0.0,"com":2313.2300119400024,"transport":0.06401123597069258,"population":0.02217997465145749,"prices":-0.010184316126214354,"price_level":515000.0},"source":"GLA Planning London Datahub, TfL, ORR, ONS, HM Land Registry","areas":[{"n":"Ilford","f":"Ilford town centre","b":"LB Redbridge","lat":51.559,"lon":0.07,"s":80,"c":-7,"c12":-6,"tr":["f","u","f","u","u","u","f"],"u":"149","x":[78,81,95,74,96,88,51],"hd":82,"raw":{"act":180,"pipe":149,"ma":50,"com":7386,"ma_n":3},"off":{"transport":0.272,"stations":1,"population":0.0673,"prices":-0.0096,"median_price":432500.0,"sales":226,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"1801/26","lpa":"Redbridge","site":"Development At Rigby Mews And 99 To 127 Cranbrook Road","units":45,"status":"Approved","valid":"07/07/2026"},{"ref":"2668/25","lpa":"Redbridge","site":"Development At 10 The Drive","units":12,"status":"Commenced","valid":"21/11/2025"},{"ref":"0363/26","lpa":"Redbridge","site":"DEVELOPMENT AT 222 TO 224 High Road","units":9,"status":"Approved","valid":"07/03/2026"},{"ref":"2139/26","lpa":"Redbridge","site":"Northbrook Road","units":9,"status":"Completed","valid":"13/08/2026"},{"ref":"1084/26","lpa":"Redbridge","site":"Development At Garage Block Between 120 And 122 Land between 120 - 122 Park Road","units":7,"status":"Application Under Consideration","valid":"12/05/2026"},{"ref":"26/01301/CLE","lpa":"Newham","site":"Rabbits Road","units":6,"status":"Completed","valid":"15/06/2026"},{"ref":"3399/25","lpa":"Redbridge","site":"Development At 111 Albert Road","units":2,"status":"Approved","valid":"06/12/2025"},{"ref":"0219/26","lpa":"Redbridge","site":"Development At 9 Cavendish Gardens","units":4,"status":"Approved","valid":"31/01/2026"},{"ref":"3385/25","lpa":"Redbridge","site":"Development At 1 Sunnyside Road","units":2,"status":"Commenced","valid":"02/12/2025"},{"ref":"3546/25","lpa":"Redbridge","site":"Oaklands House","units":4,"status":"Approved","valid":"21/02/2026"},{"ref":"0180/26","lpa":"Redbridge","site":"DEVELOPMENT SITE AT 227 TO 235 227-235 & 237-243 Cranbrook Road","units":0,"status":"Application Under Consideration","valid":"03/03/2026"},{"ref":"1059/26","lpa":"Redbridge","site":"Bedford Road","units":4,"status":"Application Received","valid":"13/05/2026"}],"det":{"transport":{"now":11646888,"before":9156227,"top":[["Ilford",11646888,9156227]]},"population":{"now":99778,"before":93489,"lsoas":49},"prices":{"types":[["Flats",66,248500,255000],["Terraced",146,476000,475000],["Semi-detached",12,643500,687500],["Detached",2,722500,null]],"new_build":0,"sales":226}},"t":"Ilford town centre scores highest on growth in station use (top 4% of London). In the last 12 months: 180 significant applications, 149 net new homes proposed, 48 homes via Class MA and 7,386 m² of net commercial floorspace. Official statistics: station use +27.2% (TfL 2023→2025); population +6.7% (2021→2024); median sale price −1.0% on a year earlier, at £432,500. Largest live schemes: Development At Rigby Mews And 99 To 127 Cranbrook Road (45 homes, approved, ref 1801/26); Development At 10 The Drive (12 homes, commenced, ref 2668/25).","cf":["H",[]]},{"n":"Old Kent Road","f":"Old Kent Road","b":"LB Southwark","lat":51.485,"lon":-0.075,"s":73,"c":0,"c12":6,"tr":["f","u","f","f","u","u","f"],"u":"182","x":[76,85,62,64,97,58,57],"hd":75,"raw":{"act":171,"pipe":182,"ma":2,"com":4340,"ma_n":1},"off":{"transport":0.3466,"stations":3,"population":0.0308,"prices":-0.0037,"median_price":450000.0,"sales":712,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"26/AP/0096","lpa":"Southwark","site":"Abbey Street","units":152,"status":"Application Under Consideration","valid":"14/01/2026"},{"ref":"25/AP/2813","lpa":"Southwark","site":"Old Kent Road","units":8,"status":"Approved","valid":"19/12/2025"},{"ref":"25/AP/3359","lpa":"Southwark","site":"Southampton Way","units":3,"status":"Application Under Consideration","valid":"06/01/2026"},{"ref":"26/AP/0787","lpa":"Southwark","site":"Peckham Hill Street","units":3,"status":"Application Under Consideration","valid":"21/04/2026"},{"ref":"26/AP/2810","lpa":"Southwark","site":"Camberwell Church Street","units":2,"status":"Completed","valid":"02/10/2026"},{"ref":"26/AP/0729","lpa":"Southwark","site":"Southwark Park Road","units":1,"status":"Approved","valid":"13/03/2026"}],"det":{"transport":{"now":14742871,"before":10948105,"top":[["Bermondsey",7038981,6802053],["Peckham Rye",6989720,3608792],["South Bermondsey",714170,537260]]},"population":{"now":145401,"before":141054,"lsoas":77},"prices":{"types":[["Flats",573,410000,415000],["Terraced",113,800000,792500],["Semi-detached",11,925000,715000],["Detached",3,870000,null]],"new_build":12,"sales":712}},"t":"Old Kent Road scores highest on growth in station use (top 3% of London). In the last 12 months: 171 significant applications, 182 net new homes proposed, 1 home via Class MA and 4,340 m² of net commercial floorspace. Official statistics: station use +34.7% (TfL 2023→2025); population +3.1% (2021→2024); median sale price −0.4% on a year earlier, at £450,000. Largest live schemes: Abbey Street (152 homes, application under consideration, ref 26/AP/0096).","cf":["H",[]]},{"n":"Elephant","f":"Elephant & Castle","b":"LB Southwark / Lambeth","lat":51.4945,"lon":-0.1,"s":73,"c":1,"c12":-2,"tr":["d","d","f","d","u","u","f"],"u":"525","x":[90,93,71,92,38,81,45],"hd":50,"raw":{"act":305,"pipe":525,"ma":4,"com":31502,"ma_n":2},"off":{"transport":0.0287,"stations":9,"population":0.055,"prices":-0.0142,"median_price":512500.0,"sales":706,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"26/AP/1196","lpa":"Southwark","site":"Tanner Street","units":3,"status":"Approved","valid":"28/04/2026"},{"ref":"26/AP/1144","lpa":"Southwark","site":"Walworth Road","units":3,"status":"Application Under Consideration","valid":"29/05/2026"},{"ref":"26/AP/3246","lpa":"Southwark","site":"Whitehorse Mews","units":3,"status":"Application Under Consideration","valid":"18/11/2026"},{"ref":"26/01121/P3G","lpa":"Lambeth","site":"140 Lower Marsh","units":2,"status":"Approved","valid":"09/04/2026"},{"ref":"26/AP/2924","lpa":"Southwark","site":"John Ruskin Street","units":2,"status":"Application Under Consideration","valid":"15/10/2026"},{"ref":"26/AP/2932","lpa":"Southwark","site":"Bermondsey Street","units":2,"status":"Application Under Consideration","valid":"27/10/2026"},{"ref":"25/AP/3798","lpa":"Southwark","site":"Lagare Apartments","units":1,"status":"Approved","valid":"06/02/2026"},{"ref":"26/AP/0505","lpa":"Southwark","site":"Bermondsey Exchange, Flat 7 Bermondsey Street","units":1,"status":"Completed","valid":"23/02/2026"},{"ref":"25/AP/3461","lpa":"Southwark","site":"First Floor Front","units":1,"status":"Application Under Consideration","valid":"06/05/2026"},{"ref":"26/AP/0090","lpa":"Southwark","site":"Flat 4 Tanner Street","units":0,"status":"Completed","valid":"14/01/2026"},{"ref":"26/AP/2027","lpa":"Southwark","site":"Green Walk","units":0,"status":"Approved","valid":"14/07/2026"}],"det":{"transport":{"now":175423981,"before":170522378,"top":[["Waterloo",74483879,70329553],["London Bridge",56194070,54765991],["Elephant & Castle",12991846,14236050],["Southwark",8581018,8508705],["London Waterloo East",7196590,5676302],["Oval",4988300,5615724]]},"population":{"now":125520,"before":118980,"lsoas":70},"prices":{"types":[["Flats",625,480000,485000],["Terraced",70,917500,965000],["Semi-detached",5,1250000,null],["Detached",1,755000,null]],"new_build":5,"sales":706}},"t":"Elephant & Castle scores highest on its housing pipeline (top 7% of London). In the last 12 months: 305 significant applications, 525 net new homes proposed, 3 homes via Class MA and 31,502 m² of net commercial floorspace. Official statistics: station use +2.9% (TfL 2023→2025); population +5.5% (2021→2024); median sale price −1.4% on a year earlier, at £512,500.","cf":["H",[]]},{"n":"Nine Elms","f":"Nine Elms & Vauxhall","b":"LB Wandsworth / Lambeth","lat":51.4815,"lon":-0.129,"s":71,"c":-1,"c12":-2,"tr":["f","d","d","u","u","u","d"],"u":"625","x":[93,96,95,94,39,67,23],"hd":28,"raw":{"act":423,"pipe":625,"ma":60,"com":38895,"ma_n":7},"off":{"transport":0.0307,"stations":9,"population":0.04,"prices":-0.0363,"median_price":585000.0,"sales":1003,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"26/00601/FUL","lpa":"Lambeth","site":"Units 1-6 Citadel Place","units":522,"status":"Application Under Consideration","valid":"25/02/2026"},{"ref":"26/00795/P3JPA","lpa":"Westminster","site":"Vincent Square","units":26,"status":"Approved","valid":"10/02/2026"},{"ref":"26/00928/P3MA","lpa":"Lambeth","site":"Clapham Road","units":22,"status":"Approved","valid":"23/03/2026"},{"ref":"2026/3208","lpa":"Wandsworth","site":"Thessaly Road","units":14,"status":"Application Received","valid":"08/09/2026"},{"ref":"26/01492/FUL","lpa":"Lambeth","site":"Vicarage Moat Place","units":9,"status":"Application Under Consideration","valid":"15/05/2026"},{"ref":"2026/3146","lpa":"Wandsworth","site":"Albany House Portslade Road","units":8,"status":"Application Received","valid":"03/09/2026"},{"ref":"26/03042/P3MA","lpa":"Lambeth","site":"Singer Mews Development Control Pseudo Street","units":6,"status":"Application Under Consideration","valid":"16/10/2026"},{"ref":"2025/4038","lpa":"Wandsworth","site":"Unit A And B Prince Of Wales Drive","units":4,"status":"Application Received","valid":"09/06/2026"},{"ref":"26/00081/FULL","lpa":"Westminster","site":"Basement And Ground Floor Maisonette","units":1,"status":"Approved","valid":"07/01/2026"},{"ref":"26/01909/LDCE","lpa":"Lambeth","site":"South Lambeth Road","units":4,"status":"Completed","valid":"29/06/2026"},{"ref":"26/01998/LDCE","lpa":"Lambeth","site":"Burnley Road","units":4,"status":"Completed","valid":"08/07/2026"},{"ref":"26/00662/LDCE","lpa":"Lambeth","site":"257-259 Brixton Road","units":3,"status":"Completed","valid":"03/03/2026"}],"det":{"transport":{"now":58479765,"before":56739715,"top":[["Vauxhall",21954288,20770515],["Battersea Power Station",8616922,8399835],["Pimlico",7641420,7087668],["Stockwell",7288321,7381051],["Oval",4988300,5615724],["Nine Elms",3988977,4108613]]},"population":{"now":125620,"before":120786,"lsoas":72},"prices":{"types":[["Flats",871,545000,570000],["Terraced",87,1200000,1155000],["Semi-detached",9,1750000,null],["Detached",3,1800000,null]],"new_build":33,"sales":1003}},"t":"Nine Elms & Vauxhall scores highest on its housing pipeline (top 4% of London). In the last 12 months: 423 significant applications, 625 net new homes proposed, 57 homes via Class MA and 38,895 m² of net commercial floorspace. Official statistics: station use +3.1% (TfL 2023→2025); population +4.0% (2021→2024); median sale price −3.6% on a year earlier, at £585,000. Largest live schemes: Units 1-6 Citadel Place (522 homes, application under consideration, ref 26/00601/FUL); Vincent Square (26 homes, approved, ref 26/00795/P3JPA).","cf":["H",[]]},{"n":"Wembley","f":"Wembley Park","b":"LB Brent","lat":51.56,"lon":-0.2795,"s":71,"c":-2,"c12":-2,"tr":["u","u","f","u","u","u","f"],"u":"817","x":[73,96,28,94,37,96,60],"hd":68,"raw":{"act":148,"pipe":817,"ma":0,"com":39715,"ma_n":0},"off":{"transport":0.0267,"stations":5,"population":0.1206,"prices":-0.0015,"median_price":466725.0,"sales":244,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"26/0831","lpa":"Brent","site":"Glynns Skip Hire, Fifth Way, Wembley","units":425,"status":"Application Received","valid":"31/03/2026"},{"ref":"26/0967","lpa":"Brent","site":"Land adjacent to Holiday Inn, Empire Way, Wembley","units":334,"status":"Application Received","valid":"17/04/2026"},{"ref":"25/3384","lpa":"Brent","site":"120, 124 & 126 Preston Road, Wembley","units":31,"status":"Application Received","valid":"12/12/2025"},{"ref":"26/2160","lpa":"Brent","site":"1 Kings Drive, Wembley","units":7,"status":"Application Received","valid":"03/09/2026"},{"ref":"26/0649","lpa":"Brent","site":"Rila Lodge, 7 Chalkhill Road, Wembley","units":5,"status":"Approved","valid":"12/03/2026"},{"ref":"26/0457","lpa":"Brent","site":"155 Carlton Avenue East, Wembley","units":3,"status":"Approved","valid":"06/03/2026"},{"ref":"26/1558","lpa":"Brent","site":"19-36 Raglan Court, Empire Way, Wembley","units":4,"status":"Application Received","valid":"13/07/2026"},{"ref":"26/0397","lpa":"Brent","site":"7 Chalfont Avenue, Wembley","units":1,"status":"Dismissed","valid":"26/02/2026"},{"ref":"26/2506","lpa":"Brent","site":"First Floor Flat, 517A High Road, Wembley","units":2,"status":"Application Received","valid":"12/10/2026"},{"ref":"26/1723","lpa":"Brent","site":"128 Church Lane","units":1,"status":"Approved","valid":"15/07/2026"},{"ref":"26/2408","lpa":"Brent","site":"9-11 Bridge Road, Wembley","units":2,"status":"Application Received","valid":"22/09/2026"},{"ref":"26/0407","lpa":"Brent","site":"146 Wembley Hill Road, Wembley","units":0,"status":"Appeal Received","valid":"16/03/2026"}],"det":{"transport":{"now":25160622,"before":24506281,"top":[["Wembley Park",15548493,15510977],["Wembley Central",4837967,4598994],["Preston Road",2309779,2423452],["North Wembley",1384166,1296040],["Wembley Stadium",1080216,676818]]},"population":{"now":84007,"before":74965,"lsoas":39},"prices":{"types":[["Flats",87,335000,340000],["Terraced",37,530000,550000],["Semi-detached",56,625000,625000],["Detached",10,1000000,810000]],"new_build":54,"sales":244}},"t":"Wembley Park scores highest on its housing pipeline (top 4% of London). In the last 12 months: 148 significant applications, 817 net new homes proposed and 39,715 m² of net commercial floorspace. Official statistics: station use +2.7% (TfL 2023→2025); population +12.1% (2021→2024); median sale price −0.1% on a year earlier, at £466,725. Largest live schemes: Glynns Skip Hire, Fifth Way, Wembley (425 homes, application received, ref 26/0831); Land adjacent to Holiday Inn, Empire Way, Wembley (334 homes, application received, ref 26/0967).","cf":["H",[]]},{"n":"Hammersmith","f":"Hammersmith & White City","b":"LB Hammersmith & Fulham","lat":51.5,"lon":-0.225,"s":70,"c":0,"c12":2,"tr":["f","f","d","f","u","u","d"],"u":"985","x":[97,97,99,96,49,50,10],"hd":15,"raw":{"act":587,"pipe":985,"ma":561,"com":44174,"ma_n":12},"off":{"transport":0.0541,"stations":13,"population":0.0219,"prices":-0.0568,"median_price":654375.0,"sales":796,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"P/2026/00633/FUL","lpa":"Hammersmith & Fulham","site":"Sussex Place","units":292,"status":"Application Received","valid":"11/05/2026"},{"ref":"P/2026/01329/PACU1","lpa":"Hammersmith & Fulham","site":"Griffin House Hammersmith Road","units":140,"status":"Approved","valid":"19/05/2026"},{"ref":"P/2026/02396/PACU1","lpa":"Hammersmith & Fulham","site":"Focus West Hammersmith Road","units":137,"status":"Application Received","valid":"14/09/2026"},{"ref":"P/2026/01759/PACU1","lpa":"Hammersmith & Fulham","site":"Clockwork Building","units":69,"status":"Application Received","valid":"09/07/2026"},{"ref":"2025/03430/PMA56","lpa":"Hammersmith & Fulham","site":"Cambridge Grove","units":68,"status":"Application Under Consideration","valid":"09/12/2025"},{"ref":"P/2026/01179/PACU1","lpa":"Hammersmith & Fulham","site":"Farriers Yard","units":66,"status":"Application Received","valid":"24/04/2026"},{"ref":"P/2026/01194/FUL","lpa":"Hammersmith & Fulham","site":"Goldhawk Road","units":45,"status":"Application Received","valid":"05/06/2026"},{"ref":"P/2026/01437/PAND2","lpa":"Hammersmith & Fulham","site":"Griffin House Hammersmith Road","units":34,"status":"Application Received","valid":"12/06/2026"},{"ref":"2026/00369/PMA56","lpa":"Hammersmith & Fulham","site":"Lyric House Hammersmith Road","units":27,"status":"Application Under Consideration","valid":"10/02/2026"},{"ref":"P/2026/1277","lpa":"Hounslow","site":"14-16 Stamford Brook Avenue","units":19,"status":"Application Received","valid":"09/06/2026"},{"ref":"P/2026/02481/PACU1","lpa":"Hammersmith & Fulham","site":"Unit 1 Askew Road","units":18,"status":"Application Received","valid":"25/09/2026"},{"ref":"P/2026/01191/FUL","lpa":"Hammersmith & Fulham","site":"Shepherd's Bush Road","units":16,"status":"Application Received","valid":"24/06/2026"}],"det":{"transport":{"now":90700196,"before":86042287,"top":[["Hammersmith (DIS)",30678391,28998458],["Shepherd's Bush",20152966,18487084],["White City",7945761,7890670],["Barons Court",5429364,5240900],["Wood Lane",5245357,4909025],["West Kensington",3708455,3763523]]},"population":{"now":117334,"before":114814,"lsoas":73},"prices":{"types":[["Flats",592,540000,574000],["Terraced",164,1300000,1400000],["Semi-detached",23,2285000,2061000],["Detached",5,2340000,2850000]],"new_build":12,"sales":796}},"t":"Hammersmith & White City scores highest on office-to-home (Class MA) conversions (top 1% of London). In the last 12 months: 587 significant applications, 985 net new homes proposed, 555 homes via Class MA and 44,174 m² of net commercial floorspace. Official statistics: station use +5.4% (TfL 2023→2025); population +2.2% (2021→2024); median sale price −5.7% on a year earlier, at £654,375. Largest live schemes: Sussex Place (292 homes, application received, ref P/2026/00633/FUL); Griffin House Hammersmith Road (140 homes, approved, ref P/2026/01329/PACU1).","cf":["H",[]]},{"n":"Croydon","f":"Croydon town centre","b":"LB Croydon","lat":51.3762,"lon":-0.0982,"s":69,"c":-1,"c12":-2,"tr":["d","d","d","f","u","u","d"],"u":"1,167","x":[75,99,100,7,67,95,19],"hd":100,"raw":{"act":164,"pipe":1167,"ma":694,"com":0,"ma_n":11},"off":{"transport":0.1128,"stations":4,"population":0.0945,"prices":-0.041,"median_price":322000.0,"sales":556,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"26/02309/GPDO","lpa":"Croydon","site":"Southern House","units":281,"status":"Application Under Consideration","valid":"13/08/2026"},{"ref":"26/01474/GPDO","lpa":"Croydon","site":"Addiscombe Road","units":250,"status":"Application Under Consideration","valid":"19/05/2026"},{"ref":"26/01158/FUL","lpa":"Croydon","site":"Development Site Former Site Of","units":179,"status":"Application Under Consideration","valid":"06/05/2026"},{"ref":"26/01598/GPDO","lpa":"Croydon","site":"Altyre Road","units":112,"status":"Approved","valid":"03/06/2026"},{"ref":"26/01720/FUL","lpa":"Croydon","site":"Car Park Adjoining 93 Bensham Lane","units":102,"status":"Application Under Consideration","valid":"12/06/2026"},{"ref":"26/00074/OUT","lpa":"Croydon","site":"Brighton Road","units":31,"status":"Application Under Consideration","valid":"23/02/2026"},{"ref":"26/00076/OUT","lpa":"Croydon","site":"Brighton Road","units":31,"status":"Appeal in Progress","valid":"09/03/2026"},{"ref":"26/00077/OUT","lpa":"Croydon","site":"Brighton Road","units":31,"status":"Appeal in Progress","valid":"24/02/2026"},{"ref":"26/00075/OUT","lpa":"Croydon","site":"Brighton Road","units":25,"status":"Application Under Consideration","valid":"23/02/2026"},{"ref":"26/03185/GPDO","lpa":"Croydon","site":"Faraday House Gladstone Road","units":16,"status":"Application Under Consideration","valid":"10/11/2026"},{"ref":"26/01707/GPDO","lpa":"Croydon","site":"Altyre Road","units":10,"status":"Approved","valid":"11/06/2026"},{"ref":"26/01328/OUT","lpa":"Croydon","site":"Works Rear Of 209 - 225 Davidson Road","units":10,"status":"Application Under Consideration","valid":"05/05/2026"}],"det":{"transport":{"now":27136536,"before":24385545,"top":[["East Croydon",21508732,19605338],["West Croydon",3819480,3310109],["South Croydon",1158158,948230],["Waddon",650166,521868]]},"population":{"now":94023,"before":85905,"lsoas":48},"prices":{"types":[["Flats",312,254500,275000],["Terraced",174,415900,410000],["Semi-detached",56,459500,470000],["Detached",14,645000,682500]],"new_build":0,"sales":556}},"t":"Croydon town centre scores highest on office-to-home (Class MA) conversions (top 1% of London). In the last 12 months: 164 significant applications, 1,167 net new homes proposed, 689 homes via Class MA. Official statistics: station use +11.3% (TfL 2023→2025); population +9.4% (2021→2024); median sale price −4.1% on a year earlier, at £322,000. Largest live schemes: Southern House (281 homes, application under consideration, ref 26/02309/GPDO); Addiscombe Road (250 homes, application under consideration, ref 26/01474/GPDO).","cf":["H",[]]},{"n":"Whitechapel","f":"Whitechapel & Aldgate","b":"LB Tower Hamlets","lat":51.5195,"lon":-0.0597,"s":66,"c":-1,"c12":1,"tr":["f","u","f","d","u","u","d"],"u":"1,277","x":[92,99,28,98,36,85,14],"hd":61,"raw":{"act":394,"pipe":1277,"ma":0,"com":74238,"ma_n":0},"off":{"transport":0.0241,"stations":14,"population":0.0635,"prices":-0.0486,"median_price":480000.0,"sales":755,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"PA/26/00391/A1","lpa":"Tower Hamlets","site":"Calcutta House","units":794,"status":"Application Under Consideration","valid":"19/03/2026"},{"ref":"PA/26/00122/S","lpa":"Tower Hamlets","site":"13-15 Blount Street","units":106,"status":"Approved","valid":"21/01/2026"},{"ref":"PA/26/01071/A1","lpa":"Tower Hamlets","site":"120-132 Pennington Street","units":71,"status":"Application Under Consideration","valid":"28/07/2026"},{"ref":"PA/26/01533/A1","lpa":"Tower Hamlets","site":"Land at Tent Street","units":60,"status":"Application Under Consideration","valid":"24/09/2026"},{"ref":"PA/26/00559/A1","lpa":"Tower Hamlets","site":"2-20 Tomlinson Close & Land to the East of 33-63 Tomlinson Close","units":43,"status":"Application Under Consideration","valid":"08/04/2026"},{"ref":"PA/26/00589/A1","lpa":"Tower Hamlets","site":"Professional Development Centre, 229 Bethnal Green Road, E2 6AB And 10 Turin Street","units":44,"status":"Application Under Consideration","valid":"21/04/2026"},{"ref":"PA/26/01280/S","lpa":"Tower Hamlets","site":"St Georges Leisure Centre, 221 The Highway","units":29,"status":"Approved","valid":"24/07/2026"},{"ref":"PA/26/01447/A1","lpa":"Tower Hamlets","site":"33-37 The Oval","units":23,"status":"Application Under Consideration","valid":"17/08/2026"},{"ref":"PA/26/01444/A1","lpa":"Tower Hamlets","site":"Site adjacent to 122-126 Back Church Lane","units":19,"status":"Application Under Consideration","valid":"14/08/2026"},{"ref":"PA/26/01465/A1","lpa":"Tower Hamlets","site":"Land to the rear of 331-377 (odd) Jamaica Street and North of Smithy Street, E1","units":19,"status":"Application Under Consideration","valid":"14/09/2026"},{"ref":"PA/26/00875/A1","lpa":"Tower Hamlets","site":"4-8 Vyner Street","units":9,"status":"Application Under Consideration","valid":"18/05/2026"},{"ref":"PA/26/00906/A1","lpa":"Tower Hamlets","site":"1 Rushmead","units":9,"status":"Approved","valid":"26/05/2026"}],"det":{"transport":{"now":184534386,"before":180196678,"top":[["Liverpool Street",75661873,70079971],["Whitechapel",17889894,17452196],["Tower Hill",16098135,14965619],["Aldgate East",11605126,10947896],["London Fenchurch Street",11313198,10446678],["Bethnal Green",11027276,11886545]]},"population":{"now":160708,"before":151111,"lsoas":81},"prices":{"types":[["Flats",669,460000,485000],["Terraced",62,855500,870000],["Semi-detached",3,645000,null],["Detached",1,930000,null]],"new_build":20,"sales":755}},"t":"Whitechapel & Aldgate scores highest on its housing pipeline (top 1% of London). In the last 12 months: 394 significant applications, 1,277 net new homes proposed and 74,238 m² of net commercial floorspace. Official statistics: station use +2.4% (TfL 2023→2025); population +6.4% (2021→2024); median sale price −4.9% on a year earlier, at £480,000. Largest live schemes: Calcutta House (794 homes, application under consideration, ref PA/26/00391/A1); 13-15 Blount Street (106 homes, approved, ref PA/26/00122/S).","cf":["H",[]]},{"n":"Stratford","f":"Stratford & Olympic Park","b":"LB Newham","lat":51.5416,"lon":-0.0034,"s":65,"c":-1,"c12":-4,"tr":["u","f","d","u","f","u","d"],"u":"548","x":[81,93,28,99,17,95,30],"hd":71,"raw":{"act":206,"pipe":548,"ma":0,"com":188920,"ma_n":0},"off":{"transport":-0.0145,"stations":9,"population":0.0929,"prices":-0.0277,"median_price":459000.0,"sales":520,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"PA/26/00765/A1","lpa":"Tower Hamlets","site":"Land at Wansbeck Road, Fish Island","units":324,"status":"Application Under Consideration","valid":"13/05/2026"},{"ref":"26/02121/FUL","lpa":"Newham","site":"Land At 2 Bridge Terrace","units":179,"status":"Application Under Consideration","valid":"05/10/2026"},{"ref":"PA/26/00141/NC","lpa":"Tower Hamlets","site":"50 Monier Road","units":9,"status":"Approved","valid":"26/01/2026"},{"ref":"26/02043/FUL","lpa":"Newham","site":"Chobham Road","units":5,"status":"Application Under Consideration","valid":"09/10/2026"},{"ref":"PA/26/00911","lpa":"Tower Hamlets","site":"25 Trego Road","units":3,"status":"Application Under Consideration","valid":"26/05/2026"},{"ref":"PA/26/00911/A1","lpa":"Tower Hamlets","site":"25 Trego Road","units":3,"status":"Application Under Consideration","valid":"26/05/2026"},{"ref":"26/01432/FUL","lpa":"Newham","site":"Suite 1 Warton Road","units":3,"status":"Approved","valid":"02/07/2026"},{"ref":"26/01394/FUL","lpa":"Newham","site":"Manbey Grove","units":2,"status":"Appeal in Progress","valid":"29/06/2026"},{"ref":"25/02738/CLE","lpa":"Newham","site":"Harcourt Road","units":2,"status":"Completed","valid":"01/12/2025"},{"ref":"25/02383/FUL","lpa":"Newham","site":"Manbey Park Road","units":1,"status":"Dismissed","valid":"04/12/2025"},{"ref":"26/01025/FUL","lpa":"Newham","site":"Earlham Grove","units":2,"status":"Application Under Consideration","valid":"11/06/2026"},{"ref":"PA/26/00108/A1","lpa":"Tower Hamlets","site":"Flat 1, Iron Works, 58 Dace Road","units":1,"status":"Approved","valid":"09/02/2026"}],"det":{"transport":{"now":83786145,"before":85022537,"top":[["Stratford",53193118,54376225],["Leyton",8403580,8592536],["West Ham",5215465,5338957],["Hackney Wick",4206184,3797970],["Maryland",4157832,3531277],["Stratford International",3739316,4442673]]},"population":{"now":100663,"before":92107,"lsoas":51},"prices":{"types":[["Flats",340,403500,420000],["Terraced",154,563750,565000],["Semi-detached",8,545250,null],["Detached",1,825000,null]],"new_build":17,"sales":520}},"t":"Stratford & Olympic Park scores highest on new commercial floorspace (top 1% of London). In the last 12 months: 206 significant applications, 548 net new homes proposed and 188,920 m² of net commercial floorspace. Official statistics: station use −1.5% (TfL 2023→2025); population +9.3% (2021→2024); median sale price −2.8% on a year earlier, at £459,000. Largest live schemes: Land at Wansbeck Road, Fish Island (324 homes, application under consideration, ref PA/26/00765/A1); Land At 2 Bridge Terrace (179 homes, application under consideration, ref 26/02121/FUL).","cf":["H",[]]},{"n":"King’s Cross","f":"King’s Cross & St Pancras","b":"LB Camden / Islington","lat":51.5347,"lon":-0.1246,"s":65,"c":0,"c12":-9,"tr":["f","d","f","d","u","u","d"],"u":"548","x":[97,93,97,7,49,82,9],"hd":13,"raw":{"act":677,"pipe":548,"ma":102,"com":0,"ma_n":11},"off":{"transport":0.0576,"stations":14,"population":0.0569,"prices":-0.059,"median_price":674250.0,"sales":616,"transport_span":"TfL 2023→2025","population_span":"2021→2024"},"schemes":[{"ref":"2025/5802/P","lpa":"Camden","site":"Bonham Carter House","units":128,"status":"Application Received","valid":"22/12/2025"},{"ref":"2026/2226/P","lpa":"Camden","site":"Bangor Wharf Georgiana Street","units":153,"status":"Application Received","valid":"01/06/2026"},{"ref":"2026/1229/P","lpa":"Camden","site":"Car Parking Site At 13 Britannia Street","units":124,"status":"Application Received","valid":"27/03/2026"},{"ref":"P2025/3531/PRA","lpa":"Islington","site":"City Road","units":35,"status":"Approved","valid":"12/12/2025"},{"ref":"P2026/0278/PRA","lpa":"Islington","site":"City Road","units":20,"status":"Approved","valid":"03/02/2026"},{"ref":"P2026/1470/PRA","lpa":"Islington","site":"391-395 City Road","units":20,"status":"Approved","valid":"08/06/2026"},{"ref":"P2026/2346/PRA","lpa":"Islington","site":"Northampton Square","units":10,"status":"Approved","valid":"07/09/2026"},{"ref":"2026/3433/P","lpa":"Camden","site":"Fitzroy Street","units":8,"status":"Application Received","valid":"11/08/2026"},{"ref":"2026/4736/P","lpa":"Camden","site":"5-6 Underhill Street","units":6,"status":"Application Received","valid":"26/10/2026"},{"ref":"P2026/0584/PRA","lpa":"Islington","site":"Green Man Tower","units":5,"status":"Approved","valid":"03/03/2026"},{"ref":"2026/1904/P","lpa":"Camden","site":"Woburn Square","units":4,"status":"Application Received","valid":"13/05/2026"},{"ref":"2026/0689/P","lpa":"Camden","site":"Hargrave Place","units":4,"status":"Application Received","valid":"31/07/2026"}],"det":{"transport":{"now":262708557,"before":248403068,"top":[["King's Cross St. Pancras",73571468,72124262],["London St Pancras International",41528712,35959980],["Euston",37686944,32861441],["London Kings Cross",28846602,24483826],["Camden Town",17155755,18805872],["Warren Street",13853666,14076462]]},"population":{"now":121175,"before":114656,"lsoas":67},"prices":{"types":[["Flats",484,580000,613000],["Terraced",76,1555000,1712500],["Semi-detached",9,2225000,2250000],["Detached",1,1625000,null]],"new_build":46,"sales":616}},"t":"King’s Cross & St Pancras scores highest on planning activity (top 3% of London). In the last 12 months: 677 significant applications, 548 net new homes proposed, 96 homes via Class MA. Official statistics: station use +5.8% (TfL 2023→2025); population +5.7% (2021→2024); median sale price −5.9% on a year earlier, at £674,250. Largest live schemes: Bonham Carter House (128 homes, application received, ref 2025/5802/P); Bangor Wharf Georgiana Street (153 homes, application received, ref 2026/2226/P).","cf":["H",[]]}],"tracked":18};/*/MI*/
+var D=[],ALL=[],L=["Planning Activity","Development Pipeline","Class MA (office-to-home)","Commercial Floorspace","Transport Demand","Population Growth","Price Momentum"],cur=0;
+function col(s){return s>=80?"#F5B544":s>=65?"#D8C9A3":s>=50?"#8FA3C4":"#6B7FA3"}
+function sg(c){return c==null?"new":(c>0?"+":c<0?"−":"")+Math.abs(c)}
+var OPEN={},KEYS=["act","pipe","ma","com","transport","population","prices"],WT={act:.15,pipe:.2,ma:.1,com:.1,transport:.15,population:.15,prices:.15};
+function nf(v){return Math.round(v||0).toLocaleString("en-GB")}
+function pcs(v){return v==null?"n/a":'<span class="'+(v>=0?"up":"dn")+'">'+(v>=0?"+":"−")+Math.abs(v*100).toFixed(1)+'%</span>'}
+function gbp(v){return v==null?"—":"£"+nf(v)}
+function esc2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pts(d){var k=(MI&&MI.keys)||KEYS,w=(MI&&MI.weights)||WT,tot=0,o=[];k.forEach(function(x,i){if(d.x[i]!=null)tot+=w[x]});k.forEach(function(x,i){o.push(d.x[i]==null?0:d.x[i]*w[x]/tot)});return o}
+function bd(d,i){var k=((MI&&MI.keys)||KEYS)[i],B=(MI&&MI.bench)||{},r=d.raw||{},o=d.off||{},t=d.det||{},w=((MI&&MI.weights)||WT)[k],v=d.x[i],h="";
+ var src=((MI&&MI.sources)||{})[k]||"";
+ function kv(rows){return '<div class="kv">'+rows.map(function(x){return '<span>'+x[0]+'</span><span>'+x[1]+'</span>'}).join("")+'</div>'}
+ if(k=="act")h='<p>Significant planning applications validated in the last 12 months. Householder works, tree works, adverts and condition discharges are excluded.</p>'+kv([["This neighbourhood",nf(r.act)+" applications"],["Typical London area",nf(B.act)]]);
+ if(k=="pipe")h='<p>Net new homes proposed in live or approved applications in the last 12 months (homes proposed minus homes lost). Amendments are excluded so schemes aren’t counted twice.</p>'+kv([["This neighbourhood",nf(r.pipe)+" homes"],["Typical London area",nf(B.pipe)]])+
+  ((d.schemes||[]).filter(function(s){return s.units>=10}).length?'<table><tr><th>Largest schemes</th><th class="n">Homes</th><th>Status</th></tr>'+(d.schemes||[]).filter(function(s){return s.units>=10}).slice(0,5).map(function(s){return '<tr><td>'+esc2(s.site)+'<br><small style="color:var(--mute)">'+esc2(s.lpa)+' · '+esc2(s.ref)+'</small></td><td class="n">'+nf(s.units)+'</td><td>'+esc2(s.status)+'</td></tr>'}).join("")+'</table>':'');
+ if(k=="ma")h='<p>Homes proposed by converting offices and shops into flats under Class MA permitted development: an early sign of a high street turning residential.</p>'+kv([["This neighbourhood",nf((r.ma||0)-.5*(r.ma_n||0))+" homes · "+nf(r.ma_n)+" filings"],["Typical London area",nf(B.ma)+" homes"]]);
+ if(k=="com")h='<p>Net new non-residential floorspace (offices, shops, leisure, industrial) proposed in the last 12 months. Schemes that lose more space than they add count as zero.</p>'+kv([["This neighbourhood",nf(r.com)+" m²"],["Typical London area",nf(B.com)+" m²"]]);
+ if(k=="transport"&&t.transport)h='<p>Change in passengers entering and leaving stations within '+MI.radius_km+' km ('+esc2(o.transport_span)+(CITY=="london"?', plus ORR National Rail figures':'; Metrolink stops aren’t included yet')+'). Rising station use shows more people living, working or visiting.</p>'+kv([["Change",pcs(o.transport)],["Typical London area",pcs(B.transport)],["Annual entries + exits",nf(t.transport.now)],["Stations",nf(o.stations)]])+
+  '<table><tr><th>Station</th><th class="n">Entries + exits</th><th class="n">Change</th></tr>'+t.transport.top.map(function(s){return '<tr><td>'+esc2(s[0])+'</td><td class="n">'+nf(s[1])+'</td><td class="n">'+pcs(s[2]?s[1]/s[2]-1:null)+'</td></tr>'}).join("")+'</table>';
+ if(k=="population"&&t.population)h='<p>Change in residents across the '+nf(t.population.lsoas)+' ONS small areas (LSOAs) whose centres fall in this neighbourhood ('+esc2(o.population_span)+').</p>'+kv([["Change",pcs(o.population)],["Typical London area",pcs(B.population)],["Residents now",nf(t.population.now)],["Residents then",nf(t.population.before)]]);
+ if(k=="prices"&&t.prices)h='<p>Year-on-year change in resale prices, comparing like with like by property type. New builds are excluded because launch premiums distort comparisons.</p>'+kv([["Change",pcs(o.prices)],["Typical London area",pcs(B.prices)],["Median sale (all)",gbp(o.median_price)],["London median",gbp(B.price_level)]])+
+  '<table><tr><th>Resales</th><th class="n">Sales</th><th class="n">Median now</th><th class="n">Year before</th></tr>'+t.prices.types.map(function(x){return '<tr><td>'+x[0]+'</td><td class="n">'+nf(x[1])+'</td><td class="n">'+gbp(x[2])+'</td><td class="n">'+gbp(x[3])+'</td></tr>'}).join("")+'</table>';
+ if(k=="brownfield"){var bf=(t.brownfield||[]);h='<p>Land on the council’s official brownfield register (previously developed sites identified as suitable for housing) within '+MI.radius_km+' km. Scored on site area, because some councils don’t publish expected home numbers.</p>'+kv([["This neighbourhood",nf(o.brownfield_sites)+" sites · "+(o.brownfield_ha||0).toLocaleString("en-GB")+" ha"],["Homes (where published)",nf(o.brownfield_homes)+(o.brownfield_permissioned?" · "+nf(o.brownfield_permissioned)+" with permission":"")],["Typical area in the city",(B.brownfield||0)+" ha"]])+
+  (bf.length?'<table><tr><th>Largest sites</th><th class="n">Homes</th><th>Permission</th></tr>'+bf.map(function(s){return '<tr><td>'+esc2(s[0])+'<br><small style="color:var(--mute)">'+esc2(s[3])+(s[4]?' · '+s[4]+' ha':'')+'</small></td><td class="n">'+(s[1]?nf(s[1]):'—')+'</td><td>'+esc2(s[2])+'</td></tr>'}).join("")+'</table>':'')}
+ if(k=="newbuild")h='<p>New-build homes sold within '+MI.radius_km+' km in the last 12 months (HM Land Registry): homes actually being delivered, not just planned.</p>'+kv([["This neighbourhood",nf(o.newbuild_sales)+" new-build sales"],["Typical area in the city",nf(B.newbuild)]]);
+ if(!h)h='<p>Not enough data for this neighbourhood.</p>';
+ var p=pts(d)[i];
+ return '<div class="sigd">'+h+'<p>'+(v==null?'Not scored here; the other signals are re-weighted.':'<b style="color:#fff">'+v+'/100</b> means higher than about '+v+'% of '+PJ().scope+'’s same-sized areas. Weight '+Math.round(w*100)+'%, so it adds <b style="color:#fff">'+p.toFixed(1)+' pts</b> to the score.')+'</p><p class="src">Source: '+esc2(src)+'</p></div>';
+}
+function tog(i){OPEN[i]=!OPEN[i];render()}
+function groups(){return (MI&&MI.groups)||[[0,"PLANNING PIPELINE"],[4,"OFFICIAL STATISTICS"]]}
+function g2(){var g=groups();return g[1]?g[1][0]:99}
+function grp(i){var g=groups();for(var k=0;k<g.length;k++)if(g[k][0]===i)return '<div class="mono" style="font-size:10px;letter-spacing:.18em;color:var(--mute);margin:'+(i?14:4)+'px 0 8px">'+g[k][1]+(i===0?' · TAP FOR DETAIL':'')+'</div>';return ''}
+function cs(c){return c==null?' style="color:#f5b544;background:rgba(245,181,68,.12)"':c<0?' style="color:#ff8a7a;background:rgba(242,166,90,.12)"':c==0?' style="color:#9fb0c8;background:rgba(140,154,179,.12)"':''}
+var CITY="london",CITYCFG={london:{data:"data/",name:"Greater London",lon0:-0.36,lat0:51.62,kx:69.4*14.5,ky:111.2*14.5,X0:30,Y0:12,river:true,
+ regions:[[-0.33,51.6,"NORTH WEST"],[0.0,51.6,"NORTH EAST"],[-0.35,51.43,"RIVER THAMES"],[0.02,51.39,"SOUTH EAST"]],scope:"London"},
+ manchester:{data:"data/manchester/",name:"Greater Manchester",lon0:-2.70,lat0:53.65,kx:66.2*11.8,ky:111.2*11.8,X0:25,Y0:22,river:false,
+ regions:[[-2.66,53.635,"BOLTON & WIGAN"],[-2.20,53.64,"ROCHDALE & BURY"],[-2.10,53.47,"OLDHAM & TAMESIDE"],[-2.62,53.40,"TRAFFORD"],[-2.20,53.375,"STOCKPORT"]],scope:"Greater Manchester"}};
+function PJ(){return CITYCFG[CITY]}
+var TL={};function mX(lon){return (lon+180)/360*8192}function mY(lat){var r=lat*Math.PI/180;return (1-Math.asinh(Math.tan(r))/Math.PI)/2*8192}
+function px(lon){var c=PJ();return c.M?c.M.ox+(mX(lon)-c.M.x0)*c.M.s:c.X0+(lon-c.lon0)*c.kx}function py(lat){var c=PJ();return c.M?c.M.oy+(mY(lat)-c.M.y0)*c.M.s:c.Y0+(c.lat0-lat)*c.ky}
+function loadTiles(){var c=CITY;if(TL[c])return;TL[c]="…";fetch(CITYCFG[c].data+"tiles.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(t){
+ var ks=Object.keys(t.tiles||{});if(!ks.length)return;var xs=ks.map(function(k){return +k.split("/")[1]}),ys=ks.map(function(k){return +k.split("/")[2]});
+ var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs)+1,y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys)+1,sc=Math.min(620/(x1-x0),420/(y1-y0));
+ CITYCFG[c].M={x0:x0,y0:y0,s:sc,ox:(640-(x1-x0)*sc)/2,oy:(440-(y1-y0)*sc)/2};TL[c]=t.tiles;if(c===CITY)render()}).catch(function(){TL[c]=null})}
+function band(s){return s>=80?["Changing fast","#F5B544"]:s>=65?["Changing","#D8C9A3"]:s>=50?["Steady","#8FA3C4"]:["Quiet","#6B7FA3"]}
+function hcol(v){var st=[[20,[22,36,64]],[45,[42,62,102]],[58,[92,112,148]],[67,[150,158,168]],[75,[216,190,140]],[85,[245,181,68]]],a=st[0],b=st[st.length-1];
+ for(var i=0;i<st.length-1;i++)if(v>=st[i][0]&&v<=st[i+1][0]){a=st[i];b=st[i+1];break}if(v<st[0][0])b=a;if(v>b[0])a=b;
+ var t=a===b?0:(v-a[0])/(b[0]-a[0]);return "rgb("+a[1].map(function(c,j){return Math.round(c+(b[1][j]-c)*t)}).join(",")+")"}
+function heat(){var t=TL[CITY],c=PJ();if(!t||!c.M||typeof t!=="object")return"";var g='<g filter="url(#hglow)" opacity=".5">',h='<g class="heat">';
+ Object.keys(t).forEach(function(k){var a=k.split("/"),x=c.M.ox+(a[1]-c.M.x0)*c.M.s,y=c.M.oy+(a[2]-c.M.y0)*c.M.s,v=tyScore.shade(t[k]),b=band(v);
+  g+='<rect x="'+(x-c.M.s*.15).toFixed(1)+'" y="'+(y-c.M.s*.15).toFixed(1)+'" width="'+(c.M.s*1.3).toFixed(1)+'" height="'+(c.M.s*1.3).toFixed(1)+'" fill="'+hcol(v)+'"/>';
+  h+='<rect class="ht" data-k="'+k+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(c.M.s-1.5).toFixed(1)+'" height="'+(c.M.s-1.5).toFixed(1)+'" rx="3" fill="'+hcol(v)+'" fill-opacity=".85"/>'});
+ return g+'</g>'+h+'</g>'}
+var TH=[[-0.36,51.405],[-0.31,51.41],[-0.305,51.46],[-0.28,51.485],[-0.25,51.468],[-0.228,51.49],[-0.21,51.468],[-0.19,51.464],[-0.17,51.48],[-0.15,51.485],[-0.125,51.488],[-0.12,51.502],[-0.115,51.509],[-0.1,51.508],[-0.075,51.505],[-0.05,51.503],[-0.03,51.507],[-0.022,51.493],[-0.005,51.484],[0.005,51.505],[0.03,51.5],[0.07,51.494],[0.11,51.508],[0.16,51.514]];
+function setData(m){if(!m||!m.areas)return;MI=m;ALL=m.areas;if(m.labels)L=m.labels;D=ALL.slice(0,10);cur=Math.min(cur,D.length-1);
+ var g=new Date(m.generated+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+ var n=document.getElementById("minote");var mh=document.getElementById("maph");if(mh)mh.textContent=PJ().name+": tracked neighbourhoods";
+ if(n&&CITY!=="london"){n.innerHTML="<b style=\"color:#ff8a7a\">Experimental beta with its own method: Manchester scores are not comparable with London’s and haven’t been back-tested.</b> Updated "+g+". The ten highest of "+(m.tracked||ALL.length)+" tracked neighbourhoods. Greater Manchester’s councils don’t publish planning applications as open data, so the development pipeline comes from official brownfield land registers (MHCLG) and HM Land Registry new-build sales, alongside ORR rail usage, ONS population change and resale price momentum. Weights: brownfield 25%, new-build 20%, rail 15%, population 20%, prices 20%. Contains public sector information licensed under the Open Government Licence v3.0, OS data © Crown copyright.";}
+ else if(n)n.innerHTML="Live scores from the GLA <a href=\"https://www.london.gov.uk/programmes-strategies/planning/digital-planning/planning-london-datahub\" style=\"color:inherit\">Planning London Datahub</a>, updated "+g+". The ten highest of "+(m.tracked||ALL.length)+" tracked neighbourhoods; Pro subscribers see them all in their account. Each neighbourhood covers "+m.radius_km+" km around its centre. Seven signals, each a percentile against every same-sized area of Greater London: planning applications from the last 12 months (activity 15%, new-homes pipeline 20%, Class MA 10%, commercial floorspace 10%), change in station entries and exits from TfL and ORR (15%), ONS population change (15%) and HM Land Registry resale price change, like-for-like by property type (15%). The 30-day and 12-month changes reflect new planning filings, and the arrows show whether each signal is rising, stable or falling over the last year. Contains public sector information licensed under the Open Government Licence v3.0. Powered by TfL Open Data. Contains OS, Royal Mail, National Statistics and HM Land Registry data © copyright and database right 2026 (<a href=\"methodology.html#sources\" style=\"color:inherit;text-decoration:underline\">full data credits</a>). <a href=\"methodology.html\" style=\"color:#f5b544\">How the score works, and the evidence →</a>";
+ render()}
+function render(){if(!D.length)return;
+ document.getElementById("tabs").innerHTML=D.map(function(d,i){return '<button class="tab'+(i==cur?' on':'')+'" onclick="pick('+i+')"><div class="r"><span>'+_h(d.n)+'</span><span class="chg"'+cs(d.c)+'>'+sg(d.c)+(d.c==null?'':' pts')+'</span></div><div class="s"><b>'+d.s+'<em>/100</em></b><span class="mono">Index</span></div><div class="m"><i style="width:'+d.s+'%"></i></div></button>'}).join("");
+ var d=D[cur],m='<defs><pattern id="gr" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#172846" stroke-width="1"/></pattern><filter id="hglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter></defs><rect width="640" height="440" fill="url(#gr)" opacity=".7"/>'+heat()+
+ (PJ().river?'<path d="M'+TH.map(function(q){return px(q[0]).toFixed(1)+' '+py(q[1]).toFixed(1)}).join("L")+'" fill="none" stroke="#1d3358" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':'')+
+ '<g fill="#4a5d82" font-size="9" letter-spacing="2.5" font-family="ui-monospace,Menlo,monospace">'+PJ().regions.map(function(r){return '<text x="'+px(r[0])+'" y="'+py(r[1])+'">'+r[2]+'</text>'}).join("")+'</g>';
+ ALL.forEach(function(a){if(a===d)return;var x=px(a.lon),y=py(a.lat),j=D.indexOf(a);
+  m+='<g class="mk"'+(j>=0?' onclick="pick('+j+')"':'')+'><title>'+a.f+': '+a.s+'/100</title><circle cx="'+x+'" cy="'+y+'" r="'+(j>=0?7:5)+'" fill="#0d1a2f" stroke="'+col(a.s)+'" stroke-width="2"/><text x="'+(x+10)+'" y="'+(y+4)+'" font-size="10" font-weight="700" fill="'+col(a.s)+'">'+a.s+'</text></g>'});
+ var x=px(d.lon),y=py(d.lat),w=d.n.length*6.6+44,lx=x+w+16>636?x-14-w:x+14;
+ m+='<g class="mk"><circle cx="'+x+'" cy="'+y+'" r="'+(MI.radius_km*PJ().ky/111.2)+'" fill="#f5b544" opacity=".14" stroke="#f5b544" stroke-opacity=".5" stroke-dasharray="3 4"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="#0d1a2f" stroke="'+col(d.s)+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+col(d.s)+'"/><rect x="'+lx+'" y="'+(y-12)+'" width="'+w+'" height="24" rx="8" fill="#fff" stroke="#24365a"/><text x="'+(lx+10)+'" y="'+(y+4)+'" font-size="11" fill="#0d1a2f">'+_h(d.n)+'</text><text x="'+(lx+w-10)+'" y="'+(y+4)+'" font-size="11" font-weight="700" text-anchor="end" fill="#0d1a2f">'+d.s+'</text></g>';
+ document.getElementById("map").innerHTML=m;
+ var P=pts(d),cols=["#f5b544","#e0a23c","#c98f36","#9fb0c8","#3ddc97","#6fe3af","#a6edcb"];
+ document.getElementById("mapx").innerHTML='<div class="mapx-h">WHAT DRIVES '+_h(d.n.toUpperCase())+'’S '+d.s+'</div><div class="contrib" role="img" aria-label="Points contributed by each signal">'+P.map(function(v,i){return v>0?'<i title="'+L[i]+': '+v.toFixed(1)+' pts" style="width:'+v+'%;background:'+cols[i]+'"></i>':''}).join("")+'</div>'+
+  '<div class="clist">'+P.map(function(v,i){return '<div><span><em style="background:'+cols[i]+'"></em>'+L[i]+'</span><b>'+v.toFixed(1)+'</b></div>'}).join("")+'</div>';
+ document.getElementById("detail").innerHTML='<div class="dh"><div><small class="mono" style="font-size:11px;color:var(--mute)">'+d.b+'</small><h3>'+d.f+'</h3><span class="chg"'+cs(d.c)+'>'+(d.c==null?'new':sg(d.c)+' pts (30d)')+'</span>'+(d.c12!=null?' <span class="chg"'+cs(d.c12)+'>'+sg(d.c12)+' pts (12m)</span>':'')+'<span class="units mono">'+d.u+' '+((MI&&MI.unit_label)||'net new homes proposed (12m)')+'</span>'+(CITY==="london"?'<div><button class="wlb" id="wlb" type="button" data-n="'+esc2(d.n)+'" data-f="'+esc2(d.f)+'">+ Add to watchlist</button><span class="wln" id="wln"></span></div>':'')+'</div><div class="big"><b>'+d.s+'</b><em>/100</em><div class="mono">'+(d.s>=80?"Changing fast":d.s>=65?"Changing":d.s>=50?"Steady":"Quiet")+'</div>'+(d.cf?'<div style="margin-top:10px">'+cfb(d.cf)+'</div>':'')+'</div></div>'+(d.cf&&d.cf[1].length?'<div class="cfr" style="margin:-4px 0 14px">'+d.cf[1].map(cfq).join(". ")+'.</div>':'')+
+ d.x.map(function(v,i){return grp(i)+'<div class="sig"><button class="sigb" aria-expanded="'+(!!OPEN[i])+'" onclick="tog('+i+')"><div class="l"><span>'+L[i]+(d.tr?trw(d.tr[i]):'')+'</span><span>'+(v==null?'n/a':v+'/100')+'</span></div><div class="t"><i style="width:'+(v||0)+'%;background:'+(i<g2()?'#f5b544':'#3ddc97')+'"></i></div></button>'+(OPEN[i]?bd(d,i):'')+'</div>'}).join("")+
+ (d.hd!=null?'<div class="sig" style="margin-top:14px"><div class="l"><span>Price headroom <small style="color:var(--mute)">(not in score: cheaper than '+d.hd+'% of London'+(d.off&&d.off.median_price?', median £'+Math.round(d.off.median_price).toLocaleString("en-GB"):'')+')</small></span><span>'+d.hd+'/100</span></div><div class="t"><i style="width:'+d.hd+'%;background:#8fa3c4"></i></div></div>':'')+
+ '<div class="take"><div class="top mono"><span>● In plain English</span><span>From official data</span></div><p>'+d.t+'</p></div>';
+}
+function pick(i){cur=i;render()}
+setData(MI);loadTiles();
+function loadCity(c){if(!CITYCFG[c])return;CITY=c;cur=0;OPEN={};loadTiles();
+ document.querySelectorAll("#cities button[data-c]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.c===c)});
+ try{localStorage.setItem("terrayne-city",c)}catch(e){}
+ if(c==="london"&&LONDONMI){setData(LONDONMI);return}
+ fetch(CITYCFG[c].data+"momentum.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(m){if(m){if(c==="london")LONDONMI=m;if(CITY===c)setData(m)}}).catch(function(){})}
+var LONDONMI=MI;
+document.querySelectorAll("#cities button[data-c]").forEach(function(b){b.onclick=function(){loadCity(b.dataset.c)}});
+(function(){var q=null,s=null;try{q=new URLSearchParams(location.search).get("city");s=localStorage.getItem("terrayne-city")}catch(e){}var c=q||s;if(c&&c!=="london"&&CITYCFG[c]&&location.protocol.indexOf("http")==0)setTimeout(function(){loadCity(c)},0)})();
+if(location.protocol.indexOf("http")==0)fetch("data/momentum.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(m){if(m&&(!LONDONMI||m.generated>=LONDONMI.generated)){LONDONMI=m;if(CITY==="london")setData(m);if(window.cmpRefresh)window.cmpRefresh()}}).catch(function(){});
+</script>
+<script>
+var F=[
+{b:"Croydon",s:"Wellesley Grove, CR0",r:"26/02309/GPDO",t:"ma",k:"Class MA (office-to-home)",u:"281 flats",a:"Under consideration",x:"Offices proposed for conversion to 281 flats in central Croydon, one of several large office-to-home filings in the town centre this year."},
+{b:"Croydon",s:"2–8 Altyre Road, CR9",r:"26/01598/GPDO",t:"ma",k:"Class MA (office-to-home)",u:"112 flats",a:"Approved Sep 2026",x:"Prior approval granted for 112 flats from commercial space near East Croydon station."},
+{b:"Islington",s:"Moorfields Eye Hospital, City Road, EC1",r:"P2026/2847/DRP",t:"rg",k:"Early signal",u:"c.1,700 units (mixed)",a:"Design review",x:"Proposals include c.500 build-to-rent homes, c.350 co-living units, c.150 homes and c.700 student rooms: a major new catchment on the City Road corridor."},
+{b:"Tower Hamlets",s:"Tent Street, E1",r:"PA/26/01533/A1",t:"mr",k:"Major Residential",u:"60 homes · 14 storeys",a:"Under consideration",x:"Up to 14 storeys with 60 homes and a community space in a restored railway viaduct, near Whitechapel."},
+{b:"Redbridge",s:"Cranbrook Road, Ilford",r:"0808/26",t:"mr",k:"Major Residential",u:"381 co-living + 177 BTR",a:"Under consideration",x:"Approved scheme being amended to swap office space for 381 co-living and 177 build-to-rent units, pointing to more rental demand in Ilford town centre."},
+{b:"Southwark",s:"737–745 Old Kent Road, SE15",r:"26/EES/0012",t:"rg",k:"Early signal",u:"Up to 31 storeys",a:"Pre-application",x:"Pre-application enquiry for a residential-led, mixed-use scheme of up to 31 storeys, adding to the Old Kent Road pipeline."},
+{b:"Westminster",s:"66 Porchester Road, W2",r:"26/07020/P3JPA",t:"ma",k:"Class MA (office-to-home)",u:"32 units",a:"Under consideration",x:"Offices proposed for conversion to 32 homes in Bayswater."},
+{b:"Islington",s:"393–395 City Road, EC1",r:"P2026/1470/PRA",t:"ma",k:"Class MA (office-to-home)",u:"20 units",a:"Approved Jul 2026",x:"Prior approval granted to convert a six-floor commercial building into 20 flats near Angel."}
+];
+var P=[["all","All Signals"],["ma","Class MA (office-to-home)"],["mr","Major Residential"],["rg","Early signal"]],fc="all";
+function feed(){if(!document.getElementById("pills"))return;
+document.getElementById("pills").innerHTML=P.map(function(p){return '<button class="fp'+(p[0]==fc?' on':'')+'" onclick="fsel(\''+p[0]+'\')">'+p[1]+'</button>'}).join("");
+document.getElementById("rows").innerHTML=F.filter(function(r){return fc=="all"||r.t==fc}).slice(0,3).map(function(r){return '<tr><td>'+r.b+'</td><td class="sc" data-l="Site">'+r.s+'<br><small class="mono" style="color:var(--mute);font-size:11px">Ref '+r.r+'</small></td><td data-l="Signal type"><span class="tg '+r.t+'">'+r.k+'</span></td><td class="mn" data-l="Scale">'+r.u+'</td><td class="ai mn" data-l="Status">'+r.a+'</td><td class="tk" data-l="Why it matters">'+r.x+'</td></tr>'}).join("");}
+function fsel(c){fc=c;feed()}
+feed();
+</script>
+<script>
+var B=[],S=[];
+function bdESC(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function bdBuild(d){var by={},since=new Date(d.generated+"T12:00:00");since.setDate(since.getDate()-30);
+ (d.rows||[]).forEach(function(r){if(new Date(r.valid+"T12:00:00")<since)return;(by[r.borough]=by[r.borough]||[]).push(r)});
+ B=Object.keys(by).map(function(n){var L=by[n].sort(function(a,b){return (b.homes||0)-(a.homes||0)}),h=L.reduce(function(t,r){return t+(r.homes||0)},0),m=L.reduce(function(t,r){return t+(r.commercial_m2||0)},0),ma=L.filter(function(r){return r.kind=="ma"}).length;
+  var head=[h?h.toLocaleString("en-GB")+" homes proposed":"",m>=100?m.toLocaleString("en-GB")+" m² of commercial space":""].filter(Boolean).join(" and ")||"New schemes filed";
+  return {n:n,w:h+m/100,c:L.length+" filing"+(L.length>1?"s":""),h:bdESC(head+(ma?", including "+ma+" office-to-home conversion"+(ma>1?"s":""):"")),
+   t:L.slice(0,3).map(function(r){return bdESC(r.site)+" ("+bdESC(r.summary.replace(/\.$/,"").replace(/^Approved: /,"approved: "))+", "+bdESC(r.status.toLowerCase())+")"}).join("; ")+"."}}).sort(function(a,b){return b.w-a.w}).slice(0,5);
+ S=B.map(function(x,k){return k<3?1:0});var u=document.getElementById("bdupd");if(u)u.textContent="the 30 days to "+new Date(d.generated+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});brief()}
+function brief(){
+ document.getElementById("chips").innerHTML=B.map(function(d,k){return '<button class="chip'+(S[k]?' on':'')+'" onclick="tg('+k+')">'+(S[k]?'✓ ':'+ ')+_h(d.n)+'</button>'}).join("");
+ var on=B.filter(function(d,k){return S[k]});
+ document.getElementById("mt").innerHTML='Your Monday Brief: <span>'+(on.length?on.map(function(d){return _h(d.n)}).join(", "):"select a borough")+'</span>';
+ document.getElementById("mbody").innerHTML=on.length?on.map(function(d){return '<div class="bc"><div class="r"><b>'+_h(d.n)+'</b><span><span class="ix">'+d.c+'</span></span></div><h4>'+d.h+'</h4><p>'+d.t+'</p></div>'}).join(""):'<div class="bc"><p>Toggle a borough to add it to your brief.</p></div>';
+}
+function tg(k){S[k]=S[k]?0:1;brief()}
+fetch("data/feed.json",{cache:"no-store"}).then(function(r){return r.json()}).then(bdBuild).catch(function(){});
+</script>
+<script>
+(function(){var n=document.querySelector("nav"),b=document.getElementById("burger"),L=document.querySelectorAll("#menu a");
+b.onclick=function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)};
+var ly=scrollY,tk=0;addEventListener("scroll",function(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;var y=scrollY,d=y-ly;if(Math.abs(d)<6)return;n.classList.toggle("hide",d>0&&y>140&&!n.classList.contains("open"));ly=y})},{passive:true});
+n.addEventListener("focusin",function(){n.classList.remove("hide")});
+L.forEach(function(a){a.addEventListener("click",function(){n.classList.remove("open");b.setAttribute("aria-expanded",false)})});
+if(!("IntersectionObserver" in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){L.forEach(function(a){a.classList.toggle("act",a.getAttribute("href")=="#"+e.target.id)})}})},{rootMargin:"-40% 0px -55% 0px"});
+["check","solutions","index","compare","classma","pricing"].forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)});
+})();
+</script>
+<script>
+(function(){var s=document.querySelector(".sky");if(!s)return;function f(){var r=s.getBoundingClientRect();s.setAttribute("preserveAspectRatio",r.width/r.height>4?"xMidYMax meet":"xMidYMax slice")}f();addEventListener("resize",f)})();
+</script>
+<script>
+
+/* ---------- Map: hover/tap a square, expand, zoom ---------- */
+(function(){var svg=document.getElementById("map"),tip=document.getElementById("maptip"),wrap=svg&&svg.closest(".mapp");if(!svg||!tip)return;
+var VB=[0,0,640,440],sel=null;function setVB(){svg.setAttribute("viewBox",VB.map(function(v){return v.toFixed(1)}).join(" "))}
+function near(lat,lon){var b=null,bd=1e9;(ALL||[]).forEach(function(a){var d=Math.hypot((a.lat-lat)*111,(a.lon-lon)*69);if(d<bd){bd=d;b=a}});return b&&bd<3.2?b.f:null}
+function centre(k){var a=k.split("/"),x=+a[1]+.5,y=+a[2]+.5,n=8192;return{lon:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}}
+function show(r,ev){var k=r.getAttribute("data-k"),t=(TL[CITY]||{})[k];if(!t)return;var b=band(tyScore.shade(t)),c=centre(k),nm=near(c.lat,c.lon);
+ if(sel)sel.classList.remove("on");sel=r;r.classList.add("on");
+ tip.innerHTML='<div class="tt-h"><i style="background:'+b[1]+'"></i>'+b[0]+'</div><div class="tt-p">'+(nm?'Around '+nm:'This area')+'</div><div class="tt-s tt-lock" id="ttscore"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" style="vertical-align:-1px;margin-right:5px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Exact score: <a href="#pricing">Pro</a></div><button type="button" class="tt-b">Check a postcode here →</button>';
+ if(window.tPaid)window.tPaid().then(function(ok){if(!ok)return;return ("s" in t?Promise.resolve({tile:t}):tyScore.get({lat:c.lat,lon:c.lon,level:"full"})).then(function(sr){var u=sr&&sr.tile,e=document.getElementById("ttscore");if(u&&e&&sel===r)e.innerHTML='Score <b>'+u.s+'</b>/100'+(u.hd!=null?' · price headroom '+u.hd:'')+(u.cf&&CFN[u.cf[0]]?'<br><span style="color:'+CFN[u.cf[0]][1]+'">'+CFN[u.cf[0]][0]+'</span>':'')})});
+ tip.querySelector(".tt-b").onclick=function(){var bt=this;bt.textContent="Finding a postcode…";
+  fetch("https://api.postcodes.io/postcodes?lon="+c.lon+"&lat="+c.lat+"&radius=2000&limit=1").then(function(x){return x.json()}).then(function(j){var pc=j.result&&j.result[0]&&j.result[0].postcode;if(!pc){bt.textContent="No postcode found here";return}
+   if(wrap.classList.contains("full"))toggle(false);var i=document.getElementById("ckpc"),f=document.getElementById("ckf");if(!i||!f)return;i.value=pc;document.getElementById("check").scrollIntoView({behavior:"smooth"});setTimeout(function(){f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}))},350)}).catch(function(){bt.textContent="Couldn’t find a postcode"})};
+ if(!nm){var key=k;fetch("https://api.postcodes.io/postcodes?lon="+c.lon+"&lat="+c.lat+"&radius=2000&limit=1").then(function(x){return x.json()}).then(function(j){var q=j.result&&j.result[0];if(q&&sel===r){var e=tip.querySelector(".tt-p");if(e)e.textContent="Around "+[q.admin_ward,q.admin_district].filter(Boolean).join(", ")}}).catch(function(){})}
+ var w=tip.parentNode.getBoundingClientRect(),rr=r.getBoundingClientRect(),x=rr.left-w.left+rr.width/2,y=rr.top-w.top;tip.hidden=false;
+ var tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.max(6,Math.min(w.width-tw-6,x-tw/2))+"px";tip.style.top=(y-th-8<6?rr.bottom-w.top+8:y-th-8)+"px"}
+function hide(){tip.hidden=true;if(sel)sel.classList.remove("on");sel=null}
+var hv=null;function hoverOK(){return matchMedia("(hover:hover)").matches}
+svg.addEventListener("mouseover",function(e){var r=e.target.closest&&e.target.closest("rect.ht");if(!r||!hoverOK()||r===sel)return;clearTimeout(hv);
+ if(tip.hidden){show(r,e);return}hv=setTimeout(function(){if(!tip.matches(":hover"))show(r,e)},350)});
+svg.addEventListener("mouseout",function(e){if(e.target.closest&&e.target.closest("rect.ht"))clearTimeout(hv)});
+tip.addEventListener("mouseenter",function(){clearTimeout(hv)});
+svg.addEventListener("click",function(e){var r=e.target.closest&&e.target.closest("rect.ht");if(r){e.stopPropagation();show(r,e)}else if(!(e.target.closest&&e.target.closest("g.mk")))hide()});
+svg.addEventListener("mouseleave",function(e){if(matchMedia("(hover:hover)").matches&&!(e.relatedTarget&&tip.contains(e.relatedTarget)))setTimeout(function(){if(!tip.matches(":hover"))hide()},250)});
+document.addEventListener("click",function(e){if(!tip.hidden&&!tip.contains(e.target)&&!svg.contains(e.target))hide()});
+/* zoom and pan (expanded view and +/- buttons) */
+function zoom(f,cx,cy){var w=VB[2]*f,h=VB[3]*f;if(w>640){w=640;h=440}if(w<120){w=120;h=82.5}cx=cx==null?VB[0]+VB[2]/2:cx;cy=cy==null?VB[1]+VB[3]/2:cy;
+ VB=[Math.max(0,Math.min(640-w,cx-(cx-VB[0])*w/VB[2])),Math.max(0,Math.min(440-h,cy-(cy-VB[1])*h/VB[3])),w,h];setVB();hide()}
+function pt(e){var r=svg.getBoundingClientRect();return[VB[0]+(e.clientX-r.left)/r.width*VB[2],VB[1]+(e.clientY-r.top)/r.height*VB[3]]}
+document.getElementById("mapzin").onclick=function(){zoom(.7)};document.getElementById("mapzout").onclick=function(){zoom(1/.7)};
+svg.addEventListener("wheel",function(e){if(!wrap.classList.contains("full"))return;e.preventDefault();var q=pt(e);zoom(e.deltaY<0?.85:1/.85,q[0],q[1])},{passive:false});
+var P={},drag=null,pinch=null;
+svg.addEventListener("pointerdown",function(e){if(VB[2]>=640&&!wrap.classList.contains("full"))return;P[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(P);
+ if(ids.length===1)drag={x:e.clientX,y:e.clientY,vb:VB.slice(),moved:false};else if(ids.length===2){var a=P[ids[0]],b=P[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:VB.slice()};drag=null}});
+svg.addEventListener("pointermove",function(e){if(!(e.pointerId in P))return;P[e.pointerId]=[e.clientX,e.clientY];var r=svg.getBoundingClientRect(),ids=Object.keys(P);
+ if(pinch&&ids.length===2){var a=P[ids[0]],b=P[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);VB=pinch.vb.slice();zoom(pinch.d/d,VB[0]+VB[2]/2,VB[1]+VB[3]/2);e.preventDefault()}
+ else if(drag){var dx=(e.clientX-drag.x)/r.width*VB[2],dy=(e.clientY-drag.y)/r.height*VB[3];if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.moved=true;
+  if(drag.moved){VB[0]=Math.max(0,Math.min(640-VB[2],drag.vb[0]-dx));VB[1]=Math.max(0,Math.min(440-VB[3],drag.vb[1]-dy));setVB();hide()}}});
+function up(e){delete P[e.pointerId];if(Object.keys(P).length<2)pinch=null;if(!Object.keys(P).length)drag=null}
+svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+/* expand */
+var ex=document.getElementById("mapexp");function toggle(on){wrap.classList.toggle("full",on);document.documentElement.classList.toggle("mapopen",on);ex.setAttribute("aria-expanded",on);ex.textContent=on?"✕ Close":"⤢ Expand";if(!on){VB=[0,0,640,440];setVB()}hide()}
+ex.onclick=function(){toggle(!wrap.classList.contains("full"))};document.addEventListener("keydown",function(e){if(e.key==="Escape"&&wrap.classList.contains("full"))toggle(false)});
+})();
+
+/* phones: shorten long text in the Index, with "Read more" */
+(function(){if(!matchMedia("(max-width:600px)").matches)return;
+function clamp(el){if(!el||el.dataset.cl)return;el.dataset.cl=1;el.classList.add("clamp");if(el.scrollHeight<=el.clientHeight+4){el.classList.remove("clamp");return}
+ var b=document.createElement("button");b.type="button";b.className="morebtn";b.textContent="Read more";b.onclick=function(){var o=el.classList.toggle("clamp");b.textContent=o?"Read more":"Show less"};el.insertAdjacentElement("afterend",b)}
+function go(){document.querySelectorAll("#detail .take p").forEach(clamp);clamp(document.getElementById("minote"))}
+var d=document.getElementById("detail"),n=document.getElementById("minote");
+if(d)new MutationObserver(function(){setTimeout(go,30)}).observe(d,{childList:true});if(n)new MutationObserver(function(){n.dataset.cl="";var nb=n.nextElementSibling;if(nb&&nb.classList.contains("morebtn"))nb.remove();setTimeout(go,30)}).observe(n,{childList:true});
+setTimeout(go,300)})();
+/* ---------- Solutions dropdown + tabs ---------- */
+(function(){var dd=document.getElementById("dd");if(!dd)return;var b=dd.querySelector("button");
+b.onclick=function(e){e.stopPropagation();var o=dd.classList.toggle("open");b.setAttribute("aria-expanded",o)};
+document.addEventListener("click",function(){dd.classList.remove("open");b.setAttribute("aria-expanded",false)});
+var tabs=document.querySelectorAll("#soltabs button"),panes=document.querySelectorAll(".solp");
+function sel(s){tabs.forEach(function(t){var on=t.dataset.s===s;t.setAttribute("aria-selected",on);if(on&&t.parentNode.scrollWidth>t.parentNode.clientWidth){var P=t.parentNode;P.scrollTo({left:Math.max(0,P.scrollLeft+t.getBoundingClientRect().left-P.getBoundingClientRect().left-24),behavior:"smooth"})}});panes.forEach(function(p){var on=p.dataset.s===s;p.hidden=!on;if(on){p.classList.add("pre");setTimeout(function(){p.classList.remove("pre")},30)}})}
+tabs.forEach(function(t){t.onclick=function(){sel(t.dataset.s)}});
+function go(s,smooth){sel(s);var t=document.getElementById("soltabs");if(!t)return;
+ var navH=(document.querySelector("nav")||{}).offsetHeight||72,y=t.getBoundingClientRect().top+scrollY-navH-24;
+ scrollTo({top:Math.max(0,y),behavior:smooth?"smooth":"auto"})}
+function fromHash(smooth){var m=location.hash.match(/^#for-(\w+)/);if(m)setTimeout(function(){go(m[1],smooth)},20)}
+addEventListener("hashchange",function(){fromHash(true)});fromHash(false);
+document.querySelectorAll(".ddm a").forEach(function(a){a.addEventListener("click",function(e){var m=a.getAttribute("href").match(/^#for-(\w+)/);dd.classList.remove("open");b.setAttribute("aria-expanded",false);
+ var n=document.querySelector("nav");if(n)n.classList.remove("open");
+ if(m){e.preventDefault();try{history.replaceState(null,"","#for-"+m[1])}catch(_){}go(m[1],true)}})});})();
+
+/* ---------- Postcode check ---------- */
+(function(){var F=document.getElementById("ckf");if(!F)return;
+var T=null,TC={},CACHE={},PAID=null,HH=2.47,CC=null;
+var CK_CITIES={london:{box:[51.28,51.70,-0.52,0.34],dir:"data/",name:"London",hh:2.47},manchester:{box:[53.33,53.70,-2.75,-1.90],dir:"data/manchester/",name:"Greater Manchester",hh:2.36}};
+function cityOf(lat,lon){for(var k in CK_CITIES){var b=CK_CITIES[k].box;if(lat>b[0]&&lat<b[1]&&lon>b[2]&&lon<b[3])return k}return null}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function nf(v){return Math.round(v||0).toLocaleString("en-GB")}
+function km(a,b,c,d){return Math.hypot((d-b)*111.32*Math.cos((a+c)/2*Math.PI/180),(c-a)*110.57)}
+function tile(lat,lon){var n=8192;return [Math.floor((lon+180)/360*n),Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n)]}
+async function J(u){var r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw new Error(r.status);return r.json()}
+async function pts(x,y){var k=CC+":"+x+"_"+y;if(!(k in CACHE)){try{CACHE[k]=await J(CK_CITIES[CC].dir+"pts/"+x+"_"+y+".json")}catch(e){CACHE[k]=[]}}return CACHE[k]}
+async function paid(){if(PAID!==null)return PAID;var C=window.TERRAYNE||{};if(!C.supabaseUrl||!C.supabaseAnonKey)return false;PAID=false;
+ try{if(!window.supabase)await new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";s.integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug";s.crossOrigin="anonymous";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  var sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey),s=await sb.auth.getSession();window.__tySB=sb;if(!s.data.session)return false;window.__tyUID=s.data.session.user.id;
+  var r=await sb.rpc("effective_plan",{uid:s.data.session.user.id});PAID=!!(r.data&&r.data!=="free")}catch(e){}return PAID}window.tPaid=paid;
+/* "+ Add to watchlist" on the selected neighbourhood: paid users toggle it here; everyone else goes to their account, which adds it once they're on Pro or Team */
+var WLS=null;
+async function wlLoad(){if(WLS)return WLS;var ok=await paid();if(!ok||!window.__tySB)return null;var r=await window.__tySB.from("watchlist").select("area").eq("user_id",window.__tyUID);WLS=(r.data||[]).map(function(x){return x.area});return WLS}
+function wlSess(){try{for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))return true}catch(e){}return false}
+async function wlSync(){var b=document.getElementById("wlb");if(!b||b.__w)return;b.__w=1;var n=b.getAttribute("data-n"),w=wlSess()?await wlLoad():null;
+ if(w&&w.indexOf(n)>=0){b.textContent="✓ On your watchlist";b.classList.add("on")}
+ b.onclick=async function(){var note=document.getElementById("wln"),f=b.getAttribute("data-f");
+  if(window.tyTrack)tyTrack("watch_click",n);
+  var w=await wlLoad();
+  if(!w){try{localStorage.setItem("terrayne-watch",JSON.stringify({n:n,f:f,t:Date.now()}))}catch(e){}location.href="account.html"+(window.__tyUID?"#billing":"");return}
+  b.disabled=true;var on=w.indexOf(n)>=0,sb=window.__tySB,r=on?await sb.from("watchlist").delete().eq("user_id",window.__tyUID).eq("area",n):await sb.from("watchlist").insert({user_id:window.__tyUID,area:n});b.disabled=false;
+  if(r.error){note.textContent=/up to 10/.test(r.error.message||"")?"Pro watchlists hold up to 10 neighbourhoods. Remove one in your account, or move to Team.":"Couldn’t update your watchlist. Please try again.";return}
+  WLS=on?w.filter(function(x){return x!==n}):w.concat(n);b.textContent=on?"+ Add to watchlist":"✓ On your watchlist";b.classList.toggle("on",!on);
+  note.innerHTML=on?"":'Added. It’ll be in your Monday Brief. <a href="account.html#watchlist" style="color:var(--accent)">Your watchlist</a>'}}
+document.addEventListener("DOMContentLoaded",function(){var dt=document.getElementById("detail");if(dt){new MutationObserver(function(){wlSync()}).observe(dt,{childList:true});wlSync()}});
+function verdict(s){return s>=80?["Changing fast","#F5B544"]:s>=65?["Changing","#D8C9A3"]:s>=50?["Steady","#8FA3C4"]:["Quiet","#9fb0c8"]}
+var KIND={ma:"Office/shop to homes (Class MA)",major:"Major scheme",res:"New homes",com:"Commercial space",bf:"Brownfield register site"};
+async function geo(pc){var r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(pc));
+ if(r.ok){var d=(await r.json()).result;return{lat:d.latitude,lon:d.longitude,label:d.postcode,where:[d.admin_ward,d.admin_district].filter(Boolean).join(", ")}}
+ var o=await fetch("https://api.postcodes.io/outcodes/"+encodeURIComponent(pc.split(" ")[0]));if(o.ok){var e=(await o.json()).result;return{lat:e.latitude,lon:e.longitude,label:e.outcode+" (district centre)",where:(e.admin_district||[]).slice(0,2).join(", ")}}
+ return null}
+function used(){try{var o=JSON.parse(localStorage.getItem("terrayne-checks")||"{}"),m=new Date().toISOString().slice(0,7);return o.m===m?o:{m:m,n:0,pc:[]}}catch(e){return {m:"",n:0,pc:[]}}}
+function note(){var u=used(),l=$("ckleft");if(l)l.textContent=PAID?"":Math.max(0,3-u.n)+" of 3 free checks left this month. Examples don’t count."}
+async function run(pc,demo){var R=parseFloat($("ckr").value),msg=$("ckmsg"),out=$("ckout"),place=null;pc=pc.trim().replace(/\s+/g," ");
+ if(!/^[A-Z]{1,2}\d[A-Z\d]?( ?\d[A-Z]{2})?$/i.test(pc)){msg.textContent="Finding "+pc+"…";place=await placePC(pc);if(!place){msg.textContent="We couldn’t find that in London. Try a postcode (e.g. SE1 7PB) or an area name (e.g. Stratford).";return}pc=place.pc}
+ pc=pc.toUpperCase();
+ msg.textContent="Checking…";out.innerHTML="";
+ try{var g=await geo(pc);if(!g){msg.textContent="We couldn’t find that postcode.";return}
+  CC=cityOf(g.lat,g.lon);
+  if(!CC){msg.textContent="Terrayne covers Greater London (plus Greater Manchester in experimental beta).";return}
+  if(!TC[CC])TC[CC]=await J(CK_CITIES[CC].dir+"tiles.json");T=TC[CC];HH=CK_CITIES[CC].hh;var MAN=CC!=="london";
+  var dLat=R/110.57,dLon=R/(111.32*Math.cos(g.lat*Math.PI/180)),a=tile(g.lat+dLat,g.lon-dLon),b=tile(g.lat-dLat,g.lon+dLon),all=[];
+  for(var x=a[0];x<=b[0];x++)for(var y=a[1];y<=b[1];y++)all=all.concat(await pts(x,y));
+  var near=all.map(function(r){return {r:r,d:km(g.lat,g.lon,r[0],r[1])}}).filter(function(o){return o.d<=R&&o.r[5]!=="Refused"&&o.r[5]!=="Withdrawn"});
+  near.sort(function(p,q){return (q.r[2]-p.r[2])||(q.r[3]-p.r[3])});
+  var homes=0,ma=0,com=0,major=0;near.forEach(function(o){var r=o.r;homes+=Math.max(r[2],0);com+=r[3];if(r[4]==="ma")ma+=Math.max(r[2],0);if(r[4]==="major")major++});
+  var t=tile(g.lat,g.lon),ts=null,near6=(T.areas||[]).map(function(a){return {a:a,d:km(g.lat,g.lon,a.lat,a.lon)}}).sort(function(p,q){return p.d-q.d})[0];
+  var full=await paid(),show=full?near:near.slice(0,5);
+  if(!full&&!demo){var u=used();if(u.pc.indexOf(pc)<0){if(u.n>=3){out.innerHTML='<div class="panel" style="margin-top:22px"><h3 style="margin:0 0 8px">You’ve used your 3 free checks this month.</h3><p style="color:#c9d3e3;margin:0 0 16px">Pro gives you unlimited postcode checks with every scheme nearby, the whole of London, PDF reports and alerts, for £29 a month. Or get a single full report for £12.</p><a class="btn" href="#pricing">See plans</a></div>';msg.textContent="";note();return}
+   u.n++;u.pc.push(pc);try{localStorage.setItem("terrayne-checks",JSON.stringify(u))}catch(e){}}note()}
+  var sr=await tyScore.tile(T,"13/"+t[0]+"/"+t[1],{pc:pc,lat:g.lat,lon:g.lon,level:"full"});
+  if(sr.limited){out.innerHTML='<div class="panel" style="margin-top:22px"><h3 style="margin:0 0 8px">You’ve used your 3 free checks this month.</h3><p style="color:#c9d3e3;margin:0 0 16px">Pro gives you unlimited postcode checks with every scheme nearby, the whole of London, PDF reports and alerts, for £29 a month. Or get a single full report for £12.</p><a class="btn" href="#pricing">See plans</a></div>';msg.textContent="";note();return}
+  ts=sr.tile||null;var noScore=!!sr.error;
+  var left='<div class="panel"><small class="mono" style="color:var(--mute);font-size:11px">'+esc(g.label)+(g.where?' · '+esc(g.where):'')+'</small>';
+  if(ts){var v=verdict(ts.s);left+='<div class="ckbig" style="margin:14px 0 6px"><b>'+ts.s+'</b><em>/100</em></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="chg" style="color:'+v[1]+';background:rgba(255,255,255,.06)">'+v[0]+'</span>'+(ts.c12!=null?'<span class="chg" style="background:rgba(255,255,255,.06);color:'+(ts.c12>0?'#3ddc97':ts.c12<0?'#ff8a7a':'#9fb0c8')+'">'+(ts.c12>0?'+':ts.c12<0?'−':'')+Math.abs(ts.c12)+' pts in 12 months</span>':'')+cfb(ts.cf)+'</div>'+(ts.cf&&ts.cf[1].length?'<div class="cfr">'+ts.cf[1].map(cfq).join(". ")+'. <a href="methodology.html#confidence">What this means</a></div>':'')+
+   '<p style="color:#c9d3e3;font-size:14px;margin:14px 0">Momentum for the surrounding ~3 km area, from '+(MAN?'brownfield registers, new-build sales, rail use, population and resale prices. Manchester is an experimental beta with its own method, not comparable with London.':'planning filings, station use, population and resale prices.')+(ts.hd!=null?' Price headroom <b style="color:#fff">'+ts.hd+'/100</b>: cheaper than '+ts.hd+'% of '+CK_CITIES[CC].name+'.':'')+'</p>'+
+   (T.labels||[]).map(function(l,i){var x=ts.x[i];return '<div class="sig" style="margin-bottom:10px"><div class="l" style="font-size:13px;margin-bottom:5px"><span>'+esc(l)+(ts.tr?trw(ts.tr[i]):'')+'</span><span>'+(x==null?'n/a':x)+'</span></div><div class="t" style="height:5px"><i style="width:'+(x||0)+'%;background:'+(i<((T.groups&&T.groups[1])?T.groups[1][0]:4)?'#f5b544':'#3ddc97')+'"></i></div></div>'}).join("")}
+  else left+='<p style="color:#c9d3e3;margin-top:14px">'+(noScore?'The Momentum score couldn’t be loaded just now. Please try again in a moment.':'Not enough planning activity here to score this area.')+'</p>';
+  if(near6&&near6.d<3)left+='<p class="note" style="margin-top:12px">Nearest tracked neighbourhood: <a href="#index" style="color:var(--accent)">'+esc(near6.a.f)+'</a> ('+near6.d.toFixed(1)+' km)</p>';
+  left+='</div>';
+  var rl=R<1?Math.round(R*1000)+' m':R+' km';
+  var right='<div class="panel"><small class="mono" style="color:var(--mute);font-size:11px">WITHIN '+rl.toUpperCase()+(MAN?' · BROWNFIELD LAND REGISTERS':' · LAST 24 MONTHS · LIVE OR APPROVED')+'</small>'+
+   (MAN?'<div class="ckstats"><div><b>'+nf(near.length)+'</b><span>brownfield sites earmarked for housing</span></div><div><b>'+(Math.round(com*10)/10).toLocaleString("en-GB")+' ha</b><span>of brownfield land</span></div><div><b>'+nf(homes)+'</b><span>homes, where councils publish them</span></div><div><b>≈ '+nf(homes*HH)+'</b><span>new residents if built*</span></div></div>'
+   :'<div class="ckstats"><div><b>'+nf(homes)+'</b><span>net new homes proposed</span></div><div><b>≈ '+nf(homes*HH)+'</b><span>new residents if built*</span></div><div><b>'+nf(ma)+'</b><span>homes from office/shop conversions</span></div><div><b>'+nf(com)+' m²</b><span>new commercial space</span></div></div>')+
+   (near.length?'<ul class="cklist">'+show.map(function(o){var r=o.r;return '<li><div class="t"><b>'+esc(r[9]||"Site")+'</b><span class="mono" style="color:var(--mute);font-size:12px;white-space:nowrap">'+Math.round(o.d*1000)+' m</span></div><div>'+(r[2]>0?nf(r[2])+(r[2]==1?' home · ':' homes · '):'')+(r[4]==="bf"?(r[3]?r[3]+' ha · ':''):(r[3]>=100?nf(r[3])+' m² commercial · ':''))+esc(KIND[r[4]])+' · <span style="color:'+(r[5]==="Approved"||r[5]==="Started"||r[5]==="Has permission"?"#3ddc97":"#c9d3e3")+'">'+esc(r[5])+'</span></div><small>'+esc(r[10])+'</small><br><small>'+esc(r[8])+(r[7]?' · ref '+esc(r[7]):'')+(r[6]?(r[4]==="bf"?' · ':' · filed ')+esc(r[6]):'')+'</small></li>'}).join("")+'</ul>'+
+     (!full&&near.length>5?'<p style="margin:14px 0 0;font-size:14px"><b>'+(near.length-5)+' more schemes</b> nearby. <a href="#pricing" style="color:var(--accent)">Pro</a> (£29 a month) shows every scheme, with PDF reports and alerts.</p>':'')+
+     (full&&near.length?'<p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="report.html?pc='+encodeURIComponent(pc)+'&r='+Math.round(R*1000)+'" target="_blank" rel="noopener">PDF report</a><a class="btn ghost" href="account.html#places">Save this place</a><button class="btn ghost" id="ckcsv" type="button">Download CSV</button></p>':'')+
+     (!full&&near.length?'<p style="margin:14px 0 0"><a class="btn ghost" href="report.html?pc='+encodeURIComponent(pc)+'&r='+Math.round(R*1000)+'">Full PDF report · £12</a></p>':'')
+    :'<p style="color:#c9d3e3">'+(MAN?'No brownfield register sites within '+rl+'.':'No significant schemes filed within '+rl+' in the last 24 months.')+'</p>')+
+   '<p class="note" style="margin-top:14px">* Uses '+(MAN?'England’s average household size of 2.36':'London’s average household size of 2.47')+' (ONS Census 2021). Source: '+(MAN?'council brownfield land registers via planning.data.gov.uk. Greater Manchester councils don’t publish planning applications as open data yet, so individual applications aren’t shown.':'GLA Planning London Datahub. Check the council’s planning register by reference for the latest status.')+'</p></div>';
+  out.innerHTML='<div class="ckres">'+left+right+'</div>';msg.textContent=place?"Showing "+place.name+" (nearest postcode "+pc+").":"";
+  var c=$("ckcsv");if(c)c.onclick=function(){var rows=[["site","homes","commercial_m2","type","status","distance_m","council","reference","filed","description"]].concat(near.map(function(o){var r=o.r;return [r[9],r[2],r[3],KIND[r[4]],r[5],Math.round(o.d*1000),r[8],r[7],r[6],r[10]]}));
+   var s=rows.map(function(r){return r.map(function(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")}).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv"}));a.download="terrayne-"+pc.replace(/\s/g,"")+".csv";a.click()};
+  try{history.replaceState(null,"","?pc="+encodeURIComponent(pc)+"#check")}catch(e){}
+ }catch(e){msg.textContent="Something went wrong. Please try again."}}
+try{var q0=new URLSearchParams(location.search).get("q");if(q0&&!$("ckpc").value)$("ckpc").value=q0.slice(0,40)}catch(e){}
+F.onsubmit=function(e){e.preventDefault();var v=$("ckpc").value;if(window.tyTrack)tyTrack("pc_check",(String(v).trim().toUpperCase().match(/^[A-Z]{1,2}\d[A-Z\d]?/)||["place"])[0]);run(v)};
+document.querySelectorAll(".ckrad button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".ckrad button").forEach(function(x){x.setAttribute("aria-checked",x===b)});$("ckr").value=b.dataset.r;ckInd();
+ if($("ckout").innerHTML&&$("ckpc").value.trim())run($("ckpc").value,true)}});
+function ckInd(){var c=document.querySelector('.ckrad button[aria-checked="true"]'),i=document.querySelector(".ckind");if(!c||!i)return;i.style.width=c.offsetWidth+"px";i.style.transform="translateX("+c.offsetLeft+"px)"}
+ckInd();addEventListener("resize",ckInd);addEventListener("load",ckInd);if(document.fonts)document.fonts.ready.then(ckInd);
+document.querySelectorAll(".ckex button").forEach(function(b){b.onclick=function(){$("ckpc").value=b.dataset.pc;run(b.dataset.pc,true)}});
+paid().then(note);
+var q=new URLSearchParams(location.search).get("pc");if(q){$("ckpc").value=q;run(q)}
+})();
+
+/* ---------- Class MA tracker ---------- */
+(function(){var tb=document.querySelector("#mat tbody");if(!tb||location.protocol.indexOf("http")!==0)return;
+var D=null,key="filed_12m",ALLB=false;function nf(v){return v==null?"—":Math.round(v).toLocaleString("en-GB")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function draw(){var B=D.boroughs.slice().sort(function(a,b){if(key==="borough")return a.borough.localeCompare(b.borough);var x=a[key],y=b[key];if(x==null)return 1;if(y==null)return -1;return key==="median_days"?x-y:y-x});
+ var shown=ALLB?B:B.slice(0,8),mb=document.getElementById("mamore");
+ if(mb){mb.innerHTML=ALLB?'Show fewer <span class="chev up"></span>':'Show all '+B.length+' boroughs <span class="chev"></span>';mb.setAttribute("aria-expanded",ALLB);mb.onclick=function(){ALLB=!ALLB;draw();if(!ALLB)document.getElementById("mat").scrollIntoView({behavior:"smooth",block:"start"})}}
+ tb.innerHTML=shown.map(function(r){return '<tr><td>'+esc(r.borough)+'</td><td class="n">'+nf(r.filed_12m)+'</td><td class="n">'+nf(r.homes_12m)+'</td><td class="n">'+(r.approval_rate==null?'<span style="color:var(--mute)">too few</span>':Math.round(r.approval_rate*100)+'%<span class="rate"><i style="width:'+r.approval_rate*100+'%"></i></span>')+'</td><td class="n">'+(r.median_days==null?'—':r.median_days+' days')+'</td><td class="n">'+nf(r.pending)+'</td></tr>'}).join("");
+ document.querySelectorAll("#mat th").forEach(function(th){if(th.dataset.k===key)th.setAttribute("aria-sort","descending");else th.removeAttribute("aria-sort")})}
+document.querySelectorAll("#mat th").forEach(function(th){th.onclick=function(){key=th.dataset.k;draw()}});
+fetch("data/classma.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){D=d;var L=d.london;
+ document.getElementById("makpi").innerHTML='<div><b>'+nf(L.filed_12m)+'</b><span>Class MA filings, last 12 months</span></div><div><b>'+nf(L.homes_12m)+'</b><span>homes proposed</span></div><div><b>'+(L.approval_rate==null?'—':Math.round(L.approval_rate*100)+'%')+'</b><span>approved, of those decided (24m)</span></div><div><b>'+(L.median_days||'—')+' days</b><span>median decision (legal limit: 56)</span></div>';
+ draw();
+ document.querySelector("#malatest tbody").innerHTML=d.latest.slice(0,3).map(function(r){return '<tr><td>'+esc(r.valid)+'</td><td>'+esc(r.borough)+'</td><td>'+esc(r.site)+'</td><td class="n">'+nf(r.homes)+'</td><td>'+esc(r.status)+'</td><td class="mono" style="font-size:12px">'+esc(r.ref)+'</td></tr>'}).join("");
+ document.getElementById("manote").innerHTML='Updated '+new Date(d.generated+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+'. Approval rate counts approved and “prior approval not required” against refused, over 24 months, shown where at least 5 were decided. Some boroughs record Class MA under other application types, so they may appear low. Pro subscribers get new filings in the neighbourhoods they watch every Monday.'}).catch(function(){});
+})();
+</script>
+<script>/* second menu dropdown: Tools */(function(){var d=document.getElementById("dd2");if(!d)return;var b=d.querySelector("button"),d1=document.getElementById("dd");
+function shut(){d.classList.remove("open");b.setAttribute("aria-expanded",false)}
+b.onclick=function(e){e.stopPropagation();var o=d.classList.toggle("open");b.setAttribute("aria-expanded",o);if(d1){d1.classList.remove("open");var b1=d1.querySelector("button");if(b1)b1.setAttribute("aria-expanded",false)}};
+document.addEventListener("click",shut);if(d1){var b1=d1.querySelector("button");if(b1)b1.addEventListener("click",shut)}
+d.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){shut();var n=document.querySelector("nav");if(n)n.classList.remove("open")})})})();</script>
+<script>
+/* Compare areas: up to 3 tracked neighbourhoods (free: the public top 10) or postcodes (paid). */
+(function(){var out=document.getElementById("cmpout");if(!out)return;
+var SEL=[],TT=null,MAX=3,msg=document.getElementById("cmpmsg");
+function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function verdict(s){return s>=80?["Changing fast","#F5B544"]:s>=65?["Changing","#D8C9A3"]:s>=50?["Steady","#8FA3C4"]:["Quiet","#9fb0c8"]}
+function tile(lat,lon){var n=8192;return [Math.floor((lon+180)/360*n),Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n)]}
+function inLondon(lat,lon){return lat>51.28&&lat<51.70&&lon>-0.52&&lon<0.34}
+async function J(u){var r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw new Error(r.status);return r.json()}
+function paid(){return window.tPaid?window.tPaid():Promise.resolve(false)}
+async function geo(pc){var r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(pc));
+ if(r.ok){var d=(await r.json()).result;return{lat:d.latitude,lon:d.longitude,label:d.postcode,where:[d.admin_ward,d.admin_district].filter(Boolean).join(", ")}}
+ var o=await fetch("https://api.postcodes.io/outcodes/"+encodeURIComponent(pc.split(" ")[0]));if(o.ok){var x=(await o.json()).result;return{lat:x.latitude,lon:x.longitude,label:x.outcode,where:(x.admin_district||[]).slice(0,2).join(", ")}}
+ return null}
+function n0(v){return v==null?"—":Math.round(v).toLocaleString("en-GB")}
+function src(){return (window.LONDONMI&&LONDONMI.areas)?LONDONMI:MI}
+function labels(){return (src().labels)||["Planning Activity","Development Pipeline","Class MA (office-to-home)","Commercial Floorspace","Transport Demand","Population Growth","Price Momentum"]}
+function hood(a){return {id:"n:"+a.n,name:a.f||a.n,sub:a.b,kind:"Neighbourhood (1.7 km around its centre)",s:a.s,c:a.c,c12:a.c12,tr:a.tr,x:a.x,hd:a.hd,cf:a.cf,price:(a.off||{}).median_price,pipe:(a.raw||{}).pipe,act:(a.raw||{}).act}}
+function chipsN(){var el=document.getElementById("cmpn");if(!el)return;el.innerHTML=(src().areas||[]).map(function(a){var on=SEL.some(function(s){return s.id==="n:"+a.n});return '<button type="button" data-n="'+e(a.n)+'"'+(on||SEL.length>=MAX?' disabled':'')+'>'+e(a.n)+'</button>'}).join(" ");
+ el.querySelectorAll("button").forEach(function(b){b.onclick=function(){var a=(src().areas||[]).filter(function(x){return x.n===b.dataset.n})[0];if(a)add(hood(a))}})}
+function add(p){if(SEL.length>=MAX){msg.textContent="You can compare up to three areas. Remove one first.";return}if(SEL.some(function(s){return s.id===p.id}))return;SEL.push(p);msg.textContent="";draw()}
+function rm(id){SEL=SEL.filter(function(s){return s.id!==id});draw()}
+function best(vals){var m=null;vals.forEach(function(v){if(v!=null&&(m==null||v>m))m=v});var c=vals.filter(function(v){return v===m}).length;return c===vals.length?null:m}
+function row(lbl,cells){return '<tr><td>'+lbl+'</td>'+cells.join("")+'</tr>'}
+function why(){var L=labels(),K=SEL.length,lines=[];
+ SEL.forEach(function(p,i){var top=null;p.x.forEach(function(v,k){if(v==null)return;var o=SEL.filter(function(q,j){return j!==i&&q.x[k]!=null}).map(function(q){return q.x[k]});if(!o.length)return;var gap=v-Math.max.apply(0,o);if(gap>=5&&(!top||gap>top.g))top={k:k,g:gap,v:v,o:Math.max.apply(0,o)}});
+  if(top){var NICE=["planning activity","the housing pipeline","office-to-home conversions","commercial floorspace","station use","population growth","resale price momentum"];lines.push('<b>'+e(p.name)+'</b> leads on '+e(NICE[top.k]||L[top.k])+' ('+top.v+' vs '+top.o+(K>2?' for the next best':'')+').')}});
+ var hi=SEL.slice().sort(function(a,b){return b.s-a.s});
+ var head=hi[0].s-hi[1].s>=5?'<b>'+e(hi[0].name)+'</b> has the most momentum overall ('+hi[0].s+' vs '+hi[1].s+').':'Overall momentum is close ('+hi.map(function(p){return e(p.name)+' '+p.s}).join(', ')+').';
+ var up=SEL.filter(function(p){return p.c12!=null}).sort(function(a,b){return b.c12-a.c12});if(up.length>=2&&up[0].c12-up[1].c12>=5)lines.unshift('<b>'+e(up[0].name)+'</b> has moved most over the last year ('+(up[0].c12>0?'+':'')+up[0].c12+' pts vs '+(up[1].c12>0?'+':'')+up[1].c12+').');
+ var weak=SEL.filter(function(p){return p.cf&&p.cf[0]!=="H"});
+ if(weak.length)lines.push(weak.map(function(p){return '<b>'+e(p.name)+'</b>'}).join(" and ")+(weak.length>1?' have':' has')+' less complete data, so '+(weak.length>1?'their scores rest':'its score rests')+' on less evidence.');
+ return '<div class="cmpsum">'+head+(lines.length?'<ul>'+lines.map(function(l){return '<li>'+l+'</li>'}).join("")+'</ul>':'')+'</div>'}
+function draw(){chipsN();
+ document.getElementById("cmpchips").innerHTML=SEL.map(function(p){return '<button type="button" data-id="'+e(p.id)+'" aria-label="Remove '+e(p.name)+'">'+e(p.name)+'<span>×</span></button>'}).join("");
+ document.querySelectorAll("#cmpchips button").forEach(function(b){b.onclick=function(){rm(b.dataset.id)}});
+ if(SEL.length<2){out.innerHTML='<p class="note" style="margin-top:18px">'+(SEL.length?'Add one or two more areas to compare.':'Add two or three areas to compare.')+'</p>';return}
+ var L=labels(),cols=["#f5b544","#f5b544","#f5b544","#f5b544","#3ddc97","#3ddc97","#3ddc97"];
+ var hS=best(SEL.map(function(p){return p.s})),h='<div style="overflow-x:auto"><table class="cmpt"><thead><tr><th></th>'+SEL.map(function(p){return '<th>'+e(p.name)+'<small>'+e(p.sub||"")+'</small></th>'}).join("")+'</tr></thead><tbody>';
+ h+=row("Momentum",SEL.map(function(p){var v=verdict(p.s);return '<td><div class="cmpbig" style="'+(p.s===hS?'color:#f5b544':'')+'">'+p.s+'<small>/100</small></div><span style="color:'+v[1]+';font-size:12.5px">'+v[0]+'</span></td>'}));
+ h+=row("Data confidence<div class=\"note\" style=\"font-size:12px;margin-top:3px\">How complete the data is, not a forecast</div>",SEL.map(function(p){return '<td>'+(p.cf?cfb(p.cf,false,true):'<span class="note">—</span>')+(p.cf&&p.cf[1].length?'<div class="cfr">'+p.cf[1].map(cfq).join(". ")+'.</div>':'')+'</td>'}));
+ h+=row("12-month change",SEL.map(function(p){return '<td>'+(p.c12==null?'<span class="note">—</span>':(p.c12>0?'+':p.c12<0?'−':'')+Math.abs(p.c12)+' pts')+'</td>'}));
+ h+=row("30-day change",SEL.map(function(p){return '<td>'+(p.c==null?'<span class="note">—</span>':(p.c>0?'+':p.c<0?'−':'')+Math.abs(p.c)+' pts')+'</td>'}));
+ h+='<tr class="grp"><td colspan="'+(SEL.length+1)+'">Signals (0–100 vs the rest of London)</td></tr>';
+ L.forEach(function(l,k){var b=best(SEL.map(function(p){return p.x[k]}));h+=row(e(l),SEL.map(function(p){var v=p.x[k];return '<td'+(v!=null&&v===b?' class="win"':'')+'>'+(v==null?'<span class="note">n/a</span>':v)+(p.tr?trw(p.tr[k],true):'')+'<div class="bar"><i style="width:'+(v||0)+'%;background:'+cols[k]+'"></i></div></td>'}))});
+ h+='<tr class="grp"><td colspan="'+(SEL.length+1)+'">The numbers</td></tr>';
+ h+=row("Price headroom",SEL.map(function(p){return '<td>'+(p.hd==null?'<span class="note">n/a</span>':p.hd+'/100<div class="note" style="font-size:12px">cheaper than '+p.hd+'% of London</div>')+'</td>'}));
+ h+=row("Median sale price",SEL.map(function(p){return '<td>'+(p.price?'£'+n0(p.price):'<span class="note">n/a</span>')+'</td>'}));
+ h+=row("Net new homes proposed (12m)",SEL.map(function(p){return '<td>'+n0(p.pipe)+'</td>'}));
+ h+=row("Significant applications (12m)",SEL.map(function(p){return '<td>'+n0(p.act)+'</td>'}));
+ h+='</tbody></table></div>'+why();
+ var mixed=SEL.some(function(p){return p.id[0]==="p"})&&SEL.some(function(p){return p.id[0]==="n"});
+ h+='<p class="note" style="margin-top:12px">'+(mixed?'Neighbourhoods cover 1.7 km around their centre; postcodes use the surrounding ~3 km map square, so their figures cover different-sized areas. ':'')+'Scores measure how much is changing, not where prices will go. <a href="methodology.html" style="color:var(--accent)">How the score works</a>.</p>';
+ out.innerHTML=h}
+document.getElementById("cmpf").onsubmit=async function(ev){ev.preventDefault();if(window.tyTrack)tyTrack("cmp_add");var pc=document.getElementById("cmppc").value.trim().replace(/\s+/g," "),nm=null;if(!pc){msg.textContent="Enter a London postcode or area name.";return}
+ if(SEL.length>=MAX){msg.textContent="You can compare up to three areas. Remove one first.";return}
+ msg.textContent="Checking…";
+ var ok=await paid();if(!ok){msg.innerHTML='Comparing any postcode or area is included with <a href="#pricing" style="color:var(--accent)">Pro</a>. On the free plan you can compare the neighbourhoods above.';return}
+ try{if(!/^[A-Z]{1,2}\d[A-Z\d]?( ?\d[A-Z]{2})?$/i.test(pc)){var pl=await placePC(pc);if(!pl){msg.textContent="We couldn’t find that in London. Try a postcode or an area name.";return}nm=pl.name.split(",")[0];pc=pl.pc}pc=pc.toUpperCase();
+  var g=await geo(pc);if(!g){msg.textContent="We couldn’t find that postcode.";return}
+  if(!inLondon(g.lat,g.lon)){msg.textContent="Comparison covers Greater London.";return}
+  if(!TT)TT=await J("data/tiles.json");var t=tile(g.lat,g.lon),sr=await tyScore.tile(TT,"13/"+t[0]+"/"+t[1],{pc:pc,lat:g.lat,lon:g.lon,level:"full"}),ts=sr.tile;
+  if(sr.limited){msg.textContent="Comparing postcodes is part of Pro.";return}
+  if(sr.error){msg.textContent="The score couldn’t be loaded just now. Please try again.";return}
+  if(!ts){msg.textContent="Not enough planning activity around "+g.label+" to score it.";return}
+  add({id:"p:"+g.label,name:nm||g.label,sub:nm?g.label+" · "+g.where:g.where,s:ts.s,c:null,c12:ts.c12,tr:ts.tr,x:ts.x,hd:ts.hd,cf:ts.cf,price:(ts.off||{}).median_price,pipe:(ts.raw||{}).pipe,act:(ts.raw||{}).act});
+  document.getElementById("cmppc").value=""}catch(err){msg.textContent="Something went wrong. Please try again."}};
+var A=src().areas||[];if(A.length>=2){SEL=[hood(A[0]),hood(A[1])]}draw();
+window.cmpRefresh=function(){if(SEL.length){var A=src().areas||[];SEL=SEL.map(function(s){if(s.id[0]!=="n")return s;var a=A.filter(function(x){return "n:"+x.n===s.id})[0];return a?hood(a):s});draw()}};
+window.addEventListener("load",function(){if(SEL.length&&SEL.every(function(s){return s.id[0]==="n"})){var A=src().areas||[];SEL=SEL.map(function(s){var a=A.filter(function(x){return "n:"+x.n===s.id})[0];return a?hood(a):s});draw()}});
+})();
+</script>
+
+<script>
+/* ---------- subtle motion: reveal on scroll, hero entrance, score count-up ---------- */
+(function(){var R=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(R||!("IntersectionObserver" in window))return;
+document.documentElement.classList.add("js");
+var hero=document.querySelectorAll(".hero .eyebrow,.hero h1,.hero .lead,.hero .cta");
+hero.forEach(function(e,i){e.style.setProperty("--d",(120+i*110)+"ms");e.classList.add("rv")});
+setTimeout(function(){hero.forEach(function(e){e.classList.add("on")})},30);
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px"});
+document.querySelectorAll("section").forEach(function(s){var k=0;
+ s.querySelectorAll(":scope>.wrap>.eyebrow,:scope>.wrap>h2,:scope>.wrap>.sub,:scope>.wrap>.grid>*,:scope>.wrap>.dash>*,:scope>.wrap>.matw,:scope>.wrap>.makpi>div,:scope>.wrap>.soltabs,:scope>.wrap>.ckf,:scope>.wrap>.cities,:scope>.wrap>.tabs,:scope>.wrap>.final,:scope>.wrap>.bgrid>*,:scope>.wrap>.feedhead,:scope>.wrap>.tw").forEach(function(e){
+  e.style.setProperty("--d",Math.min(k++,6)*70+"ms");e.classList.add("rv");io.observe(e)})});
+/* safety net: anything still hidden after a jump becomes visible */
+addEventListener("hashchange",function(){setTimeout(function(){document.querySelectorAll(".rv:not(.on)").forEach(function(e){var r=e.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)e.classList.add("on")})},700)});
+/* count-up on the big Momentum score */
+var last=null;new MutationObserver(function(){var b=document.querySelector("#detail .big b");if(!b||b.dataset.done)return;var to=parseInt(b.textContent,10);if(isNaN(to))return;b.dataset.done=1;
+ var from=last==null?Math.max(0,to-25):last,t0=null;last=to;if(from===to)return;
+ (function step(){var t=Date.now();if(!t0)t0=t;var k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);b.textContent=Math.round(from+(to-from)*e);if(k<1)setTimeout(step,16)})()}).observe(document.getElementById("detail")||document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>
+/* pricing: monthly / annual switch */
+(function(){var bs=document.querySelectorAll(".bill button");if(!bs.length)return;
+function set(k){bs.forEach(function(b){b.setAttribute("aria-checked",b.dataset.b===k)});
+ document.querySelectorAll("#pricing [data-m]").forEach(function(e){var v=e.getAttribute("data-"+k);if(e.classList.contains("price")){var s=e.querySelector("small");e.firstChild.nodeValue=v;if(s)s.textContent=s.getAttribute("data-"+k)}else if(e.tagName!=="SMALL")e.textContent=v});
+ document.querySelectorAll("#pricing a[data-plan]").forEach(function(a){a.href="account.html?signup&plan="+a.dataset.plan+(k==="y"?"&interval=year":"")})}
+bs.forEach(function(b){b.onclick=function(){set(b.dataset.b)}});})();
+</script>
+<script>/* Signed-in subscribers: point the pricing buttons at their account. */
+(async function(){try{
+ if(!Object.keys(localStorage).some(function(x){return /^sb-.+-auth-token$/.test(x)})||!window.tPaid)return;
+ if(!(await window.tPaid()))return;
+ document.querySelectorAll("#pricing a[data-plan]").forEach(function(a){a.removeAttribute("data-plan");a.href="account.html#billing";a.textContent="Manage in your account"});
+}catch(e){}})();
+</script>
+<script>/* Signed in? Swap "Sign in / Start free" for "My account". */
+(function(){try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.+-auth-token$/.test(x)})[0];if(!k)return;
+ var t=JSON.parse(localStorage.getItem(k)||"null");if(!t||!t.user)return;
+ document.querySelectorAll(".nsign").forEach(function(a){a.style.display="none"});
+ document.querySelectorAll(".ncta").forEach(function(a){a.textContent="My account";a.href="account.html"});
+ var m=document.querySelectorAll("#menu li.mcta");if(m[0]){m[0].querySelector("a").textContent="My account"}if(m[1]){m[1].style.display="none"}
+}catch(e){}})();
+</script>
+<script src="assets/track.js"></script><script src="assets/brief.js"></script>
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed3ce7710a55414f8f881c84da8964aa"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="assets/i18n.js"></script>
+</body>
+</html>

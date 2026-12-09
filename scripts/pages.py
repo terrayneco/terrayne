@@ -341,7 +341,7 @@ def area_page(meta, a, rank, pub, cm, feed):
     radius = f"{pub.get('radius_km', 1.72):.1f}"
     crumb = f'<div class="crumb"><a href="/">Terrayne</a> › <a href="/london/">Momentum Index</a> › {e(full)}</div>'
     cta = (f'<div class="ap-cta"><a class="btn" href="/?q={e(short.replace("’", "").replace(".", ""))}#check">Check a postcode in {e(full)}</a>'
-           f'<a class="btn ghost" href="/#compare">Compare with other areas</a></div>')
+           f'<a class="btn ghost" href="/compare.html">Compare with other areas</a></div>')
     if a:
         s, v = a["s"], verdict(a["s"])
         cf = a.get("cf") or ["M", []]
@@ -916,7 +916,7 @@ def london_page(pub, hist=None):
 <p class="ap-lead">The Momentum Index gives London neighbourhoods a score from 0 to 100 for how fast they are changing, from seven signals across five official sources: what’s being planned, and what’s already happening on the ground. Here’s this week’s top 10, free.</p>
 <div class="kn k4"><div class="apc"><b>{tracked}</b><span>regeneration neighbourhoods tracked in detail</span></div><div class="apc"><b>{nf(tiles) if tiles else "All"}</b><span>map squares scored across London</span></div><div class="apc"><b>7</b><span>signals from 5 official sources</span></div><div class="apc"><b>Mon 7am</b><span>new scores every week</span></div></div>
 <div class="apc wk"><div class="eyebrow">This week in brief · {e(upd)}</div><p>{e(week_summary(pub))}</p></div>
-<div class="ap-cta"><a class="btn" href="/#check">Score any London postcode</a><a class="btn ghost" href="/#index">Open the interactive map</a></div>
+<div class="ap-cta"><a class="btn" href="/#check">Score any London postcode</a><a class="btn ghost" href="/compare.html">Open the interactive map</a></div>
 </div></section>
 
 <section class="ap-s" style="padding-top:18px"><div class="wrap">
@@ -934,7 +934,7 @@ def london_page(pub, hist=None):
 <div class="ixwrap">{london_map(pub)}<div id="ixtip" hidden></div></div>
 <p class="maphint">Every square is about 3 km across, coloured by its Momentum score: brighter means changing faster. Hover or tap one to explore.</p></div>
 {heat_summary()}
-<p class="small muted" style="margin:12px 0 0">Want the score for a specific street? <a href="/#check" style="color:var(--accent)">Check any London postcode</a> for its square’s score and every significant scheme within walking distance, or <a href="/#index" style="color:var(--accent)">open the interactive map</a> to zoom in.</p>
+<p class="small muted" style="margin:12px 0 0">Want the score for a specific street? <a href="/#check" style="color:var(--accent)">Check any London postcode</a> for its square’s score and every significant scheme within walking distance, or <a href="/compare.html" style="color:var(--accent)">open the interactive map</a> to zoom in.</p>
 {heat_js()}
 <h2 style="margin-top:44px">Also tracked</h2><p class="ap-sub">These neighbourhoods are outside this week’s top 10. Their scores, the signals behind them and their trends are included with Pro, and each page shows new planning filings nearby.</p>
 <div class="alist">{locked}</div>
@@ -1165,7 +1165,7 @@ def worked_example(pub, cm, feed):
 <div class="wx">
 <div class="apc"><em>01 · The area</em><p><b>{e(A["f"])}</b> scores <b>{A["s"]}/100</b> on the Momentum Index ({e(verdict(A["s"]).lower())}). In the last 12 months there were {nf(raw.get("act"))} significant planning applications within {pub.get("radius_km", 1.72):.1f} km, proposing {e(A.get("u", "—"))} net new homes. Prices are lower than in {A.get("hd", "—")}% of London.</p><a href="/london/{SLUG.get(A["n"], "")}/">The neighbourhood page →</a></div>
 <div class="apc"><em>02 · What’s planned nearby</em><p>The largest recent filings around it, each with its council reference:</p><ul>{"".join(sch(r) for r in near) or "<li>No major filings in the last 60 days.</li>"}</ul><a href="/postcode-report/">A full list for any site: the Postcode Report →</a></div>
-<div class="apc"><em>03 · The alternatives</em><p>Compared with the two top-10 neighbourhoods closest in score:</p><div class="apw"><table class="ap-t stack wxt"><thead><tr><th>Neighbourhood</th><th class="n">Score</th><th class="n">12 months</th><th class="n">Homes</th><th class="n">Headroom</th><th>Confidence</th></tr></thead><tbody>{cmp_rows}</tbody></table></div><a href="/#compare">Compare any three areas →</a></div>
+<div class="apc"><em>03 · The alternatives</em><p>Compared with the two top-10 neighbourhoods closest in score:</p><div class="apw"><table class="ap-t stack wxt"><thead><tr><th>Neighbourhood</th><th class="n">Score</th><th class="n">12 months</th><th class="n">Homes</th><th class="n">Headroom</th><th>Confidence</th></tr></thead><tbody>{cmp_rows}</tbody></table></div><a href="/compare.html">Compare any three areas →</a></div>
 <div class="apc"><em>04 · The planning odds</em><p>{ma_line}</p><a href="/class-ma/">Every borough →</a></div>
 <div class="apc"><em>05 · Keep watching</em><p>The developer saves the site and adds {e(A["n"])} to the team watchlist. From then on, the Monday Brief covers every new filing and decision around it, and on Team an email arrives the same day a big scheme nearby is filed, approved or refused.</p><a href="/monday-brief/">What’s in the Monday Brief →</a></div>
 </div>
