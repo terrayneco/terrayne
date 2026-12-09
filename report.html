@@ -70,6 +70,15 @@ td[data-l=Status],td[data-l=Type]{min-width:4.5em}td[data-l=Status]{white-space:
 @media(max-width:700px){.page{padding:28px 20px;margin:12px}.kpis{grid-template-columns:repeat(2,1fr)}.sig{grid-template-columns:130px 1fr 34px}.hd{flex-direction:column}.meta{text-align:left}}
 @media screen and (max-width:700px){.page table thead{display:none}.page table,.page table tbody,.page table tr{display:block;width:100%}.page table tr{padding:12px 0;border-bottom:1px solid #e2d9c6}.page table td{display:block;border:0!important;padding:2px 0!important;text-align:left!important}.page table td[data-l]{display:inline-block;margin:6px 14px 0 0;font-size:12.5px}.page table td[data-l]:before{content:attr(data-l)": ";color:#7b879c}}
 @media print{body{background:#fff}.bar,.form,.msg,.noprint{display:none!important}.page{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:16mm}h2{break-after:avoid}tr,.kpi,.score{break-inside:avoid}}
+
+/* Search form: one pill-shaped row like the homepage postcode check, in the Reports colour */
+.form input,.form select,.form .btn{height:46px;box-sizing:border-box;border-radius:99px;font-size:15px}
+.form input{padding:0 20px}
+.form select{-webkit-appearance:none;appearance:none;padding:0 42px 0 20px;font-weight:600;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230e1a2e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/14px}
+.form .btn{padding:0 24px}
+.form .btn.dark{background:#ec9f88;color:#4a1b0c}
+.form input:focus,.form select:focus{outline:none;border-color:#a8462c;box-shadow:0 0 0 3px rgba(168,70,44,.18)}
+.form .btn:focus-visible{outline:2px solid #a8462c;outline-offset:2px}
 </style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
 </head>
