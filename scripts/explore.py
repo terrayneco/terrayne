@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Public data for the postcode check and the Class MA tracker (written by publish.py).
 
-  data/tiles.json        Momentum score for every ~3 km map tile in London
+  data/tiles.json        band of every ~3 km map tile in London (exact scores: private_data.py)
   data/pts/<x>_<y>.json  significant planning applications (last 24 months) per zoom-13 tile
   data/classma.json      Class MA (office/shop-to-home) league table by borough + latest filings
   data/feed.json         latest significant filings with plain-English summaries (planning feed, sample brief)
@@ -238,10 +238,8 @@ def build_feed(today, datadir, days=60, limit=30):
     keep = [r for r in rows if (r[4] == "major" or (r[4] == "ma" and (r[2] or 0) >= 5))
             and r[6] and r[6] >= since and r[5] not in ("Refused", "Withdrawn")]  # schemes that matter: majors and conversions of 5+ homes
     keep.sort(key=lambda r: (r[6], r[2] or 0), reverse=True)
-    try:
-        tiles = json.loads((datadir / "tiles.json").read_text()).get("tiles", {})
-    except (OSError, ValueError):
-        tiles = {}
+    import private_data
+    tiles = private_data.load_full("london").get("tiles", {})
     try:
         ma = {b["borough"]: b for b in json.loads((datadir / "classma.json").read_text()).get("boroughs", [])}
     except (OSError, ValueError):
@@ -265,7 +263,8 @@ def write_all(full, today=None):
     ts = {"generated": full["generated"], "radius_km": full["radius_km"], "labels": full["labels"], "keys": full["keys"],
           "weights": full["weights"], "bench": full.get("bench"), "tiles": full.get("tile_scores", {}),
           "areas": [{"n": a["n"], "f": a["f"], "lat": a["lat"], "lon": a["lon"]} for a in full["areas"]]}
-    (data / "tiles.json").write_text(json.dumps(ts, ensure_ascii=False, separators=(",", ":")))
+    import private_data
+    private_data.write_tiles("london", ts)  # full copy private, public data/tiles.json is band-only
     n, files = build_points(today, data / "pts")
     cm = build_classma(today)
     (data / "classma.json").write_text(json.dumps(cm, ensure_ascii=False, indent=1))

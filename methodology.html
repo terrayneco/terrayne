@@ -411,7 +411,7 @@ footer .fl{align-items:center}footer .fl a.tmark{color:#fff}.tmark{display:inlin
 </style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
 <script src="assets/config.js"></script>
-<link rel="stylesheet" href="/assets/theme.css"><link rel="stylesheet" href="/assets/theme-read.css"><script src="/assets/theme.js"></script>
+<script src="/assets/score.js"></script><link rel="stylesheet" href="/assets/theme.css"><link rel="stylesheet" href="/assets/theme-read.css"><script src="/assets/theme.js"></script>
 </head>
 <body>
 <nav><div class="wrap">
@@ -532,15 +532,18 @@ async function run(pc,demo){var R=parseFloat($("ckr").value),msg=$("ckmsg"),out=
   var near=all.map(function(r){return {r:r,d:km(g.lat,g.lon,r[0],r[1])}}).filter(function(o){return o.d<=R&&o.r[5]!=="Refused"&&o.r[5]!=="Withdrawn"});
   near.sort(function(p,q){return (q.r[2]-p.r[2])||(q.r[3]-p.r[3])});
   var homes=0,ma=0,com=0,major=0;near.forEach(function(o){var r=o.r;homes+=Math.max(r[2],0);com+=r[3];if(r[4]==="ma")ma+=Math.max(r[2],0);if(r[4]==="major")major++});
-  var t=tile(g.lat,g.lon),ts=T.tiles["13/"+t[0]+"/"+t[1]],near6=(T.areas||[]).map(function(a){return {a:a,d:km(g.lat,g.lon,a.lat,a.lon)}}).sort(function(p,q){return p.d-q.d})[0];
+  var t=tile(g.lat,g.lon),ts=null,near6=(T.areas||[]).map(function(a){return {a:a,d:km(g.lat,g.lon,a.lat,a.lon)}}).sort(function(p,q){return p.d-q.d})[0];
   var full=await paid(),show=full?near:near.slice(0,5);
   if(!full&&!demo){var u=used();if(u.pc.indexOf(pc)<0){if(u.n>=3){out.innerHTML='<div class="panel" style="margin-top:22px"><h3 style="margin:0 0 8px">You’ve used your 3 free checks this month.</h3><p style="color:#c8d4e8;margin:0 0 16px">Pro gives you unlimited postcode checks with every scheme nearby, the whole of London, PDF reports and alerts, for £29 a month. Or get a single full report for £12.</p><a class="btn" href="#pricing">See plans</a></div>';msg.textContent="";note();return}
    u.n++;u.pc.push(pc);try{localStorage.setItem("terrayne-checks",JSON.stringify(u))}catch(e){}}note()}
+  var sr=await tyScore.tile(T,"13/"+t[0]+"/"+t[1],{pc:pc,lat:g.lat,lon:g.lon,level:"full"});
+  if(sr.limited){out.innerHTML='<div class="panel" style="margin-top:22px"><h3 style="margin:0 0 8px">You’ve used your 3 free checks this month.</h3><p style="color:#c8d4e8;margin:0 0 16px">Pro gives you unlimited postcode checks with every scheme nearby, the whole of London, PDF reports and alerts, for £29 a month. Or get a single full report for £12.</p><a class="btn" href="#pricing">See plans</a></div>';msg.textContent="";note();return}
+  ts=sr.tile||null;var noScore=!!sr.error;
   var left='<div class="panel"><small class="mono" style="color:var(--mute);font-size:11px">'+esc(g.label)+(g.where?' · '+esc(g.where):'')+'</small>';
   if(ts){var v=verdict(ts.s);left+='<div class="ckbig" style="margin:14px 0 6px"><b>'+ts.s+'</b><em>/100</em></div><div><span class="chg" style="color:'+v[1]+';background:rgba(255,255,255,.06)">'+v[0]+'</span></div>'+
    '<p style="color:#c8d4e8;font-size:14px;margin:14px 0">Momentum for the surrounding ~3 km area, from '+(MAN?'brownfield registers, new-build sales, rail use, population and resale prices. Manchester is an experimental beta with its own method, not comparable with London.':'planning filings, station use, population and resale prices.')+(ts.hd!=null?' Price headroom <b style="color:#fff">'+ts.hd+'/100</b>: cheaper than '+ts.hd+'% of '+CK_CITIES[CC].name+'.':'')+'</p>'+
    (T.labels||[]).map(function(l,i){var x=ts.x[i];return '<div class="sig" style="margin-bottom:10px"><div class="l" style="font-size:13px;margin-bottom:5px"><span>'+esc(l)+'</span><span>'+(x==null?'n/a':x)+'</span></div><div class="t" style="height:5px"><i style="width:'+(x||0)+'%;background:'+(i<((T.groups&&T.groups[1])?T.groups[1][0]:4)?'#4f9be8':'#5fd6b8')+'"></i></div></div>'}).join("")}
-  else left+='<p style="color:#c8d4e8;margin-top:14px">Not enough planning activity here to score this area.</p>';
+  else left+='<p style="color:#c8d4e8;margin-top:14px">'+(noScore?'The Momentum score couldn’t be loaded just now. Please try again in a moment.':'Not enough planning activity here to score this area.')+'</p>';
   if(near6&&near6.d<3)left+='<p class="note" style="margin-top:12px">Nearest tracked neighbourhood: <a href="#index" style="color:#9fd0ff">'+esc(near6.a.f)+'</a> ('+near6.d.toFixed(1)+' km)</p>';
   left+='</div>';
   var rl=R<1?Math.round(R*1000)+' m':R+' km';

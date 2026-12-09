@@ -478,7 +478,7 @@ html.mapopen{overflow:hidden}
 <script src="assets/config.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://terrayne.co/#org","name":"Terrayne","url":"https://terrayne.co/","logo":"https://terrayne.co/assets/icon-192.png","description":"London property intelligence: planning applications, station use, population and sale prices for developers, site finders and planning consultants.","email":"hello@terrayne.co","areaServed":"London","sameAs":["https://www.linkedin.com/company/terrayne"]},{"@type":"WebSite","@id":"https://terrayne.co/#site","name":"Terrayne","url":"https://terrayne.co/","publisher":{"@id":"https://terrayne.co/#org"}}]}</script>
 <script>function _h(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}</script>
-<link rel="stylesheet" href="/assets/theme.css"><script src="/assets/theme.js"></script>
+<script src="/assets/score.js"></script><link rel="stylesheet" href="/assets/theme.css"><script src="/assets/theme.js"></script>
 </head>
 <body>
 <nav><div class="wrap">
@@ -714,7 +714,7 @@ function hcol(v){var st=[[20,[16,28,56]],[45,[30,62,120]],[58,[44,102,186]],[67,
  for(var i=0;i<st.length-1;i++)if(v>=st[i][0]&&v<=st[i+1][0]){a=st[i];b=st[i+1];break}if(v<st[0][0])b=a;if(v>b[0])a=b;
  var t=a===b?0:(v-a[0])/(b[0]-a[0]);return "rgb("+a[1].map(function(c,j){return Math.round(c+(b[1][j]-c)*t)}).join(",")+")"}
 function heat(){var t=TL[CITY],c=PJ();if(!t||!c.M||typeof t!=="object")return"";var g='<g filter="url(#hglow)" opacity=".5">',h='<g class="heat">';
- Object.keys(t).forEach(function(k){var a=k.split("/"),x=c.M.ox+(a[1]-c.M.x0)*c.M.s,y=c.M.oy+(a[2]-c.M.y0)*c.M.s,v=t[k].s,b=band(v);
+ Object.keys(t).forEach(function(k){var a=k.split("/"),x=c.M.ox+(a[1]-c.M.x0)*c.M.s,y=c.M.oy+(a[2]-c.M.y0)*c.M.s,v=tyScore.shade(t[k]),b=band(v);
   g+='<rect x="'+(x-c.M.s*.15).toFixed(1)+'" y="'+(y-c.M.s*.15).toFixed(1)+'" width="'+(c.M.s*1.3).toFixed(1)+'" height="'+(c.M.s*1.3).toFixed(1)+'" fill="'+hcol(v)+'"/>';
   h+='<rect class="ht" data-k="'+k+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(c.M.s-1.5).toFixed(1)+'" height="'+(c.M.s-1.5).toFixed(1)+'" rx="3" fill="'+hcol(v)+'" fill-opacity=".85"/>'});
  return g+'</g>'+h+'</g>'}
@@ -813,10 +813,10 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 var VB=[0,0,640,440],sel=null;function setVB(){svg.setAttribute("viewBox",VB.map(function(v){return v.toFixed(1)}).join(" "))}
 function near(lat,lon){var b=null,bd=1e9;(ALL||[]).forEach(function(a){var d=Math.hypot((a.lat-lat)*111,(a.lon-lon)*69);if(d<bd){bd=d;b=a}});return b&&bd<3.2?b.f:null}
 function centre(k){var a=k.split("/"),x=+a[1]+.5,y=+a[2]+.5,n=8192;return{lon:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}}
-function show(r,ev){var k=r.getAttribute("data-k"),t=(TL[CITY]||{})[k];if(!t)return;var b=band(t.s),c=centre(k),nm=near(c.lat,c.lon);
+function show(r,ev){var k=r.getAttribute("data-k"),t=(TL[CITY]||{})[k];if(!t)return;var b=band(tyScore.shade(t)),c=centre(k),nm=near(c.lat,c.lon);
  if(sel)sel.classList.remove("on");sel=r;r.classList.add("on");
  tip.innerHTML='<div class="tt-h"><i style="background:'+b[1]+'"></i>'+b[0]+'</div><div class="tt-p">'+(nm?'Around '+nm:'This area')+'</div><div class="tt-s" id="ttscore">Exact score with <a href="#pricing">Pro</a></div><button type="button" class="tt-b">Check a postcode here →</button>';
- if(window.tPaid)window.tPaid().then(function(ok){var e=document.getElementById("ttscore");if(ok&&e&&sel===r)e.innerHTML='Score <b>'+t.s+'</b>/100'+(t.hd!=null?' · price headroom '+t.hd:'')+(t.cf&&CFN[t.cf[0]]?'<br><span style="color:'+CFN[t.cf[0]][1]+'">'+CFN[t.cf[0]][0]+'</span>':'')});
+ if(window.tPaid)window.tPaid().then(function(ok){if(!ok)return;return ("s" in t?Promise.resolve({tile:t}):tyScore.get({lat:c.lat,lon:c.lon,level:"full"})).then(function(sr){var u=sr&&sr.tile,e=document.getElementById("ttscore");if(u&&e&&sel===r)e.innerHTML='Score <b>'+u.s+'</b>/100'+(u.hd!=null?' · price headroom '+u.hd:'')+(u.cf&&CFN[u.cf[0]]?'<br><span style="color:'+CFN[u.cf[0]][1]+'">'+CFN[u.cf[0]][0]+'</span>':'')})});
  tip.querySelector(".tt-b").onclick=function(){var bt=this;bt.textContent="Finding a postcode…";
   fetch("https://api.postcodes.io/postcodes?lon="+c.lon+"&lat="+c.lat+"&radius=2000&limit=1").then(function(x){return x.json()}).then(function(j){var pc=j.result&&j.result[0]&&j.result[0].postcode;if(!pc){bt.textContent="No postcode found here";return}
    if(wrap.classList.contains("full"))toggle(false);var i=document.getElementById("ckpc"),f=document.getElementById("ckf");if(!i||!f)return;i.value=pc;document.getElementById("check").scrollIntoView({behavior:"smooth"});setTimeout(function(){f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}))},350)}).catch(function(){bt.textContent="Couldn’t find a postcode"})};
@@ -928,15 +928,18 @@ async function run(pc,demo){var R=parseFloat($("ckr").value),msg=$("ckmsg"),out=
   var near=all.map(function(r){return {r:r,d:km(g.lat,g.lon,r[0],r[1])}}).filter(function(o){return o.d<=R&&o.r[5]!=="Refused"&&o.r[5]!=="Withdrawn"});
   near.sort(function(p,q){return (q.r[2]-p.r[2])||(q.r[3]-p.r[3])});
   var homes=0,ma=0,com=0,major=0;near.forEach(function(o){var r=o.r;homes+=Math.max(r[2],0);com+=r[3];if(r[4]==="ma")ma+=Math.max(r[2],0);if(r[4]==="major")major++});
-  var t=tile(g.lat,g.lon),ts=T.tiles["13/"+t[0]+"/"+t[1]],near6=(T.areas||[]).map(function(a){return {a:a,d:km(g.lat,g.lon,a.lat,a.lon)}}).sort(function(p,q){return p.d-q.d})[0];
+  var t=tile(g.lat,g.lon),ts=null,near6=(T.areas||[]).map(function(a){return {a:a,d:km(g.lat,g.lon,a.lat,a.lon)}}).sort(function(p,q){return p.d-q.d})[0];
   var full=await paid(),show=full?near:near.slice(0,5);
   if(!full&&!demo){var u=used();if(u.pc.indexOf(pc)<0){if(u.n>=3){out.innerHTML='<div class="panel" style="margin-top:22px"><h3 style="margin:0 0 8px">You’ve used your 3 free checks this month.</h3><p style="color:#c8d4e8;margin:0 0 16px">Pro gives you unlimited postcode checks with every scheme nearby, the whole of London, PDF reports and alerts, for £29 a month. Or get a single full report for £12.</p><a class="btn" href="#pricing">See plans</a></div>';msg.textContent="";note();return}
    u.n++;u.pc.push(pc);try{localStorage.setItem("terrayne-checks",JSON.stringify(u))}catch(e){}}note()}
+  var sr=await tyScore.tile(T,"13/"+t[0]+"/"+t[1],{pc:pc,lat:g.lat,lon:g.lon,level:"full"});
+  if(sr.limited){out.innerHTML='<div class="panel" style="margin-top:22px"><h3 style="margin:0 0 8px">You’ve used your 3 free checks this month.</h3><p style="color:#c8d4e8;margin:0 0 16px">Pro gives you unlimited postcode checks with every scheme nearby, the whole of London, PDF reports and alerts, for £29 a month. Or get a single full report for £12.</p><a class="btn" href="#pricing">See plans</a></div>';msg.textContent="";note();return}
+  ts=sr.tile||null;var noScore=!!sr.error;
   var left='<div class="panel"><small class="mono" style="color:var(--mute);font-size:11px">'+esc(g.label)+(g.where?' · '+esc(g.where):'')+'</small>';
   if(ts){var v=verdict(ts.s);left+='<div class="ckbig" style="margin:14px 0 6px"><b>'+ts.s+'</b><em>/100</em></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="chg" style="color:'+v[1]+';background:rgba(255,255,255,.06)">'+v[0]+'</span>'+(ts.c12!=null?'<span class="chg" style="background:rgba(255,255,255,.06);color:'+(ts.c12>0?'#5fd6b8':ts.c12<0?'#f2a65a':'#8c9ab3')+'">'+(ts.c12>0?'+':ts.c12<0?'−':'')+Math.abs(ts.c12)+' pts in 12 months</span>':'')+cfb(ts.cf)+'</div>'+(ts.cf&&ts.cf[1].length?'<div class="cfr">'+ts.cf[1].map(cfq).join(". ")+'. <a href="methodology.html#confidence">What this means</a></div>':'')+
    '<p style="color:#c8d4e8;font-size:14px;margin:14px 0">Momentum for the surrounding ~3 km area, from '+(MAN?'brownfield registers, new-build sales, rail use, population and resale prices. Manchester is an experimental beta with its own method, not comparable with London.':'planning filings, station use, population and resale prices.')+(ts.hd!=null?' Price headroom <b style="color:#fff">'+ts.hd+'/100</b>: cheaper than '+ts.hd+'% of '+CK_CITIES[CC].name+'.':'')+'</p>'+
    (T.labels||[]).map(function(l,i){var x=ts.x[i];return '<div class="sig" style="margin-bottom:10px"><div class="l" style="font-size:13px;margin-bottom:5px"><span>'+esc(l)+(ts.tr?trw(ts.tr[i]):'')+'</span><span>'+(x==null?'n/a':x)+'</span></div><div class="t" style="height:5px"><i style="width:'+(x||0)+'%;background:'+(i<((T.groups&&T.groups[1])?T.groups[1][0]:4)?'#4f9be8':'#5fd6b8')+'"></i></div></div>'}).join("")}
-  else left+='<p style="color:#c8d4e8;margin-top:14px">Not enough planning activity here to score this area.</p>';
+  else left+='<p style="color:#c8d4e8;margin-top:14px">'+(noScore?'The Momentum score couldn’t be loaded just now. Please try again in a moment.':'Not enough planning activity here to score this area.')+'</p>';
   if(near6&&near6.d<3)left+='<p class="note" style="margin-top:12px">Nearest tracked neighbourhood: <a href="#index" style="color:#9fd0ff">'+esc(near6.a.f)+'</a> ('+near6.d.toFixed(1)+' km)</p>';
   left+='</div>';
   var rl=R<1?Math.round(R*1000)+' m':R+' km';
@@ -1048,7 +1051,9 @@ document.getElementById("cmpf").onsubmit=async function(ev){ev.preventDefault();
  try{if(!/^[A-Z]{1,2}\d[A-Z\d]?( ?\d[A-Z]{2})?$/i.test(pc)){var pl=await placePC(pc);if(!pl){msg.textContent="We couldn’t find that in London. Try a postcode or an area name.";return}nm=pl.name.split(",")[0];pc=pl.pc}pc=pc.toUpperCase();
   var g=await geo(pc);if(!g){msg.textContent="We couldn’t find that postcode.";return}
   if(!inLondon(g.lat,g.lon)){msg.textContent="Comparison covers Greater London.";return}
-  if(!TT)TT=await J("data/tiles.json");var t=tile(g.lat,g.lon),ts=TT.tiles["13/"+t[0]+"/"+t[1]];
+  if(!TT)TT=await J("data/tiles.json");var t=tile(g.lat,g.lon),sr=await tyScore.tile(TT,"13/"+t[0]+"/"+t[1],{pc:pc,lat:g.lat,lon:g.lon,level:"full"}),ts=sr.tile;
+  if(sr.limited){msg.textContent="Comparing postcodes is part of Pro.";return}
+  if(sr.error){msg.textContent="The score couldn’t be loaded just now. Please try again.";return}
   if(!ts){msg.textContent="Not enough planning activity around "+g.label+" to score it.";return}
   add({id:"p:"+g.label,name:nm||g.label,sub:nm?g.label+" · "+g.where:g.where,s:ts.s,c:null,c12:ts.c12,tr:ts.tr,x:ts.x,hd:ts.hd,cf:ts.cf,price:(ts.off||{}).median_price,pipe:(ts.raw||{}).pipe,act:(ts.raw||{}).act});
   document.getElementById("cmppc").value=""}catch(err){msg.textContent="Something went wrong. Please try again."}};

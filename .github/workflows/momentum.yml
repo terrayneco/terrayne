@@ -51,6 +51,13 @@ jobs:
             python3 scripts/publish.py
           fi
 
+      - name: Keep exact map scores private (upload to Supabase Storage; the public tiles.json has bands only)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESTORE_ON_FAIL: "1"   # if the upload fails, publish the full files as before rather than break the postcode check
+        run: python3 scripts/private_data.py upload
+
       - name: Publish the free top-10 data and the generated pages to the website
         run: |
           git config user.name "terrayne-bot"

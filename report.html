@@ -80,7 +80,7 @@ td[data-l=Status],td[data-l=Type]{min-width:4.5em}td[data-l=Status]{white-space:
 <div id="out"></div>
 
 <script src="assets/config.js"></script>
-<script src="assets/report-core.js"></script>
+<script src="assets/report-core.js"></script><script src="assets/score.js"></script>
 <script>
 (function(){
 var C=window.TERRAYNE||{},Q=new URLSearchParams(location.search),$=function(i){return document.getElementById(i)};
@@ -93,7 +93,7 @@ var SAMPLE_PC="CR0 1LF";
 async function access(pc){
  if(Q.get("sample")==="1"&&pc===SAMPLE_PC)return {full:true,why:"sample"};
  if(!C.supabaseUrl||!C.supabaseAnonKey)return {full:false,why:"offline"};
- try{await lib();sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
+ try{await lib();sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);window.__tySB=sb;
   var s=await sb.auth.getSession();
   if(s.data.session){var r=await sb.rpc("effective_plan",{uid:s.data.session.user.id});plan=r.data||"free";
    var p=await sb.from("profiles").select("full_name,company,brand_name,brand_logo").eq("id",s.data.session.user.id).single();profile=p.data||null;
@@ -203,7 +203,7 @@ async function run(){var pc=TerrayneReport.normPC(Q.get("pc")),r=parseInt(Q.get(
  if(!pc){if(type==="appraisal"){$("msg").style.color="var(--ink2)";$("msg").textContent="Enter a London postcode for a TERRAYNE / AI Planning Appraisal of the site.";document.title="Planning Appraisal · Terrayne"}$("pc").focus();return}
  $("pc").value=pc;$("r").value=String(r);$("msg").textContent="Building report…";
  var d=await TerrayneReport.build(pc,r/1000);if(d.error){$("msg").textContent=d.error;return}
- var acc=await access(pc);$("msg").textContent="";
+ var acc=await access(pc);if(d.banded&&window.tyScore){var sr=await tyScore.get({pc:d.pc,level:(acc.full||type==="appraisal")?"full":"basic",session:Q.get("session")||undefined});d.ts=sr.tile||null}$("msg").textContent="";
  window.__d=d;
  if(type==="appraisal"){var okA=acc.why==="sample"||plan==="enterprise"||acc.kind==="appraisal";
   if(d.city!=="london"){$("out").innerHTML='<div class="page"><h1>Planning Appraisals cover London</h1><p class="sub">Try a London postcode.</p></div>';return}

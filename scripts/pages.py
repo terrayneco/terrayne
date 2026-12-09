@@ -504,11 +504,15 @@ NUDGE = {"Elephant": (0, -15, "middle"), "Hammersmith": (-13, 5, "end"), "Nine E
          "Royal Docks": (8, -14, "start"), "Earls Court": (12, 8, "start")}
 
 
+BAND_MID = [40, 57, 72, 86]   # a representative score per band, for colouring band-only squares
+
+
 def tile_data():
-    try:
-        return json.loads((ROOT / "data" / "tiles.json").read_text()).get("tiles", {})
-    except (OSError, ValueError):
-        return {}
+    """Map squares as {key: {"s": score}}, where the score is its band's representative score, so the public map (colour
+    included) shows bands and never gives away exact scores, which are paid (scripts/private_data.py)."""
+    import private_data
+    tiles = private_data.load_full("london").get("tiles", {})
+    return {k: {"s": BAND_MID[v["b"] if "b" in v else private_data.band(v.get("s"))]} for k, v in tiles.items()}
 
 
 def london_map(pub):

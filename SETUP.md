@@ -183,3 +183,13 @@ Test: open the sample report (report.html?pc=CR0%201LF&sample=1): the TERRAYNE /
 1. Supabase → SQL Editor: run `supabase/2026-12-ai-site.sql` (the daily counter that caps free translation).
 2. Redeploy the `ai` function: `cd ~/terrayne-deploy && git pull && supabase functions deploy ai --no-verify-jwt`.
 Optional secrets: `AI_SITE_PER_IP` (new strings one visitor can have translated per day, default 4000) and `AI_SITE_PER_DAY` (all visitors, default 30000).
+
+
+## Private map scores (December 2026)
+
+Exact Momentum scores for every map square are paid data, so they no longer go in the public `data/tiles.json` (which keeps only each square's band).
+
+1. Supabase → SQL editor: run `supabase/2026-12-scores.sql` (creates the private `private-data` bucket and the free-check counter).
+2. Deploy the new function and redeploy the AI one (Mac Terminal):
+   `cd ~/terrayne-deploy && git pull && supabase functions deploy score --no-verify-jwt && supabase functions deploy ai --no-verify-jwt`
+3. GitHub → Actions → "Weekly Momentum Index and Monday brief" → Run workflow, with **data_only** ticked. This uploads the full scores privately and publishes the band-only public file. Until it runs, the site keeps working from the old public file.

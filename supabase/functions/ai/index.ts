@@ -48,6 +48,17 @@ async function site<T>(path: string, ttl = 3600): Promise<T | null> {
     return v;
   } catch (_) { return null; }
 }
+/* Full map scores are paid data, kept in private storage (scripts/private_data.py); the public tiles.json has bands only.
+   Falls back to the public file while that private copy doesn't exist yet. */
+async function fullTiles(): Promise<any> {
+  const hit = memo["tiles:full"] as { t: number; v: any } | undefined;
+  if (hit && Date.now() - hit.t < 600 * 1000) return hit.v;
+  try {
+    const { data } = await admin.storage.from("private-data").download("tiles/london-tiles.json");
+    if (data) { const v = JSON.parse(await data.text()); memo["tiles:full"] = { t: Date.now(), v }; return v; }
+  } catch (_) { /* bucket not set up yet */ }
+  return await site<any>("data/tiles.json");
+}
 type Row = [number, number, number, number, string, string, string, string, string, string, string];
 const km = (a: number, b: number, c: number, d: number) => Math.hypot((d - b) * 111.32 * Math.cos((a + c) / 2 * Math.PI / 180), (c - a) * 110.57);
 const tileOf = (lat: number, lon: number) => { const n = 8192; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n)]; };
@@ -92,7 +103,7 @@ async function facts(pc: string, R: number) {
   const near = (await rowsNear(g.lat, g.lon, R)).filter((o) => !noise(o.r)).sort((p, q) => (q.r[2] - p.r[2]) || (q.r[3] - p.r[3]));
   const live = near.filter((o) => o.r[5] !== "Refused" && o.r[5] !== "Withdrawn");
   const refused = near.filter((o) => o.r[5] === "Refused");
-  const T = await site<any>("data/tiles.json");
+  const T = await fullTiles();
   const t = tileOf(g.lat, g.lon), ts = T?.tiles?.["13/" + t[0] + "/" + t[1]] ?? null;
   const CM = await site<any>("data/classma.json");
   const bk = boroughKey(g.district || "");
@@ -180,14 +191,14 @@ async function bought(session: unknown, pc: string, kind: "report" | "appraisal"
 async function verdict(pc: string, R: number) {
   const f = await facts(pc, R);
   if ("error" in f) return f;
-  const T = await site<any>("data/tiles.json");
+  const T = await fullTiles();
   return { text: await cached(`verdict:${pc}:${R}:${T?.generated}`, () => claude(RULES,
     `${f.txt}\n\nWrite "Terrayne's read" for the top of this Postcode Report: 3 or 4 sentences, under 110 words, no heading, no bullet points. Say what kind of change is happening around this postcode, how big the pipeline is and how much is approved, the single most important scheme (with its reference), and the one thing a buyer, investor or developer should check next. End with nothing else.`, MODEL, 400)) };
 }
 async function appraisal(pc: string, R: number) {
   const f = await facts(pc, R);
   if ("error" in f) return f;
-  const T = await site<any>("data/tiles.json");
+  const T = await fullTiles();
   const out = await cached(`appraisal:${pc}:${R}:${T?.generated}`, async () => {
     const raw = await claude(RULES, `${f.txt}
 

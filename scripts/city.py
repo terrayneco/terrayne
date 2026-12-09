@@ -232,7 +232,8 @@ def write(city, today=None):
     ts = {"city": city, "generated": data["generated"], "radius_km": RADIUS_KM, "labels": data["labels"], "keys": data["keys"],
           "weights": data["weights"], "bench": data["bench"], "groups": data["groups"], "tiles": tile_scores,
           "areas": [{"n": a["n"], "f": a["f"], "lat": a["lat"], "lon": a["lon"]} for a in data["areas"]]}
-    (d / "tiles.json").write_text(json.dumps(ts, ensure_ascii=False, separators=(",", ":")))
+    import private_data
+    private_data.write_tiles(city, ts)  # full copy private, public tiles.json is band-only
     pdir = d / "pts"
     if pdir.exists():
         shutil.rmtree(pdir)

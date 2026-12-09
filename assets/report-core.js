@@ -48,9 +48,10 @@
       if (r[5] === "Approved" || r[5] === "Started" || r[5] === "Has permission") s.approved += Math.max(r[2], 0); else s.pending += Math.max(r[2], 0);
     });
     s.residents = Math.round(s.homes * CITIES[city].hh);
-    var t = tile(g.lat, g.lon), ts = T.tiles["13/" + t[0] + "/" + t[1]] || null;
+    var t = tile(g.lat, g.lon), raw = T.tiles["13/" + t[0] + "/" + t[1]] || null,
+      ts = raw && ("s" in raw) ? raw : null, banded = !!(raw && !("s" in raw));  // band-only public file: report.html fetches the score (assets/score.js)
     var nearest = (T.areas || []).map(function (a) { return { a: a, d: km(g.lat, g.lon, a.lat, a.lon) }; }).sort(function (p, q) { return p.d - q.d; })[0];
-    return { pc: g.postcode, g: g, city: city, cityInfo: CITIES[city], R: R, T: T, ts: ts, near: near, stats: s, nearest: nearest, generated: T.generated, KIND: KIND };
+    return { pc: g.postcode, g: g, city: city, cityInfo: CITIES[city], R: R, T: T, ts: ts, banded: banded, near: near, stats: s, nearest: nearest, generated: T.generated, KIND: KIND };
   }
   function verdict(s) { return s >= 80 ? "Changing fast" : s >= 65 ? "Changing" : s >= 50 ? "Steady" : "Quiet"; }
   window.TerrayneReport = { build: build, verdict: verdict, normPC: normPC, KIND: KIND, CITIES: CITIES };
