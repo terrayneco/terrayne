@@ -525,6 +525,41 @@ html.mapopen{overflow:hidden}
 @media(max-width:560px){.lcard .r.soon span:last-child{display:none}.cov{grid-template-columns:repeat(2,minmax(0,1fr))}.cov b{font-size:26px}}
 @media(max-width:900px){.lh .wrap,.tlx{grid-template-columns:1fr}.lh .radar{width:420px;height:420px;right:-200px;top:-140px}.tlc .row{grid-template-columns:110px 1fr 46px}}
 </style>
+<style>
+/* Ledger extras: stage clock, grade scale, monitor example, status colour lines */
+#products .pc{position:relative;overflow:hidden}
+#products .pc::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#3b5486}
+#products .pc:has(.st-live)::before{background:#3ddc97}#products .pc:has(.st-beta)::before{background:#f5b544}#products .pc.flag::before{background:linear-gradient(90deg,#f5b544,#ff8a7a)}
+.ttb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+.ttb div{background:#0b1628;border:1px solid #24365a;border-top:3px solid #3ddc97;border-radius:10px;padding:12px}
+.ttb div.w{border-top-color:#f5b544}
+.ttb span{display:block;font-size:11.5px;color:#9fb0c8;line-height:1.35;min-height:2.7em}
+.tlx .tlc{grid-column:1/-1}.ttb b{white-space:nowrap;display:block;font-family:var(--mono);font-weight:500;font-size:19px;color:#fff;margin-top:6px}
+.ttb em{display:block;font-style:normal;font-family:var(--mono);font-size:10.5px;color:#f5b544;margin-top:4px}
+.slip{margin-top:14px;background:rgba(245,181,68,.08);border:1px solid rgba(245,181,68,.35);border-radius:10px;padding:12px 14px;font-size:13.5px;color:#e9dcc0}
+.slip b{font-family:var(--mono);color:var(--accent);font-weight:600}
+.gx{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.gpanel{background:#101e35;border:1px solid #24365a;border-radius:14px;padding:22px;min-width:0}
+.gpanel h3{margin:0;font-size:21px}.gpanel .sm{font-size:13px;color:#9fb0c8;margin:6px 0 14px}
+.gpanel .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gscale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.gscale div{border-radius:10px;padding:14px 10px;text-align:center;border:1px solid}
+.gscale b{display:block;font-family:var(--serif);font-size:30px;line-height:1}.gscale span{display:block;font-size:11.5px;margin-top:6px;color:#c9d3e3}
+.g-a{border-color:rgba(61,220,151,.45)!important;background:rgba(61,220,151,.08)}.g-a b{color:#3ddc97}
+.g-b{border-color:rgba(216,201,163,.45)!important;background:rgba(216,201,163,.07)}.g-b b{color:#d8c9a3}
+.g-c{border-color:rgba(245,181,68,.45)!important;background:rgba(245,181,68,.08)}.g-c b{color:#f5b544}
+.g-d{border-color:rgba(255,138,122,.45)!important;background:rgba(255,138,122,.08)}.g-d b{color:#ff8a7a}
+.gl{list-style:none;padding:0;margin:0;font-size:13.5px;color:#c9d3e3}.gl li{padding:6px 0;border-top:1px solid #1e2c46}.gl li b{font-family:var(--mono);margin-right:8px}
+.mon{width:100%;border-collapse:collapse;font-size:13.5px}
+.mon th{text-align:left;font-weight:500;font-size:12px;color:#9fb0c8;padding:8px 8px 8px 0;border-bottom:1px solid #24365a}
+.mon td{padding:11px 8px 11px 0;border-bottom:1px solid #1e2c46;font-family:var(--mono);font-size:13px;color:#fff;vertical-align:top}
+.mon td:last-child{font-family:var(--sans);color:#c9d3e3}
+.mon .up{color:#3ddc97}.mon .dn{color:#ff8a7a}
+.mon .ga{color:#3ddc97}.mon .gc{color:#f5b544}
+.exl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9fb0c8;border:1px solid #2c3f66;border-radius:6px;padding:3px 7px;white-space:nowrap}
+@media(max-width:900px){.gx{grid-template-columns:1fr}.ttb{grid-template-columns:repeat(2,minmax(0,1fr))}.ttb div:last-child{grid-column:1/-1}}
+@media(max-width:560px){.mon th:nth-child(3),.mon td:nth-child(3){display:none}}
+</style>
 </head>
 <body>
 <nav><div class="wrap">
@@ -583,15 +618,28 @@ html.mapopen{overflow:hidden}
 <p>The independent benchmark for London development timelines. We’re rebuilding how long thousands of past schemes actually took, from planning decision to finished homes, from public records: council decisions, then when the new homes first appear in the EPC register and on the council-tax list.</p>
 <p style="color:#9fb0c8">Your site gets a likely finish, a worst case and the cost of each month of slippage, on one A4 page built to sit beside your valuer’s report.</p>
 <div class="cta" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px"><a class="btn" href="products/timeline/">How Timeline works</a><a class="btn ghost" href="mailto:hello@terrayne.co?subject=Terrayne%20lender%20benchmark" data-ev="early_access" data-evd="benchmark">Join the free lender benchmark</a></div></div>
-<div class="tlc" aria-label="Example layout of a Timeline report"><div class="hd"><span>Expected timeline · sample site</span><span>EXAMPLE LAYOUT</span></div>
-<div class="row"><span>Planning decision</span><span class="bar"><i style="left:0;width:22%"></i></span><span>[X] mo</span></div>
-<div class="row"><span>Pre-start conditions</span><span class="bar"><i style="left:22%;width:14%"></i></span><span>[X] mo</span></div>
-<div class="row"><span>Gateway 2 (tall buildings)</span><span class="bar"><i class="r" style="left:36%;width:12%"></i></span><span>[X] mo</span></div>
-<div class="row"><span>Construction</span><span class="bar"><i style="left:48%;width:44%"></i></span><span>[X] mo</span></div>
-<div class="row"><span>Completion · Gateway 3</span><span class="bar"><i style="left:92%;width:8%"></i></span><span>[X] mo</span></div>
-<div class="ft"><div><span>Expected finish</span><b>Month [X]</b></div><div><span>Worst case (P90)</span><b style="color:#ff8a7a">Month [Y]</b></div><div><span>Delay cost / month</span><b style="color:var(--accent)">£[Z]</b></div></div></div>
+<div class="gpanel" style="align-self:start;background:#0b1628"><div class="eyebrow" style="margin-bottom:10px">Free lender benchmark</div><h3 style="margin:0 0 8px;font-size:22px">See how your book compares with the London market.</h3><p style="font-size:14px;color:#c9d3e3;margin:0 0 14px">Share your past schemes’ timelines, anonymised, and get a free benchmark against similar London schemes. Every lender who joins makes the forecasts sharper. No lender’s data is ever shown to another.</p><ul class="gl"><li><b style="color:#3ddc97">✓</b>Free for lenders who share data</li><li><b style="color:#3ddc97">✓</b>Your loans kept private</li><li><b style="color:#f5b544">→</b>First benchmarks as Timeline launches</li></ul></div>
+<div class="tlc" aria-label="Example layout of a Timeline report"><div class="hd"><span>Time-to-build clock · sample site</span><span>EXAMPLE LAYOUT</span></div>
+<div class="ttb"><div><span>1 · Planning decision</span><b>[X] mo</b></div><div><span>2 · Pre-start conditions</span><b>[X] mo</b></div><div class="w"><span>3 · Gateway 2 (tall buildings)</span><b>[X] mo</b><em>main risk</em></div><div><span>4 · Construction</span><b>[X] mo</b></div><div class="w"><span>5 · Completion · Gateway 3</span><b>[X] mo</b></div></div>
+<div class="ft"><div><span>Expected finish (P50)</span><b>Month [X]</b></div><div><span>Worst case (P90)</span><b style="color:#ff8a7a">Month [Y]</b></div><div><span>Delay cost / month</span><b style="color:var(--accent)">£[Z]</b></div></div>
+<div class="slip">Each month of slippage costs about <b>£[your loan × rate]</b> in interest carry, before any extra build costs.</div></div>
 </div></div></section>
 
+<section id="grades" style="padding-top:0"><div class="wrap gx">
+<div class="gpanel"><div class="hd"><h3>Monitor · every site or loan on one screen</h3><span class="exl">EXAMPLE LAYOUT</span></div>
+<p class="sm">Saved places and same-day alerts are live for Team today. The loan-book view and grades are being built.</p>
+<table class="mon"><thead><tr><th>Site</th><th>Grade</th><th>Change</th><th>Latest alert</th></tr></thead><tbody>
+<tr><td>SE15 · refurb</td><td class="ga">A</td><td>–</td><td>No change this week</td></tr>
+<tr><td>E3 · 24 homes</td><td class="gc">C</td><td class="dn">▼ from B</td><td>Scheme refused next door</td></tr>
+<tr><td>N7 · mixed use</td><td class="ga">A</td><td class="up">▲ from B</td><td>Station upgrade approved</td></tr>
+</tbody></table>
+<p style="margin:14px 0 0"><a href="products/monitor/" style="font-size:13px">How Monitor works →</a></p></div>
+<div class="gpanel"><div class="hd"><h3>Terrayne Grades</h3><span class="st-chip st-build">In build</span></div>
+<p class="sm">One letter for a site’s timeline risk, compared with similar London schemes.</p>
+<div class="gscale"><div class="g-a"><b>A</b><span>Low risk</span></div><div class="g-b"><b>B</b><span>Moderate</span></div><div class="g-c"><b>C</b><span>Elevated</span></div><div class="g-d"><b>D</b><span>High</span></div></div>
+<ul class="gl"><li><b style="color:#3ddc97">A</b>Similar schemes finish close to plan</li><li><b style="color:#d8c9a3">B</b>Some slippage is normal here</li><li><b style="color:#f5b544">C</b>Delays are common, plan contingency</li><li><b style="color:#ff8a7a">D</b>Long, uncertain timelines likely</li></ul>
+<p class="sm" style="margin:12px 0 0">Not a credit rating, and not advice. <a href="products/grades/">About Grades →</a></p></div>
+</div></section>
 
 <section id="check"><div class="wrap">
 <div class="eyebrow">Postcode check · free</div>
