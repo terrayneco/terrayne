@@ -1,0 +1,29 @@
+/* Terrayne section colours (Dec 2026). Navy for tools and data, ivory for reading, one accent per section,
+   gold only for paid plans. assets/theme.js sets html[data-sec] from the path. html[data-sec] outranks the
+   pages' own :root, so this file can load anywhere in <head>. Contrast checked to WCAG AA. */
+html[data-sec]{--text:#eef2f8;--on-accent:#06203a;--gold:#d6b062;--on-gold:#2b1d05}
+html[data-sec="data"]{--accent:#9fd0ff;--on-accent:#06203a}
+html[data-sec="tools"]{--accent:#86d0b4;--on-accent:#06302a}
+html[data-sec="reports"]{--accent:#ec9f88;--on-accent:#4a1b0c}
+html[data-sec="brief"]{--accent:#bdb0f0;--on-accent:#2a1a4d}
+
+/* Primary buttons take the section colour */
+html[data-sec] .btn:not(.ghost){background:var(--accent);color:var(--on-accent)}
+/* Paid plans are always gold */
+html[data-sec] a.btn[href*="plan=pro"]:not(.ghost),html[data-sec] a.btn[href*="plan=enterprise"]:not(.ghost){background:var(--gold);color:var(--on-gold)}
+html[data-sec] a.btn.ghost[href*="plan=pro"],html[data-sec] a.btn.ghost[href*="plan=enterprise"]{border-color:#8a6420;color:var(--gold)}
+
+/* ---------- Reading pages: ivory body, navy nav and footer ---------- */
+html[data-sec="read"]{--gold:#8a6420;--on-gold:#fffdf8}
+html[data-sec="read"] body{--bg:#f6f1e7;--panel:#fffdf8;--panel2:#ece4d4;--line:#e2d9c6;--text:#0e1a2e;--mute:#5a6475;--accent:#1f5f99;--on-accent:#fffdf8;background:#f6f1e7;color:#0e1a2e;color-scheme:light}
+html[data-sec="read"] nav,html[data-sec="read"] footer,html[data-sec="read"] .ddm{--bg:#060d1a;--panel:#0d1830;--panel2:#111f3d;--line:#1c2b4d;--text:#eef2f8;--mute:#8c9ab3;--accent:#9fd0ff;--on-accent:#06203a;color-scheme:dark}
+html[data-sec="read"] footer{background:#060d1a;color:#8c9ab3;margin-top:48px;padding-left:max(24px,calc((100vw - 1180px)/2));padding-right:max(24px,calc((100vw - 1180px)/2))}
+html[data-sec="read"] main h1,html[data-sec="read"] main h2,html[data-sec="read"] main h3{color:#0e1a2e}
+html[data-sec="read"] main [style*="color:#fff"],html[data-sec="read"] main :is(.tw td:first-child,.mh .t b,.sigd .kv span:nth-child(even),.clist b,.rank tr.on td,.wt b,.bt b,.oneoff b,.srcl dd,.sigb:hover .l span:first-child,li b){color:#0e1a2e!important}
+html[data-sec="read"] main .btn.ghost{color:#0e1a2e;border-color:#cfc4ad}
+html[data-sec="read"] main :is(.fp.on,.soltabs button[aria-selected="true"],.cities button[aria-selected="true"],.bill button[aria-checked="true"],.ckrad button[aria-checked="true"]){background:#0e1a2e;color:#f6f1e7;border-color:#0e1a2e}
+html[data-sec="read"] main :is(input,select,textarea){background:#fffdf8;border-color:#cfc4ad;color:#0e1a2e}
+html[data-sec="read"] main a:not(.btn){color:#1f5f99}
+html[data-sec="read"] ::selection{background:#d9e6f5}
+html[data-sec="read"] main .n{color:#5a6475}
+html[data-sec="read"] main img[src$="logo-white.svg"]{filter:invert(1)}
