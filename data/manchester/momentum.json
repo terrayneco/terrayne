@@ -1,6 +1,6 @@
 {
  "city": "manchester",
- "generated": "2026-12-07",
+ "generated": "2026-12-09",
  "window_days": 365,
  "radius_km": 1.72,
  "tiles": 184,
@@ -61,7 +61,7 @@
   },
   "brownfield": {
    "sites": 2476,
-   "homes": 135057
+   "homes": 205136
   }
  },
  "errors": {},
@@ -93,8 +93,8 @@
    ],
    "hd": 67,
    "off": {
-    "brownfield_homes": 20666,
-    "brownfield_permissioned": 12070,
+    "brownfield_homes": 25595,
+    "brownfield_permissioned": 16266,
     "brownfield_sites": 80,
     "brownfield_ha": 204.7,
     "newbuild_sales": 65,
@@ -181,7 +181,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Salford Quays & MediaCity scores highest on brownfield land identified for housing (top 1% of Greater Manchester). 80 brownfield register sites nearby (204.7 ha) could take about 20,666 homes, 12,070 of them with planning permission. 65 new-build homes sold in the last 12 months. Official statistics: population +17.0% (2022→2025); resale prices +3.9% on a year earlier, median £210,000."
+   "t": "Salford Quays & MediaCity scores highest on brownfield land identified for housing (top 1% of Greater Manchester). 80 brownfield register sites nearby (204.7 ha) could take about 25,595 homes, 16,266 of them with planning permission. 65 new-build homes sold in the last 12 months. Official statistics: population +17.0% (2022→2025); resale prices +3.9% on a year earlier, median £210,000."
   },
   {
    "n": "Bolton",
@@ -201,8 +201,8 @@
    ],
    "hd": 100,
    "off": {
-    "brownfield_homes": 0,
-    "brownfield_permissioned": 0,
+    "brownfield_homes": 4506,
+    "brownfield_permissioned": 2536,
     "brownfield_sites": 79,
     "brownfield_ha": 46.0,
     "newbuild_sales": 1,
@@ -217,39 +217,39 @@
    "det": {
     "brownfield": [
      [
-      "Derby Street/Rothwell Mill",
-      0,
-      "not permissioned",
-      "Bolton Metropolitan Borough Council",
-      3.95
-     ],
-     [
       "CHURCH WHARF",
-      0,
+      352,
       "permissioned",
       "Bolton Metropolitan Borough Council",
       3.01
      ],
      [
-      "TRINITY QUARTER CORE SHIFFNALL STREET/CARLTON ST/SALOP ST",
-      0,
-      "not permissioned",
+      "Land at Moor Lane/Hanover Street/Garside Street",
+      293,
+      "permissioned",
       "Bolton Metropolitan Borough Council",
-      2.72
+      1.06
+     ],
+     [
+      "LAND AT BRADSHAWGATE, BOLTON",
+      269,
+      "permissioned",
+      "Bolton Metropolitan Borough Council",
+      0.8
      ],
      [
       "BREIGHTMET ST, BOLTON, BL1 1ET",
-      0,
+      221,
       "not permissioned",
       "Bolton Metropolitan Borough Council",
       2.1
      ],
      [
-      "Chadwick Street Campus, Chadwick Street, Bolton",
-      0,
-      "not permissioned",
+      "MOOR LANE BUS STATION, MOOR LANE, BOLTON",
+      208,
+      "permissioned",
       "Bolton Metropolitan Borough Council",
-      1.8
+      1.78
      ]
     ],
     "transport": {
@@ -301,7 +301,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Bolton town centre scores highest on brownfield land identified for housing (top 7% of Greater Manchester). 79 brownfield register sites nearby (46.0 ha). 1 new-build homes sold in the last 12 months. Official statistics: population +5.1% (2022→2025); rail use +22.9%; resale prices +4.4% on a year earlier, median £145,000."
+   "t": "Bolton town centre scores highest on brownfield land identified for housing (top 7% of Greater Manchester). 79 brownfield register sites nearby (46.0 ha) could take about 4,506 homes, 2,536 of them with planning permission. 1 new-build homes sold in the last 12 months. Official statistics: population +5.1% (2022→2025); rail use +22.9%; resale prices +4.4% on a year earlier, median £145,000."
   },
   {
    "n": "Ashton",
@@ -441,8 +441,8 @@
    ],
    "hd": 39,
    "off": {
-    "brownfield_homes": 52887,
-    "brownfield_permissioned": 39481,
+    "brownfield_homes": 80810,
+    "brownfield_permissioned": 59472,
     "brownfield_sites": 343,
     "brownfield_ha": 192.4,
     "newbuild_sales": 277,
@@ -561,7 +561,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Manchester city centre scores highest on new-build homes being sold (top 1% of Greater Manchester). 343 brownfield register sites nearby (192.4 ha) could take about 52,887 homes, 39,481 of them with planning permission. 277 new-build homes sold in the last 12 months. Official statistics: population +21.9% (2022→2025); rail use +16.6%; resale prices −2.5% on a year earlier, median £250,000."
+   "t": "Manchester city centre scores highest on new-build homes being sold (top 1% of Greater Manchester). 343 brownfield register sites nearby (192.4 ha) could take about 80,810 homes, 59,472 of them with planning permission. 277 new-build homes sold in the last 12 months. Official statistics: population +21.9% (2022→2025); rail use +16.6%; resale prices −2.5% on a year earlier, median £250,000."
   },
   {
    "n": "Wigan",
@@ -581,7 +581,7 @@
    ],
    "hd": 98,
    "off": {
-    "brownfield_homes": 2241,
+    "brownfield_homes": 2267,
     "brownfield_permissioned": 521,
     "brownfield_sites": 29,
     "brownfield_ha": 50.8,
@@ -691,7 +691,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Wigan town centre scores highest on brownfield land identified for housing (top 5% of Greater Manchester). 29 brownfield register sites nearby (50.8 ha) could take about 2,241 homes, 521 of them with planning permission. 1 new-build homes sold in the last 12 months. Official statistics: population +3.5% (2022→2025); rail use +22.1%; resale prices +3.6% on a year earlier, median £160,500."
+   "t": "Wigan town centre scores highest on brownfield land identified for housing (top 5% of Greater Manchester). 29 brownfield register sites nearby (50.8 ha) could take about 2,267 homes, 521 of them with planning permission. 1 new-build homes sold in the last 12 months. Official statistics: population +3.5% (2022→2025); rail use +22.1%; resale prices +3.6% on a year earlier, median £160,500."
   },
   {
    "n": "Cheetham Hill",
@@ -711,8 +711,8 @@
    ],
    "hd": 42,
    "off": {
-    "brownfield_homes": 15450,
-    "brownfield_permissioned": 14020,
+    "brownfield_homes": 18644,
+    "brownfield_permissioned": 15372,
     "brownfield_sites": 59,
     "brownfield_ha": 69.4,
     "newbuild_sales": 87,
@@ -805,7 +805,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Cheetham Hill & Strangeways scores highest on new-build homes being sold (top 1% of Greater Manchester). 59 brownfield register sites nearby (69.4 ha) could take about 15,450 homes, 14,020 of them with planning permission. 87 new-build homes sold in the last 12 months. Official statistics: population +3.9% (2022→2025); resale prices −6.8% on a year earlier, median £247,500."
+   "t": "Cheetham Hill & Strangeways scores highest on new-build homes being sold (top 1% of Greater Manchester). 59 brownfield register sites nearby (69.4 ha) could take about 18,644 homes, 15,372 of them with planning permission. 87 new-build homes sold in the last 12 months. Official statistics: population +3.9% (2022→2025); resale prices −6.8% on a year earlier, median £247,500."
   },
   {
    "n": "Hulme",
@@ -825,8 +825,8 @@
    ],
    "hd": 57,
    "off": {
-    "brownfield_homes": 14108,
-    "brownfield_permissioned": 10740,
+    "brownfield_homes": 26975,
+    "brownfield_permissioned": 19516,
     "brownfield_sites": 131,
     "brownfield_ha": 56.6,
     "newbuild_sales": 0,
@@ -930,7 +930,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Hulme & Moss Side scores highest on population growth (top 1% of Greater Manchester). 131 brownfield register sites nearby (56.6 ha) could take about 14,108 homes, 10,740 of them with planning permission. 0 new-build homes sold in the last 12 months. Official statistics: population +11.4% (2022→2025); rail use +46.8%; resale prices +0.2% on a year earlier, median £227,750."
+   "t": "Hulme & Moss Side scores highest on population growth (top 1% of Greater Manchester). 131 brownfield register sites nearby (56.6 ha) could take about 26,975 homes, 19,516 of them with planning permission. 0 new-build homes sold in the last 12 months. Official statistics: population +11.4% (2022→2025); rail use +46.8%; resale prices +0.2% on a year earlier, median £227,750."
   },
   {
    "n": "Rochdale",
@@ -1070,8 +1070,8 @@
    ],
    "hd": 58,
    "off": {
-    "brownfield_homes": 30557,
-    "brownfield_permissioned": 28147,
+    "brownfield_homes": 43319,
+    "brownfield_permissioned": 36807,
     "brownfield_sites": 183,
     "brownfield_ha": 162.4,
     "newbuild_sales": 8,
@@ -1180,7 +1180,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Ancoats & New Islington scores highest on brownfield land identified for housing (top 1% of Greater Manchester). 183 brownfield register sites nearby (162.4 ha) could take about 30,557 homes, 28,147 of them with planning permission. 8 new-build homes sold in the last 12 months. Official statistics: population +10.0% (2022→2025); rail use +10.1%; resale prices −5.2% on a year earlier, median £225,000."
+   "t": "Ancoats & New Islington scores highest on brownfield land identified for housing (top 1% of Greater Manchester). 183 brownfield register sites nearby (162.4 ha) could take about 43,319 homes, 36,807 of them with planning permission. 8 new-build homes sold in the last 12 months. Official statistics: population +10.0% (2022→2025); rail use +10.1%; resale prices −5.2% on a year earlier, median £225,000."
   },
   {
    "n": "Altrincham",
@@ -1200,8 +1200,8 @@
    ],
    "hd": 3,
    "off": {
-    "brownfield_homes": 0,
-    "brownfield_permissioned": 0,
+    "brownfield_homes": 695,
+    "brownfield_permissioned": 532,
     "brownfield_sites": 23,
     "brownfield_ha": 9.3,
     "newbuild_sales": 4,
@@ -1217,38 +1217,38 @@
     "brownfield": [
      [
       "Land at Oakfield Road (Altair) Moss Lane, Altrincham",
-      0,
+      85,
       "permissioned",
       "Trafford Metropolitan Borough Council",
       2.5
      ],
      [
       "Land at Oakfield Road (Altair) Moss Lane, Altrincham",
-      0,
+      85,
       "permissioned",
       "Trafford Metropolitan Borough Council",
       1.25
      ],
      [
       "Lynnfield House, Milton House, Church Street, Altrincham, WA14 4DZ",
-      0,
+      80,
       "permissioned",
       "Trafford Metropolitan Borough Council",
       0.9
      ],
      [
-      "Oakfield Road/Balmoral Road, Altrincham",
-      0,
-      "not permissioned",
-      "Trafford Metropolitan Borough Council",
-      0.85
-     ],
-     [
       "Regent Road Car Park, Altrincham",
-      0,
+      70,
       "permissioned",
       "Trafford Metropolitan Borough Council",
       0.61
+     ],
+     [
+      "Clarendon House, Stamford New Road, Altrincham, WA14 1BY",
+      60,
+      "permissioned",
+      "Trafford Metropolitan Borough Council",
+      0.11
      ]
     ],
     "transport": {
@@ -1305,7 +1305,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Altrincham scores highest on new-build homes being sold (top 11% of Greater Manchester). 23 brownfield register sites nearby (9.3 ha). 4 new-build homes sold in the last 12 months. Official statistics: population +1.4% (2022→2025); rail use +23.6%; resale prices +4.7% on a year earlier, median £470,000."
+   "t": "Altrincham scores highest on new-build homes being sold (top 11% of Greater Manchester). 23 brownfield register sites nearby (9.3 ha) could take about 695 homes, 532 of them with planning permission. 4 new-build homes sold in the last 12 months. Official statistics: population +1.4% (2022→2025); rail use +23.6%; resale prices +4.7% on a year earlier, median £470,000."
   }
  ],
  "tracked": 19

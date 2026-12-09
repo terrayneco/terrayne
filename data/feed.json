@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-09",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
@@ -13,9 +13,9 @@
    "status": "Pending",
    "valid": "2026-12-01",
    "summary": "1,164 m² of commercial space proposed.",
-   "why": "1,164 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 63/100, +5 in 12 months). No decision yet: worth watching.",
+   "why": "1,164 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 59/100, unchanged over 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Demolition of the existing building and its replacement with a new care home, access from Bath Road and associated car and cycle parking and landscaping.",
+   "description": "Erection of a part three part two storey building with 67 rooms to create a care home with two single storey outbuildings, access from Bath Road, landscaping…",
    "lat": 51.46831,
    "lon": -0.37008
   },
@@ -37,7 +37,7 @@
   },
   {
    "borough": "Brent",
-   "site": "20-22 Watkin Road",
+   "site": "20-22 Watkin Road, Wembley",
    "ref": "26/2991",
    "kind": "major",
    "homes": 0,
@@ -48,8 +48,8 @@
    "why": "18,100 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 69/100, +3 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Demolition of existing buildings and redevelopment to provide a new mixed-use building, comprising Purpose Built Shared Living (Sui Generis) and industrial…",
-   "lat": 51.56038,
-   "lon": -0.27508
+   "lat": 51.56016,
+   "lon": -0.27493
   },
   {
    "borough": "Westminster",
@@ -61,11 +61,11 @@
    "status": "Pending",
    "valid": "2026-11-30",
    "summary": "1,176 m² of commercial space proposed.",
-   "why": "1,176 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, −2 in 12 months). No decision yet: worth watching.",
+   "why": "1,176 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, −3 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Refurbishment and extension of existing office building, installation of plant, and associated works.",
-   "lat": 51.5117,
-   "lon": -0.14581
+   "description": "Refurbishment and extension of existing office building including new terraces, installation of plant and associated works.",
+   "lat": 51.51171,
+   "lon": -0.14582
   },
   {
    "borough": "Kingston",
@@ -77,7 +77,7 @@
    "status": "Pending",
    "valid": "2026-11-27",
    "summary": "86 new homes proposed.",
-   "why": "If built, about 210 new residents. It sits in an area that is changing (Momentum 69/100, +8 in 12 months). No decision yet: worth watching.",
+   "why": "If built, about 210 new residents. It sits in an area that is changing (Momentum 68/100, +7 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Application for approval of reserved matters for appearance and landscaping pursuant to Condition 4 of planning permission 20/02499/OUT and approval of…",
    "lat": 51.40776,
@@ -85,7 +85,7 @@
   },
   {
    "borough": "Hounslow",
-   "site": "Alli Bhavan Grove Road",
+   "site": "ALLI BHAVAN Grove Road",
    "ref": "P/2026/3310",
    "kind": "major",
    "homes": 0,
@@ -93,11 +93,11 @@
    "status": "Pending",
    "valid": "2026-11-26",
    "summary": "1,187 m² of commercial space proposed.",
-   "why": "1,187 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 63/100, +5 in 12 months). No decision yet: worth watching.",
+   "why": "1,187 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 59/100, unchanged over 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Installation of Plant & machinery for Alli Bhavan, Units 53-59 Grove Road, Hounslow, TW3 3NR.",
-   "lat": 51.46682,
-   "lon": -0.3658
+   "description": "Installation of five condenser / refrigeration units and six extraction fans / air outlets with associated equipment to the rear and side elevations",
+   "lat": 51.46693,
+   "lon": -0.3654
   },
   {
    "borough": "Newham",
@@ -125,7 +125,7 @@
    "status": "Pending",
    "valid": "2026-11-25",
    "summary": "8 new homes and 2,340 m² of commercial space proposed.",
-   "why": "2,340 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 67/100, −2 in 12 months). No decision yet: worth watching.",
+   "why": "2,340 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 66/100, −3 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Outline planning application for the demolition of the existing dwellings at 237 and 239 Hornchurch Road and the rear garage court, and the erection of up to…",
    "lat": 51.5649,
@@ -141,7 +141,7 @@
    "status": "Pending",
    "valid": "2026-11-25",
    "summary": "1,379 m² of commercial space proposed.",
-   "why": "1,379 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 67/100, −2 in 12 months). No decision yet: worth watching.",
+   "why": "1,379 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 66/100, −3 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Full Planning Application for a 32 bed ward including plant room, water plant and power substation",
    "lat": 51.56865,
@@ -194,6 +194,22 @@
    "description": "The construction of 258 residential dwellings comprising 238 apartments and 20 houses, with associated access, vehicle parking, cycle parking, landscaping…",
    "lat": 51.46024,
    "lon": 0.02114
+  },
+  {
+   "borough": "Kensington & Chelsea",
+   "site": "Royal Hospital, South Grounds",
+   "ref": "PP/26/06222",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 9900,
+   "status": "Pending",
+   "valid": "2026-11-20",
+   "summary": "9,900 m² of commercial space proposed.",
+   "why": "9,900 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −5 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Temporary use of The South Grounds of the Royal Hospital Chelsea for an design event, to take place in September each year for five years (2027 – 2031…",
+   "lat": 51.48584,
+   "lon": -0.15524
   },
   {
    "borough": "Newham",
@@ -253,7 +269,7 @@
    "status": "Pending",
    "valid": "2026-11-18",
    "summary": "1,307 m² of commercial space proposed.",
-   "why": "1,307 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 63/100, +5 in 12 months). No decision yet: worth watching.",
+   "why": "1,307 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 59/100, unchanged over 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Erection of two storey building for use as residential home (Use Class C2) for children with disabilities and a short-break facility with car parking…",
    "lat": 51.47925,
@@ -285,7 +301,7 @@
    "status": "Pending",
    "valid": "2026-11-17",
    "summary": "7,187 m² of commercial space proposed.",
-   "why": "7,187 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, −2 in 12 months). No decision yet: worth watching.",
+   "why": "7,187 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, −3 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Alterations at roof level including removal of existing plant and some roof structures and installation of consolidated new plant behind mansard and vertical…",
    "lat": 51.52078,
@@ -317,7 +333,7 @@
    "status": "Pending",
    "valid": "2026-11-12",
    "summary": "23 new homes and 1,860 m² of commercial space proposed.",
-   "why": "If built, about 60 new residents. 1,860 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, −2 in 12 months).",
+   "why": "If built, about 60 new residents. 1,860 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, −3 in 12 months).",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Demolition of existing building and construction of a new eight storey building plus basement, providing 23 residential units (Use Class C3) together with…",
    "lat": 51.52182,
@@ -365,7 +381,7 @@
    "status": "Pending",
    "valid": "2026-11-11",
    "summary": "12 new homes proposed.",
-   "why": "If built, about 30 new residents. It sits in an area that is changing (Momentum 59/100, +1 in 12 months). No decision yet: worth watching.",
+   "why": "If built, about 30 new residents. It sits in an area that is changing (Momentum 58/100, unchanged over 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Change of use of existing hostel accommodation into a 12-bedroom residential House in Multiple Occupation (HMO) (sui generis). (Retrospective)",
    "lat": 51.46325,
@@ -429,7 +445,7 @@
    "status": "Pending",
    "valid": "2026-11-06",
    "summary": "31 new homes and 2,517 m² of commercial space proposed.",
-   "why": "If built, about 80 new residents. 2,517 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 59/100, +1 in 12 months).",
+   "why": "If built, about 80 new residents. 2,517 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, unchanged over 12 months).",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Reconsultation. Demolition of the building and erection of a part 5/part 6-storey building to provide mixed-use development comprising 30 residential units…",
    "lat": 51.46483,
@@ -466,22 +482,6 @@
    "description": "Change of use and conversion of the vacant office building (Class E(g)(i)) to provide 19 dwellings (Class C3) comprising 2 x 1b/2p, 3 x 2b/3p, 10 x 2b/4p, 3 x…",
    "lat": 51.45213,
    "lon": -0.31898
-  },
-  {
-   "borough": "Harrow",
-   "site": "Land Off Brookshill Drive",
-   "ref": "PL/2257/26",
-   "kind": "major",
-   "homes": 15,
-   "commercial_m2": 349,
-   "status": "Pending",
-   "valid": "2026-11-04",
-   "summary": "15 new homes and 349 m² of commercial space proposed.",
-   "why": "If built, about 40 new residents. It sits in a quieter area, so it could be an early sign of change (Momentum 36/100, +10 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Full planning application for demolition; change of use of select existing buildings to residential dwellings (use class C3); refurbishment of existing…",
-   "lat": 51.61851,
-   "lon": -0.34651
   }
  ]
 }

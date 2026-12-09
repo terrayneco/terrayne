@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-09",
  "boroughs": [
   {
    "borough": "Barnet",
    "filed_12m": 32,
    "homes_12m": 283,
-   "decided_24m": 50,
-   "approval_rate": 0.76,
-   "median_days": 57,
-   "pending": 13
+   "decided_24m": 51,
+   "approval_rate": 0.765,
+   "median_days": 56,
+   "pending": 12
   },
   {
    "borough": "Croydon",
@@ -23,19 +23,19 @@
    "borough": "Islington",
    "filed_12m": 25,
    "homes_12m": 169,
-   "decided_24m": 67,
-   "approval_rate": 0.642,
+   "decided_24m": 68,
+   "approval_rate": 0.647,
    "median_days": 55,
    "pending": 10
   },
   {
    "borough": "Hammersmith & Fulham",
-   "filed_12m": 22,
-   "homes_12m": 608,
+   "filed_12m": 24,
+   "homes_12m": 693,
    "decided_24m": 60,
    "approval_rate": 0.567,
    "median_days": 76,
-   "pending": 25
+   "pending": 27
   },
   {
    "borough": "Wandsworth",
@@ -84,12 +84,12 @@
   },
   {
    "borough": "Lambeth",
-   "filed_12m": 15,
-   "homes_12m": 53,
-   "decided_24m": 16,
-   "approval_rate": 0.688,
-   "median_days": 161,
-   "pending": 9
+   "filed_12m": 14,
+   "homes_12m": 51,
+   "decided_24m": 17,
+   "approval_rate": 0.647,
+   "median_days": 140,
+   "pending": 8
   },
   {
    "borough": "Greenwich",
@@ -164,13 +164,13 @@
    "pending": 3
   },
   {
-   "borough": "Hounslow",
-   "filed_12m": 7,
-   "homes_12m": 93,
-   "decided_24m": 35,
-   "approval_rate": 0.543,
-   "median_days": 56,
-   "pending": 4
+   "borough": "Southwark",
+   "filed_12m": 8,
+   "homes_12m": 39,
+   "decided_24m": 10,
+   "approval_rate": 0.9,
+   "median_days": 36,
+   "pending": 3
   },
   {
    "borough": "Redbridge",
@@ -182,13 +182,31 @@
    "pending": 2
   },
   {
-   "borough": "Southwark",
-   "filed_12m": 7,
-   "homes_12m": 11,
-   "decided_24m": 10,
-   "approval_rate": 0.9,
-   "median_days": 36,
-   "pending": 2
+   "borough": "Hounslow",
+   "filed_12m": 6,
+   "homes_12m": 91,
+   "decided_24m": 35,
+   "approval_rate": 0.543,
+   "median_days": 56,
+   "pending": 4
+  },
+  {
+   "borough": "Camden",
+   "filed_12m": 3,
+   "homes_12m": 10,
+   "decided_24m": 1,
+   "approval_rate": null,
+   "median_days": null,
+   "pending": 5
+  },
+  {
+   "borough": "Merton",
+   "filed_12m": 3,
+   "homes_12m": 6,
+   "decided_24m": 24,
+   "approval_rate": 0.792,
+   "median_days": 55,
+   "pending": 4
   },
   {
    "borough": "Brent",
@@ -200,31 +218,13 @@
    "pending": 2
   },
   {
-   "borough": "Camden",
-   "filed_12m": 2,
-   "homes_12m": 9,
-   "decided_24m": 1,
-   "approval_rate": null,
-   "median_days": null,
-   "pending": 4
-  },
-  {
-   "borough": "Merton",
-   "filed_12m": 2,
-   "homes_12m": 3,
-   "decided_24m": 24,
-   "approval_rate": 0.792,
-   "median_days": 55,
-   "pending": 3
-  },
-  {
    "borough": "Kensington & Chelsea",
    "filed_12m": 2,
    "homes_12m": 0,
-   "decided_24m": 5,
-   "approval_rate": 0.8,
-   "median_days": 98,
-   "pending": 1
+   "decided_24m": 6,
+   "approval_rate": 0.833,
+   "median_days": 104,
+   "pending": 0
   },
   {
    "borough": "Harrow",
@@ -282,9 +282,9 @@
   }
  ],
  "london": {
-  "filed_12m": 323,
-  "homes_12m": 3294,
-  "approval_rate": 0.703,
+  "filed_12m": 326,
+  "homes_12m": 3407,
+  "approval_rate": 0.704,
   "median_days": 56
  },
  "latest": [
@@ -295,6 +295,14 @@
    "status": "Pending",
    "valid": "2026-11-27",
    "ref": "26/03098/GPDO"
+  },
+  {
+   "borough": "Southwark",
+   "site": "Mill House And The Lanterns 8 Mill Street",
+   "homes": 28,
+   "status": "Pending",
+   "valid": "2026-11-27",
+   "ref": "26/AP/3480"
   },
   {
    "borough": "Bexley",
@@ -372,17 +380,9 @@
    "borough": "Lambeth",
    "site": "Singer Mews Development Control Pseudo Street",
    "homes": 6,
-   "status": "Pending",
-   "valid": "2026-10-16",
-   "ref": "26/03042/P3MA"
-  },
-  {
-   "borough": "Westminster",
-   "site": "Porchester Road",
-   "homes": 32,
    "status": "Refused",
    "valid": "2026-10-16",
-   "ref": "26/07020/P3JPA"
+   "ref": "26/03042/P3MA"
   }
  ]
 }
