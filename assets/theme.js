@@ -1,7 +1,45 @@
-/* Section colours: tags <html> with data-sec from the page path, before first paint. Colours live in assets/theme.css. */
+/* Section tag + Midnight Ledger data ticker.
+   1) Tags <html> with data-sec from the page path, before first paint (styles in assets/theme.css).
+   2) Adds the live data ticker under the top bar: Momentum scores and 12-month change for the public
+      top 10, then London office-to-home (Class MA) figures, from the public data files only. */
 (function(){var p=location.pathname.replace(/index\.html$/,""),s="data";
 if(/^\/(planning\.html|class-ma\/)/.test(p))s="tools";
 else if(/^\/(postcode-report\/|planning-appraisal\/|report\.html)/.test(p))s="reports";
 else if(/^\/(monday-brief\/|brief\.html|unsubscribe\.html)/.test(p))s="brief";
 else if(/^\/(methodology|about|terms|privacy)\.html/.test(p))s="read";
 document.documentElement.setAttribute("data-sec",s);})();
+
+(function(){
+  if(/^\/(admin|report|brief|unsubscribe)\.html/.test(location.pathname))return;
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function get(u){return fetch(u,{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+  function mv(v){if(!v)return ' <span class="tk-f">0</span>';return v>0?' <span class="tk-u">▲'+v+'</span>':' <span class="tk-d">▼'+Math.abs(v)+'</span>'}
+  function build(mi,cm){
+    var it=[];
+    if(mi&&mi.areas){
+      it.push('<b class="tk-h">MOMENTUM · 12-MONTH CHANGE</b>');
+      mi.areas.slice().sort(function(a,b){return b.s-a.s}).slice(0,10).forEach(function(a){it.push(esc(a.n).toUpperCase()+' '+a.s+mv(a.c12))});
+    }
+    if(cm&&cm.london){var L=cm.london;
+      it.push('<b class="tk-h">OFFICE-TO-HOME (CLASS MA) · LONDON</b>');
+      if(L.approval_rate!=null)it.push('APPROVAL '+(L.approval_rate*100).toFixed(1)+'%');
+      if(L.median_days!=null)it.push('MEDIAN DECISION '+L.median_days+' DAYS');
+      if(L.filed_12m!=null)it.push(L.filed_12m+' FILED / 12M');
+      if(L.homes_12m!=null)it.push(Number(L.homes_12m).toLocaleString("en-GB")+' HOMES / 12M');
+      (cm.boroughs||[]).filter(function(b){return (b.decided_24m||0)>=20&&b.approval_rate!=null}).sort(function(a,b){return b.decided_24m-a.decided_24m}).slice(0,6)
+        .forEach(function(b){it.push(esc(b.borough).toUpperCase()+' '+(b.approval_rate*100).toFixed(0)+'%')});
+    }
+    if(!it.length)return;
+    var row=it.join('<i aria-hidden="true">·</i>');
+    var bar=document.createElement("div");bar.className="tytk";bar.setAttribute("translate","no");bar.setAttribute("aria-label","Live data: "+bar.textContent);
+    bar.innerHTML='<div class="tk-t"><span>'+row+'</span><span aria-hidden="true">'+row+'</span></div>';
+    var host=document.querySelector("body > nav")||document.querySelector("nav")||document.querySelector(".top");
+    if(!host)return;
+    if(host.tagName==="NAV")host.appendChild(bar);else host.parentNode.insertBefore(bar,host.nextSibling);
+    var t=bar.querySelector(".tk-t"),w=t.firstChild.getBoundingClientRect().width;
+    t.style.animationDuration=Math.max(30,Math.round(w/45))+"s";
+    bar.setAttribute("aria-label","Live data ticker");
+  }
+  function go(){Promise.all([get("/data/momentum.json"),get("/data/classma.json")]).then(function(r){build(r[0],r[1])})}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();

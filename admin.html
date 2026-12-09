@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:dark;--bg:#060d1a;--panel:#0d1830;--panel2:#111f3d;--line:#1c2b4d;--grid:#16233f;--text:#fff;--text2:#c8d4e8;--mute:#8c9ab3;--accent:#9fd0ff;--series:#4f9be8;--good:#5fd6b8;--warn:#f2a65a;--bad:#ef6f6f}
+:root{color-scheme:dark;--bg:#0b1628;--panel:#101e35;--panel2:#14243f;--line:#24365a;--grid:#172846;--text:#fff;--text2:#c9d3e3;--mute:#9fb0c8;--accent:#f5b544;--series:#f5b544;--good:#3ddc97;--warn:#ff8a7a;--bad:#ef6f6f}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
@@ -29,8 +29,8 @@ h2{font-size:15px;margin:0 0 14px;font-weight:600}
 .kpi .l{font-size:12px;color:var(--mute)}.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}.kpi .s{font-size:12px;color:var(--mute)}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;font-weight:500;background:transparent;color:#fff;cursor:pointer}
 .btn:hover{background:rgba(255,255,255,.06)}
-.btn.pri{background:#fff;color:#0a1223;border-color:#fff}
-input,select{background:#0a1426;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:#fff;font:inherit}
+.btn.pri{background:#fff;color:#0d1a2f;border-color:#fff}
+input,select{background:#0d1a2f;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:#fff;font:inherit}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--text2)}
@@ -38,16 +38,16 @@ td b{color:#fff;font-weight:500}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .tw{overflow-x:auto}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 9px;border-radius:99px;background:rgba(140,154,179,.14);color:var(--mute);white-space:nowrap}
-.pill.pro,.pill.enterprise{background:rgba(159,208,255,.12);color:var(--accent)}
-.pill.good{background:rgba(95,214,184,.12);color:var(--good)}.pill.warn{background:rgba(242,166,90,.12);color:var(--warn)}.pill.bad{background:rgba(239,111,111,.12);color:var(--bad)}
+.pill.pro,.pill.enterprise{background:rgba(245,181,68,.12);color:var(--accent)}
+.pill.good{background:rgba(61,220,151,.12);color:var(--good)}.pill.warn{background:rgba(242,166,90,.12);color:var(--warn)}.pill.bad{background:rgba(239,111,111,.12);color:var(--bad)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
 .row .n{color:var(--text2)}.row .v{font-variant-numeric:tabular-nums;color:#fff}
 .bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--series);border-radius:4px}
 .chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}
-.tip{position:absolute;pointer-events:none;background:#0a1426;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s}
+.tip{position:absolute;pointer-events:none;background:#0d1a2f;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s}
 .tip b{display:block;font-size:14px;color:#fff}
 .msg{border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
-.msg.err{background:rgba(239,111,111,.1);color:var(--bad)}.msg.info{background:rgba(159,208,255,.08);color:var(--accent)}
+.msg.err{background:rgba(239,111,111,.1);color:var(--bad)}.msg.info{background:rgba(245,181,68,.08);color:var(--accent)}
 .hide{display:none!important}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .note{font-size:12px;color:var(--mute)}

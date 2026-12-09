@@ -128,8 +128,9 @@ def shell():
     head = re.sub(r"<title>.*?</title>\s*", "", head, flags=re.S)
     head = re.sub(r'<meta (name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\s*', "", head)
     head = re.sub(r'<link rel="canonical"[^>]*>\s*', "", head)
-    head = re.sub(r'<link rel="stylesheet" href="/assets/theme-read\.css(\?v=[0-9a-f]+)?">', "", head)  # ivory overrides: reading pages only
+
     nav = src[src.index("<nav>"):src.index("</nav>") + 6]
+    nav = nav.replace(' class="act"', "").replace(' aria-current="page"', "")  # methodology marks its own link
     nav_js = src[src.index("<script>", src.index("<footer")):]
     nav_js = nav_js[:nav_js.index("</script>") + 9]
 
@@ -156,15 +157,15 @@ EXTRA_CSS = """<style>
 .kn .apc span{display:block;color:var(--mute);font-size:13.5px;margin-top:6px;line-height:1.45}.kn .apc em{display:block;font-style:normal;color:var(--accent);font-size:12.5px;margin-top:8px}
 .sgh{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:16px 0 2px}.sgh:first-of-type{margin-top:8px}.sgh span{letter-spacing:0;text-transform:none;color:var(--mute);margin-left:6px}
 .score{display:flex;align-items:baseline;gap:6px;margin:4px 0 10px}.score b{font-size:clamp(64px,9vw,92px);line-height:.95;letter-spacing:-.04em}.score span{color:var(--mute);font-size:18px}
-.apt{display:inline-block;font-size:12.5px;letter-spacing:0;text-transform:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin:0 6px 8px 0;color:#c8d4e8}
-.apt.hi{background:rgba(79,155,232,.16);border-color:rgba(79,155,232,.45);color:#cfe6ff}
+.apt{display:inline-block;font-size:12.5px;letter-spacing:0;text-transform:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin:0 6px 8px 0;color:#c9d3e3}
+.apt.hi{background:rgba(245,181,68,.16);border-color:rgba(245,181,68,.45);color:#cfe6ff}
 .apt.up{color:#7ee0b5}.apt.down{color:#ffb38a}
 .muted{color:var(--mute)}.small{font-size:13px;line-height:1.55}
 .sg{display:grid;grid-template-columns:minmax(0,1fr) 54px 78px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(28,43,77,.7);font-size:14.5px}
-.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#3c7fd6,#5fd6b8);border-radius:9px}
+.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#3c7fd6,#3ddc97);border-radius:9px}
 .sg .sgv{text-align:right;font-variant-numeric:tabular-nums}.sg .sgt{text-align:right;font-size:12.5px;color:var(--mute)}.sg .sgt.up{color:#7ee0b5}.sg .sgt.down{color:#ffb38a}
 .lst{list-style:none;margin:0;padding:0}.lst li{padding:14px 0;border-bottom:1px solid rgba(28,43,77,.7)}.lst li:last-child{border-bottom:0}
-.lst b{display:block;font-size:15.5px;margin-bottom:3px}.lst p{margin:6px 0 0;color:#c8d4e8;font-size:14.5px;line-height:1.55}
+.lst b{display:block;font-size:15.5px;margin-bottom:3px}.lst p{margin:6px 0 0;color:#c9d3e3;font-size:14.5px;line-height:1.55}
 .lst a.ref{display:inline-block;margin-top:6px;color:var(--accent);font-size:13px}.lst span.small{display:block}.lst a.ref:hover{text-decoration:underline}
 .ap-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .ap-t{width:100%;border-collapse:collapse;font-size:14.5px}.ap-t th{text-align:left;color:var(--mute);font-weight:500;font-size:12.5px;padding:0 10px 10px 0;border-bottom:1px solid var(--line)}
@@ -186,25 +187,25 @@ EXTRA_CSS = """<style>
 .alist.one{grid-template-columns:1fr}
 .lb .rkm{display:none}
 .sgx{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(28,43,77,.7)}.sgx:last-of-type{border-bottom:0}.sgx b{display:block;font-size:15px}.sgx span{display:block;color:var(--mute);font-size:13.5px;line-height:1.5;margin-top:3px}.sgx em{font-style:normal;font-weight:700;font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums}
-.vlist{list-style:none;padding:0;margin:10px 0 0}.vlist li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px;color:#c8d4e8}.vlist i{width:10px;height:10px;border-radius:50%;flex:none}.vlist b{width:74px;color:#fff;font-variant-numeric:tabular-nums}
+.vlist{list-style:none;padding:0;margin:10px 0 0}.vlist li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px;color:#c9d3e3}.vlist i{width:10px;height:10px;border-radius:50%;flex:none}.vlist b{width:74px;color:#fff;font-variant-numeric:tabular-nums}
 .bth{font-size:clamp(18px,2.2vw,22px);margin:8px 0 6px;line-height:1.3}
-.btb{display:grid;grid-template-columns:110px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:6px 0}.btb span{color:#c8d4e8}.btb i{height:8px;background:#16264a;border-radius:9px;overflow:hidden}.btb u{display:block;height:100%;background:linear-gradient(90deg,#3c7fd6,#5fd6b8);border-radius:9px}.btb b{text-align:right;font-variant-numeric:tabular-nums}
+.btb{display:grid;grid-template-columns:110px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:6px 0}.btb span{color:#c9d3e3}.btb i{height:8px;background:#16264a;border-radius:9px;overflow:hidden}.btb u{display:block;height:100%;background:linear-gradient(90deg,#3c7fd6,#3ddc97);border-radius:9px}.btb b{text-align:right;font-variant-numeric:tabular-nums}
 .ix-plans{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(30,64,120,.45),rgba(13,24,48,.8))}
 .ixmap{padding:8px;position:relative;overflow:hidden}
 .stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.stp .apc em{display:block;font-style:normal;font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-size:12px;margin-bottom:8px}
 .stp .apc b{display:block;font-size:16.5px;margin-bottom:6px}.stp .apc p{margin:0;color:var(--mute);font-size:14px;line-height:1.55}.stp .apc a{color:var(--accent)}
 .bpg .stp{grid-template-columns:1fr 1fr}.bpg .stp .apc:last-child:nth-child(odd){grid-column:1/-1}
 .wx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wx .apc:nth-child(3){grid-column:1/-1}.wx em{display:block;font-style:normal;font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-size:12px;margin-bottom:8px}
-.wx p{margin:0 0 10px;color:#c8d4e8;line-height:1.6;font-size:14.5px}.wx ul{margin:0 0 10px;padding-left:18px;color:#c8d4e8;font-size:14px;line-height:1.55}.wx ul a{color:var(--accent)}.wx .apc>a{color:var(--accent);font-size:13.5px}
-.wxt tr.me td{background:rgba(79,155,232,.08)}
+.wx p{margin:0 0 10px;color:#c9d3e3;line-height:1.6;font-size:14.5px}.wx ul{margin:0 0 10px;padding-left:18px;color:#c9d3e3;font-size:14px;line-height:1.55}.wx ul a{color:var(--accent)}.wx .apc>a{color:var(--accent);font-size:13.5px}
+.wxt tr.me td{background:rgba(245,181,68,.08)}
 .wxend{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;margin-top:14px;background:linear-gradient(135deg,rgba(30,64,120,.45),rgba(13,24,48,.8));border-color:#2f4677}.wxend p{margin:6px 0 0;color:#e3ebf7;line-height:1.6;max-width:680px}.wxt tr.me td:first-child b{color:var(--accent)}.rpg .stp{grid-template-columns:1fr}.dpg{align-items:start}
-.tk{list-style:none;padding:0;margin:10px 0 0}.tk li{position:relative;padding:7px 0 7px 26px;color:#c8d4e8;font-size:14.5px;line-height:1.5;border-bottom:1px solid rgba(28,43,77,.6)}.tk li:last-child{border-bottom:0}
-.tk li:before{content:"";position:absolute;left:2px;top:13px;width:12px;height:7px;border-left:2px solid #5fd6b8;border-bottom:2px solid #5fd6b8;transform:rotate(-45deg)}
-.mail{background:#0a1529;border:1px solid #1c2b4d;border-radius:20px;padding:18px;font-size:14px;color:#c8d4e8}.mail .mh{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.tk{list-style:none;padding:0;margin:10px 0 0}.tk li{position:relative;padding:7px 0 7px 26px;color:#c9d3e3;font-size:14.5px;line-height:1.5;border-bottom:1px solid rgba(28,43,77,.6)}.tk li:last-child{border-bottom:0}
+.tk li:before{content:"";position:absolute;left:2px;top:13px;width:12px;height:7px;border-left:2px solid #3ddc97;border-bottom:2px solid #3ddc97;transform:rotate(-45deg)}
+.mail{background:#0a1529;border:1px solid #24365a;border-radius:20px;padding:18px;font-size:14px;color:#c9d3e3}.mail .mh{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
 .mail .me{letter-spacing:.18em;text-transform:uppercase;font-size:11px;color:var(--accent);margin:0}.mail h3{margin:6px 0 8px;font-size:20px;color:#fff}.mail .hl2{margin:0 0 12px;line-height:1.55}
-.mail .mc{background:#0d1830;border:1px solid #1c2b4d;border-radius:14px;padding:14px 16px;margin:0 0 10px}.mail .ma{font-size:12px;color:var(--mute)}.mail h4{margin:4px 0 6px;font-size:15.5px;color:#fff}
+.mail .mc{background:#101e35;border:1px solid #24365a;border-radius:14px;padding:14px 16px;margin:0 0 10px}.mail .ma{font-size:12px;color:var(--mute)}.mail h4{margin:4px 0 6px;font-size:15.5px;color:#fff}
 .mail p{margin:6px 0;line-height:1.55}.mail .dim{color:var(--mute);font-size:13px}.mail ul{margin:6px 0 0;padding-left:18px}.mail li{margin:0 0 10px;line-height:1.5}.mail li span{color:var(--mute)}.mail a{color:#4c9bff}
-.mail .mt{font-weight:700;color:#fff;margin:14px 0 8px}.mail .foot{font-size:11.5px;color:#52617f;margin:10px 0 0}
+.mail .mt{font-weight:700;color:#fff;margin:14px 0 8px}.mail .foot{font-size:11.5px;color:#4a5d82;margin:10px 0 0}
 .wk{margin:16px 0 4px;border-color:#2f4677;background:linear-gradient(135deg,rgba(30,64,120,.35),rgba(13,24,48,.75))}.wk p{margin:8px 0 0;font-size:clamp(15.5px,1.8vw,17.5px);line-height:1.65;color:#e3ebf7}
 .lb td.tr{padding-right:0}.spk{display:block}
 .cns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.cn p{margin:6px 0 10px;color:var(--mute);font-size:13px;line-height:1.45}
@@ -212,19 +213,19 @@ EXTRA_CSS = """<style>
 .cn li em{font-style:normal;color:var(--mute);font-family:ui-monospace,Menlo,monospace;font-size:12px}.cn li a{color:#fff}.cn li a:hover{text-decoration:underline}.cn li b{color:#9fe8d2;font-variant-numeric:tabular-nums;font-size:13px;text-align:right;white-space:nowrap}.cn li.none{display:block;color:var(--mute)}
 @media(max-width:1000px){.cns{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.cns{grid-template-columns:1fr}}
 .ldrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.ldr{display:block;transition:border-color .2s}.ldr:hover{border-color:#3a5a92}
-.ldr .eyebrow{display:block;font-size:11px;margin-bottom:8px}.ldr b{display:block;font-size:18px}.ldr span{display:block;color:#c8d4e8;font-size:14px;margin-top:4px}.ldr em{display:block;font-style:normal;color:var(--mute);font-size:12.5px;margin-top:8px}
+.ldr .eyebrow{display:block;font-size:11px;margin-bottom:8px}.ldr b{display:block;font-size:18px}.ldr span{display:block;color:#c9d3e3;font-size:14px;margin-top:4px}.ldr em{display:block;font-style:normal;color:var(--mute);font-size:12.5px;margin-top:8px}
 .cite{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.cite code{display:block;margin-top:10px;font-size:13px;color:var(--accent);background:#081227;border:1px solid var(--line);border-radius:10px;padding:9px 12px;white-space:normal}
 .ixh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:10px 12px 14px}.ixh small{color:var(--mute);letter-spacing:.14em;text-transform:uppercase;font-size:11px}.ixh h3{margin:4px 0 0;font-size:18px}
 .leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--mute);align-items:center}.leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-.lg-grad{display:inline-flex;align-items:center;gap:8px}.lg-grad b{display:inline-block;width:110px;height:8px;border-radius:9px;background:linear-gradient(90deg,rgb(16,28,56),rgb(30,62,120) 38%,rgb(44,102,186) 58%,rgb(66,150,230) 72%,rgb(95,214,184) 85%,rgb(200,250,232))}.lg-grad em{font-style:normal}
+.lg-grad{display:inline-flex;align-items:center;gap:8px}.lg-grad b{display:inline-block;width:110px;height:8px;border-radius:9px;background:linear-gradient(90deg,rgb(22,36,64),rgb(42,62,102) 38%,rgb(92,112,148) 58%,rgb(150,158,168) 72%,rgb(216,190,140) 85%,rgb(245,181,68))}.lg-grad em{font-style:normal}
 .ixwrap{position:relative;border-radius:14px;overflow:hidden}.maphint{font-size:13px;color:var(--mute);margin:12px 12px 4px}
 .hm rect.ht{cursor:pointer;transition:stroke .15s}.hm rect.ht:hover,.hm rect.ht.on{stroke:#fff;stroke-width:2.5}.hm .mk{cursor:pointer}.hm .mk:hover text{text-decoration:underline}
-#ixtip{position:absolute;z-index:5;min-width:190px;max-width:240px;background:rgba(10,20,38,.97);border:1px solid rgba(159,208,255,.25);border-radius:14px;padding:12px 14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.8);font-size:13px}
+#ixtip{position:absolute;z-index:5;min-width:190px;max-width:240px;background:rgba(10,20,38,.97);border:1px solid rgba(245,181,68,.25);border-radius:14px;padding:12px 14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.8);font-size:13px}
 #ixtip .tt-h{font-weight:600;color:#fff;display:flex;align-items:center;gap:8px}#ixtip .tt-h i{width:9px;height:9px;border-radius:50%}
-#ixtip .tt-p{color:var(--mute);margin:3px 0 8px}#ixtip .tt-s{color:#c8d4e8;margin-bottom:10px}#ixtip .tt-s a{color:var(--accent);text-decoration:underline}
-#ixtip .tt-b{width:100%;background:#fff;color:#0a1223;border:0;border-radius:99px;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+#ixtip .tt-p{color:var(--mute);margin:3px 0 8px}#ixtip .tt-s{color:#c9d3e3;margin-bottom:10px}#ixtip .tt-s a{color:var(--accent);text-decoration:underline}
+#ixtip .tt-b{width:100%;background:#fff;color:#0d1a2f;border:0;border-radius:99px;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .hsum{margin-top:16px}.hbar{display:flex;height:12px;border-radius:9px;overflow:hidden;margin:0 0 10px;gap:2px}.hbar i{display:block;height:100%}
-.hkeys{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:#c8d4e8}.hkeys u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hkeys{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:#c9d3e3}.hkeys u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 @media(max-width:820px){.apg,.apg2,.bpg .stp,.wx{grid-template-columns:1fr}.kn,.kn.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.ap-t.stack thead{display:none}.ap-t.stack,.ap-t.stack tbody,.ap-t.stack tr,.ap-t.stack td{display:block;width:100%}
  .ap-t.stack tr{padding:12px 0;border-bottom:1px solid var(--line)}.ap-t.stack td{border:0;padding:2px 0;text-align:left}
@@ -390,7 +391,7 @@ def area_page(meta, a, rank, pub, cm, feed):
 <section class="ap-s" style="padding-top:10px"><div class="wrap">
 <h2>The numbers</h2><p class="ap-sub">Each figure is for the area within about {radius} km of the centre, next to the median for every same-sized area of London.</p>
 <div class="kn">{''.join(f'<div class="apc"><b>{v_}</b><span>{l_}</span></div>' for v_, l_ in kn)}</div>
-<div class="apc" style="margin-top:14px"><div class="eyebrow" style="margin-bottom:8px">In plain English</div><p style="margin:0;color:#c8d4e8;line-height:1.7">{e(a.get('t', ''))}</p></div>
+<div class="apc" style="margin-top:14px"><div class="eyebrow" style="margin-bottom:8px">In plain English</div><p style="margin:0;color:#c9d3e3;line-height:1.7">{e(a.get('t', ''))}</p></div>
 </div></section>
 <section class="ap-s"><div class="wrap{' apg' if near else ''}">
 <div class="apc"><div class="eyebrow" style="margin-bottom:4px">Largest live schemes</div>{sch}</div>
@@ -445,7 +446,7 @@ def area_page(meta, a, rank, pub, cm, feed):
     return page(title, desc, f"/london/{slug}/", body, faq_ld(qs))
 
 
-VCOL = {"Changing fast": "#4f9be8", "Changing": "#5fd6b8", "Steady": "#9aa3b5", "Quiet": "#6f7f9e"}
+VCOL = {"Changing fast": "#f5b544", "Changing": "#3ddc97", "Steady": "#8fa3c4", "Quiet": "#6b7fa3"}
 SIGNAL_INFO = {
     "act": ("Significant planning applications", "How many sizeable applications (new homes, conversions, commercial space) were filed nearby in 12 months."),
     "pipe": ("Net new homes proposed", "Homes proposed minus homes lost, in applications that are still live."),
@@ -466,8 +467,8 @@ def thames():
         return []
 
 
-HSTOPS = [(20, (16, 28, 56)), (45, (30, 62, 120)), (58, (44, 102, 186)), (67, (66, 150, 230)), (75, (95, 214, 184)), (85, (200, 250, 232))]
-BANDS = [(80, "Changing fast", "#4f9be8"), (65, "Changing", "#5fd6b8"), (50, "Steady", "#9aa3b5"), (0, "Quiet", "#6f7f9e")]   # same as the homepage band()
+HSTOPS = [(20, (22, 36, 64)), (45, (42, 62, 102)), (58, (92, 112, 148)), (67, (150, 158, 168)), (75, (216, 190, 140)), (85, (245, 181, 68))]
+BANDS = [(80, "Changing fast", "#F5B544"), (65, "Changing", "#D8C9A3"), (50, "Steady", "#8FA3C4"), (0, "Quiet", "#6B7FA3")]   # same as the homepage band()
 REGIONS = [(-0.33, 51.6, "NORTH WEST"), (0.0, 51.6, "NORTH EAST"), (-0.35, 51.43, "RIVER THAMES"), (0.02, 51.39, "SOUTH EAST")]   # same as the homepage map
 
 
@@ -529,7 +530,7 @@ def london_map(pub):
     W, H = 1100, (y1 - y0) * S
     P = lambda x, y: ((x - x0) * S, (y - y0) * S)
     out = [f'<svg class="hm" id="ixmapsvg" viewBox="0 0 {W:.0f} {H:.0f}" role="img" aria-label="Heat map of the Momentum Index across London" style="width:100%;height:auto;display:block">',
-           '<defs><pattern id="gr" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#16233f" stroke-width="1"/></pattern>'
+           '<defs><pattern id="gr" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#172846" stroke-width="1"/></pattern>'
            '<filter id="hglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="20"/></filter></defs>',
            f'<rect x="0" y="0" width="{W:.0f}" height="{H:.0f}" fill="#060f22"/><rect x="0" y="0" width="{W:.0f}" height="{H:.0f}" fill="url(#gr)" opacity=".7"/>']
     glow, cells = [], []
@@ -544,7 +545,7 @@ def london_map(pub):
     if river:
         out.append('<path d="M' + "L".join("{:.1f} {:.1f}".format(*P(*_merc(la, lo))) for lo, la in river)
                    + f'" fill="none" stroke="#1d3358" stroke-width="{S * .3:.1f}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>')
-    out.append('<g fill="#52617f" font-size="14" letter-spacing="4" font-family="ui-monospace,Menlo,monospace" pointer-events="none">'
+    out.append('<g fill="#4a5d82" font-size="14" letter-spacing="4" font-family="ui-monospace,Menlo,monospace" pointer-events="none">'
                + "".join('<text x="{:.0f}" y="{:.0f}">{}</text>'.format(*P(*_merc(la, lo)), nm) for lo, la, nm in REGIONS) + "</g>")
     for m in AREAS:
         cx, cy = P(*_merc(m[3], m[4]))
@@ -552,12 +553,12 @@ def london_map(pub):
         if m[0] in by:
             a = by[m[0]]
             c = band_of(a["s"])[2]
-            out.append(f'<a href="/london/{m[5]}/" class="mk"><title>{e(m[1])}: {a["s"]}/100</title><circle cx="{cx:.1f}" cy="{cy:.1f}" r="9" fill="#0a1426" stroke="{c}" stroke-width="3"/>'
+            out.append(f'<a href="/london/{m[5]}/" class="mk"><title>{e(m[1])}: {a["s"]}/100</title><circle cx="{cx:.1f}" cy="{cy:.1f}" r="9" fill="#0d1a2f" stroke="{c}" stroke-width="3"/>'
                        f'<text x="{cx + dx:.1f}" y="{cy + dy:.1f}" text-anchor="{anc}" font-size="15" font-weight="700" fill="#fff" paint-order="stroke" stroke="#060f22" stroke-width="4" stroke-linejoin="round">'
                        f'{e(m[0])} <tspan fill="{c}">{a["s"]}</tspan></text></a>')
         else:
-            out.append(f'<a href="/london/{m[5]}/" class="mk lk"><title>{e(m[1])}: score included with Pro</title><circle cx="{cx:.1f}" cy="{cy:.1f}" r="6.5" fill="#0a1426" stroke="#8c9ab3" stroke-width="2" stroke-dasharray="3 2"/>'
-                       f'<text x="{cx + dx:.1f}" y="{cy + dy:.1f}" text-anchor="{anc}" font-size="13" fill="#c8d4e8" paint-order="stroke" stroke="#060f22" stroke-width="4" stroke-linejoin="round">{e(m[0])}</text></a>')
+            out.append(f'<a href="/london/{m[5]}/" class="mk lk"><title>{e(m[1])}: score included with Pro</title><circle cx="{cx:.1f}" cy="{cy:.1f}" r="6.5" fill="#0d1a2f" stroke="#9fb0c8" stroke-width="2" stroke-dasharray="3 2"/>'
+                       f'<text x="{cx + dx:.1f}" y="{cy + dy:.1f}" text-anchor="{anc}" font-size="13" fill="#c9d3e3" paint-order="stroke" stroke="#060f22" stroke-width="4" stroke-linejoin="round">{e(m[0])}</text></a>')
     out.append("</svg>")
     return "".join(out)
 
@@ -584,7 +585,7 @@ def heat_js():
     near = json.dumps([[m[1], m[3], m[4]] for m in AREAS], ensure_ascii=False)
     return ("""<script>/* Same popup as the homepage map: band, place, exact score with Pro, and a postcode check */
 (function(){var svg=document.getElementById("ixmapsvg"),tip=document.getElementById("ixtip");if(!svg||!tip)return;
-var A=""" + near + """,B=[["Changing fast","#4f9be8"],["Changing","#5fd6b8"],["Steady","#9aa3b5"],["Quiet","#6f7f9e"]],sel=null,hv=null;
+var A=""" + near + """,B=[["Changing fast","#f5b544"],["Changing","#3ddc97"],["Steady","#8fa3c4"],["Quiet","#6b7fa3"]],sel=null,hv=null;
 function near(lat,lon){var b=null,bd=1e9;A.forEach(function(a){var d=Math.hypot((a[1]-lat)*111,(a[2]-lon)*69);if(d<bd){bd=d;b=a}});return b&&bd<3.2?b[0]:null}
 function centre(k){var a=k.split("/"),x=+a[1]+.5,y=+a[2]+.5,n=8192;return{lon:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}}
 function pc(c){return fetch("https://api.postcodes.io/postcodes?lon="+c.lon+"&lat="+c.lat+"&radius=2000&limit=1").then(function(x){return x.json()}).then(function(j){return j.result&&j.result[0]})}
@@ -772,7 +773,7 @@ def sparkline(h, n, w=120, ht=30):
     lo, hi = min(v for _, v in pts_), max(v for _, v in pts_)
     lo, hi = lo - 2, hi + 2
     P = [(3 + (d - d0).days / span * (w - 6), ht - 3 - (v - lo) / (hi - lo) * (ht - 6)) for d, v in pts_]
-    col = "#7ee0b5" if pts_[-1][1] > pts_[0][1] else "#ffb38a" if pts_[-1][1] < pts_[0][1] else "#9aa3b5"
+    col = "#7ee0b5" if pts_[-1][1] > pts_[0][1] else "#ffb38a" if pts_[-1][1] < pts_[0][1] else "#8fa3c4"
     first = pts_[0]
     return (f'<svg class="spk" viewBox="0 0 {w} {ht}" width="{w}" height="{ht}" aria-label="Score from {first[1]} on {e(day(first[0].isoformat()))} to {pts_[-1][1]}">'
             f'<title>{e(day(first[0].isoformat()))}: {first[1]} → now: {pts_[-1][1]}</title>'
@@ -783,7 +784,7 @@ def sparkline(h, n, w=120, ht=30):
 def cite_box(pub):
     wk = day(pub["generated"])
     txt = f"Source: Terrayne London Momentum Index, {wk} (terrayne.co/london)"
-    return (f'<div class="apc cite"><div><div class="eyebrow">Quoting the Index?</div><p style="margin:6px 0 0;color:#c8d4e8">You’re welcome to quote individual scores and findings, '
+    return (f'<div class="apc cite"><div><div class="eyebrow">Quoting the Index?</div><p style="margin:6px 0 0;color:#c9d3e3">You’re welcome to quote individual scores and findings, '
             f'with credit and a link. Use this line:</p><code id="citetxt">{e(txt)}</code></div>'
             f'<button class="btn ghost sm" type="button" id="citebtn">Copy</button></div>'
             '<script>(function(){var b=document.getElementById("citebtn");if(!b)return;b.onclick=function(){var t=document.getElementById("citetxt").textContent;'
@@ -952,7 +953,7 @@ def london_page(pub, hist=None):
 <section class="ap-s"><div class="wrap">
 <h2>Reading a score</h2><p class="ap-sub">Every area gets a score, a verdict, a direction of travel and a data confidence rating.</p>
 <div class="apg3">
-<div class="apc"><div class="eyebrow">Verdict</div><ul class="vlist"><li><i style="background:#4f9be8"></i><b>80–100</b> Changing fast</li><li><i style="background:#5fd6b8"></i><b>65–79</b> Changing</li><li><i style="background:#9aa3b5"></i><b>50–64</b> Steady</li><li><i style="background:#6f7f9e"></i><b>Under 50</b> Quiet</li></ul></div>
+<div class="apc"><div class="eyebrow">Verdict</div><ul class="vlist"><li><i style="background:#f5b544"></i><b>80–100</b> Changing fast</li><li><i style="background:#3ddc97"></i><b>65–79</b> Changing</li><li><i style="background:#8fa3c4"></i><b>50–64</b> Steady</li><li><i style="background:#6b7fa3"></i><b>Under 50</b> Quiet</li></ul></div>
 <div class="apc"><div class="eyebrow">Direction of travel</div><p class="small muted" style="margin:8px 0 0">Each signal is marked <span style="color:#7ee0b5">↑ rising</span>, → stable or <span style="color:#ffb38a">↓ falling</span> over 12 months, and every score shows its change over 30 days and 12 months, so you can tell an area that’s speeding up from one that has peaked.</p></div>
 <div class="apc"><div class="eyebrow">Data confidence</div><p class="small muted" style="margin:8px 0 0">High, Medium or Low, depending on gaps in the evidence: no nearby stations, or too few applications, sales or census areas. A Low score rests on less evidence, so check it more carefully. <a href="/methodology.html#confidence" style="color:var(--accent)">How it’s rated</a>.</p></div>
 <div class="apc"><div class="eyebrow">Price headroom</div><p class="small muted" style="margin:8px 0 0">Not part of the score: how local prices compare with the rest of London. 80 means cheaper than 80% of London. Pair it with momentum to find areas that are changing but where prices are still comparatively low.</p></div>
@@ -1006,7 +1007,7 @@ def share_box(upd):
     txt = f"Source: Terrayne Class MA tracker (terrayne.co/class-ma), using GLA Planning London Datahub data, updated {upd}."
     li = "https://www.linkedin.com/sharing/share-offsite/?url=" + urllib.parse.quote(url, safe="")
     return (f'<div class="apc cite" style="margin-top:18px"><div style="flex:1 1 420px"><div class="eyebrow">Share or quote these figures</div>'
-            f'<p style="margin:6px 0 0;color:#c8d4e8">Free to quote and share, with credit and a link. Use this line:</p><code id="cmcite">{e(txt)}</code></div>'
+            f'<p style="margin:6px 0 0;color:#c9d3e3">Free to quote and share, with credit and a link. Use this line:</p><code id="cmcite">{e(txt)}</code></div>'
             f'<div style="display:flex;gap:10px;flex-wrap:wrap">'
             f'<a class="btn sm" href="{li}" target="_blank" rel="noopener" data-ev="classma_share_linkedin">Share on LinkedIn</a>'
             f'<a class="btn ghost sm" href="/assets/class-ma-chart.png" download="terrayne-class-ma-boroughs.png" data-ev="classma_chart_download">Download chart</a>'
@@ -1483,8 +1484,17 @@ def write_all():
     except Exception as ex:
         print("share images skipped:", ex)
     (ROOT / "class-ma" / "index.html").write_text(classma_page(cm))
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "scripts"))
+    import products  # product pages and /solutions/
+    _sys.modules.setdefault("pages", _sys.modules[__name__])
+    prod = products.build(_sys.modules[__name__], pub, cm, feed)
+    for path, html_ in prod.items():
+        d = ROOT / path.strip("/")
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(html_)
     lastmod = pub["generated"]
-    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
+    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /admin.html\nDisallow: /account.html\nDisallow: /unsubscribe.html\n\n"

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ["assets/theme.css", "assets/theme-read.css", "assets/theme.js", "assets/score.js"]
+ASSETS = ["assets/theme.css", "assets/theme.js", "assets/score.js"]
 
 
 def main():

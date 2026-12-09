@@ -12,13 +12,13 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
-:root{--ink:#0e1a2e;--ink2:#3c4658;--mute:#5a6475;--line:#e2d9c6;--soft:#f6f1e7;--blue:#a8462c;--green:#1d6b52;--warn:#a8462c;--bg:#ece4d4}
+:root{--ink:#0e1a2e;--ink2:#3c4658;--mute:#5a6475;--line:#e2d9c6;--soft:#f6f1e7;--blue:#8a5a08;--green:#1d6b52;--warn:#8a5a08;--bg:#ece4d4}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--blue)}
-.bar{position:sticky;top:0;z-index:5;background:#060d1a;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{position:sticky;top:0;z-index:5;background:#0b1628;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bar img{height:30px;display:block}.bar .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 16px;font:inherit;font-weight:600;font-size:13.5px;background:#fff;color:#0a1223;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 16px;font:inherit;font-weight:600;font-size:13.5px;background:#fff;color:#0d1a2f;cursor:pointer;text-decoration:none}
 .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}.btn.dark{background:var(--ink);color:#fff}
 .btn[disabled]{opacity:.5;cursor:default}
 select,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
@@ -65,7 +65,7 @@ td[data-l=Status],td[data-l=Type]{min-width:4.5em}td[data-l=Status]{white-space:
 .pill.g{background:#e3f5ee;color:#13795b}.pill.a{background:#fdf0e3;color:#a8551d}.pill.r{background:#fbe6e6;color:#b23a3a}
 .upsell{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:22px}
 .upsell p{margin:0;color:var(--ink2)}
-.bar select{-webkit-appearance:none;appearance:none;font:inherit;font-weight:600;font-size:13.5px;color:#fff;cursor:pointer;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:14px center,right 14px center;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:9px 36px 9px 38px;line-height:1.2;transition:border-color .15s,background-color .15s}.bar select:hover{border-color:rgba(255,255,255,.6);background-color:rgba(255,255,255,.06)}.bar select:focus-visible{outline:2px solid #a8462c;outline-offset:2px}.bar select[disabled]{opacity:.5;cursor:default}.bar select option{color:#0a1223;background:#fff;font-weight:400}
+.bar select{-webkit-appearance:none;appearance:none;font:inherit;font-weight:600;font-size:13.5px;color:#fff;cursor:pointer;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:14px center,right 14px center;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:9px 36px 9px 38px;line-height:1.2;transition:border-color .15s,background-color .15s}.bar select:hover{border-color:rgba(255,255,255,.6);background-color:rgba(255,255,255,.06)}.bar select:focus-visible{outline:2px solid #8a5a08;outline-offset:2px}.bar select[disabled]{opacity:.5;cursor:default}.bar select option{color:#0d1a2f;background:#fff;font-weight:400}
 [dir=rtl] .page,.page[dir=rtl]{text-align:right}
 @media(max-width:700px){.page{padding:28px 20px;margin:12px}.kpis{grid-template-columns:repeat(2,1fr)}.sig{grid-template-columns:130px 1fr 34px}.hd{flex-direction:column}.meta{text-align:left}}
 @media screen and (max-width:700px){.page table thead{display:none}.page table,.page table tbody,.page table tr{display:block;width:100%}.page table tr{padding:12px 0;border-bottom:1px solid #e2d9c6}.page table td{display:block;border:0!important;padding:2px 0!important;text-align:left!important}.page table td[data-l]{display:inline-block;margin:6px 14px 0 0;font-size:12.5px}.page table td[data-l]:before{content:attr(data-l)": ";color:#7b879c}}
@@ -76,9 +76,9 @@ td[data-l=Status],td[data-l=Type]{min-width:4.5em}td[data-l=Status]{white-space:
 .form input{padding:0 20px}
 .form select{-webkit-appearance:none;appearance:none;padding:0 42px 0 20px;font-weight:600;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230e1a2e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/14px}
 .form .btn{padding:0 24px}
-.form .btn.dark{background:#ec9f88;color:#4a1b0c}
-.form input:focus,.form select:focus{outline:none;border-color:#a8462c;box-shadow:0 0 0 3px rgba(168,70,44,.18)}
-.form .btn:focus-visible{outline:2px solid #a8462c;outline-offset:2px}
+.form .btn.dark{background:#f5b544;color:#1d1404}
+.form input:focus,.form select:focus{outline:none;border-color:#8a5a08;box-shadow:0 0 0 3px rgba(168,70,44,.18)}
+.form .btn:focus-visible{outline:2px solid #8a5a08;outline-offset:2px}
 </style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
 </head>
@@ -220,7 +220,7 @@ async function run(){var pc=TerrayneReport.normPC(Q.get("pc")),r=parseInt(Q.get(
    if(window.tyTrack)tyTrack("appraisal_locked");$("buy").onclick=function(){if(window.tyTrack)tyTrack("appraisal_checkout");buy(d.pc,r,"appraisal")};$("actions").innerHTML='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'">Postcode Report</a><a class="btn ghost" href="account.html">Account</a>';return}
  }
  if(type==="memo"&&plan!=="enterprise"){$("out").innerHTML='<div class="page"><h1>IC memos are part of Team</h1><p class="sub">Team plans get one-click Investment Committee memos with their own branding, for £99 a month. <a href="./#pricing">See plans</a>.</p></div>';return}
- $("out").innerHTML=(acc.why==="sample"?'<div class="page" style="padding:16px 22px;margin-bottom:14px;border:1px dashed #a8462c"><b>Sample report.</b> This is a real, full report for '+SAMPLE_PC+' (Croydon), using live data. <a href="report.html">Get one for your postcode for £12</a>.</div>':"")+(type==="memo"?memo(d):type==="appraisal"?appraisalPage(d):report(d,acc.full));
+ $("out").innerHTML=(acc.why==="sample"?'<div class="page" style="padding:16px 22px;margin-bottom:14px;border:1px dashed #8a5a08"><b>Sample report.</b> This is a real, full report for '+SAMPLE_PC+' (Croydon), using live data. <a href="report.html">Get one for your postcode for £12</a>.</div>':"")+(type==="memo"?memo(d):type==="appraisal"?appraisalPage(d):report(d,acc.full));
  document.title=(type==="memo"?"IC memo ":type==="appraisal"?"Planning Appraisal ":"Postcode Report ")+d.pc+" · Terrayne";
  var full=acc.full||type==="appraisal";
  var act='';
