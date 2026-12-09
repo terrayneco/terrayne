@@ -27,3 +27,12 @@ html[data-sec="read"] main a:not(.btn){color:#1f5f99}
 html[data-sec="read"] ::selection{background:#d9e6f5}
 html[data-sec="read"] main .n{color:#5a6475}
 html[data-sec="read"] main img[src$="logo-white.svg"]{filter:invert(1)}
+
+/* Homepage: each product section wears its own colour, so the page reads as the menu does */
+html[data-sec="data"] #check{--accent:#ec9f88;--on-accent:#4a1b0c}
+html[data-sec="data"] #brief{--accent:#bdb0f0;--on-accent:#2a1a4d}
+html[data-sec="data"] #compare,html[data-sec="data"] #classma{--accent:#86d0b4;--on-accent:#06302a}
+html[data-sec="data"] #pricing{--accent:#d6b062;--on-accent:#2b1d05}
+/* Map: make the paid exact score obvious */
+.tt-lock{color:var(--gold)}.tt-lock a{color:var(--gold);text-decoration:underline}
+.maphint .mhpro{color:#c9b27a}.maphint .mhpro a{color:var(--gold);text-decoration:underline}
