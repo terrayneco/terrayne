@@ -487,7 +487,7 @@ var T=null,TC={},CACHE={},PAID=null,HH=2.47,CC=null;
 var CK_CITIES={london:{box:[51.28,51.70,-0.52,0.34],dir:"data/",name:"London",hh:2.47},manchester:{box:[53.33,53.70,-2.75,-1.90],dir:"data/manchester/",name:"Greater Manchester",hh:2.36}};
 function cityOf(lat,lon){for(var k in CK_CITIES){var b=CK_CITIES[k].box;if(lat>b[0]&&lat<b[1]&&lon>b[2]&&lon<b[3])return k}return null}
 function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function nf(v){return Math.round(v||0).toLocaleString("en-GB")}
 function km(a,b,c,d){return Math.hypot((d-b)*111.32*Math.cos((a+c)/2*Math.PI/180),(c-a)*110.57)}
 function tile(lat,lon){var n=8192;return [Math.floor((lon+180)/360*n),Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n)]}
@@ -554,7 +554,7 @@ var q=new URLSearchParams(location.search).get("pc");if(q){$("ckpc").value=q;run
 /* ---------- Class MA tracker ---------- */
 (function(){var tb=document.querySelector("#mat tbody");if(!tb||location.protocol.indexOf("http")!==0)return;
 var D=null,key="filed_12m",ALLB=false;function nf(v){return v==null?"—":Math.round(v).toLocaleString("en-GB")}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function draw(){var B=D.boroughs.slice().sort(function(a,b){if(key==="borough")return a.borough.localeCompare(b.borough);var x=a[key],y=b[key];if(x==null)return 1;if(y==null)return -1;return key==="median_days"?x-y:y-x});
  var shown=ALLB?B:B.slice(0,Math.ceil(B.length/2)),mb=document.getElementById("mamore");
  if(mb){mb.innerHTML=ALLB?'Show fewer <span class="chev up"></span>':'Show all '+B.length+' boroughs <span class="chev"></span>';mb.setAttribute("aria-expanded",ALLB);mb.onclick=function(){ALLB=!ALLB;draw();if(!ALLB)document.getElementById("mat").scrollIntoView({behavior:"smooth",block:"start"})}}

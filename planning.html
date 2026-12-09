@@ -465,7 +465,7 @@ var F=[],P=[["all","All schemes"],["res","New homes"],["ma","Office-to-home (Cla
 var IND=/\b(B2|B8|B1\s?\(c\)|E\(g\)\s?\(iii\))|industrial|warehous|logistic|distribution cent|data cent|depot|open storage|contractors?\W? yard/i;
 function uses(r){var u=[];if(r.kind=="ma")u.push("ma");else if(r.homes>0)u.push("res");if(IND.test(r.description||""))u.push("ind");else if(r.commercial_m2>=100)u.push("com");return u}
 function utag(r){var u=uses(r);if(u[0]=="ma")return["ma","Office-to-home (Class MA)"];if(u[0]=="res")return["mr",u.length>1?"Homes &amp; "+(u[1]=="ind"?"industrial":"commercial"):"New homes"];if(u[0]=="ind")return["mr","Industrial &amp; logistics"];return["mr","Commercial"]}
-function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function scale(r){var p=[];if(r.homes)p.push(r.homes.toLocaleString("en-GB")+" home"+(r.homes==1?"":"s"));if(r.commercial_m2>=100)p.push(r.commercial_m2.toLocaleString("en-GB")+" m² commercial");return p.join(" · ")||"n/a"}
 function src(r){return "https://www.google.com/search?q="+encodeURIComponent('"'+r.ref+'" '+r.borough+" council planning application")}
 function day(d){return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
@@ -522,7 +522,7 @@ var T=null,TC={},CACHE={},PAID=null,HH=2.47,CC=null;
 var CK_CITIES={london:{box:[51.28,51.70,-0.52,0.34],dir:"data/",name:"London",hh:2.47},manchester:{box:[53.33,53.70,-2.75,-1.90],dir:"data/manchester/",name:"Greater Manchester",hh:2.36}};
 function cityOf(lat,lon){for(var k in CK_CITIES){var b=CK_CITIES[k].box;if(lat>b[0]&&lat<b[1]&&lon>b[2]&&lon<b[3])return k}return null}
 function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function nf(v){return Math.round(v||0).toLocaleString("en-GB")}
 function km(a,b,c,d){return Math.hypot((d-b)*111.32*Math.cos((a+c)/2*Math.PI/180),(c-a)*110.57)}
 function tile(lat,lon){var n=8192;return [Math.floor((lon+180)/360*n),Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n)]}
@@ -591,7 +591,7 @@ var q=new URLSearchParams(location.search).get("pc");if(q){$("ckpc").value=q;run
 /* ---------- Class MA tracker ---------- */
 (function(){var tb=document.querySelector("#mat tbody");if(!tb||location.protocol.indexOf("http")!==0)return;
 var D=null,key="filed_12m",ALLB=false;function nf(v){return v==null?"—":Math.round(v).toLocaleString("en-GB")}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function draw(){var B=D.boroughs.slice().sort(function(a,b){if(key==="borough")return a.borough.localeCompare(b.borough);var x=a[key],y=b[key];if(x==null)return 1;if(y==null)return -1;return key==="median_days"?x-y:y-x});
  var shown=ALLB?B:B.slice(0,8),mb=document.getElementById("mamore");
  if(mb){mb.innerHTML=ALLB?'Show fewer <span class="chev up"></span>':'Show all '+B.length+' boroughs <span class="chev"></span>';mb.setAttribute("aria-expanded",ALLB);mb.onclick=function(){ALLB=!ALLB;draw();if(!ALLB)document.getElementById("mat").scrollIntoView({behavior:"smooth",block:"start"})}}

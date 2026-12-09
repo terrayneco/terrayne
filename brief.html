@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
-:root{--ink:#0b1f3a;--ink2:#3a4a66;--mute:#6b7890;--line:#dde3ee;--soft:#f4f6fa;--blue:#2f6fb5;--green:#1f9e7a;--warn:#c8662f;--bg:#e9edf3}
+:root{--ink:#0e1a2e;--ink2:#3c4658;--mute:#5a6475;--line:#e2d9c6;--soft:#f6f1e7;--blue:#4f3f94;--green:#1d6b52;--warn:#a8462c;--bg:#ece4d4}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--blue)}
@@ -51,7 +51,7 @@ td small{color:var(--mute)}
 .msg{max-width:820px;margin:10px auto;color:var(--warn);text-align:center}
 .hide{display:none!important}
 @media(max-width:700px){.page{padding:28px 20px;margin:12px}.kpis{grid-template-columns:repeat(2,1fr)}.sig{grid-template-columns:130px 1fr 34px}.hd{flex-direction:column}.meta{text-align:left}}
-@media screen and (max-width:700px){.page table thead{display:none}.page table,.page table tbody,.page table tr{display:block;width:100%}.page table tr{padding:12px 0;border-bottom:1px solid #e3e7ef}.page table td{display:block;border:0!important;padding:2px 0!important;text-align:left!important}.page table td[data-l]{display:inline-block;margin:6px 14px 0 0;font-size:12.5px}.page table td[data-l]:before{content:attr(data-l)": ";color:#7b879c}}
+@media screen and (max-width:700px){.page table thead{display:none}.page table,.page table tbody,.page table tr{display:block;width:100%}.page table tr{padding:12px 0;border-bottom:1px solid #e2d9c6}.page table td{display:block;border:0!important;padding:2px 0!important;text-align:left!important}.page table td[data-l]{display:inline-block;margin:6px 14px 0 0;font-size:12.5px}.page table td[data-l]:before{content:attr(data-l)": ";color:#7b879c}}
 @media print{body{background:#fff}.bar,.form,.msg,.noprint{display:none!important}.page{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:16mm}h2{break-after:avoid}tr,.kpi,.score{break-inside:avoid}}
 .bh h2{margin-top:30px}.bh .t{font-size:16px;font-weight:700;margin:0 0 8px;color:var(--ink)}.bh .bd{font-size:13.5px;color:var(--ink2)}.bh .bd p{margin:0 0 10px}.bh .bd ul{margin:0 0 10px;padding-left:18px}.bh .bd li{margin-bottom:8px}
 .bh{break-inside:avoid-page}.tog{font-size:12.5px;margin:0 0 6px}
@@ -85,7 +85,7 @@ function headline(B){var ds=B.map(function(b){return b.data}).filter(function(d)
  var mv=ds.filter(function(d){return typeof d.move==="number"}).sort(function(a,b){return Math.abs(b.move)-Math.abs(a.move)})[0];
  var where=ds.length===1?"this neighbourhood":ds.length+" neighbourhoods";
  var what=(n||dec.length)?"This week across "+where+": "+(n?pl(n,"new significant filing")+(homes?" ("+pl(homes,"home")+")":""):"no new significant filings")+(dec.length?" and "+pl(dec.length,"decision")+" ("+ok+" approved, "+(dec.length-ok)+" refused)":"")+".":"A quiet week across "+where+": no new significant filings or decisions.";
- return what+(mv&&mv.move?" Biggest mover: "+mv.name+", "+(mv.move>0?"up ":"down ")+Math.abs(mv.move)+" pts.":"")}
+ return what+(mv&&mv.move?" Biggest mover: "+esc(mv.name)+", "+(mv.move>0?"up ":"down ")+Math.abs(mv.move)+" pts.":"")}
 var s=(await sb.auth.getSession()).data.session;
 if(!s){lock("Sign in to see your brief","Your Monday Brief is kept in your Terrayne account.",'<a class="btn dark" href="account.html?next='+encodeURIComponent("brief.html"+location.search)+'">Sign in</a>');return}
 var plan=(await sb.rpc("effective_plan",{uid:s.user.id})).data;

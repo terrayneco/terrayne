@@ -251,7 +251,8 @@ const json = (b: unknown, h: Record<string, string> = {}) => new Response(JSON.s
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const isCron = req.headers.get("x-cron-secret") === Deno.env.get("CRON_SECRET");
+  const cronSecret = Deno.env.get("CRON_SECRET") ?? "";
+  const isCron = cronSecret.length > 0 && req.headers.get("x-cron-secret") === cronSecret; // never open if the secret is unset
   const body = await req.json().catch(() => ({}));
   if (!isCron) {
     if (body.first) return json(await firstBrief(req), cors);

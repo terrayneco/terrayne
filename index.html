@@ -477,6 +477,7 @@ html.mapopen{overflow:hidden}
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
 <script src="assets/config.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://terrayne.co/#org","name":"Terrayne","url":"https://terrayne.co/","logo":"https://terrayne.co/assets/icon-192.png","description":"London property intelligence: planning applications, station use, population and sale prices for developers, site finders and planning consultants.","email":"hello@terrayne.co","areaServed":"London","sameAs":["https://www.linkedin.com/company/terrayne"]},{"@type":"WebSite","@id":"https://terrayne.co/#site","name":"Terrayne","url":"https://terrayne.co/","publisher":{"@id":"https://terrayne.co/#org"}}]}</script>
+<script>function _h(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}</script>
 <link rel="stylesheet" href="/assets/theme.css"><script src="/assets/theme.js"></script>
 </head>
 <body>
@@ -670,7 +671,7 @@ var OPEN={},KEYS=["act","pipe","ma","com","transport","population","prices"],WT=
 function nf(v){return Math.round(v||0).toLocaleString("en-GB")}
 function pcs(v){return v==null?"n/a":'<span class="'+(v>=0?"up":"dn")+'">'+(v>=0?"+":"−")+Math.abs(v*100).toFixed(1)+'%</span>'}
 function gbp(v){return v==null?"—":"£"+nf(v)}
-function esc2(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function pts(d){var k=(MI&&MI.keys)||KEYS,w=(MI&&MI.weights)||WT,tot=0,o=[];k.forEach(function(x,i){if(d.x[i]!=null)tot+=w[x]});k.forEach(function(x,i){o.push(d.x[i]==null?0:d.x[i]*w[x]/tot)});return o}
 function bd(d,i){var k=((MI&&MI.keys)||KEYS)[i],B=(MI&&MI.bench)||{},r=d.raw||{},o=d.off||{},t=d.det||{},w=((MI&&MI.weights)||WT)[k],v=d.x[i],h="";
  var src=((MI&&MI.sources)||{})[k]||"";
@@ -725,17 +726,17 @@ function setData(m){if(!m||!m.areas)return;MI=m;ALL=m.areas;if(m.labels)L=m.labe
  else if(n)n.innerHTML="Live scores from the GLA <a href=\"https://www.london.gov.uk/programmes-strategies/planning/digital-planning/planning-london-datahub\" style=\"color:inherit\">Planning London Datahub</a>, updated "+g+". The ten highest of "+(m.tracked||ALL.length)+" tracked neighbourhoods; Pro subscribers see them all in their account. Each neighbourhood covers "+m.radius_km+" km around its centre. Seven signals, each a percentile against every same-sized area of Greater London: planning applications from the last 12 months (activity 15%, new-homes pipeline 20%, Class MA 10%, commercial floorspace 10%), change in station entries and exits from TfL and ORR (15%), ONS population change (15%) and HM Land Registry resale price change, like-for-like by property type (15%). The 30-day and 12-month changes reflect new planning filings, and the arrows show whether each signal is rising, stable or falling over the last year. Contains public sector information licensed under the Open Government Licence v3.0. Powered by TfL Open Data. Contains OS, Royal Mail, National Statistics and HM Land Registry data © copyright and database right 2026 (<a href=\"methodology.html#sources\" style=\"color:inherit;text-decoration:underline\">full data credits</a>). <a href=\"methodology.html\" style=\"color:#9fd0ff\">How the score works, and the evidence →</a>";
  render()}
 function render(){if(!D.length)return;
- document.getElementById("tabs").innerHTML=D.map(function(d,i){return '<button class="tab'+(i==cur?' on':'')+'" onclick="pick('+i+')"><div class="r"><span>'+d.n+'</span><span class="chg"'+cs(d.c)+'>'+sg(d.c)+(d.c==null?'':' pts')+'</span></div><div class="s"><b>'+d.s+'<em>/100</em></b><span class="mono">Index</span></div><div class="m"><i style="width:'+d.s+'%"></i></div></button>'}).join("");
+ document.getElementById("tabs").innerHTML=D.map(function(d,i){return '<button class="tab'+(i==cur?' on':'')+'" onclick="pick('+i+')"><div class="r"><span>'+_h(d.n)+'</span><span class="chg"'+cs(d.c)+'>'+sg(d.c)+(d.c==null?'':' pts')+'</span></div><div class="s"><b>'+d.s+'<em>/100</em></b><span class="mono">Index</span></div><div class="m"><i style="width:'+d.s+'%"></i></div></button>'}).join("");
  var d=D[cur],m='<defs><pattern id="gr" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#16233f" stroke-width="1"/></pattern><filter id="hglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter></defs><rect width="640" height="440" fill="url(#gr)" opacity=".7"/>'+heat()+
  (PJ().river?'<path d="M'+TH.map(function(q){return px(q[0]).toFixed(1)+' '+py(q[1]).toFixed(1)}).join("L")+'" fill="none" stroke="#1d3358" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':'')+
  '<g fill="#52617f" font-size="9" letter-spacing="2.5" font-family="ui-monospace,Menlo,monospace">'+PJ().regions.map(function(r){return '<text x="'+px(r[0])+'" y="'+py(r[1])+'">'+r[2]+'</text>'}).join("")+'</g>';
  ALL.forEach(function(a){if(a===d)return;var x=px(a.lon),y=py(a.lat),j=D.indexOf(a);
   m+='<g class="mk"'+(j>=0?' onclick="pick('+j+')"':'')+'><title>'+a.f+': '+a.s+'/100</title><circle cx="'+x+'" cy="'+y+'" r="'+(j>=0?7:5)+'" fill="#0a1426" stroke="'+col(a.s)+'" stroke-width="2"/><text x="'+(x+10)+'" y="'+(y+4)+'" font-size="10" font-weight="700" fill="'+col(a.s)+'">'+a.s+'</text></g>'});
  var x=px(d.lon),y=py(d.lat),w=d.n.length*6.6+44,lx=x+w+16>636?x-14-w:x+14;
- m+='<g class="mk"><circle cx="'+x+'" cy="'+y+'" r="'+(MI.radius_km*PJ().ky/111.2)+'" fill="#4f9be8" opacity=".14" stroke="#4f9be8" stroke-opacity=".5" stroke-dasharray="3 4"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="#0a1426" stroke="'+col(d.s)+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+col(d.s)+'"/><rect x="'+lx+'" y="'+(y-12)+'" width="'+w+'" height="24" rx="8" fill="#fff" stroke="#1c2b4d"/><text x="'+(lx+10)+'" y="'+(y+4)+'" font-size="11" fill="#0a1223">'+d.n+'</text><text x="'+(lx+w-10)+'" y="'+(y+4)+'" font-size="11" font-weight="700" text-anchor="end" fill="#0a1223">'+d.s+'</text></g>';
+ m+='<g class="mk"><circle cx="'+x+'" cy="'+y+'" r="'+(MI.radius_km*PJ().ky/111.2)+'" fill="#4f9be8" opacity=".14" stroke="#4f9be8" stroke-opacity=".5" stroke-dasharray="3 4"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="#0a1426" stroke="'+col(d.s)+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+col(d.s)+'"/><rect x="'+lx+'" y="'+(y-12)+'" width="'+w+'" height="24" rx="8" fill="#fff" stroke="#1c2b4d"/><text x="'+(lx+10)+'" y="'+(y+4)+'" font-size="11" fill="#0a1223">'+_h(d.n)+'</text><text x="'+(lx+w-10)+'" y="'+(y+4)+'" font-size="11" font-weight="700" text-anchor="end" fill="#0a1223">'+d.s+'</text></g>';
  document.getElementById("map").innerHTML=m;
  var P=pts(d),cols=["#4f9be8","#6aa9ec","#86b9f0","#a3c9f4","#5fd6b8","#80e0c8","#a2e9d8"];
- document.getElementById("mapx").innerHTML='<div class="mapx-h">WHAT DRIVES '+d.n.toUpperCase()+'’S '+d.s+'</div><div class="contrib" role="img" aria-label="Points contributed by each signal">'+P.map(function(v,i){return v>0?'<i title="'+L[i]+': '+v.toFixed(1)+' pts" style="width:'+v+'%;background:'+cols[i]+'"></i>':''}).join("")+'</div>'+
+ document.getElementById("mapx").innerHTML='<div class="mapx-h">WHAT DRIVES '+_h(d.n.toUpperCase())+'’S '+d.s+'</div><div class="contrib" role="img" aria-label="Points contributed by each signal">'+P.map(function(v,i){return v>0?'<i title="'+L[i]+': '+v.toFixed(1)+' pts" style="width:'+v+'%;background:'+cols[i]+'"></i>':''}).join("")+'</div>'+
   '<div class="clist">'+P.map(function(v,i){return '<div><span><em style="background:'+cols[i]+'"></em>'+L[i]+'</span><b>'+v.toFixed(1)+'</b></div>'}).join("")+'</div>';
  document.getElementById("detail").innerHTML='<div class="dh"><div><small class="mono" style="font-size:11px;color:var(--mute)">'+d.b+'</small><h3>'+d.f+'</h3><span class="chg"'+cs(d.c)+'>'+(d.c==null?'new':sg(d.c)+' pts (30d)')+'</span>'+(d.c12!=null?' <span class="chg"'+cs(d.c12)+'>'+sg(d.c12)+' pts (12m)</span>':'')+'<span class="units mono">'+d.u+' '+((MI&&MI.unit_label)||'net new homes proposed (12m)')+'</span>'+(CITY==="london"?'<div><button class="wlb" id="wlb" type="button" data-n="'+esc2(d.n)+'" data-f="'+esc2(d.f)+'">+ Add to watchlist</button><span class="wln" id="wln"></span></div>':'')+'</div><div class="big"><b>'+d.s+'</b><em>/100</em><div class="mono">'+(d.s>=80?"Changing fast":d.s>=65?"Changing":d.s>=50?"Steady":"Quiet")+'</div>'+(d.cf?'<div style="margin-top:10px">'+cfb(d.cf)+'</div>':'')+'</div></div>'+(d.cf&&d.cf[1].length?'<div class="cfr" style="margin:-4px 0 14px">'+d.cf[1].map(cfq).join(". ")+'.</div>':'')+
  d.x.map(function(v,i){return grp(i)+'<div class="sig"><button class="sigb" aria-expanded="'+(!!OPEN[i])+'" onclick="tog('+i+')"><div class="l"><span>'+L[i]+(d.tr?trw(d.tr[i]):'')+'</span><span>'+(v==null?'n/a':v+'/100')+'</span></div><div class="t"><i style="width:'+(v||0)+'%;background:'+(i<g2()?'#4f9be8':'#5fd6b8')+'"></i></div></button>'+(OPEN[i]?bd(d,i):'')+'</div>'}).join("")+
@@ -774,7 +775,7 @@ feed();
 </script>
 <script>
 var B=[],S=[];
-function bdESC(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function bdESC(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function bdBuild(d){var by={},since=new Date(d.generated+"T12:00:00");since.setDate(since.getDate()-30);
  (d.rows||[]).forEach(function(r){if(new Date(r.valid+"T12:00:00")<since)return;(by[r.borough]=by[r.borough]||[]).push(r)});
  B=Object.keys(by).map(function(n){var L=by[n].sort(function(a,b){return (b.homes||0)-(a.homes||0)}),h=L.reduce(function(t,r){return t+(r.homes||0)},0),m=L.reduce(function(t,r){return t+(r.commercial_m2||0)},0),ma=L.filter(function(r){return r.kind=="ma"}).length;
@@ -783,10 +784,10 @@ function bdBuild(d){var by={},since=new Date(d.generated+"T12:00:00");since.setD
    t:L.slice(0,3).map(function(r){return bdESC(r.site)+" ("+bdESC(r.summary.replace(/\.$/,"").replace(/^Approved: /,"approved: "))+", "+bdESC(r.status.toLowerCase())+")"}).join("; ")+"."}}).sort(function(a,b){return b.w-a.w}).slice(0,5);
  S=B.map(function(x,k){return k<3?1:0});var u=document.getElementById("bdupd");if(u)u.textContent="the 30 days to "+new Date(d.generated+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});brief()}
 function brief(){
- document.getElementById("chips").innerHTML=B.map(function(d,k){return '<button class="chip'+(S[k]?' on':'')+'" onclick="tg('+k+')">'+(S[k]?'✓ ':'+ ')+d.n+'</button>'}).join("");
+ document.getElementById("chips").innerHTML=B.map(function(d,k){return '<button class="chip'+(S[k]?' on':'')+'" onclick="tg('+k+')">'+(S[k]?'✓ ':'+ ')+_h(d.n)+'</button>'}).join("");
  var on=B.filter(function(d,k){return S[k]});
- document.getElementById("mt").innerHTML='Your Monday Brief: <span>'+(on.length?on.map(function(d){return d.n}).join(", "):"select a borough")+'</span>';
- document.getElementById("mbody").innerHTML=on.length?on.map(function(d){return '<div class="bc"><div class="r"><b>'+d.n+'</b><span><span class="ix">'+d.c+'</span></span></div><h4>'+d.h+'</h4><p>'+d.t+'</p></div>'}).join(""):'<div class="bc"><p>Toggle a borough to add it to your brief.</p></div>';
+ document.getElementById("mt").innerHTML='Your Monday Brief: <span>'+(on.length?on.map(function(d){return _h(d.n)}).join(", "):"select a borough")+'</span>';
+ document.getElementById("mbody").innerHTML=on.length?on.map(function(d){return '<div class="bc"><div class="r"><b>'+_h(d.n)+'</b><span><span class="ix">'+d.c+'</span></span></div><h4>'+d.h+'</h4><p>'+d.t+'</p></div>'}).join(""):'<div class="bc"><p>Toggle a borough to add it to your brief.</p></div>';
 }
 function tg(k){S[k]=S[k]?0:1;brief()}
 fetch("data/feed.json",{cache:"no-store"}).then(function(r){return r.json()}).then(bdBuild).catch(function(){});
@@ -881,7 +882,7 @@ var T=null,TC={},CACHE={},PAID=null,HH=2.47,CC=null;
 var CK_CITIES={london:{box:[51.28,51.70,-0.52,0.34],dir:"data/",name:"London",hh:2.47},manchester:{box:[53.33,53.70,-2.75,-1.90],dir:"data/manchester/",name:"Greater Manchester",hh:2.36}};
 function cityOf(lat,lon){for(var k in CK_CITIES){var b=CK_CITIES[k].box;if(lat>b[0]&&lat<b[1]&&lon>b[2]&&lon<b[3])return k}return null}
 function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function nf(v){return Math.round(v||0).toLocaleString("en-GB")}
 function km(a,b,c,d){return Math.hypot((d-b)*111.32*Math.cos((a+c)/2*Math.PI/180),(c-a)*110.57)}
 function tile(lat,lon){var n=8192;return [Math.floor((lon+180)/360*n),Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n)]}
@@ -967,7 +968,7 @@ var q=new URLSearchParams(location.search).get("pc");if(q){$("ckpc").value=q;run
 /* ---------- Class MA tracker ---------- */
 (function(){var tb=document.querySelector("#mat tbody");if(!tb||location.protocol.indexOf("http")!==0)return;
 var D=null,key="filed_12m",ALLB=false;function nf(v){return v==null?"—":Math.round(v).toLocaleString("en-GB")}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function draw(){var B=D.boroughs.slice().sort(function(a,b){if(key==="borough")return a.borough.localeCompare(b.borough);var x=a[key],y=b[key];if(x==null)return 1;if(y==null)return -1;return key==="median_days"?x-y:y-x});
  var shown=ALLB?B:B.slice(0,8),mb=document.getElementById("mamore");
  if(mb){mb.innerHTML=ALLB?'Show fewer <span class="chev up"></span>':'Show all '+B.length+' boroughs <span class="chev"></span>';mb.setAttribute("aria-expanded",ALLB);mb.onclick=function(){ALLB=!ALLB;draw();if(!ALLB)document.getElementById("mat").scrollIntoView({behavior:"smooth",block:"start"})}}
@@ -990,7 +991,7 @@ d.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(
 /* Compare areas: up to 3 tracked neighbourhoods (free: the public top 10) or postcodes (paid). */
 (function(){var out=document.getElementById("cmpout");if(!out)return;
 var SEL=[],TT=null,MAX=3,msg=document.getElementById("cmpmsg");
-function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function verdict(s){return s>=80?["Changing fast","#4f9be8"]:s>=65?["Changing","#5fd6b8"]:s>=50?["Steady","#9aa3b5"]:["Quiet","#8c9ab3"]}
 function tile(lat,lon){var n=8192;return [Math.floor((lon+180)/360*n),Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n)]}
 function inLondon(lat,lon){return lat>51.28&&lat<51.70&&lon>-0.52&&lon<0.34}
@@ -1012,7 +1013,7 @@ function best(vals){var m=null;vals.forEach(function(v){if(v!=null&&(m==null||v>
 function row(lbl,cells){return '<tr><td>'+lbl+'</td>'+cells.join("")+'</tr>'}
 function why(){var L=labels(),K=SEL.length,lines=[];
  SEL.forEach(function(p,i){var top=null;p.x.forEach(function(v,k){if(v==null)return;var o=SEL.filter(function(q,j){return j!==i&&q.x[k]!=null}).map(function(q){return q.x[k]});if(!o.length)return;var gap=v-Math.max.apply(0,o);if(gap>=5&&(!top||gap>top.g))top={k:k,g:gap,v:v,o:Math.max.apply(0,o)}});
-  if(top)var NICE=["planning activity","the housing pipeline","office-to-home conversions","commercial floorspace","station use","population growth","resale price momentum"];lines.push('<b>'+e(p.name)+'</b> leads on '+e(NICE[top.k]||L[top.k])+' ('+top.v+' vs '+top.o+(K>2?' for the next best':'')+').')});
+  if(top){var NICE=["planning activity","the housing pipeline","office-to-home conversions","commercial floorspace","station use","population growth","resale price momentum"];lines.push('<b>'+e(p.name)+'</b> leads on '+e(NICE[top.k]||L[top.k])+' ('+top.v+' vs '+top.o+(K>2?' for the next best':'')+').')}});
  var hi=SEL.slice().sort(function(a,b){return b.s-a.s});
  var head=hi[0].s-hi[1].s>=5?'<b>'+e(hi[0].name)+'</b> has the most momentum overall ('+hi[0].s+' vs '+hi[1].s+').':'Overall momentum is close ('+hi.map(function(p){return e(p.name)+' '+p.s}).join(', ')+').';
  var up=SEL.filter(function(p){return p.c12!=null}).sort(function(a,b){return b.c12-a.c12});if(up.length>=2&&up[0].c12-up[1].c12>=5)lines.unshift('<b>'+e(up[0].name)+'</b> has moved most over the last year ('+(up[0].c12>0?'+':'')+up[0].c12+' pts vs '+(up[1].c12>0?'+':'')+up[1].c12+').');

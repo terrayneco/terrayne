@@ -304,7 +304,7 @@ function latest(){return S.snaps&&S.snaps.length?S.snaps[0].data:S.pub}
 function briefHeadline(B){var ds=B.map(function(b){return b.data}).filter(function(d){return d&&Array.isArray(d.items)});if(!ds.length)return "";
  var pl=function(n,w){return n.toLocaleString("en-GB")+" "+w+(n===1?"":"s")},n=0,homes=0,dec=[];ds.forEach(function(d){n+=d.items.length;d.items.forEach(function(i){homes+=Math.max(0,i.units||0)});dec=dec.concat(d.decided||[])});
  var ok=dec.filter(function(i){return i.status==="Approved"}).length,mv=ds.filter(function(d){return typeof d.move==="number"}).sort(function(a,b){return Math.abs(b.move)-Math.abs(a.move)})[0];
- return ((n||dec.length)?(n?pl(n,"new significant filing")+(homes?" ("+pl(homes,"home")+")":""):"No new significant filings")+(dec.length?" and "+pl(dec.length,"decision")+" ("+ok+" approved)":"")+".":"A quiet week: no new significant filings or decisions.")+(mv&&mv.move?" Biggest mover: "+mv.name+", "+(mv.move>0?"up ":"down ")+Math.abs(mv.move)+" pts.":"")}
+ return ((n||dec.length)?(n?pl(n,"new significant filing")+(homes?" ("+pl(homes,"home")+")":""):"No new significant filings")+(dec.length?" and "+pl(dec.length,"decision")+" ("+ok+" approved)":"")+".":"A quiet week: no new significant filings or decisions.")+(mv&&mv.move?" Biggest mover: "+esc(mv.name)+", "+(mv.move>0?"up ":"down ")+Math.abs(mv.move)+" pts.":"")}
 async function loadBriefs(){if(!briefsOK()||S.briefs)return;var r=await sb.from("briefs").select("week,area,title,body,data").order("week",{ascending:false}).limit(1000);S.briefs=r.data||[]}
 function paid(){return S.plan!=="free"}
 function briefsOK(){return S.plan==="pro"||S.plan==="enterprise"}

@@ -2,7 +2,7 @@
 (function(){
 var NAMES={res:"New homes",ma:"Office-to-home (Class MA)",com:"Commercial",ind:"Industrial & logistics"};
 var IND=/\b(B2|B8|B1\s?\(c\)|E\(g\)\s?\(iii\))|industrial|warehous|logistic|distribution cent|data cent|depot|open storage|contractors?\W? yard/i;
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function usesOf(i){var u=[];if(/class ma/i.test(i.kind||""))u.push("ma");else if((i.units||0)>0)u.push("res");if(IND.test(i.desc||""))u.push("ind");else if((i.com||0)>=200)u.push("com");return u.length?u:["com"]}
 function wanted(i,w){return usesOf(i).some(function(u){return w.indexOf(u)>-1})}
 function active(w){return Array.isArray(w)&&w.length>0&&w.length<4?w:null}
