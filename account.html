@@ -98,7 +98,7 @@ svg.spark{display:block}
 @media(max-width:440px){.top .tr{gap:10px}.top .in>a img{height:30px;width:auto}.back{font-size:12px}}
 </style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
-<link rel="stylesheet" href="/assets/theme.css"><script src="/assets/theme.js"></script>
+<script>/* password rule, matches Supabase Auth settings */function pwBad(p){return p.length<10||!/[A-Za-z]/.test(p)||!/[0-9]/.test(p)}var PWMSG="Use at least 10 characters, with both letters and numbers.";</script><link rel="stylesheet" href="/assets/theme.css"><script src="/assets/theme.js"></script>
 </head>
 <body>
 <div class="top"><div class="in"><a href="./"><img src="assets/logo-white.svg" alt="Terrayne"></a><div class="tr"><a class="back" href="./">&larr; Back to website</a><div class="who" id="who"></div></div></div></div>
@@ -258,7 +258,7 @@ if(/[?&]signup/.test(location.search))setMode("up");
 (function(){try{var q=new URLSearchParams(location.search),p=q.get("plan");if(p==="pro"||p==="enterprise")localStorage.setItem("terrayne-want",JSON.stringify({plan:p,interval:q.get("interval")==="year"?"year":"month",t:Date.now()}))}catch(e){}})();
 (function(){var e=new URLSearchParams(location.search).get("email");if(e)$("a-email").value=e.slice(0,200)})();
 $("a-form").onsubmit=async function(e){e.preventDefault();var em=$("a-email").value.trim(),pw=$("a-pass").value,r;
- if(mode==="up"&&pw.length<10){msg("a-msg","Use a password of at least 10 characters.");return}
+ if(mode==="up"&&pwBad(pw)){msg("a-msg",PWMSG);return}
  if(capNeed())return;
  $("a-go").disabled=true;
  if(mode==="up"){r=await sb.auth.signUp({email:em,password:pw,options:Object.assign({data:Object.assign({full_name:$("a-name").value.trim()},origin()),emailRedirectTo:location.origin+location.pathname},capOpt())});
@@ -279,7 +279,7 @@ $("a-magic").onclick=async function(e){e.preventDefault();var em=$("a-email").va
  var r=await sb.auth.signInWithOtp({email:em,options:Object.assign({data:origin(),emailRedirectTo:location.origin+location.pathname},capOpt())});capReset();msg("a-msg",r.error?nice(r.error.message):"Sign-in link sent. Check your inbox, and your junk folder if it isn’t there within a minute.",!r.error)};
 $("a-forgot").onclick=async function(e){e.preventDefault();var em=$("a-email").value.trim();if(!em){msg("a-msg","Enter your email first.");return}if(capNeed())return;
  var r=await sb.auth.resetPasswordForEmail(em,Object.assign({redirectTo:location.origin+location.pathname},capOpt()));capReset();msg("a-msg",r.error?r.error.message:"Password reset link sent.",!r.error)};
-$("r-form").onsubmit=async function(e){e.preventDefault();var r=await sb.auth.updateUser({password:$("r-pass").value});
+$("r-form").onsubmit=async function(e){e.preventDefault();if(pwBad($("r-pass").value)){msg("r-msg",PWMSG);return}var r=await sb.auth.updateUser({password:$("r-pass").value});
  if(r.error)msg("r-msg",r.error.message);else{msg("r-msg","Password saved.",true);setTimeout(function(){boot()},800)}};
 async function signOut(){await sb.auth.signOut();location.hash="";show("v-auth")}
 $("signout2").onclick=signOut;
@@ -475,7 +475,7 @@ $("ent-form").onsubmit=async function(e){e.preventDefault();var logo=$("ent-logo
  var u={brand_name:$("ent-brand").value.trim().slice(0,80),brand_logo:logo||null,slack_webhook:hook||null};
  var r=await sb.from("profiles").update(u).eq("id",S.user.id);if(r.error)msg("ent-msg",r.error.message);else{Object.assign(S.profile,u);msg("ent-msg","Saved.",true)}};
 $("ent-test").onclick=async function(){var r=await sb.functions.invoke("slack-test",{body:{}});msg("ent-msg",r.data&&r.data.ok?"Test message sent to Slack.":((r.data&&r.data.error)||"Couldn’t reach Slack."),!!(r.data&&r.data.ok))};
-$("pw-form").onsubmit=async function(e){e.preventDefault();var r=await sb.auth.updateUser({password:$("pw-pass").value});msg("pw-msg",r.error?r.error.message:"Password changed.",!r.error);if(!r.error)$("pw-pass").value=""};
+$("pw-form").onsubmit=async function(e){e.preventDefault();if(pwBad($("pw-pass").value)){msg("pw-msg",PWMSG);return}var r=await sb.auth.updateUser({password:$("pw-pass").value});msg("pw-msg",r.error?r.error.message:"Password changed.",!r.error);if(!r.error)$("pw-pass").value=""};
 $("tm-form").onsubmit=async function(e){e.preventDefault();var b=this.querySelector("button");b.disabled=true;
  var r=await sb.functions.invoke("team-invite",{body:{email:$("tm-email").value.trim()}});b.disabled=false;
  var t=r.error&&r.error.context&&r.error.context.json?await r.error.context.json().catch(function(){return{}}):{};
