@@ -128,7 +128,7 @@ def shell():
     head = re.sub(r"<title>.*?</title>\s*", "", head, flags=re.S)
     head = re.sub(r'<meta (name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\s*', "", head)
     head = re.sub(r'<link rel="canonical"[^>]*>\s*', "", head)
-    head = head.replace('<link rel="stylesheet" href="/assets/theme-read.css">', "")  # ivory overrides: reading pages only
+    head = re.sub(r'<link rel="stylesheet" href="/assets/theme-read\.css(\?v=[0-9a-f]+)?">', "", head)  # ivory overrides: reading pages only
     nav = src[src.index("<nav>"):src.index("</nav>") + 6]
     nav_js = src[src.index("<script>", src.index("<footer")):]
     nav_js = nav_js[:nav_js.index("</script>") + 9]
@@ -1489,6 +1489,11 @@ def write_all():
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /admin.html\nDisallow: /account.html\nDisallow: /unsubscribe.html\n\n"
                                      f"Sitemap: {SITE}/sitemap.xml\n")
+    try:  # stamp shared assets with content versions so browsers never show stale colours
+        import asset_version
+        asset_version.main()
+    except Exception as ex:  # noqa: BLE001
+        print(f"asset versions skipped: {ex}")
     return {"area_pages": len(AREAS), "with_scores": len(by), "sitemap_urls": len(urls)}
 
 
