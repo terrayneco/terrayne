@@ -8,7 +8,7 @@ html[data-sec="reports"]{--accent:#ec9f88;--on-accent:#4a1b0c}
 html[data-sec="brief"]{--accent:#bdb0f0;--on-accent:#2a1a4d}
 
 /* Primary buttons take the section colour */
-html[data-sec] .btn:not(.ghost){background:var(--accent);color:var(--on-accent)}
+html[data-sec] .btn:not(.ghost):not(.danger){background:var(--accent);color:var(--on-accent)}
 /* Paid plans are always gold */
 html[data-sec] a.btn[href*="plan=pro"]:not(.ghost),html[data-sec] a.btn[href*="plan=enterprise"]:not(.ghost){background:var(--gold);color:var(--on-gold)}
 html[data-sec] a.btn.ghost[href*="plan=pro"],html[data-sec] a.btn.ghost[href*="plan=enterprise"]{border-color:#8a6420;color:var(--gold)}
@@ -36,3 +36,16 @@ html[data-sec="data"] #pricing{--accent:#d6b062;--on-accent:#2b1d05}
 /* Map: make the paid exact score obvious */
 .tt-lock{color:var(--gold)}.tt-lock a{color:var(--gold);text-decoration:underline}
 .maphint .mhpro{color:#c9b27a}.maphint .mhpro a{color:var(--gold);text-decoration:underline}
+
+/* Account: each area wears its product's colour, and the side menu shows which is which */
+html[data-sec] #p-places{--accent:#ec9f88;--on-accent:#4a1b0c}
+html[data-sec] #p-briefs{--accent:#bdb0f0;--on-accent:#2a1a4d}
+html[data-sec] #p-billing,html[data-sec] #p-team{--accent:#d6b062;--on-accent:#2b1d05}
+html[data-sec] .side a{position:relative}
+html[data-sec] .side a::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:10px;vertical-align:1px;background:#9fd0ff;opacity:.55}
+html[data-sec] .side a[href="#places"]::before{background:#ec9f88}
+html[data-sec] .side a[href="#briefs"]::before{background:#bdb0f0}
+html[data-sec] .side a[href="#billing"]::before,html[data-sec] .side a[href="#team"]::before{background:#d6b062}
+html[data-sec] .side a.on::before{opacity:1}
+/* Pages whose main heading was styled as h2 are h1 now (one h1 per page, for search and screen readers); same look */
+h1.ash2{font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.025em;margin:0 0 18px;font-weight:700;max-width:none}

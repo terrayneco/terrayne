@@ -113,7 +113,7 @@ nav .wrap>a:first-child{display:flex;align-items:center}
 .feedhead{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;margin-bottom:40px}
 @media(max-width:900px){.feedhead{grid-template-columns:1fr;gap:24px}}
 .feedhead .sub{margin:0}
-.why{margin:8px 0 6px;color:#e6edf8}.why b{color:#9fd0ff;font-weight:600}.src{margin-top:8px;font-size:12.5px;color:var(--mute)}.src a{color:#9fd0ff;white-space:normal}
+.why{margin:8px 0 6px;color:#e6edf8}.why b{color:var(--accent);font-weight:600}.src{margin-top:8px;font-size:12.5px;color:var(--mute)}.src a{color:var(--accent);white-space:normal}
 .pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 @media(max-width:900px){.pills{justify-content:flex-start}}
 .fp{background:var(--panel);border:1px solid var(--line);color:#c3cde0;font:inherit;font-size:14px;padding:12px 20px;border-radius:99px;cursor:pointer;transition:.2s}
@@ -251,7 +251,7 @@ nav ul a{padding:7px 14px}
 .ncta:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#fff}
 @media(max-width:1000px){nav .wrap{padding:0 20px}}
 /* access form */
-.accf{margin:22px auto 0;max-width:760px}.accg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.accg input{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 16px;color:#fff;font:inherit;font-size:15px;outline:none;width:100%}.accg input:focus{border-color:#4f9be8}.accg input::placeholder{color:#8c9ab3}.accm{font-size:14px;color:#9fd0ff;margin:12px 0 0;min-height:1em}@media(max-width:600px){.accg{grid-template-columns:1fr}}
+.accf{margin:22px auto 0;max-width:760px}.accg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.accg input{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 16px;color:#fff;font:inherit;font-size:15px;outline:none;width:100%}.accg input:focus{border-color:#4f9be8}.accg input::placeholder{color:#8c9ab3}.accm{font-size:14px;color:var(--accent);margin:12px 0 0;min-height:1em}@media(max-width:600px){.accg{grid-template-columns:1fr}}
 /* signal breakdowns */
 .sigb{display:block;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .sigb .l span:first-child:after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg);margin:0 0 3px 10px;transition:transform .2s}
@@ -291,7 +291,7 @@ nav ul a{padding:7px 14px}
 .ckstats div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.ckstats b{display:block;font-size:24px;font-weight:600;letter-spacing:-.01em}.ckstats span{font-size:12.5px;color:var(--mute)}
 .cklist{list-style:none;margin:0;padding:0}.cklist li{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.cklist li:last-child{border-bottom:0}
 .cklist .t{display:flex;justify-content:space-between;gap:12px}.cklist .t b{font-weight:600}.cklist small{color:var(--mute)}
-.ckmsg{color:#9fd0ff;font-size:14px;min-height:1em;margin:6px 0 0}
+.ckmsg{color:var(--accent);font-size:14px;min-height:1em;margin:6px 0 0}
 /* solutions */
 .soltabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
 .soltabs button{background:none;border:1px solid var(--line);color:#c8d4e8;border-radius:99px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer}
@@ -307,7 +307,7 @@ nav ul a{padding:7px 14px}
 .makpi div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}.makpi b{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em}.makpi span{font-size:12.5px;color:var(--mute)}
 .matw{background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow-x:auto}
 .mat{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}.mat th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}.mat th.n,.mat td.n{text-align:right;font-variant-numeric:tabular-nums}
-.mat td{padding:11px 16px;border-bottom:1px solid var(--line)}.mat tr:last-child td{border-bottom:0}.mat th[aria-sort]:after{content:" ↓";color:#9fd0ff}
+.mat td{padding:11px 16px;border-bottom:1px solid var(--line)}.mat tr:last-child td{border-bottom:0}.mat th[aria-sort]:after{content:" ↓";color:var(--accent)}
 .rate{display:inline-block;width:64px;height:6px;border-radius:4px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}.rate i{display:block;height:100%;background:#5fd6b8;border-radius:4px}
 /* compact nav for laptop widths */
 .ncta,.nsign,nav ul a,.dd>button{white-space:nowrap}
@@ -324,7 +324,7 @@ nav ul a{padding:7px 14px}
 .cities{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;margin:0 0 22px;background:rgba(255,255,255,.02)}
 .cities button{background:none;border:0;color:#c8d4e8;font:inherit;font-size:13.5px;padding:8px 16px;border-radius:99px;cursor:pointer}
 .cities button small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-left:4px}
-.cities button[aria-selected="true"]{background:linear-gradient(180deg,rgba(159,208,255,.17),rgba(159,208,255,.05));color:#fff;box-shadow:inset 0 0 0 1px rgba(159,208,255,.3),0 0 24px -6px rgba(159,208,255,.45)}.cities button[aria-selected="true"] small{color:#9fd0ff}
+.cities button[aria-selected="true"]{background:linear-gradient(180deg,rgba(159,208,255,.17),rgba(159,208,255,.05));color:#fff;box-shadow:inset 0 0 0 1px rgba(159,208,255,.3),0 0 24px -6px rgba(159,208,255,.45)}.cities button[aria-selected="true"] small{color:var(--accent)}
 @media(max-width:600px){.cities{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:22px;gap:4px}.cities button{border-radius:18px;padding:11px 8px;text-align:center}.cities button small{display:block;margin:2px 0 0}}
 .cities button:disabled{cursor:default;opacity:.55}
 /* class MA show-all */
@@ -377,7 +377,7 @@ footer .ig{display:inline-flex;align-items:center;gap:8px}
 .ckrad button small{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(200,212,232,.38);transition:color .3s}
 .ckrad button:hover{color:#fff}
 .ckrad button[aria-checked="true"]{color:#fff}
-.ckrad button[aria-checked="true"] small{color:#9fd0ff}
+.ckrad button[aria-checked="true"] small{color:var(--accent)}
 .ckrad button:focus-visible{outline:1px solid rgba(159,208,255,.6);outline-offset:-3px}
 @media(max-width:600px){.ckrad{width:100%}.ckrad button{flex:1;min-width:0;padding:6px 6px}}
 /* premium nav */
@@ -415,7 +415,7 @@ nav.open #menu>li.mcta+li.mcta a{margin:6px 0 4px;justify-content:center;border:
 nav .wrap{max-width:none!important;padding-left:clamp(20px,2.4vw,40px)!important;padding-right:clamp(20px,2.4vw,40px)!important}
 
 /* T mark, bottom right of the footer */
-footer .fl{align-items:center}footer .fl a.tmark{color:#fff}.tmark{display:inline-flex;margin-left:6px;transition:color .25s,transform .25s}.tmark svg{width:44px;height:23px;display:block}footer .fl a.tmark:hover{color:#9fd0ff;transform:translateY(-2px)}
+footer .fl{align-items:center}footer .fl a.tmark{color:#fff}.tmark{display:inline-flex;margin-left:6px;transition:color .25s,transform .25s}.tmark svg{width:44px;height:23px;display:block}footer .fl a.tmark:hover{color:var(--accent);transform:translateY(-2px)}
 @media(max-width:600px){footer .wrap{align-items:flex-end}.tmark{margin-left:auto}}
 </style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
@@ -431,7 +431,7 @@ footer .fl{align-items:center}footer .fl a.tmark{color:#fff}.tmark{display:inlin
 
 <section id="ptop" style="padding-top:clamp(48px,8vh,96px);padding-bottom:0"><div class="wrap">
 <div class="eyebrow">Planning tracker</div>
-<h2>London planning, read for you.</h2>
+<h1 class="ash2">London planning, read for you.</h1>
 <p class="sub">How every borough handles office-to-home conversions, and the significant schemes being filed right now, translated into plain English. Free to browse; Pro subscribers get new filings in the neighbourhoods they watch, and near places they’ve saved, every Monday.</p>
 </div></section>
 
@@ -473,7 +473,7 @@ function feed(){if(!document.getElementById("pills"))return;
 document.getElementById("pills").innerHTML=P.map(function(p){var n=p[0]=="all"?F.length:F.filter(function(r){return uses(r).indexOf(p[0])>-1}).length;return '<button class="fp'+(p[0]==fc?' on':'')+'" onclick="fsel(\''+p[0]+'\')">'+p[1]+(F.length?' <span style="opacity:.6">'+n+'</span>':'')+'</button>'}).join("");
 var L=F.filter(function(r){return fc=="all"||uses(r).indexOf(fc)>-1});
 var cap=PRO?FN:Math.min(FN,10),M=L.length>cap?L.slice(0,cap):L;var mb=document.getElementById("fmore"),ml=document.getElementById("fpro");if(mb){mb.hidden=!PRO||L.length<=FN;mb.textContent="Show all "+L.length+" filings"}if(ml)ml.hidden=PRO||L.length<=10;
-document.getElementById("rows").innerHTML=L.length?M.map(function(r,i){return '<tr><td>'+esc(r.borough)+'</td><td class="sc" data-l="Site">'+esc(r.site)+'<br><small class="mono" style="color:var(--mute);font-size:11px">Ref '+esc(r.ref)+' · filed '+day(r.valid)+'</small></td><td data-l="Land use"><span class="tg '+utag(r)[0]+'">'+utag(r)[1]+'</span></td><td class="mn" data-l="Scale">'+scale(r)+'</td><td class="ai mn" data-l="Status">'+esc(r.status)+'</td><td class="tk" data-l="Why it matters">'+esc(r.summary)+(r.why?(PRO||i<3?'<div class="why"><b>Why it matters:</b> '+esc(r.why)+'</div>':'<div class="why"><b>Why it matters:</b> <a href="./#pricing" style="color:#9fd0ff">included with Pro</a></div>'):'')+'<small style="color:var(--mute)">Council description: '+esc(r.description)+'</small>'+'<div class="src">'+(r.next?'<span>'+esc(r.next)+'</span> ':'')+'<a href="'+src(r)+'" target="_blank" rel="noopener" title="Opens a web search for this reference, which usually finds the council’s own page first">Search for ref '+esc(r.ref)+' ('+esc(r.borough)+' Council) →</a></div></td></tr>'}).join(""):'<tr><td colspan="6">No filings in this category in the last two months.</td></tr>'}
+document.getElementById("rows").innerHTML=L.length?M.map(function(r,i){return '<tr><td>'+esc(r.borough)+'</td><td class="sc" data-l="Site">'+esc(r.site)+'<br><small class="mono" style="color:var(--mute);font-size:11px">Ref '+esc(r.ref)+' · filed '+day(r.valid)+'</small></td><td data-l="Land use"><span class="tg '+utag(r)[0]+'">'+utag(r)[1]+'</span></td><td class="mn" data-l="Scale">'+scale(r)+'</td><td class="ai mn" data-l="Status">'+esc(r.status)+'</td><td class="tk" data-l="Why it matters">'+esc(r.summary)+(r.why?(PRO||i<3?'<div class="why"><b>Why it matters:</b> '+esc(r.why)+'</div>':'<div class="why"><b>Why it matters:</b> <a href="./#pricing" style="color:var(--accent)">included with Pro</a></div>'):'')+'<small style="color:var(--mute)">Council description: '+esc(r.description)+'</small>'+'<div class="src">'+(r.next?'<span>'+esc(r.next)+'</span> ':'')+'<a href="'+src(r)+'" target="_blank" rel="noopener" title="Opens a web search for this reference, which usually finds the council’s own page first">Search for ref '+esc(r.ref)+' ('+esc(r.borough)+' Council) →</a></div></td></tr>'}).join(""):'<tr><td colspan="6">No filings in this category in the last two months.</td></tr>'}
 function fsel(c){fc=c;FN=10;feed()}
 var FN=10,PRO=false;
 addEventListener("load",async function(){try{
@@ -564,14 +564,14 @@ async function run(pc,demo){var R=parseFloat($("ckr").value),msg=$("ckmsg"),out=
    '<p style="color:#c8d4e8;font-size:14px;margin:14px 0">Momentum for the surrounding ~3 km area, from '+(MAN?'brownfield registers, new-build sales, rail use, population and resale prices. Manchester is an experimental beta with its own method, not comparable with London.':'planning filings, station use, population and resale prices.')+(ts.hd!=null?' Price headroom <b style="color:#fff">'+ts.hd+'/100</b>: cheaper than '+ts.hd+'% of '+CK_CITIES[CC].name+'.':'')+'</p>'+
    (T.labels||[]).map(function(l,i){var x=ts.x[i];return '<div class="sig" style="margin-bottom:10px"><div class="l" style="font-size:13px;margin-bottom:5px"><span>'+esc(l)+'</span><span>'+(x==null?'n/a':x)+'</span></div><div class="t" style="height:5px"><i style="width:'+(x||0)+'%;background:'+(i<((T.groups&&T.groups[1])?T.groups[1][0]:4)?'#4f9be8':'#5fd6b8')+'"></i></div></div>'}).join("")}
   else left+='<p style="color:#c8d4e8;margin-top:14px">'+(noScore?'The Momentum score couldn’t be loaded just now. Please try again in a moment.':'Not enough planning activity here to score this area.')+'</p>';
-  if(near6&&near6.d<3)left+='<p class="note" style="margin-top:12px">Nearest tracked neighbourhood: <a href="./#index" style="color:#9fd0ff">'+esc(near6.a.f)+'</a> ('+near6.d.toFixed(1)+' km)</p>';
+  if(near6&&near6.d<3)left+='<p class="note" style="margin-top:12px">Nearest tracked neighbourhood: <a href="./#index" style="color:var(--accent)">'+esc(near6.a.f)+'</a> ('+near6.d.toFixed(1)+' km)</p>';
   left+='</div>';
   var rl=R<1?Math.round(R*1000)+' m':R+' km';
   var right='<div class="panel"><small class="mono" style="color:var(--mute);font-size:11px">WITHIN '+rl.toUpperCase()+(MAN?' · BROWNFIELD LAND REGISTERS':' · LAST 24 MONTHS · LIVE OR APPROVED')+'</small>'+
    (MAN?'<div class="ckstats"><div><b>'+nf(near.length)+'</b><span>brownfield sites earmarked for housing</span></div><div><b>'+(Math.round(com*10)/10).toLocaleString("en-GB")+' ha</b><span>of brownfield land</span></div><div><b>'+nf(homes)+'</b><span>homes, where councils publish them</span></div><div><b>≈ '+nf(homes*HH)+'</b><span>new residents if built*</span></div></div>'
    :'<div class="ckstats"><div><b>'+nf(homes)+'</b><span>net new homes proposed</span></div><div><b>≈ '+nf(homes*HH)+'</b><span>new residents if built*</span></div><div><b>'+nf(ma)+'</b><span>homes from office/shop conversions</span></div><div><b>'+nf(com)+' m²</b><span>new commercial space</span></div></div>')+
    (near.length?'<ul class="cklist">'+show.map(function(o){var r=o.r;return '<li><div class="t"><b>'+esc(r[9]||"Site")+'</b><span class="mono" style="color:var(--mute);font-size:12px;white-space:nowrap">'+Math.round(o.d*1000)+' m</span></div><div>'+(r[2]>0?nf(r[2])+(r[2]==1?' home · ':' homes · '):'')+(r[4]==="bf"?(r[3]?r[3]+' ha · ':''):(r[3]>=100?nf(r[3])+' m² commercial · ':''))+esc(KIND[r[4]])+' · <span style="color:'+(r[5]==="Approved"||r[5]==="Started"||r[5]==="Has permission"?"#5fd6b8":"#c8d4e8")+'">'+esc(r[5])+'</span></div><small>'+esc(r[10])+'</small><br><small>'+esc(r[8])+(r[7]?' · ref '+esc(r[7]):'')+(r[6]?(r[4]==="bf"?' · ':' · filed ')+esc(r[6]):'')+'</small></li>'}).join("")+'</ul>'+
-     (!full&&near.length>5?'<p style="margin:14px 0 0;font-size:14px"><b>'+(near.length-5)+' more schemes</b> nearby. <a href="./#pricing" style="color:#9fd0ff">Pro</a> (£29 a month) shows every scheme, with PDF reports and alerts.</p>':'')+
+     (!full&&near.length>5?'<p style="margin:14px 0 0;font-size:14px"><b>'+(near.length-5)+' more schemes</b> nearby. <a href="./#pricing" style="color:var(--accent)">Pro</a> (£29 a month) shows every scheme, with PDF reports and alerts.</p>':'')+
      (full&&near.length?'<p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="report.html?pc='+encodeURIComponent(pc)+'&r='+Math.round(R*1000)+'" target="_blank" rel="noopener">PDF report</a><a class="btn ghost" href="account.html#places">Save this place</a><button class="btn ghost" id="ckcsv" type="button">Download CSV</button></p>':'')+
      (!full&&near.length?'<p style="margin:14px 0 0"><a class="btn ghost" href="report.html?pc='+encodeURIComponent(pc)+'&r='+Math.round(R*1000)+'">Full PDF report · £12</a></p>':'')
     :'<p style="color:#c8d4e8">'+(MAN?'No brownfield register sites within '+rl+'.':'No significant schemes filed within '+rl+' in the last 24 months.')+'</p>')+
