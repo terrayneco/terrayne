@@ -27,11 +27,15 @@ jobs:
         if: inputs.mode == 'probe'
         run: python3 scripts/timeline_probe.py
       - name: Official data libraries
-        if: inputs.mode == 'official-probe' || inputs.mode == 'official' || inputs.mode != 'probe'
+        if: inputs.mode != 'probe'
         run: pip install --quiet pandas odfpy
       - name: Probe official datasets
         if: inputs.mode == 'official-probe'
         run: python3 scripts/official_probe.py
+      - name: Official planning statistics (MHCLG PS1/PS2, P152, Housing Delivery Test)
+        if: inputs.mode != 'probe' && inputs.mode != 'official-probe'
+        continue-on-error: true
+        run: python3 scripts/official.py
       - name: Build Timeline data
         if: inputs.mode != 'probe' && inputs.mode != 'official-probe'
         env:
@@ -44,5 +48,5 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          git add data/timeline.json data/pipeline.json || true
+          git add data/timeline.json data/pipeline.json data/official.json || true
           git diff --cached --quiet || (git commit -m "Timeline data refresh" && git pull --rebase && git push)
