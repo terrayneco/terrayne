@@ -4,10 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://cloudflareinsights.com https://api.postcodes.io https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
 <meta name="robots" content="noindex">
 <title>Terrayne Timeline Report</title>
+<link rel="stylesheet" href="/assets/fonts.css">
 <link rel="icon" href="/assets/logo.jpg">
 <style>
 :root{--ink:#0e1a2e;--ink2:#3c4658;--mute:#5a6475;--line:#e2d9c6;--soft:#f6f1e7;--acc:#8a5a08;--bg:#ece4d4}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--acc)}
 .bar{position:sticky;top:0;z-index:5;background:#0b1628;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bar img{height:30px;display:block}.bar .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -20,7 +21,7 @@ h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px;line-height:1.15}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink2);margin:26px 0 10px}
 .sub{color:var(--ink2);margin:0 0 16px}
 .top{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center;background:var(--ink);color:#fff;border-radius:12px;padding:18px 20px}
-.gl{width:90px;height:90px;border-radius:14px;display:grid;place-items:center;font:700 52px/1 Georgia,serif;border:2px solid}
+.gl{width:90px;height:90px;border-radius:14px;display:grid;place-items:center;font:600 52px/1 "Source Serif 4",Georgia,serif;border:2px solid}
 .top p{margin:0;color:#c8d4e8}.top b{color:#fff}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .kpi{background:var(--soft);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:22px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.kpi span{font-size:11.5px;color:var(--mute)}
@@ -33,7 +34,7 @@ ul.why{margin:0;padding-left:18px}ul.why li{margin:4px 0}
 .msg{max-width:820px;margin:28px auto;background:#fff;border-radius:8px;padding:28px}
 @media(max-width:700px){.page{padding:26px 20px;margin:0}.kpis,.clock{grid-template-columns:1fr 1fr}.top{grid-template-columns:1fr}}
 @media print{.bar{display:none}.page{box-shadow:none;margin:0}}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}@media(max-width:640px){.tw table{min-width:620px}}@media print{.tw{overflow:visible}.tw table{min-width:0}}@media print{h2{break-after:avoid;page-break-after:avoid}tr,li,.kpi,.ai,.lw{break-inside:avoid;page-break-inside:avoid}}</style>
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}@media(max-width:640px){.tw table{min-width:620px}}@media print{.tw{overflow:visible}.tw table{min-width:0}}@media print{h2{break-after:avoid;page-break-after:avoid}tr,li,.kpi,.ai,.lw{break-inside:avoid;page-break-inside:avoid}}h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em}.n,td.n,.kpi b,.clock b{font-variant-numeric:tabular-nums}</style>
 <script src="/assets/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="/assets/pdf.js"></script>

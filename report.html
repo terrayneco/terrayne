@@ -7,6 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}}</script>
 <title>Postcode Report · Terrayne</title>
+<link rel="stylesheet" href="assets/fonts.css">
 <meta name="description" content="Everything planned within walking distance of any London postcode, as a downloadable report.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Terrayne"><meta property="og:title" content="Postcode Report | Terrayne"><meta property="og:description" content="Everything planned within walking distance of any London postcode, as a downloadable report."><meta property="og:url" content="https://terrayne.co/report.html"><meta property="og:image" content="https://terrayne.co/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Terrayne: see how London is changing"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://terrayne.co/assets/og.png">
 <meta name="robots" content="noindex">
@@ -14,11 +15,11 @@
 <style>
 :root{--ink:#0e1a2e;--ink2:#3c4658;--mute:#5a6475;--line:#e2d9c6;--soft:#f6f1e7;--blue:#8a5a08;--green:#1d6b52;--warn:#8a5a08;--bg:#ece4d4}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--blue)}
 .bar{position:sticky;top:0;z-index:5;background:#0b1628;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bar img{height:30px;display:block}.bar .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 16px;font:inherit;font-weight:600;font-size:13.5px;background:#fff;color:#0d1a2f;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;font-size:13.5px;background:#fff;color:#0d1a2f;cursor:pointer;text-decoration:none}
 .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}.btn.dark{background:var(--ink);color:#fff}
 .btn[disabled]{opacity:.5;cursor:default}
 select,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
@@ -33,7 +34,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink2
 .kpi{background:var(--soft);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:24px;letter-spacing:-.01em}.kpi span{font-size:11.5px;color:var(--mute)}
 .score{display:flex;gap:18px;align-items:center;background:var(--ink);color:#fff;border-radius:12px;padding:16px 20px;margin:0 0 14px}
 .score .n{font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}.score .n small{font-size:14px;color:#9fb2d4;font-weight:400}
-.score p{margin:0;color:#c8d4e8;font-size:13.5px}.score .v{display:inline-block;background:rgba(255,255,255,.12);border-radius:99px;padding:2px 10px;font-size:12px;margin-bottom:6px}
+.score p{margin:0;color:#c8d4e8;font-size:13.5px}.score .v{display:inline-block;background:rgba(255,255,255,.12);border-radius:6px;padding:2px 10px;font-size:12px;margin-bottom:6px}
 .sig{display:grid;grid-template-columns:200px 1fr 40px;gap:10px;align-items:center;font-size:13px;margin:5px 0}
 .sig i{display:block;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.sig i em{display:block;height:100%;background:var(--blue);border-radius:4px}
 .sig b{text-align:right;font-variant-numeric:tabular-nums}
@@ -61,25 +62,25 @@ td[data-l=Status],td[data-l=Type]{min-width:4.5em}td[data-l=Status]{white-space:
 .aibar{height:3px;border-radius:3px;background:#efe3c8;overflow:hidden;margin-top:12px}.aibar em{display:block;height:100%;width:30%;background:var(--blue);border-radius:3px;animation:aibar 1.6s ease-in-out infinite}
 @keyframes aibar{0%{margin-left:-30%}100%{margin-left:100%}}
 @media(prefers-reduced-motion:reduce){.aiw i b,.aibar em{animation:none;opacity:.6}}
-.pill{display:inline-block;border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:600;background:var(--soft)}
+.pill{display:inline-block;border-radius:6px;padding:3px 12px;font-size:12.5px;font-weight:600;background:var(--soft)}
 .pill.g{background:#e3f5ee;color:#13795b}.pill.a{background:#fdf0e3;color:#a8551d}.pill.r{background:#fbe6e6;color:#b23a3a}
 .upsell{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:22px}
 .upsell p{margin:0;color:var(--ink2)}
-.bar select{-webkit-appearance:none;appearance:none;font:inherit;font-weight:600;font-size:13.5px;color:#fff;cursor:pointer;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:14px center,right 14px center;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:9px 36px 9px 38px;line-height:1.2;transition:border-color .15s,background-color .15s}.bar select:hover{border-color:rgba(255,255,255,.6);background-color:rgba(255,255,255,.06)}.bar select:focus-visible{outline:2px solid #8a5a08;outline-offset:2px}.bar select[disabled]{opacity:.5;cursor:default}.bar select option{color:#0d1a2f;background:#fff;font-weight:400}
+.bar select{-webkit-appearance:none;appearance:none;font:inherit;font-weight:600;font-size:13.5px;color:#fff;cursor:pointer;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:14px center,right 14px center;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:9px 36px 9px 38px;line-height:1.2;transition:border-color .15s,background-color .15s}.bar select:hover{border-color:rgba(255,255,255,.6);background-color:rgba(255,255,255,.06)}.bar select:focus-visible{outline:2px solid #8a5a08;outline-offset:2px}.bar select[disabled]{opacity:.5;cursor:default}.bar select option{color:#0d1a2f;background:#fff;font-weight:400}
 [dir=rtl] .page,.page[dir=rtl]{text-align:right}
 @media(max-width:700px){.page{padding:28px 20px;margin:12px}.kpis{grid-template-columns:repeat(2,1fr)}.sig{grid-template-columns:130px 1fr 34px}.hd{flex-direction:column}.meta{text-align:left}}
 @media screen and (max-width:700px){.page table thead{display:none}.page table,.page table tbody,.page table tr{display:block;width:100%}.page table tr{padding:12px 0;border-bottom:1px solid #e2d9c6}.page table td{display:block;border:0!important;padding:2px 0!important;text-align:left!important}.page table td[data-l]{display:inline-block;margin:6px 14px 0 0;font-size:12.5px}.page table td[data-l]:before{content:attr(data-l)": ";color:#7b879c}}
 @media print{body{background:#fff}.bar,.form,.msg,.noprint{display:none!important}.page{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:16mm}h2{break-after:avoid}tr,.kpi,.score{break-inside:avoid}}
 
 /* Search form: one pill-shaped row like the homepage postcode check, in the Reports colour */
-.form input,.form select,.form .btn{height:46px;box-sizing:border-box;border-radius:99px;font-size:15px}
+.form input,.form select,.form .btn{height:46px;box-sizing:border-box;border-radius:8px;font-size:15px}
 .form input{padding:0 20px}
 .form select{-webkit-appearance:none;appearance:none;padding:0 42px 0 20px;font-weight:600;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230e1a2e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/14px}
 .form .btn{padding:0 24px}
 .form .btn.dark{background:#f5b544;color:#1d1404}
 .form input:focus,.form select:focus{outline:none;border-color:#8a5a08;box-shadow:0 0 0 3px rgba(168,70,44,.18)}
 .form .btn:focus-visible{outline:2px solid #8a5a08;outline-offset:2px}
-@media print{h2{break-after:avoid;page-break-after:avoid}tr,li,.kpi,.ai,.lw{break-inside:avoid;page-break-inside:avoid}}</style>
+@media print{h2{break-after:avoid;page-break-after:avoid}tr,li,.kpi,.ai,.lw{break-inside:avoid;page-break-inside:avoid}}h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em}.n,td.n,.kpi b,.clock b{font-variant-numeric:tabular-nums}</style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
 </head>
 <body data-lang-own>

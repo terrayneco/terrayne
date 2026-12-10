@@ -1184,8 +1184,9 @@ def developers_page(pub, cm, feed):
     brow = "".join(f'<tr><td><b>{e(b["borough"])}</b></td><td class="n" data-l="Filed (12m)">{nf(b["filed_12m"])}</td><td class="n" data-l="Homes proposed">{nf(b["homes_12m"])}</td>'
                    f'<td class="n" data-l="Approved">{round(b["approval_rate"] * 100)}%</td><td class="n" data-l="Median decision">{nf(b["median_days"])} days</td></tr>' for b in bs)
     qs = [("Where does the data come from?",
-           "Planning applications from the GLA Planning London Datahub, which every London council feeds; station use from TfL and the Office of Rail and Road; population "
-           "from the ONS; and sale prices from HM Land Registry. Every scheme comes with its council reference, so you can check the official record. "
+           "Planning applications, decisions, starts and completions from the GLA Planning London Datahub, which every London council feeds; council planning statistics "
+           "and the Housing Delivery Test from the government (MHCLG); tall-building approval times from the Building Safety Regulator; station use from TfL and the Office "
+           "of Rail and Road; population from the ONS; and sale prices from HM Land Registry. Every scheme comes with its council reference, so you can check the official record. "
            "<a href=\"/methodology.html#sources\">Full sources and licences</a>."),
           ("How up to date is it?",
            "Planning data is collected and processed every Monday by 7am UK time. On Team, same-day alerts check for new filings and decisions near your saved places "

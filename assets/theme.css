@@ -134,3 +134,16 @@ html[data-sec] body>.wrap{max-width:1440px!important;padding-left:clamp(20px,3vw
 html[data-sec] .grid{gap:20px}
 html[data-sec] .card{padding:clamp(22px,2vw,30px)}
 html[data-sec] input[type=checkbox],html[data-sec] input[type=radio]{accent-color:#f5b544}
+
+/* Controls (Dec 2026): one shape everywhere. Squared 8px corners like the buttons, never iOS-style pills.
+   Segmented controls (walk distance, billing, filters) use a 10px frame with 7px segments. */
+html[data-sec] input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-sec] select,html[data-sec] textarea{border-radius:8px!important}
+html[data-sec] button:not(.tab):not(.mapz),html[data-sec] .btn,html[data-sec] a.btn{border-radius:8px!important}
+html[data-sec] .ckrad,html[data-sec] .bill{border-radius:10px!important}
+html[data-sec] .ckrad button,html[data-sec] .ckind,html[data-sec] .bill button{border-radius:7px!important}
+html[data-sec] .ckrad button small,html[data-sec] .bill button small{font-family:var(--mono,"JetBrains Mono",monospace);letter-spacing:.08em}
+html[data-sec] .ty-lang{border-radius:8px!important;font-family:Inter,system-ui,sans-serif!important}
+html[data-sec] button.tab{border-radius:14px!important}
+/* Selected segments and filters: amber tint like the walk-distance control, not a white pill */
+html[data-sec] .bill button[aria-checked="true"],html[data-sec] .fp.on{background:rgba(245,181,68,.14)!important;color:#fff!important;border-color:rgba(245,181,68,.45)!important;box-shadow:inset 0 0 0 1px rgba(245,181,68,.35)}
+html[data-sec] .fp.on span,html[data-sec] .fp.on b{color:var(--accent)!important}

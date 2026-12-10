@@ -89,9 +89,65 @@ def more(e, slug):
     return f'<section class="ap-s"><div class="wrap"><h2>One engine, seven products</h2><p class="ap-sub">Every Terrayne product runs on the same official London data, read every week.</p>{catalogue(e, slug)}</div></section>'
 
 
+# Questions shown on each product page (and as FAQPage data for search). Keep them true to what is live.
+FAQS = {
+    "/products/property/": [
+        ("What can I use for free?", "Three postcode checks a month, London’s top 10 neighbourhoods and their pages, a preview of the planning feed and the office-to-home (Class MA) tracker, and a free sample Monday Brief. No card needed."),
+        ("How often is it updated?", "Planning filings and decisions every Monday by 7am UK time. Station use, population and sale prices update when the government publishes them, from monthly to yearly."),
+        ("What’s in Pro and Team?", "Pro (£29 a month) adds all 26 neighbourhoods with history and trends, unlimited postcode checks and reports, the Monday Brief and 10 saved places. Team (£99 a month, up to 5 people) adds same-day alerts, unlimited saved places, Planning Appraisals, Monitor, Timeline Reports and the API. <a href=\"/#pricing\">See pricing</a>."),
+    ],
+    "/products/timeline/": [
+        ("Where do the timelines come from?", "From what London schemes actually took. Boroughs record each scheme’s validation, decision, start-on-site and completion dates in the GLA Planning London Datahub; Terrayne measures every scheme of 10+ homes decided since 2010, by borough, size and height. The tall-building approval (Gateway 2) time comes from the Building Safety Regulator’s latest published figures."),
+        ("How accurate are they?", "Estimates are calibrated on how past schemes turned out, then tested on schemes the method never saw. The results, before and after calibration, are published on our <a href=\"/track-record/\">track record</a> page, good or bad."),
+        ("What does the Timeline Report add?", "An A4 PDF for credit papers (£249, included in Team): the stage clock, worst case and delay cost, the borough’s official planning record, and the 10 nearest comparable completed schemes with their real dates and council references."),
+        ("Is it advice?", "No. Timelines are statistical estimates from public records, a benchmark for your own judgement. A Terrayne Grade is a grade of timeline risk, not a credit rating."),
+    ],
+    "/products/grades/": [
+        ("How is a grade worked out?", "The scheme’s worst-case timeline is compared with London’s for schemes of the same size: A is shorter, B about average, C longer and D much longer or less certain. It drops one grade if the borough starts noticeably fewer approved schemes within 3 years than London does."),
+        ("Where can I get one?", "Free on every result in the <a href=\"/timeline/\">Timeline calculator</a>, on every site in Monitor (Team), and in each Timeline Report."),
+        ("Is it a credit rating?", "No. It describes a site’s timeline risk from public planning and building records. It says nothing about a borrower’s ability to repay and isn’t financial advice."),
+    ],
+    "/products/live/": [
+        ("How are the odds worked out?", "A statistical model learns from London decisions on applications of 10+ homes since 2015: the borough, the scheme’s size, the type of application and whether it’s a tall building. It’s retrained every week and scores the largest pending schemes."),
+        ("How good are they?", "Each week the model is tested on the last 12 months of decisions it never saw, and the result is published on the <a href=\"/live/\">odds page</a>. It does better than guessing London’s average approval rate, but only modestly, which is why Odds is in beta."),
+        ("What doesn’t it know?", "Objections, officer recommendations, design changes and the politics of a committee. Treat the odds as a starting point and read the council record."),
+        ("Does it cost anything?", "No. The odds, the test record and the office-to-home (Class MA) approval rates are free."),
+    ],
+    "/products/monitor/": [
+        ("Who is Monitor for?", "Development lenders, funds and developers who need to keep an eye on many sites. It’s part of Team (£99 a month), and of a Terrayne licence for lenders."),
+        ("How do I add sites?", "Save places one by one, or upload a CSV of up to 500 sites with homes, stage, tall building, loan and rate (there’s a template in your account). Each site gets a grade, expected finish, worst case and delay cost."),
+        ("Who can see my loan details?", "Only you and the colleagues on your Team. Loan details are never shown publicly or shared."),
+        ("How often does it update?", "Grades and timelines refresh with the weekly data, with any grade change flagged and dated. Same-day alerts for big filings and decisions near your sites run every afternoon from Tuesday to Friday."),
+    ],
+    "/products/signals/": [
+        ("Where does the data come from?", "Homes approved, started and completed in schemes of 10+ homes come from London boroughs’ records in the GLA Planning London Datahub. The government’s counts of new homes certified each quarter (EPC register) and net additional homes each year (MHCLG Live Table 122) cover every new home."),
+        ("Why are recent quarters marked provisional?", "Boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later. Comparisons use settled years only."),
+        ("Can I see it by developer?", "Not yet. The planning data doesn’t name applicants, so company-level pipelines need council records and Companies House. They’re being built."),
+        ("Is it investment advice?", "No. Signals is data and analysis only and makes no recommendations to buy or sell any investment."),
+    ],
+    "/products/api/": [
+        ("What’s free?", "The public top 10 of the Momentum Index, as open JSON updated every Monday, free to use with a credit to Terrayne."),
+        ("Who can get an API key?", "Team members (£99 a month) and holders of a data licence. Create keys in your account under Profile."),
+        ("What are the limits?", "1,000 calls a day per key, and up to 5 active keys. Keys are stored only in scrambled form, so copy yours when you create it."),
+        ("Can we license the data?", "Yes. Licences for lenders, funds and data teams start from £6,000 a year and include Monitor, Timeline Reports for every deal and the API. <a href=\"mailto:charlie@terrayne.co?subject=Terrayne%20data%20licence\">Ask about a licence</a>."),
+    ],
+}
+
+
 def build(pages_mod, pub, cm, feed, tline=None):
     """Return {path: html} for every product page and the Solutions page."""
-    e, page = pages_mod.e, pages_mod.page
+    e, page0 = pages_mod.e, pages_mod.page
+
+    def page(title, desc, path, body, *a, **k):
+        qs = FAQS.get(path)
+        if qs:
+            sec = ('<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="eyebrow">Questions</div><h2 style="margin:6px 0 14px">Good to know.</h2>'
+                   + pages_mod.faq_html(qs) + '</div></section>')
+            mark = '<section class="ap-s"><div class="wrap"><h2>One engine, seven products</h2>'
+            body = body.replace(mark, sec + mark, 1) if mark in body else body + sec
+            if not a and "jsonld" not in k:
+                k["jsonld"] = pages_mod.faq_ld(qs)
+        return page0(title, desc, path, body, *a, **k)
     lon = cm.get("london", {})
     bs = sorted([b for b in cm.get("boroughs", []) if (b.get("decided_24m") or 0) >= 15 and b.get("approval_rate") is not None], key=lambda b: -b["approval_rate"])
     top = sorted(pub["areas"], key=lambda a: -a["s"])[:10]
