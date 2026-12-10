@@ -327,8 +327,10 @@ function pick(stage,b,bd,tall){ /* borough+band if enough data, else borough, el
   else if(T.bands[bd]&&T.bands[bd][stage]&&T.bands[bd][stage].n>=8){g=T.bands[bd][stage];src="London, "+bd+" homes"}
   else{g=T.london[stage];src="London, all schemes"}
   if(tall&&T.tall&&T.tall.tall&&T.tall.tall[stage]&&T.tall.tall[stage].n>=8&&T.tall.tall[stage].p50>g.p50){g=T.tall.tall[stage];src="London tall buildings (longer)"}
-  return {p50:g.p50,p90:g.p90,n:g.n,src:src};
+  return cal({p50:g.p50,p90:g.p90,n:g.n,src:src});
 }
+function cal(g){var C=(T&&T.calibration)||{},f=C.p50_factor||1,k=C.spread_factor||1;return{p50:g.p50*f,p90:f*(g.p50+k*(g.p90-g.p50)),n:g.n,src:g.src}}
+
 function run(e){if(e)e.preventDefault();if(!T)return;
   var b=$("tb").value,h=Math.max(10,+$("th").value||10),tall=$("tt").checked,st=$("ts").value,
       loan=+$("tl").value||0,rate=(+$("tr").value||0)/100,oth=+$("to").value||0,g2=tall?(+$("tg").value||0)*7:0,bd=bandOf(h);
@@ -351,7 +353,7 @@ function run(e){if(e)e.preventDefault();if(!T)return;
   $("k50").textContent="Month "+Math.round(m50);$("k90").textContent="Month "+Math.round(m90);$("kc").textContent=cost?gbp(cost):"–";
   $("slip").innerHTML=cost?"If it runs to the worst case, the extra <b>"+f1(m90-m50)+" months</b> would cost about <b>"+gbp((m90-m50)*cost)+"</b> in interest and holding costs.":"Add your loan, rate and monthly costs to price each month of delay.";
   // Grade: this scheme's worst case against London's for the same size, then the borough's record of starting approved schemes
-  var L50=0,LV=0,LI={planning:0,prestart:1,build:3};["planning","prestart","build"].forEach(function(k){if(LI[k]>=skip){var g=(T.bands[bd]&&T.bands[bd][k]&&T.bands[bd][k].n>=8)?T.bands[bd][k]:T.london[k],h=(k==="build"&&st==="building")?.5:1;L50+=g.p50*h;LV+=Math.pow((g.p90-g.p50)*h,2)}});var L90=L50+Math.sqrt(LV);
+  var L50=0,LV=0,LI={planning:0,prestart:1,build:3};["planning","prestart","build"].forEach(function(k){if(LI[k]>=skip){var g=cal((T.bands[bd]&&T.bands[bd][k]&&T.bands[bd][k].n>=8)?T.bands[bd][k]:T.london[k]),h=(k==="build"&&st==="building")?.5:1;L50+=g.p50*h;LV+=Math.pow((g.p90-g.p50)*h,2)}});var L90=L50+Math.sqrt(LV);
   var r=L90?P90/L90:1,gi=r<=0.92?0:r<=1.08?1:r<=1.3?2:3;
   var B=T.boroughs[b],sr=B&&B.start_rate_3y,Lsr=T.london.start_rate_3y;
   if(st!=="building"&&sr!=null&&Lsr!=null&&sr<Lsr-0.1){gi=Math.min(3,gi+1);why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes, against "+Math.round(Lsr*100)+"% across London.")}
@@ -417,7 +419,7 @@ def timeline_tool(pages_mod):
 <div class="slip2" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b style="color:#fff;font-family:var(--sans)">Timeline Report · £<span id="tprice">249</span></b><br><span style="font-size:13px">An A4 PDF for credit papers, with the comparable past schemes behind it. Included in Team.</span></div>
 <form id="tbuy" style="display:flex;gap:8px;flex-wrap:wrap"><input id="tpc" placeholder="Site postcode" maxlength="9" required style="background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:10px 12px;font:inherit;width:150px;text-transform:uppercase"><button class="btn" type="submit">Get the report</button></form></div>
 <p class="ckmsg" id="tbmsg" role="status"></p>
-<p class="pd-note">The worst case allows for some stages running as slowly as the slowest 1 in 10 similar schemes, not every stage at once. Delay cost assumes the whole loan is drawn for every extra month; development loans usually draw down during construction. Start and completion dates are as recorded by boroughs; some schemes start without it being recorded. <a href="/products/timeline/">How Timeline works</a></p>
+<p class="pd-note">Estimates are calibrated on how London schemes actually turned out (see our <a href="/track-record/">track record</a>): about half finish by the typical date and about 9 in 10 by the worst case. Delay cost assumes the whole loan is drawn for every extra month; development loans usually draw down during construction. Start and completion dates are as recorded by boroughs; some schemes start without it being recorded. <a href="/products/timeline/">How Timeline works</a></p>
 </div></div></section>'''
     return page("Timeline calculator: how long a London development will take, and delay cost | Terrayne",
                 "Free: expected and worst-case timelines for London schemes from borough records, with the cost of each month of delay and an A to D timeline grade.",
@@ -526,14 +528,16 @@ def track_record(pages_mod, tline, live):
     pc = lambda v: f"{round(v * 100)}%" if v is not None else "–"
     body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Track record</div><div class="eyebrow">Track record</div>
 <h1>How our forecasts did on data they never saw.</h1><p class="ap-lead">Every Terrayne forecast is tested the same way: built only from older records, then checked against what actually happened. We publish the results, good or bad, and update them automatically.</p></div></section>'''
+    bef, aft = bt.get("before") or {}, bt.get("after") or {}
     body += f'''<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc"><div class="eyebrow">Timeline · how long schemes take</div>
 <h2 style="margin:6px 0 10px">Predicting decision to completion</h2>
-<p style="color:#c9d3e3;line-height:1.6">We took London schemes of 10+ homes decided in {e(bt.get("test_decided", "2016–2018"))} that later recorded a completion, and predicted each one’s time from decision to completion using only schemes decided before {e((bt.get("trained_before") or "2016")[:4])}, the same way the Timeline calculator works today.</p>
-<div class="pd-k"><div><b>{bt.get("tested", "–")}</b><span>schemes tested</span></div>
-<div><b>{pc(bt.get("within_worst"))}</b><span>finished within our worst case (aim: about 90%)</span></div>
-<div><b>{pc(bt.get("within_p50"))}</b><span>finished by our typical estimate (aim: about 50%)</span></div>
-<div><b>{bt.get("median_abs_error_months", "–")} mo</b><span>typical gap between estimate and reality</span></div></div>
-<p class="pd-note">{e(bt.get("note") or "")} Source: GLA Planning London Datahub, updated {e((tline or {}).get("generated", ""))}.</p></div></div></section>'''
+<p style="color:#c9d3e3;line-height:1.6">We predicted London schemes of 10+ homes decided in {e(bt.get("test_decided", "2018"))} that later recorded a completion, using only schemes decided before {e((bt.get("trained_before") or "2016")[:4])}. The raw estimates were too optimistic: London schemes now take longer than they used to. So we calibrated them on schemes decided in 2016–17, and checked the calibrated estimates on the {e(bt.get("test_decided", "2018"))} schemes they had never seen. The calculator, reports and Monitor use the calibrated version.</p>
+<table class="cal" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:12px"><tr><th></th><th>Before calibration</th><th>Calibrated (what we use)</th><th>Aim</th></tr>
+<tr><td style="font-family:var(--sans)">Finished within our worst case</td><td>{pc(bef.get("within_worst"))}</td><td>{pc(aft.get("within_worst"))}</td><td>about 90%</td></tr>
+<tr><td style="font-family:var(--sans)">Finished by our typical estimate</td><td>{pc(bef.get("within_p50"))}</td><td>{pc(aft.get("within_p50"))}</td><td>about 50%</td></tr>
+<tr><td style="font-family:var(--sans)">Typical gap, estimate vs reality</td><td>{bef.get("median_abs_error_months", "–")} months</td><td>{aft.get("median_abs_error_months", "–")} months</td><td>as small as possible</td></tr>
+<tr><td style="font-family:var(--sans)">Schemes tested</td><td colspan="3">{aft.get("tested", "–")}</td></tr></table>
+<p class="pd-note">{e(bt.get("note") or "")} Calibration: typical times × {e(((tline or {}).get("calibration") or {}).get("p50_factor", "–"))}, spread × {e(((tline or {}).get("calibration") or {}).get("spread_factor", "–"))}. Source: GLA Planning London Datahub, updated {e((tline or {}).get("generated", ""))}.</p></div></div></section>'''
     cal = "".join(f'<tr><td>{e(c["band"])}</td><td>{c["n"]}</td><td>{round(c["predicted"]*100)}%</td><td>{round(c["actual"]*100)}%</td></tr>' for c in lt.get("calibration", []))
     body += f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Live · approval odds (beta)</div>
 <h2 style="margin:6px 0 10px">Predicting planning decisions</h2>

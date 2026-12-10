@@ -17,15 +17,16 @@
     if (tall && T.tall && T.tall.tall && T.tall.tall[stage] && T.tall.tall[stage].n >= 8 && T.tall.tall[stage].p50 > g.p50) g = T.tall.tall[stage];
     return g;
   }
+  function cal(g) { var C = (T && T.calibration) || {}, f = C.p50_factor || 1, k = C.spread_factor || 1; return { p50: g.p50 * f, p90: f * (g.p50 + k * (g.p90 - g.p50)), n: g.n } }
   /* Same method as /timeline/: typical = sum of stage P50s; worst = P50 + root-sum-square of (P90 − P50). */
   function calc(x) {
     if (!T || !x.homes || !x.stage) return null;
     var b = x.borough, bd = bandOf(x.homes), skip = { pre: 0, approved: 1, building: 3 }[x.stage], P = 0, V = 0, L50 = 0, LV = 0;
     [["planning", 0], ["prestart", 1], ["build", 3]].forEach(function (s) {
       if (s[1] < skip) return;
-      var g = pick(s[0], b, bd, x.tall), h = (s[0] === "build" && x.stage === "building") ? .5 : 1;
+      var g = cal(pick(s[0], b, bd, x.tall)), h = (s[0] === "build" && x.stage === "building") ? .5 : 1;
       P += g.p50 * h; V += Math.pow((g.p90 - g.p50) * h, 2);
-      var l = (T.bands[bd] && T.bands[bd][s[0]] && T.bands[bd][s[0]].n >= 8) ? T.bands[bd][s[0]] : T.london[s[0]];
+      var l = cal((T.bands[bd] && T.bands[bd][s[0]] && T.bands[bd][s[0]].n >= 8) ? T.bands[bd][s[0]] : T.london[s[0]]);
       L50 += l.p50 * h; LV += Math.pow((l.p90 - l.p50) * h, 2);
     });
     var P90 = P + Math.sqrt(V), L90 = L50 + Math.sqrt(LV), r = L90 ? P90 / L90 : 1, gi = r <= 0.92 ? 0 : r <= 1.08 ? 1 : r <= 1.3 ? 2 : 3;

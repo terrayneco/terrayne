@@ -1156,7 +1156,7 @@ var L=cm.london||{};if(L.approval_rate!=null){q("cvA").textContent=(L.approval_r
 fetch("data/momentum.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){go(d||(typeof MI!=="undefined"?MI:null))}).catch(function(){go(typeof MI!=="undefined"?MI:null)})})();</script>
 <script>/* Hero card: Croydon timeline from data/timeline.json */
 (function(){fetch("data/timeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(T){if(!T||!T.boroughs)return;var B=T.boroughs.Croydon,bd="50-149",P=0,V=0;
-["planning","prestart","build"].forEach(function(k){var g=(B&&B.bands&&B.bands[bd]&&B.bands[bd][k]&&B.bands[bd][k].n>=8)?B.bands[bd][k]:T.bands[bd][k];P+=g.p50;V+=Math.pow(g.p90-g.p50,2)});
+["planning","prestart","build"].forEach(function(k){var g0=(B&&B.bands&&B.bands[bd]&&B.bands[bd][k]&&B.bands[bd][k].n>=8)?B.bands[bd][k]:T.bands[bd][k],C=T.calibration||{},f=C.p50_factor||1,kk=C.spread_factor||1,g={p50:g0.p50*f,p90:f*(g0.p50+kk*(g0.p90-g0.p50))};P+=g.p50;V+=Math.pow(g.p90-g.p50,2)});
 var m=function(d){return Math.round(d/30.44)};var e=document.getElementById("lcT");if(e)e.textContent=m(P)+" / "+m(P+Math.sqrt(V))+" mo";
 var pl=B&&B.planning&&B.planning.p50;var q=document.getElementById("lcP");if(q&&pl)q.textContent=m(pl)+" months";
 var n=document.getElementById("tlN");if(n&&T.london)n.textContent=T.london.schemes.toLocaleString("en-GB")}).catch(function(){})})();</script>
