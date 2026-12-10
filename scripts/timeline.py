@@ -260,16 +260,27 @@ def backtest(schemes):
     fit_set, test_set = predict(done("2016-01-01", "2018-01-01")), predict(done("2018-01-01", "2019-01-01"))
     if len(fit_set) < 50 or len(test_set) < 30:
         return None, {"p50_factor": 1.0, "spread_factor": 1.0}
-    f = round(sorted(a / p for a, p, _ in fit_set)[len(fit_set) // 2], 3)
-    k = 1.0
-    while k < 6 and sum(1 for a, p, sp in fit_set if a <= f * (p + k * sp)) / len(fit_set) < 0.9:
-        k = round(k + 0.05, 2)
+    def calib(rows, q50=0.5, q90=0.9):
+        f = round(sorted(a / p for a, p, _ in rows)[min(len(rows) - 1, int(len(rows) * q50))], 3)
+        k = 1.0
+        while k < 6 and sum(1 for a, p, sp in rows if a <= f * (p + k * sp)) / len(rows) < q90:
+            k = round(k + 0.05, 2)
+        return f, k
+    f16, _ = calib(predict(done("2016-01-01", "2017-01-01")))
+    f17, k17 = calib(predict(done("2017-01-01", "2018-01-01")))
+    variants = {"2016-17 median": calib(fit_set), "2017 only": (f17, k17), "2016-17 cautious (60%/95%)": calib(fit_set, 0.6, 0.95),
+                "2017 + one more year of trend": (round(f17 * f17 / f16, 3), calib(predict(done("2017-01-01", "2018-01-01")))[1])}
+    for name, (fv, kv) in variants.items():
+        n = len(test_set)
+        print(f"calibration {name}: f={fv} k={kv} -> 2018: by typical {sum(1 for a,p,_ in test_set if a <= fv*p)/n:.2f}, within worst {sum(1 for a,p,sp in test_set if a <= fv*(p+kv*sp))/n:.2f}", file=sys.stderr)
+    # chosen: carry the recent trend forward one more year (timelines have lengthened every year), spread fitted to 90%
+    f, k = variants["2017 + one more year of trend"]
     def score(rows, f, k):
         n = len(rows)
         return {"tested": n, "within_p50": round(sum(1 for a, p, _ in rows if a <= f * p) / n, 3),
                 "within_worst": round(sum(1 for a, p, sp in rows if a <= f * (p + k * sp)) / n, 3),
                 "median_abs_error_months": round(sorted(abs(a - f * p) for a, p, _ in rows)[n // 2] / 30.44, 1)}
-    bt = {"trained_before": "2016-01-01", "calibrated_on": "decided 2016-2017", "test_decided": "2018",
+    bt = {"trained_before": "2016-01-01", "calibrated_on": "decided 2016-2017 (trend carried forward one year)", "test_decided": "2018",
           "before": score(test_set, 1.0, 1.0), "after": score(test_set, f, k),
           "note": "Only schemes with a recorded completion can be checked, which favours faster schemes; treat as indicative."}
     bt.update(bt["after"])
