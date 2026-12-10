@@ -174,9 +174,9 @@ def build(pages_mod, pub, cm, feed, tline=None):
                         "Planning, pre-start and construction times from borough records of decisions, starts and completions",
                         "A Terrayne Grade (beta) on every result",
                         "<b>Timeline Report</b> (£249, included in Team): an A4 PDF with the comparable past schemes behind it"],
-                                               "Gateway 2 and Gateway 3 waiting times for tall buildings",
+                       ["Gateway 2 and Gateway 3 waiting times for tall buildings",
                         "Cross-checks against the EPC register",
-                        "A published track record, and per-deal and annual pricing for lenders"], "Live in beta", "Being built")
+                        "A published track record of forecasts against what happened"], "Live in beta", "Being built")
     body += more(e, "timeline")
     out["/products/timeline/"] = page("Terrayne Timeline: how long a London development will take, and delay cost | Terrayne",
                                       "The independent benchmark for London development timelines: likely finish, worst case and delay cost, from what thousands of past schemes actually took.",
