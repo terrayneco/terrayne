@@ -86,6 +86,21 @@ def upload():
         restore_public()
 
 
+def upload_file(path, name, folder="timeline"):
+    """Upload one private file (e.g. the Timeline scheme list) to the private bucket. Never publishes on failure."""
+    sb, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not sb or not key:
+        print("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set; private file kept local only.")
+        return False
+    req = urllib.request.Request(f"{sb}/storage/v1/object/{BUCKET}/{folder}/{name}", data=Path(path).read_bytes(), method="POST",
+                                 headers={"Authorization": f"Bearer {key}", "apikey": key, "x-upsert": "true",
+                                          "Content-Type": "application/json", "Cache-Control": "max-age=300"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        r.read()
+    print(f"  uploaded {name} to private storage")
+    return True
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["upload"]:
         upload()

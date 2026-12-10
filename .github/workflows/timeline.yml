@@ -28,6 +28,8 @@ jobs:
         if: inputs.mode == 'build'
         env:
           EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 scripts/timeline.py
       - name: Commit public Timeline data
         if: inputs.mode == 'build'

@@ -1,0 +1,221 @@
+"""Terrayne Timeline: how long London development schemes actually take.
+
+Source: GLA Planning London Datahub (public guest endpoint; London Development Database fields), which records
+for each permission the validation date, decision date, actual commencement (start on site) date and actual
+completion date, with proposed homes and building heights.
+
+For every scheme of 10+ proposed homes decided since 2010 we measure:
+  planning   = valid date -> decision date            (all decided applications)
+  prestart   = decision (approval) -> recorded start   (approved schemes with a recorded start)
+  build      = recorded start -> recorded completion   (schemes with both)
+  start rate = share of approvals decided 3+ years ago with a recorded start within 3 years of the decision
+Durations under 14 days or over 15 years, and starts recorded before the decision, are treated as recording
+errors and dropped. Bands: 10-49, 50-149, 150-499, 500+ homes; "tall" = 7+ storeys or 18 m+ (the Building
+Safety Act's higher-risk threshold; Gateway 2 applies to starts from October 2023).
+
+Outputs
+  data/timeline.json                       public aggregates only (percentiles and counts), powering the Timeline beta
+  .cache/private/timeline-schemes.json     every matched scheme (git-ignored; uploaded to private storage if
+                                           SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are set)
+Standard library only. Run in GitHub Actions (the Datahub host is not reachable from every network).
+"""
+import json, sys, os, datetime as dt, urllib.request, pathlib, statistics, time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+API = "https://planningdata.london.gov.uk/api-guest/applications/_search"
+HEAD = {"Content-Type": "application/json", "X-API-AllowRequest": "be2rmRnt&"}
+RES = "application_details.residential_details."
+PROP, EXIST = RES + "total_no_proposed_residential_units", RES + "total_no_existing_residential_units"
+SKIP_TYPES = ["Removal/Variation of a condition", "Approval of reserved matters", "Non-Material Amendment",
+              "Approval of details reserved by a condition (discharge)", "Lawful development: Existing use",
+              "Lawful development: Proposed use"]
+BANDS = [(10, 49, "10-49"), (50, 149, "50-149"), (150, 499, "150-499"), (500, 10 ** 9, "500+")]
+FIELDS = ["lpa_app_no", "lpa_name", "status", "valid_date", "decision_date", "actual_commencement_date",
+          "actual_completion_date", "lapsed_date", "application_type_full", "development_type", "site_name",
+          "street_name", "postcode", "centroid", "appeal_decision", PROP, EXIST,
+          "application_details.building_details"]
+APPROVED = ("approved", "commenced", "completed", "granted", "allowed", "lapsed")
+
+
+def q(body, tries=4):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(API, json.dumps(body).encode(), HEAD)
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001
+            if i == tries - 1:
+                raise
+            print("retry", e, file=sys.stderr); time.sleep(5 * (i + 1))
+
+
+def d(s):
+    if not s:
+        return None
+    for f in ("%d/%m/%Y", "%Y-%m-%d"):
+        try:
+            return dt.datetime.strptime(str(s)[:10], f).date()
+        except ValueError:
+            pass
+    return None
+
+
+def get(src, path):
+    cur = src
+    for k in path.split("."):
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(k)
+    return cur
+
+
+def months(start, end):
+    y, m = start.year, start.month
+    while (y, m) <= (end.year, end.month):
+        a = dt.date(y, m, 1)
+        y2, m2 = (y + 1, 1) if m == 12 else (y, m + 1)
+        yield a, dt.date(y2, m2, 1) - dt.timedelta(days=1)
+        y, m = y2, m2
+
+
+def fetch(since=dt.date(2010, 1, 1), until=None):
+    until = until or dt.date.today()
+    f = lambda x: x.strftime("%d/%m/%Y")
+    rows = []
+    for a, b in months(since, until):
+        body = {"size": 2000, "_source": FIELDS, "query": {"bool": {
+            "filter": [{"range": {"decision_date": {"gte": f(a), "lte": f(b), "format": "dd/MM/yyyy"}}},
+                       {"range": {PROP: {"gte": 10}}}],
+            "must_not": [{"terms": {"application_type_full.raw": SKIP_TYPES}},
+                         {"match_phrase": {"description": "variation of condition"}},
+                         {"match_phrase": {"description": "section 73"}}]}}}
+        r = q(body)
+        hits = r.get("hits", {}).get("hits", [])
+        tot = r.get("hits", {}).get("total", {})
+        tot = tot.get("value", len(hits)) if isinstance(tot, dict) else tot
+        if tot > len(hits):
+            print(f"warning {a:%Y-%m}: {tot} matches, {len(hits)} fetched", file=sys.stderr)
+        rows += [h["_source"] for h in hits]
+        print(f"{a:%Y-%m}: {len(hits)}", file=sys.stderr)
+    return rows
+
+
+def tall(src):
+    for b in get(src, "application_details.building_details") or []:
+        try:
+            if float(b.get("no_storeys") or 0) >= 7 or float(b.get("max_height") or 0) >= 18:
+                return True
+        except (TypeError, ValueError):
+            pass
+    return False
+
+
+def band(n):
+    return next(lbl for lo, hi, lbl in BANDS if lo <= n <= hi)
+
+
+def clean(rows):
+    out, seen = [], set()
+    for s in rows:
+        ref = (s.get("lpa_name"), s.get("lpa_app_no"))
+        if ref in seen:
+            continue
+        seen.add(ref)
+        try:
+            homes = int(float(get(s, PROP) or 0)) - int(float(get(s, EXIST) or 0))
+        except (TypeError, ValueError):
+            continue
+        if homes < 10:
+            continue
+        v, de, st, co = d(s.get("valid_date")), d(s.get("decision_date")), d(s.get("actual_commencement_date")), d(s.get("actual_completion_date"))
+        status = (s.get("status") or "").lower()
+        ok = lambda a, b: a and b and 14 <= (b - a).days <= 15 * 365
+        approved = any(w in status for w in APPROVED) or bool(st or co)
+        refused = "refus" in status or "dismiss" in status
+        c = s.get("centroid") or {}
+        out.append({
+            "ref": s.get("lpa_app_no"), "lpa": s.get("lpa_name"), "homes": homes, "band": band(homes), "tall": tall(s),
+            "status": s.get("status"), "approved": approved, "refused": refused,
+            "valid": v and v.isoformat(), "decision": de and de.isoformat(),
+            "start": st and st.isoformat() if (st and de and st >= de) else None,
+            "complete": co and co.isoformat() if (co and st and co > st) else None,
+            "planning_d": (de - v).days if ok(v, de) else None,
+            "prestart_d": (st - de).days if (approved and ok(de, st)) else None,
+            "build_d": (co - st).days if ok(st, co) else None,
+            "site": s.get("site_name") or s.get("street_name"), "lat": c.get("lat"), "lon": c.get("lon"),
+        })
+    return out
+
+
+def pct(xs, p):
+    xs = sorted(xs)
+    if not xs:
+        return None
+    k = (len(xs) - 1) * p / 100
+    f = int(k)
+    return round(xs[f] + (xs[min(f + 1, len(xs) - 1)] - xs[f]) * (k - f))
+
+
+def summ(ss, today):
+    def stage(key):
+        xs = [s[key] for s in ss if s[key] is not None]
+        if len(xs) < 5:
+            return {"n": len(xs)}
+        return {"n": len(xs), "p25": pct(xs, 25), "p50": pct(xs, 50), "p75": pct(xs, 75), "p90": pct(xs, 90)}
+    old = [s for s in ss if s["approved"] and s["decision"] and (today - dt.date.fromisoformat(s["decision"])).days >= 3 * 365]
+    started3 = [s for s in old if s["start"] and (dt.date.fromisoformat(s["start"]) - dt.date.fromisoformat(s["decision"])).days <= 3 * 365]
+    decided = [s for s in ss if s["approved"] or s["refused"]]
+    return {"schemes": len(ss), "homes": sum(s["homes"] for s in ss),
+            "planning": stage("planning_d"), "prestart": stage("prestart_d"), "build": stage("build_d"),
+            "start_rate_3y": round(len(started3) / len(old), 3) if len(old) >= 10 else None, "start_rate_n": len(old),
+            "approval_rate": round(sum(1 for s in decided if s["approved"]) / len(decided), 3) if len(decided) >= 10 else None}
+
+
+def build(schemes, today=None):
+    today = today or dt.date.today()
+    groups = {"london": summ(schemes, today), "bands": {}, "tall": {}, "boroughs": {}}
+    for _, _, lbl in BANDS:
+        groups["bands"][lbl] = summ([s for s in schemes if s["band"] == lbl], today)
+    for t in (True, False):
+        groups["tall"]["tall" if t else "not_tall"] = summ([s for s in schemes if s["tall"] == t], today)
+    for lpa in sorted({s["lpa"] for s in schemes if s["lpa"]}):
+        sub = [s for s in schemes if s["lpa"] == lpa]
+        if len(sub) < 15:
+            continue
+        g = summ(sub, today)
+        g["bands"] = {lbl: summ(b, today) for _, _, lbl in BANDS if len(b := [s for s in sub if s["band"] == lbl]) >= 8}
+        groups["boroughs"][lpa] = g
+    # recent cohort: decided in the last 5 years, to show whether timelines are lengthening
+    recent = [s for s in schemes if s["decision"] and (today - dt.date.fromisoformat(s["decision"])).days <= 5 * 365]
+    groups["recent_5y"] = summ(recent, today)
+    return groups
+
+
+def main():
+    today = dt.date.today()
+    raw = fetch()
+    schemes = clean(raw)
+    model = build(schemes, today)
+    out = {"generated": today.isoformat(), "source": "GLA Planning London Datahub (London Development Database fields)",
+           "method": "https://terrayne.co/products/timeline/", "units": "days",
+           "notes": "Schemes of 10+ net new homes decided since 2010. Start and completion are as recorded by London boroughs; "
+                    "a scheme with no recorded start may have started without it being recorded. Durations under 14 days or over "
+                    "15 years are treated as recording errors.", **model}
+    (ROOT / "data").mkdir(exist_ok=True)
+    (ROOT / "data" / "timeline.json").write_text(json.dumps(out, separators=(",", ":")))
+    priv = ROOT / ".cache" / "private"
+    priv.mkdir(parents=True, exist_ok=True)
+    (priv / "timeline-schemes.json").write_text(json.dumps({"generated": today.isoformat(), "schemes": schemes}, separators=(",", ":")))
+    L = model["london"]
+    print(json.dumps({"raw": len(raw), "schemes": len(schemes), "london": L, "boroughs": len(model["boroughs"])}, indent=1))
+    try:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import private_data
+        if hasattr(private_data, "upload_file"):
+            private_data.upload_file(priv / "timeline-schemes.json", "timeline-schemes.json")
+    except Exception as e:  # noqa: BLE001
+        print("private upload skipped:", e, file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
