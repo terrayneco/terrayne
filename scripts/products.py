@@ -12,7 +12,7 @@ API_URL = "https://wpkfxynevyaxmiikzgsb.supabase.co/functions/v1/api"
 # slug, name, status ("live" | "beta" | "build"), one-line promise
 PRODUCTS = [
     ("property", "Terrayne Property", "live", "Where London is changing, and what’s planned around any site."),
-    ("live", "Terrayne Live", "beta", "Approval odds for London schemes, and the reasons they move."),
+    ("live", "Terrayne Odds", "beta", "Approval odds for London schemes, and the reasons they move."),
     ("timeline", "Terrayne Timeline", "live", "How long a London scheme will really take, and what delay will cost."),
     ("grades", "Terrayne Grades", "live", "An A to D timeline grade for any London development site."),
     ("monitor", "Terrayne Monitor", "live", "Every site or loan you care about, watched every day."),
@@ -139,7 +139,7 @@ def build(pages_mod, pub, cm, feed, tline=None):
                         "<b>Why it moved</b>: a plain-English reason every time a scheme’s odds change",
                         "<b>Odds alerts</b> for schemes near your saved places"], "Live in beta")
     body += more(e, "live")
-    out["/products/live/"] = page("Terrayne Live: approval odds for London planning applications | Terrayne",
+    out["/products/live/"] = page("Terrayne Odds: approval odds for London planning applications | Terrayne",
                                   "How London boroughs decide: Class MA approval rates and decision times today, and odds for every significant scheme next.",
                                   "/products/live/", CSS + body)
 
@@ -463,8 +463,8 @@ fetch("/data/live.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json(
 
 def live_tool(pages_mod):
     page = pages_mod.page
-    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/live/">Live</a> › Approval odds</div>
-<span class="st-chip st-beta">Beta · free while in beta</span> <span class="eyebrow" style="margin-left:10px">Terrayne Live</span>
+    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/live/">Odds</a> › This week</div>
+<span class="st-chip st-beta">Beta · free while in beta</span> <span class="eyebrow" style="margin-left:10px">Terrayne Odds</span>
 <h1>Approval odds for London’s biggest pending schemes.</h1>
 <p class="ap-lead">A model of past London decisions on schemes of 10+ homes, retrained every week, scores every pending application. Below: how accurate it was on decisions it had never seen, then the odds.</p></div></section>
 <section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="lv-k">
@@ -539,9 +539,9 @@ def track_record(pages_mod, tline, live):
 <tr><td style="font-family:var(--sans)">Schemes tested</td><td colspan="3">{aft.get("tested", "–")}</td></tr></table>
 <p class="pd-note">{e(bt.get("note") or "")} Calibration: typical times × {e(((tline or {}).get("calibration") or {}).get("p50_factor", "–"))}, spread × {e(((tline or {}).get("calibration") or {}).get("spread_factor", "–"))}. Source: GLA Planning London Datahub, updated {e((tline or {}).get("generated", ""))}.</p></div></div></section>'''
     cal = "".join(f'<tr><td>{e(c["band"])}</td><td>{c["n"]}</td><td>{round(c["predicted"]*100)}%</td><td>{round(c["actual"]*100)}%</td></tr>' for c in lt.get("calibration", []))
-    body += f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Live · approval odds (beta)</div>
+    body += f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Odds · approval odds (beta)</div>
 <h2 style="margin:6px 0 10px">Predicting planning decisions</h2>
-<p style="color:#c9d3e3;line-height:1.6">Trained on decisions up to {e((lt.get("test_period") or " to ").split(" to ")[0])}, tested on the {lt.get("tested_on", "–")} decisions since. An honest result: the odds are only slightly better than using London’s average approval rate, because the open data doesn’t yet include objections or officer recommendations. That’s why Live stays in beta.</p>
+<p style="color:#c9d3e3;line-height:1.6">Trained on decisions up to {e((lt.get("test_period") or " to ").split(" to ")[0])}, tested on the {lt.get("tested_on", "–")} decisions since. An honest result: the odds are only slightly better than using London’s average approval rate, because the open data doesn’t yet include objections or officer recommendations. That’s why Odds stays in beta.</p>
 <div class="pd-k"><div><b>{lt.get("tested_on", "–")}</b><span>decisions tested</span></div><div><b>{lt.get("auc", "–")}</b><span>AUC (0.5 = guessing, 1 = perfect)</span></div>
 <div><b>{lt.get("brier", "–")}</b><span>error score (lower is better)</span></div><div><b>{lt.get("brier_baseline", "–")}</b><span>error score from guessing the average</span></div></div>
 {('<table class="cal" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:12px"><tr><th>Predicted odds</th><th>Schemes</th><th>Average predicted</th><th>Actually approved</th></tr>' + cal + '</table>') if cal else ''}
