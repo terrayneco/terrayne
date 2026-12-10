@@ -23,9 +23,11 @@ def show(u,pat):
             for i,r in m.head(2).iterrows():print("CROYDON",i," | ".join(f"{j}:{v}" for j,v in enumerate(r.tolist()) if str(v)!="nan")[:1200])
             break
     except Exception as e: print(u,"ERR",e)
-h=get(pages["epc"],False);l=[u for u in re.findall(r'https://assets\.publishing\.service\.gov\.uk/[^"\s<>]+\.(?:ods|xlsx)',h) if re.search(r"NB1",u,re.I)]
-if l:show(l[0],r"NB1|LA|local")
-h=get(pages["build"],False);l=[u for u in re.findall(r'https://assets\.publishing\.service\.gov\.uk/[^"\s<>]+\.(?:ods|xlsx)',h) if re.search(r"253",u)]
-if l:show(l[0],r"253|Q|quarter")
-h=get(pages["supply"],False);l=[u for u in re.findall(r'https://assets\.publishing\.service\.gov\.uk/[^"\s<>]+\.(?:ods|xlsx)',h) if re.search(r"122",u)]
-if l:show(l[0],r"122")
+u="https://assets.publishing.service.gov.uk/media/6ae0bb50e4367e5c8b046788/NB1-_New_Domestic_Properties.ods"
+df=pd.read_excel(io.BytesIO(get(u)),engine="odf",sheet_name="NB1_by_LA",header=None)
+print("shape",df.shape)
+for i in range(8):print(i," | ".join(f"{j}:{v}" for j,v in enumerate(df.iloc[i].tolist()) if str(v)!="nan")[:600])
+m=df[df.apply(lambda r:r.astype(str).str.contains("Croydon").any(),axis=1)]
+print("croydon rows",len(m))
+for i,r in m.head(3).iterrows():print(i," | ".join(f"{j}:{v}" for j,v in enumerate(r.tolist()) if str(v)!="nan")[:600])
+for i,r in m.tail(3).iterrows():print(i," | ".join(f"{j}:{v}" for j,v in enumerate(r.tolist()) if str(v)!="nan")[:600])
