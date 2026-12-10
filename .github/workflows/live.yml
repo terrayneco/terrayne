@@ -1,0 +1,27 @@
+name: Live approval odds
+
+on:
+  schedule:
+    - cron: "50 6 * * 2"   # every Tuesday: retrain on the latest London decisions and score pending schemes
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Train and score
+        run: python3 scripts/live.py
+      - name: Commit public odds
+        run: |
+          git config user.name "terrayne-bot"
+          git config user.email "bot@terrayne.co"
+          git add data/live.json data/live-history.json
+          git diff --cached --quiet || (git commit -m "Live odds refresh" && git pull --rebase && git push)
