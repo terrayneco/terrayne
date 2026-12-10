@@ -1,0 +1,38 @@
+name: Timeline data
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe = list the fields the GLA data has; build = build data/timeline.json"
+        type: choice
+        options: [probe, build]
+        default: probe
+
+permissions:
+  contents: write
+
+jobs:
+  timeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe GLA fields
+        if: inputs.mode == 'probe'
+        run: python3 scripts/timeline_probe.py
+      - name: Build Timeline data
+        if: inputs.mode == 'build'
+        env:
+          EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
+        run: python3 scripts/timeline.py
+      - name: Commit public Timeline data
+        if: inputs.mode == 'build'
+        run: |
+          git config user.name "terrayne-bot"
+          git config user.email "bot@terrayne.co"
+          git add data/timeline.json || true
+          git diff --cached --quiet || (git commit -m "Timeline data refresh" && git pull --rebase && git push)
