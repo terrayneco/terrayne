@@ -10,3 +10,6 @@ alter table public.saved_places add column if not exists borough text;
 alter table public.saved_places add column if not exists grade text check (grade is null or grade in ('A', 'B', 'C', 'D'));
 alter table public.saved_places add column if not exists grade_prev text check (grade_prev is null or grade_prev in ('A', 'B', 'C', 'D'));
 alter table public.saved_places add column if not exists grade_at date;
+
+-- Make the new columns visible to the API straight away.
+notify pgrst, 'reload schema';

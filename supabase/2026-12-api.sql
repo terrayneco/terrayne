@@ -58,3 +58,6 @@ begin
   end if;
   return new;
 end $$;
+
+-- Make the new tables visible to the API straight away.
+notify pgrst, 'reload schema';
