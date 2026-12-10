@@ -18,9 +18,9 @@ PAGES = {
     "hdt": "https://www.gov.uk/government/collections/housing-delivery-test",
 }
 # Latest Building Safety Regulator figures for NEW higher-risk buildings (gateway 2). Update from each BSR release.
-GATEWAY2 = {"median_weeks": 22, "decisions": 50, "approval_rate": 0.92, "as_of": "2026-08-31",
-            "worst_weeks": 51.5, "worst_note": "the BSR's reported median in July 2025, before its backlog cleared",
-            "source": "https://www.gov.uk/government/publications/building-safety-regulator-building-control-approval-application-data-june-to-august-2026"}
+GATEWAY2 = {"median_weeks": 20, "london_median_weeks": 20, "decisions": 42, "approval_rate": 0.95, "london_approval_rate": 0.97, "as_of": "2026-11-01",
+            "worst_weeks": 35, "worst_note": "the Regulator's median for complex new-build cases",
+            "source": "https://www.gov.uk/government/publications/building-safety-regulator-building-control-approval-application-data-august-to-october-2026"}
 
 
 def get(u, binary=True):
@@ -70,6 +70,21 @@ def read_open_csv(u):
     df = raw.iloc[hdr + 1:].copy()
     df.columns = [str(c).strip() for c in raw.iloc[hdr]]
     return df
+
+
+def ps2_quarterly():
+    """{borough: {"YYYY Qn": (major dwelling decisions, granted)}} for London, every quarter published (used by live.py)."""
+    df = read_open_csv(find(PAGES["ps"], r"PS2_data.*\.csv$"))
+    df = df[df["Region"].astype(str).str.strip() == "London"]
+    dc = next(c for c in df.columns if c.startswith("Total decisions") and "major dwellings (all)" in c)
+    gc = next(c for c in df.columns if c.startswith("Total granted") and "major dwellings (all)" in c)
+    out = {}
+    for _, r in df.iterrows():
+        n = name(r["LPANM"])
+        if "excluding the Development Corporation" in n:
+            continue
+        out.setdefault(n, {})[str(r["Quarter"]).strip()] = (num(r[dc]) or 0, num(r[gc]) or 0)
+    return out
 
 
 def main():

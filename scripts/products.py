@@ -309,12 +309,32 @@ TOOL_CSS = """<style>
 .why{list-style:none;padding:0;margin:16px 0 0}.why li{padding:8px 0;border-top:1px solid #1e2c46;font-size:14px;color:#c9d3e3;line-height:1.5}
 .slip2{margin-top:14px;background:rgba(245,181,68,.08);border:1px solid rgba(245,181,68,.35);border-radius:10px;padding:12px 14px;font-size:14px;color:#e9dcc0}
 .slip2 b{font-family:var(--mono);color:var(--accent)}
+.off{margin-top:16px;border-top:1px solid #24365a;padding-top:14px}
+.off h3{font-family:var(--sans);font-size:13px;font-weight:600;color:#fff;margin:0 0 10px;letter-spacing:.02em}
+.offg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.offg div{background:#0b1628;border:1px solid #24365a;border-radius:10px;padding:10px 12px}
+.offg span{display:block;font-size:11.5px;color:#9fb0c8;line-height:1.35;min-height:2.6em}
+.offg b{display:block;font-family:var(--mono);font-weight:500;font-size:18px;color:#fff;margin-top:3px}
+.offg em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:#9fb0c8;margin-top:2px}
+.off p{font-size:12px;color:#9fb0c8;margin:10px 0 0;line-height:1.5}
+@media(max-width:900px){.offg{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.tt{grid-template-columns:1fr}.ttb2{grid-template-columns:repeat(2,minmax(0,1fr))}.tk3{grid-template-columns:1fr 1fr}}
 </style>"""
 
 TOOL_JS = r"""<script>
 (function(){
-var T=null,$=function(i){return document.getElementById(i)};
+var T=null,O=null,$=function(i){return document.getElementById(i)};
+function pc(x){return x==null?"–":Math.round(x*100)+"%"}
+function offHtml(b){var R=O&&O.boroughs&&O.boroughs[b];if(!R)return"";var L=O.london||{},md=R.major_dwellings_2y||{},am=R.all_majors_2y||{},ap=R.appeals_overturned_2y,h=R.hdt,cells=[];
+ var a=md.approval!=null?md:am,lab=md.approval!=null?"major housing schemes":"all major schemes",La=(md.approval!=null?L.major_dwellings_2y:L.all_majors_2y)||{};
+ cells.push('<div><span>Approved, '+lab+' (2 years)</span><b>'+pc(a.approval)+'</b><em>'+a.granted+' of '+a.decided+' · London '+pc(La.approval)+'</em></div>');
+ if(am.in_time!=null)cells.push('<div><span>Major decisions made on time</span><b>'+pc(am.in_time)+'</b><em>13 weeks or agreed date</em></div>');
+ if(ap)cells.push('<div><span>Major decisions overturned at appeal</span><b>'+ap.pct.toFixed(1)+'%</b><em>London median '+(L.appeals_overturned_median!=null?L.appeals_overturned_median.toFixed(1)+'%':'–')+'</em></div>');
+ if(h&&h.measurement!=null)cells.push('<div><span>Housing Delivery Test '+h.year+'</span><b style="color:'+(h.measurement<0.75?'#ff8a7a':h.measurement<0.95?'#f5b544':'#3ddc97')+'">'+Math.round(h.measurement*100)+'%</b><em>'+(h.consequence&&h.consequence!=="None"?h.consequence:"no penalty")+'</em></div>');
+ var notes=[];if(h&&/presumption/i.test(h.consequence||""))notes.push(b+" built "+Math.round(h.measurement*100)+"% of the homes it needed over three years, so the presumption in favour of sustainable development applies: housing schemes there are harder to refuse.");
+ if(md.approval!=null&&La.approval!=null&&md.approval<La.approval-0.1)notes.push(b+" approved "+pc(md.approval)+" of major housing schemes in the last two years, well below London’s "+pc(La.approval)+".");
+ return '<div class="off"><h3>Official planning record · '+b.replace(/[<>]/g,"")+'</h3><div class="offg">'+cells.join("")+'</div>'+(notes.length?'<p>'+notes.join(" ")+'</p>':'')+'<p>Source: MHCLG planning application statistics ('+(O.ps2_period||"")+') and Housing Delivery Test, via GOV.UK. Updated '+O.generated+'.</p></div>'}
+function g2w(){var G=O&&O.gateway2;return G?{p50:G.median_weeks,p90:G.worst_weeks}:{p50:20,p90:35}}
 function mo(dd){return dd==null?null:dd/30.44}
 function f1(x){return x==null?"–":(Math.round(x*10)/10).toFixed(x<10?1:0)}
 function gbp(x){return "£"+(x>=10000?Math.round(x/1000)*1000:Math.round(x)).toLocaleString("en-GB")}
@@ -339,7 +359,7 @@ function run(e){if(e)e.preventDefault();if(!T)return;
   var P50=0,V=0,html="",why=[];
   stages.forEach(function(s,i){
     var on=i>=skip,x;
-    if(s[0]==="gw2"){x=tall?{p50:g2,p90:g2*1.5,src:"your allowance",n:0}:null}
+    if(s[0]==="gw2"){var gw=g2w();x=tall?{p50:g2,p90:Math.max(g2*1.5,gw.p90*7),src:"your allowance",n:0}:null}
     else x=pick(s[0],b,bd,tall);
     if(!on||!x||(s[0]==="gw2"&&!tall)){html+='<div class="x"><span>'+(i+1)+" · "+s[1]+'</span><b>'+(on?"n/a":"done")+'</b><em>&nbsp;</em></div>';return}
     if(s[0]==="build"&&st==="building")x={p50:x.p50/2,p90:x.p90/2,src:x.src+" (half remaining, assumed)",n:x.n};
@@ -358,14 +378,16 @@ function run(e){if(e)e.preventDefault();if(!T)return;
   var B=T.boroughs[b],sr=B&&B.start_rate_3y,Lsr=T.london.start_rate_3y;
   if(st!=="building"&&sr!=null&&Lsr!=null&&sr<Lsr-0.1){gi=Math.min(3,gi+1);why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes, against "+Math.round(Lsr*100)+"% across London.")}
   else if(sr!=null)why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes (London "+Math.round((Lsr||0)*100)+"%).");
-  if(tall)why.push("Tall building: Building Safety Regulator Gateway 2 approval is needed before work starts. The statutory target is 12 weeks; recent waits have often been longer, so check your allowance.");
+  if(tall){var G=O&&O.gateway2;why.push("Tall building: Building Safety Regulator Gateway 2 approval is needed before work starts. The statutory target is 12 weeks"+(G?"; the Regulator’s latest published median for new tall buildings is "+G.median_weeks+" weeks ("+Math.round(G.approval_rate*100)+"% approved, to "+G.as_of+"), and "+G.worst_weeks+" weeks for complex cases, used here as the worst case":"")+".")}
   var G=["A","B","C","D"][gi],C=["#3ddc97","#d8c9a3","#f5b544","#ff8a7a"][gi];
   $("gl").textContent=G;$("gl").style.color=C;$("gl").style.borderColor=C;$("gl").style.background=C+"14";
   $("gt").textContent=["Lower timeline risk than similar London schemes","About average for similar London schemes","Longer than similar London schemes","Much longer or less certain than similar schemes"][gi];
   $("why").innerHTML=why.map(function(w){return "<li>"+w.replace(/[<>]/g,"")+"</li>"}).join("");
+  $("off").innerHTML=offHtml(b);
   $("out").hidden=false;
   try{if(window.tyTrack)tyTrack("timeline_run",b+"|"+bd)}catch(_){}
 }
+var OF=fetch("/data/official.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){O=d;if(d&&d.gateway2&&$("tg")&&!new URLSearchParams(location.search).get("g2")){$("tg").value=d.gateway2.median_weeks;$("tgs").textContent="The Building Safety Regulator’s latest median for new tall buildings is "+d.gateway2.median_weeks+" weeks (to "+d.gateway2.as_of+"); the statutory target is 12."}if(T)run()}).catch(function(){});
 fetch("/data/timeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){
   if(!d||!d.london){$("tmsg").textContent="The Timeline data is being built. Please check back shortly.";return}
   T=d;var bs=Object.keys(d.boroughs).sort();$("tb").innerHTML=bs.map(function(b){return '<option'+(b==="Croydon"?" selected":"")+'>'+b.replace(/[<>]/g,"")+'</option>'}).join("");
@@ -401,7 +423,7 @@ def timeline_tool(pages_mod):
 <div class="row2"><label>Net new homes<input id="th" type="number" min="10" value="120" inputmode="numeric"></label>
 <label>Where is it now?<select id="ts"><option value="pre">Awaiting a decision</option><option value="approved">Approved, not started</option><option value="building">Under construction</option></select></label></div>
 <label class="ck"><input id="tt" type="checkbox"> Tall building (7+ storeys or 18 m+)</label>
-<label id="tgw" hidden>Gateway 2 allowance, weeks<input id="tg" type="number" min="0" value="12"><small>Statutory target 12 weeks. Use your own figure if you expect longer.</small></label>
+<label id="tgw" hidden>Gateway 2 allowance, weeks<input id="tg" type="number" min="0" value="20"><small id="tgs">Building Safety Regulator median for new tall buildings, latest published figure. Use your own if you expect longer.</small></label>
 <div class="row2"><label>Loan (£)<input id="tl" type="number" min="0" step="10000" placeholder="e.g. 8000000" inputmode="numeric"></label>
 <label>Interest rate (% a year)<input id="tr" type="number" min="0" step="0.1" placeholder="e.g. 9.5"></label></div>
 <label>Other holding costs (£ a month)<input id="to" type="number" min="0" step="1000" placeholder="optional" inputmode="numeric"></label>
@@ -416,6 +438,7 @@ def timeline_tool(pages_mod):
 <div class="tk3"><div><span>Expected finish (P50)</span><b id="k50">–</b></div><div><span>Worst case (P90)</span><b id="k90" style="color:#ff8a7a">–</b></div><div><span>Delay cost / month</span><b id="kc" style="color:var(--accent)">–</b></div></div>
 <div class="slip2" id="slip"></div>
 <ul class="why" id="why"></ul>
+<div id="off"></div>
 <div class="slip2" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b style="color:#fff;font-family:var(--sans)">Timeline Report · £<span id="tprice">249</span></b><br><span style="font-size:13px">An A4 PDF for credit papers, with the comparable past schemes behind it. Included in Team.</span></div>
 <form id="tbuy" style="display:flex;gap:8px;flex-wrap:wrap"><input id="tpc" placeholder="Site postcode" maxlength="9" required style="background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:10px 12px;font:inherit;width:150px;text-transform:uppercase"><button class="btn" type="submit">Get the report</button></form></div>
 <p class="ckmsg" id="tbmsg" role="status"></p>
@@ -444,16 +467,21 @@ LIVE_CSS = """<style>
 </style>"""
 
 LIVE_JS = r"""<script>
-(function(){var L=null,$=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+(function(){var L=null,O=null,$=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 function col(p){return p>=.9?"#3ddc97":p>=.75?"#d8c9a3":p>=.6?"#f5b544":"#ff8a7a"}
+function offl(b){var R=O&&O.boroughs&&O.boroughs[b];if(!R)return"";var m=R.major_dwellings_2y||{},h=R.hdt,t=[];
+ if(m.approval!=null)t.push(Math.round(m.approval*100)+"% of major housing schemes approved in 2 years ("+m.granted+" of "+m.decided+")");
+ if(h&&h.measurement!=null)t.push("Housing Delivery Test "+Math.round(h.measurement*100)+"%"+(/presumption/i.test(h.consequence||"")?", presumption in favour applies":""));
+ return t.length?'<p class="ref" style="margin-top:6px">Official record, '+E(b)+': '+E(t.join(" · "))+'</p>':""}
 function draw(){var b=$("lb").value,q=$("lq").value.toLowerCase(),rows=L.schemes.filter(function(r){return(!b||r.lpa===b)&&(!q||(r.site+" "+r.ref+" "+r.desc+" "+(r.pc||"")).toLowerCase().indexOf(q)>=0)});
  $("ll").innerHTML=rows.length?rows.map(function(r){var p=r.odds,mv=r.move?(r.move>0?' <span style="color:#3ddc97">▲'+Math.round(r.move*100)+'</span>':' <span style="color:#ff8a7a">▼'+Math.round(-r.move*100)+'</span>'):"";
-  return '<div class="lv-r"><div><h3>'+E(r.site||"Site")+'</h3><p><span class="ref">'+E(r.lpa)+' · '+E(r.ref)+'</span> · '+r.homes.toLocaleString("en-GB")+' homes'+(r.tall?' · tall building':'')+' · '+E(r.type)+' application · valid '+E(r.valid||"")+'</p><p>'+E(r.desc)+'</p>'+(r.why&&r.why.length?'<ul class="lv-why">'+r.why.map(function(w){return "<li>"+E(w)+"</li>"}).join("")+'</ul>':'')+'</div>'+
+  return '<div class="lv-r"><div><h3>'+E(r.site||"Site")+'</h3><p><span class="ref">'+E(r.lpa)+' · '+E(r.ref)+'</span> · '+r.homes.toLocaleString("en-GB")+' homes'+(r.tall?' · tall building':'')+' · '+E(r.type)+' application · valid '+E(r.valid||"")+'</p><p>'+E(r.desc)+'</p>'+(r.why&&r.why.length?'<ul class="lv-why">'+r.why.map(function(w){return "<li>"+E(w)+"</li>"}).join("")+'</ul>':'')+offl(r.lpa)+'</div>'+
    '<div class="lv-o"><b style="color:'+col(p)+'">'+Math.round(p*100)+'%</b>'+mv+'<div class="tr"><i style="width:'+Math.round(p*100)+'%;background:'+col(p)+'"></i></div><small>approval odds</small></div></div>'}).join(""):'<p class="pd-note">No pending schemes match.</p>'}
+fetch("/data/official.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){O=d;if(L)draw()}).catch(function(){});
 fetch("/data/live.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.schemes){$("ll").innerHTML='<p class="pd-note">The odds are being calculated. Please check back shortly.</p>';return}L=d;
  var t=d.test||{};$("k1").textContent=(d.pending_total||0).toLocaleString("en-GB");$("k2").textContent=(d.pending_homes||0).toLocaleString("en-GB");
  $("k3").textContent=(t.trained_on||0).toLocaleString("en-GB");$("k4").textContent=t.auc!=null?t.auc.toFixed(2):"–";
- $("tst").innerHTML="Tested on "+(t.tested_on||0).toLocaleString("en-GB")+" decisions from "+E(t.test_period||"")+" that the model never saw. Error score (Brier) "+(t.brier!=null?t.brier:"–")+" against "+(t.brier_baseline!=null?t.brier_baseline:"–")+" for simply guessing London’s average approval rate; lower is better.";
+ $("tst").innerHTML="Tested on "+(t.tested_on||0).toLocaleString("en-GB")+" decisions from "+E(t.test_period||"")+" that the model never saw. Error score (Brier) "+(t.brier!=null?t.brier:"–")+" against "+(t.brier_baseline!=null?t.brier_baseline:"–")+" for simply guessing London’s average approval rate; lower is better."+(t.official_feature&&t.official_feature.tried?(t.official_feature.used?" The borough’s official MHCLG approval rate (8 quarters before each decision) improved the test, so it’s in the model.":" Adding each borough’s official MHCLG approval rate was tested ("+t.official_feature.brier_with+" vs "+t.official_feature.brier_without+") and didn’t improve it, so it’s shown as context only."):"");
  $("cal").innerHTML="<tr><th>Predicted odds</th><th>Schemes</th><th>Average predicted</th><th>Actually approved</th></tr>"+(t.calibration||[]).map(function(c){return "<tr><td>"+E(c.band)+"</td><td>"+c.n+"</td><td>"+Math.round(c.predicted*100)+"%</td><td>"+Math.round(c.actual*100)+"%</td></tr>"}).join("");
  var bs={};d.schemes.forEach(function(r){bs[r.lpa]=1});$("lb").innerHTML='<option value="">All boroughs</option>'+Object.keys(bs).sort().map(function(b){return "<option>"+E(b)+"</option>"}).join("");
  $("lgen").textContent="Updated "+d.generated+" · the "+d.schemes.length+" largest pending schemes of 10+ homes";

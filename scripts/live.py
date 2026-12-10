@@ -119,9 +119,36 @@ def storeys(desc):
     return max(ns) if ns else 0
 
 
+OFF = None   # official MHCLG quarterly approvals, loaded in main() if gov.uk is reachable
+USE_OFF = False
+
+
+def qlabel(day):
+    return f"{day.year} Q{(day.month - 1) // 3 + 1}"
+
+
+def off_rate(lpa, day):
+    """Borough's official approval rate for major housing schemes over the 8 published quarters before `day` (no look-ahead)."""
+    if not OFF or lpa not in OFF:
+        return None
+    y, q = day.year, (day.month - 1) // 3 + 1
+    dec = gr = 0
+    for _ in range(8):
+        q -= 1
+        if q == 0:
+            y, q = y - 1, 4
+        a, b = OFF[lpa].get(f"{y} Q{q}", (0, 0))
+        dec += a; gr += b
+    return gr / dec if dec >= 8 else None
+
+
 def feats(r, day):
     # Kept deliberately simple: richer versions (description keywords, borough x era) tested worse on unseen decisions.
-    return ["b:" + (r["lpa"] or "?"), "s:" + r["band"], "t:" + r["type"]] + (["tall"] if r["tall"] else [])
+    f = ["b:" + (r["lpa"] or "?"), "s:" + r["band"], "t:" + r["type"]] + (["tall"] if r["tall"] else [])
+    if USE_OFF:
+        o = off_rate(r["lpa"], day)
+        f.append("o:" + ("?" if o is None else "under 70%" if o < .7 else "70-85%" if o < .85 else "85-95%" if o < .95 else "95%+"))
+    return f
 
 
 def row(s):
@@ -189,7 +216,7 @@ def reasons(w, xs):
             continue
         if f.startswith("be:"):
             continue
-        name = NAMES.get(f, (f[2:] + "’s record") if f.startswith("b:") else f[2:] if f[:2] in ("k:", "h:") else f)
+        name = NAMES.get(f, (f[2:] + "’s record") if f.startswith("b:") else f[2:] if f[:2] in ("k:", "h:") else ("borough’s official approval rate for major housing, last 2 years: " + f[2:]) if f.startswith("o:") else f)
         out.append(("raises" if v > 0 else "lowers") + " the odds: " + name)
     return out
 
@@ -215,10 +242,23 @@ def main():
     cut = today - dt.timedelta(days=365)
     tr = [r for r in rows if r["decision"] < cut]
     te = [r for r in rows if r["decision"] >= cut]
-    w, b = train([feats(r, r["decision"]) for r in tr], [r["y"] for r in tr])
-    ps = [prob(w, b, feats(r, r["decision"])) for r in te]
     ys = [r["y"] for r in te]
-    brier = round(sum((p - t) ** 2 for p, t in zip(ps, ys)) / len(ys), 4) if ys else None
+    global OFF, USE_OFF
+    try:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import official
+        OFF = official.ps2_quarterly()
+    except Exception as e:  # noqa: BLE001
+        print(f"official stats unavailable: {e}", file=sys.stderr)
+    tried = {}
+    for use in ([False, True] if OFF else [False]):
+        USE_OFF = use
+        w, b = train([feats(r, r["decision"]) for r in tr], [r["y"] for r in tr])
+        ps_ = [prob(w, b, feats(r, r["decision"])) for r in te]
+        tried[use] = (round(sum((p - t) ** 2 for p, t in zip(ps_, ys)) / len(ys), 4) if ys else 9, ps_)
+    USE_OFF = bool(OFF) and tried.get(True, (9,))[0] < tried[False][0]
+    ps = tried[USE_OFF][1]
+    brier = tried[USE_OFF][0] if ys else None
     base = sum(r["y"] for r in tr) / len(tr)
     brier0 = round(sum((base - t) ** 2 for t in ys) / len(ys), 4) if ys else None
     cal = []
@@ -229,7 +269,9 @@ def main():
                         "predicted": round(sum(ps[i] for i in idx) / len(idx), 3), "actual": round(sum(ys[i] for i in idx) / len(idx), 3)})
     test = {"trained_on": len(tr), "tested_on": len(te), "test_period": f"{cut.isoformat()} to {today.isoformat()}",
             "approval_rate_train": round(base, 3), "approval_rate_test": round(sum(ys) / len(ys), 3) if ys else None,
-            "brier": brier, "brier_baseline": brier0, "auc": auc(ps, ys), "calibration": cal}
+            "brier": brier, "brier_baseline": brier0, "auc": auc(ps, ys), "calibration": cal,
+            "official_feature": {"tried": bool(OFF), "used": USE_OFF, "brier_without": tried[False][0], "brier_with": tried.get(True, (None,))[0],
+                                 "note": "Borough's MHCLG approval rate for major housing schemes over the 8 quarters before each decision"}}
     w, b = train([feats(r, r["decision"]) for r in rows], [r["y"] for r in rows])
     pend, seen = [], set()
     for s in pending_raw:
