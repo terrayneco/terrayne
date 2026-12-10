@@ -229,6 +229,39 @@ def pipeline(schemes, today):
     return {"quarters": qs, "provisional": qs[-8:], "london": lon, "boroughs": bor, "starts_movers": movers}
 
 
+def backtest(schemes):
+    """Honest back-test: for schemes decided 2016-2018 that later recorded a completion, predict decision-to-completion
+    using only schemes decided before 2016 (same borough and size band where there are 8+, else London size band),
+    and check how many finished by the typical (P50) and worst-case (P50 + root-sum-square spread) estimates."""
+    def fit(train):
+        g = {}
+        for key in ("prestart_d", "build_d"):
+            xs = [x[key] for x in train if x[key] is not None]
+            if len(xs) >= 8:
+                g[key] = (pct(xs, 50), pct(xs, 90))
+        return g if len(g) == 2 else None
+    old = [x for x in schemes if x["decision"] and x["decision"] < "2016-01-01"]
+    test = [x for x in schemes if x["decision"] and "2016-01-01" <= x["decision"] < "2019-01-01" and x["prestart_d"] is not None and x["build_d"] is not None]
+    lon = {b: fit([x for x in old if x["band"] == b]) for _, _, b in BANDS}
+    res = []
+    for x in test:
+        m = fit([y for y in old if y["lpa"] == x["lpa"] and y["band"] == x["band"]]) or lon.get(x["band"])
+        if not m:
+            continue
+        p50 = m["prestart_d"][0] + m["build_d"][0]
+        p90 = p50 + ((m["prestart_d"][1] - m["prestart_d"][0]) ** 2 + (m["build_d"][1] - m["build_d"][0]) ** 2) ** 0.5
+        actual = x["prestart_d"] + x["build_d"]
+        res.append((actual, p50, p90))
+    if not res:
+        return None
+    n = len(res)
+    return {"tested": n, "trained_before": "2016-01-01", "test_decided": "2016-2018",
+            "within_p50": round(sum(1 for a, p, _ in res if a <= p) / n, 3),
+            "within_worst": round(sum(1 for a, _, w in res if a <= w) / n, 3),
+            "median_abs_error_months": round(sorted(abs(a - p) for a, p, _ in res)[n // 2] / 30.44, 1),
+            "note": "Only schemes with a recorded completion can be checked, which favours faster schemes; treat as indicative."}
+
+
 def main():
     today = dt.date.today()
     raw = fetch()
@@ -240,6 +273,8 @@ def main():
                     "a scheme with no recorded start may have started without it being recorded. Durations under 14 days or over "
                     "15 years are treated as recording errors.", **model}
     (ROOT / "data").mkdir(exist_ok=True)
+    out["backtest"] = backtest(schemes)
+    (ROOT / "data" / "timeline.json").write_text(json.dumps(out, separators=(",", ":")))
     pipe = pipeline(schemes, today)
     (ROOT / "data" / "pipeline.json").write_text(json.dumps({"generated": today.isoformat(), "source": out["source"], "units": "net new homes in schemes of 10+",
         "notes": "Homes approved, started and completed per quarter, as recorded by London boroughs. The latest eight quarters are provisional because boroughs often record starts and completions a year or more late.", **pipe}, separators=(",", ":")))

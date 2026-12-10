@@ -13,11 +13,11 @@ API_URL = "https://wpkfxynevyaxmiikzgsb.supabase.co/functions/v1/api"
 PRODUCTS = [
     ("property", "Terrayne Property", "live", "Where London is changing, and what’s planned around any site."),
     ("live", "Terrayne Live", "beta", "Approval odds for London schemes, and the reasons they move."),
-    ("timeline", "Terrayne Timeline", "beta", "How long a London scheme will really take, and what delay will cost."),
-    ("grades", "Terrayne Grades", "beta", "An A to D timeline grade for any London development site."),
-    ("monitor", "Terrayne Monitor", "beta", "Every site or loan you care about, watched every day."),
-    ("signals", "Terrayne Signals", "beta", "London pipeline data for investors in developers and housebuilders."),
-    ("api", "Terrayne Index & API", "beta", "The Momentum Index and Terrayne data, in your own systems."),
+    ("timeline", "Terrayne Timeline", "live", "How long a London scheme will really take, and what delay will cost."),
+    ("grades", "Terrayne Grades", "live", "An A to D timeline grade for any London development site."),
+    ("monitor", "Terrayne Monitor", "live", "Every site or loan you care about, watched every day."),
+    ("signals", "Terrayne Signals", "live", "London pipeline data for investors in developers and housebuilders."),
+    ("api", "Terrayne Index & API", "live", "The Momentum Index and Terrayne data, in your own systems."),
 ]
 STATUS = {"live": ("st-live", "Live"), "beta": ("st-beta", "Beta"), "build": ("st-build", "In build")}
 
@@ -170,9 +170,9 @@ def build(pages_mod, pub, cm, feed, tline=None):
 <div><b>{m(tl["prestart"].get("p50"))} mo</b><span>typical approval to start on site</span></div>
 <div><b>{m(tl["build"].get("p50"))} mo</b><span>typical start to completion (1 in 10 take {m(tl["build"].get("p90"))}+)</span></div>
 <div><b>{round((tl.get("start_rate_3y") or 0) * 100)}%</b><span>of approved schemes recorded as started within 3 years</span></div></div></div></section>'''
-    body += today_next(["<b>Timeline calculator</b> (beta, free): every London borough, by scheme size, with tall-building and delay-cost options",
+    body += today_next(["<b>Timeline calculator</b> (free): every London borough, by scheme size, with tall-building and delay-cost options",
                         "Planning, pre-start and construction times from borough records of decisions, starts and completions",
-                        "A Terrayne Grade (beta) on every result",
+                        "A Terrayne Grade on every result",
                         "<b>Timeline Report</b> (£249, included in Team): an A4 PDF with the comparable past schemes behind it"],
                        ["Gateway 2 and Gateway 3 waiting times for tall buildings",
                         "Cross-checks against the EPC register",
@@ -185,16 +185,16 @@ def build(pages_mod, pub, cm, feed, tline=None):
     # ---------------- Grades ----------------
     body = hero(e, "grades", "A to D", "One letter for a site’s timeline risk.",
                 "Every Timeline result carries a Terrayne Grade: A to D, for how a scheme’s likely timeline compares with similar London schemes, adjusted for how often its borough’s approved schemes actually start. One shorthand a lender, developer and adviser can all use.",
-                '<a class="btn" href="/timeline/">Grade a site now (beta)</a>')
+                '<a class="btn" href="/timeline/">Grade a site now</a>')
     body += '''<section class="ap-s" style="padding-top:8px"><div class="wrap"><div class="pd-scale">
 <div><b>A</b><p>Comparable schemes usually finish close to plan. Few known causes of delay.</p></div>
 <div><b>B</b><p>Some slippage is normal here. Risks are known and manageable.</p></div>
 <div><b>C</b><p>Delays are common for schemes like this. Plan contingency into the loan.</p></div>
 <div><b>D</b><p>Long, uncertain timelines are likely: tall-building gateways, refusals, appeals or stalled neighbours.</p></div></div>
 <p class="pd-note">A Terrayne Grade describes a site’s timeline risk from public planning and building records. It isn’t a credit rating, says nothing about a borrower’s ability to repay, and isn’t financial advice. The method and its track record will be published in full.</p></div></section>'''
-    body += today_next(["Grades (beta) on every Timeline calculator result, with the reasons behind each one"],
+    body += today_next(["Grades on every Timeline result and in Monitor, with the reasons behind each one"],
                        ["Grades in Monitor, with grade history for each site", "A published track record of grades against what actually happened",
-                        "Developers can buy a report on their own scheme to share with lenders"], "Live in beta")
+                        "Developers can buy a report on their own scheme to share with lenders"], "Live")
     body += more(e, "grades")
     out["/products/grades/"] = page("Terrayne Grades: an A to D timeline grade for London development sites | Terrayne",
                                     "One letter for a site’s timeline risk, compared with similar London schemes. Built from public planning and building records.",
@@ -210,7 +210,7 @@ def build(pages_mod, pub, cm, feed, tline=None):
                         "<b>Same-day alerts</b> (Team) for big filings, approvals and refusals near every site, and the Monday Brief"],
                        ["<b>Grade-change emails</b>, not just on-screen flags",
                         "<b>Matching each loan to its own planning application</b>, so the stage updates itself",
-                        "<b>Portfolio PDFs</b> for monitoring reports"], "Live in beta")
+                        "<b>Portfolio PDFs</b> for monitoring reports"], "Live")
     body += more(e, "monitor")
     out["/products/monitor/"] = page("Terrayne Monitor: alerts for every London site or loan | Terrayne",
                                      "Saved places, same-day planning alerts and the Monday Brief today; a whole-loan-book dashboard for development lenders next.",
@@ -220,11 +220,11 @@ def build(pages_mod, pub, cm, feed, tline=None):
     body = hero(e, "signals", "For investors", "See a developer’s London pipeline move before the results do.",
                 "Signals turns borough records into a quarterly view of London’s housing pipeline: homes approved, started and completed, for London and every borough. Next: the same view for each listed housebuilder and developer. Data, not tips.",
                 '<a class="btn" href="/signals/" data-ev="signals_open">See the London pipeline</a>' + ask("Terrayne Signals company data", "Ask about company-level data", True))
-    body += today_next(["<b>London pipeline</b> (beta, free): homes approved, started and completed per quarter, London and by borough",
+    body += today_next(["<b>London pipeline</b> (free): homes approved, started and completed per quarter, London and by borough",
                                                 "Every significant London filing and decision, weekly, in the planning tracker"],
                        ["Filings matched to listed housebuilders and developers (the planning data doesn’t name applicants, so this needs council records and Companies House)",
                         "A back-tested record for each company measure before it’s sold",
-                        "Delivery through the API"], "Live in beta")
+                        "Delivery through the API"], "Live")
     body += '<section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">Signals will provide data and analysis only. It won’t make recommendations to buy or sell any investment.</p></div></section>'
     body += more(e, "signals")
     out["/products/signals/"] = page("Terrayne Signals: London planning pipeline data for investors | Terrayne",
@@ -280,6 +280,9 @@ resource=usage      your calls today and your daily limit</div>
     out["/timeline/"] = timeline_tool(pages_mod)
     out["/live/"] = live_tool(pages_mod)
     out["/signals/"] = signals_tool(pages_mod)
+    import json as _j, pathlib as _pl
+    _lv = _pl.Path(__file__).resolve().parent.parent / "data" / "live.json"
+    out["/track-record/"] = track_record(pages_mod, tline, _j.loads(_lv.read_text()) if _lv.exists() else None)
     return out
 
 
@@ -386,7 +389,7 @@ $("tbuy").onsubmit=async function(e){e.preventDefault();var pc=$("tpc").value.tr
 def timeline_tool(pages_mod):
     e, page = pages_mod.e, pages_mod.page
     body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/timeline/">Timeline</a> › Calculator</div>
-<span class="st-chip st-beta">Beta · free while in beta</span> <span class="eyebrow" style="margin-left:10px">Terrayne Timeline</span>
+<span class="st-chip st-live">Live · free calculator</span> <span class="eyebrow" style="margin-left:10px">Terrayne Timeline</span>
 <h1>How long will this scheme take, and what will delay cost?</h1>
 <p class="ap-lead">Built from what thousands of London schemes actually took, as recorded by London boroughs in the GLA Planning London Datahub. Pick a borough and size; add your loan to price each month of slippage.</p>
 <p class="pd-note" id="tmeta" style="margin-top:8px"></p></div></section>
@@ -405,7 +408,7 @@ def timeline_tool(pages_mod):
 <p class="ckmsg" id="tmsg" role="status"></p>
 </form>
 <div class="to" id="out" hidden>
-<div class="top"><div class="gr"><div class="gl" id="gl">–</div><div><div class="eyebrow" style="margin:0">Terrayne Grade · beta</div><div id="gt" style="color:#fff;font-size:15px;margin-top:4px"></div></div></div>
+<div class="top"><div class="gr"><div class="gl" id="gl">–</div><div><div class="eyebrow" style="margin:0">Terrayne Grade</div><div id="gt" style="color:#fff;font-size:15px;margin-top:4px"></div></div></div>
 <span class="exl" style="font-family:var(--mono);font-size:11px;color:#9fb0c8;border:1px solid #2c3f66;border-radius:6px;padding:3px 7px">TIME-TO-BUILD CLOCK</span></div>
 <div class="ttb2" id="clock"></div>
 <div class="tk3"><div><span>Expected finish (P50)</span><b id="k50">–</b></div><div><span>Worst case (P90)</span><b id="k90" style="color:#ff8a7a">–</b></div><div><span>Delay cost / month</span><b id="kc" style="color:var(--accent)">–</b></div></div>
@@ -417,7 +420,7 @@ def timeline_tool(pages_mod):
 <p class="pd-note">The worst case allows for some stages running as slowly as the slowest 1 in 10 similar schemes, not every stage at once. Delay cost assumes the whole loan is drawn for every extra month; development loans usually draw down during construction. Start and completion dates are as recorded by boroughs; some schemes start without it being recorded. <a href="/products/timeline/">How Timeline works</a></p>
 </div></div></section>'''
     return page("Timeline calculator: how long a London development will take, and delay cost | Terrayne",
-                "Free beta: expected and worst-case timelines for London schemes from borough records, with the cost of each month of delay and an A to D timeline grade.",
+                "Free: expected and worst-case timelines for London schemes from borough records, with the cost of each month of delay and an A to D timeline grade.",
                 "/timeline/", CSS + TOOL_CSS + body + TOOL_JS)
 
 
@@ -501,7 +504,7 @@ fetch("/data/pipeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.j
 def signals_tool(pages_mod):
     page = pages_mod.page
     body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/signals/">Signals</a> › London pipeline</div>
-<span class="st-chip st-beta">Beta · free while in beta</span> <span class="eyebrow" style="margin-left:10px">Terrayne Signals</span>
+<span class="st-chip st-live">Live · free</span> <span class="eyebrow" style="margin-left:10px">Terrayne Signals</span>
 <h1>London’s housing pipeline, quarter by quarter.</h1>
 <p class="ap-lead">Homes approved, started and completed in schemes of 10+ homes, as recorded by London boroughs. When approvals keep coming but starts fall, schemes are stalling. Data, not investment advice.</p><p class="pd-note" id="sgg"></p></div></section>
 <section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
@@ -510,5 +513,36 @@ def signals_tool(pages_mod):
 <div id="sgc" style="margin-top:12px"></div><div class="pd-k" id="sgk" style="margin-top:12px"></div></div></div></section>
 <section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">The last eight quarters are provisional: boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later and single quarters jump around. Comparisons use settled years only. Company-level pipelines (by developer) are being built.</p></div></section>'''
     return page("Signals: London housing pipeline, homes approved, started and completed | Terrayne",
-                "Free beta: quarterly London pipeline of homes approved, started and completed, by borough, from borough records. Data, not advice.",
+                "Free: quarterly London pipeline of homes approved, started and completed, by borough, from borough records. Data, not advice.",
                 "/signals/", CSS + LIVE_CSS + body + SIG_JS)
+
+
+def track_record(pages_mod, tline, live):
+    """Public track record: how Terrayne's forecasts did on data they never saw. Built from timeline.json["backtest"]
+    and live.json["test"]; weak results are shown as they are."""
+    e, page = pages_mod.e, pages_mod.page
+    bt = (tline or {}).get("backtest") or {}
+    lt = (live or {}).get("test") or {}
+    pc = lambda v: f"{round(v * 100)}%" if v is not None else "–"
+    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Track record</div><div class="eyebrow">Track record</div>
+<h1>How our forecasts did on data they never saw.</h1><p class="ap-lead">Every Terrayne forecast is tested the same way: built only from older records, then checked against what actually happened. We publish the results, good or bad, and update them automatically.</p></div></section>'''
+    body += f'''<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc"><div class="eyebrow">Timeline · how long schemes take</div>
+<h2 style="margin:6px 0 10px">Predicting decision to completion</h2>
+<p style="color:#c9d3e3;line-height:1.6">We took London schemes of 10+ homes decided in {e(bt.get("test_decided", "2016–2018"))} that later recorded a completion, and predicted each one’s time from decision to completion using only schemes decided before {e((bt.get("trained_before") or "2016")[:4])}, the same way the Timeline calculator works today.</p>
+<div class="pd-k"><div><b>{bt.get("tested", "–")}</b><span>schemes tested</span></div>
+<div><b>{pc(bt.get("within_worst"))}</b><span>finished within our worst case (aim: about 90%)</span></div>
+<div><b>{pc(bt.get("within_p50"))}</b><span>finished by our typical estimate (aim: about 50%)</span></div>
+<div><b>{bt.get("median_abs_error_months", "–")} mo</b><span>typical gap between estimate and reality</span></div></div>
+<p class="pd-note">{e(bt.get("note") or "")} Source: GLA Planning London Datahub, updated {e((tline or {}).get("generated", ""))}.</p></div></div></section>'''
+    cal = "".join(f'<tr><td>{e(c["band"])}</td><td>{c["n"]}</td><td>{round(c["predicted"]*100)}%</td><td>{round(c["actual"]*100)}%</td></tr>' for c in lt.get("calibration", []))
+    body += f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Live · approval odds (beta)</div>
+<h2 style="margin:6px 0 10px">Predicting planning decisions</h2>
+<p style="color:#c9d3e3;line-height:1.6">Trained on decisions up to {e((lt.get("test_period") or " to ").split(" to ")[0])}, tested on the {lt.get("tested_on", "–")} decisions since. An honest result: the odds are only slightly better than using London’s average approval rate, because the open data doesn’t yet include objections or officer recommendations. That’s why Live stays in beta.</p>
+<div class="pd-k"><div><b>{lt.get("tested_on", "–")}</b><span>decisions tested</span></div><div><b>{lt.get("auc", "–")}</b><span>AUC (0.5 = guessing, 1 = perfect)</span></div>
+<div><b>{lt.get("brier", "–")}</b><span>error score (lower is better)</span></div><div><b>{lt.get("brier_baseline", "–")}</b><span>error score from guessing the average</span></div></div>
+{('<table class="cal" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:12px"><tr><th>Predicted odds</th><th>Schemes</th><th>Average predicted</th><th>Actually approved</th></tr>' + cal + '</table>') if cal else ''}
+<p class="pd-note">Source: GLA Planning London Datahub, updated {e((live or {}).get("generated", ""))}.</p></div></div></section>'''
+    body += '''<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Momentum Index</div><p style="color:#c9d3e3;line-height:1.6;margin:8px 0 0">The Index measures how fast an area is changing, not where prices will go. Its back-test against later price growth is on the <a href="/london/">Index page</a>. In short: high momentum has not meant higher price growth, so we don’t sell it as a price forecast.</p></div></div></section>'''
+    return page("Track record: how Terrayne’s forecasts performed | Terrayne",
+                "How Terrayne’s Timeline and approval-odds forecasts performed on London planning data they never saw, published openly.",
+                "/track-record/", CSS + LIVE_CSS + body)
