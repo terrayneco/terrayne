@@ -122,21 +122,21 @@ def build(pages_mod, pub, cm, feed, tline=None):
     # ---------------- Live ----------------
     brows = "".join(f'<div><b>{pct(b["approval_rate"])}</b><span>{e(b["borough"])} · {b["decided_24m"]} decided · median {b.get("median_days") or "–"} days</span></div>' for b in bs[:4])
     body = hero(e, "live", "Approval odds", "Will it get approved, and how fast?",
-                "Live tracks how London boroughs decide, starting with office-to-home (Class MA) conversions, where approval rates differ hugely from borough to borough. Next: odds for every significant scheme, updated as decisions, objections and appeals come in, with the reasons each one moved.",
-                '<a class="btn" href="/class-ma/">See the Class MA tracker</a>' + ask("Terrayne Live early access", "Get scheme odds first", True))
+                "Live tracks how London boroughs decide: approval odds for every significant pending scheme, retrained every week on past London decisions and published with an honest test record, plus office-to-home (Class MA) approval rates by borough.",
+                '<a class="btn" href="/live/" data-ev="live_open">See this week’s approval odds</a><a class="btn ghost" href="/class-ma/">Class MA tracker</a>')
     body += f'''<section class="ap-s" style="padding-top:8px"><div class="wrap"><div class="eyebrow">London office-to-home (Class MA), last 12 months</div><div class="pd-k">
 <div><b>{pct(lon.get("approval_rate"))}</b><span>approved across London (decided in 24 months)</span></div>
 <div><b>{lon.get("filed_12m", "–")}</b><span>applications filed</span></div>
 <div><b>{lon.get("homes_12m", "–"):,}</b><span>homes proposed</span></div>
 <div><b>{lon.get("median_days", "–")}</b><span>median days to a decision</span></div></div>
 <div class="eyebrow" style="margin-top:22px">Highest approval rates (15+ decisions)</div><div class="pd-k">{brows}</div></div></section>''' if lon else ""
-    body += today_next(["<b>Class MA approval rate and decision time</b> for every London borough",
-                        "<b>Every new Class MA filing</b>, with its council reference, in the tracker and the Monday Brief",
+    body += today_next(["<b>Approval odds</b> (beta, free) for the largest pending schemes of 10+ homes, retrained weekly, with the main reasons",
+                        "<b>A published test record</b>: accuracy on the last 12 months of decisions the model never saw",
+                        "<b>Class MA approval rate and decision time</b> for every London borough",
                         "<b>Decided this week</b>: approvals and refusals of significant schemes near your areas"],
-                       ["<b>Odds for each significant scheme</b>, from thousands of past London decisions: borough, size, use, objections, officer recommendation and appeal history",
+                       ["<b>Objections, officer recommendations and appeal history</b> in the model, to sharpen the odds",
                         "<b>Why it moved</b>: a plain-English reason every time a scheme’s odds change",
-                        "<b>A live ticker</b> of London’s biggest schemes and their odds",
-                        "<b>A published track record</b>: every forecast logged and checked against the decision"])
+                        "<b>Odds alerts</b> for schemes near your saved places"], "Live in beta")
     body += more(e, "live")
     out["/products/live/"] = page("Terrayne Live: approval odds for London planning applications | Terrayne",
                                   "How London boroughs decide: Class MA approval rates and decision times today, and odds for every significant scheme next.",
