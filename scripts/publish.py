@@ -43,7 +43,8 @@ BRIEF_WANT = {"bool": {"should": [{"range": {M.PROP: {"gte": 1}}}, {"range": {M.
                        "minimum_should_match": 1}}
 NOISE = re.compile(r"pursuant to|details of condition|discharge|\bs106\b|section 106|section 73|variation of condition|deed of"
                    r"|certificate of lawful|lawful development|advertisement|illuminated|signage|fascia|shopfront|window"
-                   r"|cladding|external wall|solar panel|\btrees?\b|telecom|street hub|pre-application", re.I)
+                   r"|cladding|external wall|solar panel|\btrees?\b|telecom|street hub|pre-application"
+                   r"|fenestration|digital screen|external (amendments|alterations)|outdoor seating|forecourt|canopy|roller shutter", re.I)
 BRIEF_SRC = ["lpa_app_no", "lpa_name", "site_name", "street_name", "description", "status", "decision", "valid_date",
              "decision_date", "application_type_full", "centroid", M.PROP, M.EXIST, M.GAIN, M.LOST]
 CTX = {"tiles": {}, "ma": {}}   # local Momentum tiles + borough Class MA stats, filled in main() for the "why it matters" lines
@@ -224,7 +225,7 @@ def li(i, decided=False):
     why = f"<br><span>{H.escape(i['why'])}</span>" if i.get("why") and not decided else ""
     return (f"<li style='margin:0 0 10px'>{tag}<b>{H.escape(i['site'])}</b>: {H.escape(meta)}{why}<br>"
             f"<span style='{G}'>{H.escape(i['desc'])}</span><br>"
-            f"<a href='{H.escape(i['url'])}' style='color:#4c9bff'>{H.escape(i['lpa'] or 'Council')} ref {H.escape(i['ref'] or '')} →</a></li>")
+            f"<a href='{H.escape(i['url'])}' style='color:#f5b544'>{H.escape(i['lpa'] or 'Council')} ref {H.escape(i['ref'] or '')} →</a></li>")
 
 
 SIG_WORDS = {"act": "planning activity", "pipe": "the housing pipeline", "ma": "office-to-home conversions", "com": "commercial floorspace",
@@ -303,7 +304,7 @@ def ai_line(a, prev, items, decided=(), keys=None):
 def brief_for(a, prev, items, decided=(), keys=None, ai=""):
     d = (a["s"] - prev["s"]) if prev else a["c"]
     when = "since last week" if prev else "over 30 days"
-    move = f"up {d} pts" if d > 0 else f"down {-d} pts" if d < 0 else "unchanged"
+    move = f"up {d} pt{'s' if d != 1 else ''}" if d > 0 else f"down {-d} pt{'s' if d != -1 else ''}" if d < 0 else "unchanged"
     bits = [f"{len(items)} new" if items else "", f"{len(decided)} decided" if decided else ""]
     title = f"{a['f']}: {a['s']}/100, {move} {when}" + (" · " + ", ".join(b for b in bits if b) if any(bits) else "")
     names = {"act": "planning activity", "pipe": "housing pipeline", "ma": "office-to-home conversions", "com": "commercial floorspace",
@@ -314,7 +315,7 @@ def brief_for(a, prev, items, decided=(), keys=None, ai=""):
     trend = " ".join(x for x in [f"Rising over 12 months: {', '.join(up)}." if up else "",
                                  f"Falling: {', '.join(dn)}." if dn else ""] if x)
     # The AI line sits inside the first paragraph, which the land-use filter (assets/uses.js, send-briefs) always keeps.
-    ai_html = (f"<br><br><b style='color:#4c9bff;letter-spacing:.08em;font-size:12px'>TERRAYNE / AI</b><br>"
+    ai_html = (f"<br><br><b style='color:#f5b544;letter-spacing:.08em;font-size:12px'>TERRAYNE / AI</b><br>"
                + re.sub(r"\[([A-Za-z0-9/\-. ]{3,40})\]", r"<b>\1</b>", H.escape(ai))) if ai else ""
     p = [f"<p>Momentum Index <b>{a['s']}/100</b> ({move} {when}). {H.escape(trend)}{ai_html}</p>"]
     if decided:

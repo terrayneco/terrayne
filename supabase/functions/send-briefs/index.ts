@@ -31,7 +31,7 @@ function li(i: It, decided = false) {
   const tag = decided ? `<b style='color:${i.status === "Approved" ? "#1fa971" : "#e05252"}'>${escU(i.status ?? "")}</b> · ` : "";
   const meta = [size(i), i.kind ?? "", decided ? "" : i.status ?? ""].filter(Boolean).join(" · ");
   return `<li style='margin:0 0 10px'>${tag}<b>${escU(i.site ?? "")}</b>: ${escU(meta)}${i.why && !decided ? `<br><span>${escU(i.why)}</span>` : ""}<br>` +
-    `<span style='color:#8c9ab3'>${escU(i.desc ?? "")}</span><br><a href='${escU(i.url ?? "")}' style='color:#4c9bff'>${escU(i.lpa || "Council")} ref ${escU(i.ref ?? "")} →</a></li>`;
+    `<span style='color:#8c9ab3'>${escU(i.desc ?? "")}</span><br><a href='${escU(i.url ?? "")}' style='color:#f5b544'>${escU(i.lpa || "Council")} ref ${escU(i.ref ?? "")} →</a></li>`;
 }
 
 // Returns a copy of one area's brief showing only the chosen land uses (title, body and data rebuilt).
@@ -79,7 +79,7 @@ function headline(items: Brief[]) {
     ? `This week across ${where}: ${n ? plural(n, "new significant filing") + (homes ? ` (${plural(homes, "home")})` : "") : "no new significant filings"}` +
       (dec.length ? ` and ${plural(dec.length, "decision")} (${ok} approved, ${dec.length - ok} refused)` : "") + "."
     : `A quiet week across ${where}: no new significant filings or decisions.`;
-  const big = mv && mv.move ? ` Biggest mover: ${mv.name}, ${mv.move > 0 ? "up" : "down"} ${Math.abs(mv.move)} pts.` : "";
+  const big = mv && mv.move ? ` Biggest mover: ${mv.name}, ${mv.move > 0 ? "up" : "down"} ${Math.abs(mv.move)} pt${Math.abs(mv.move) === 1 ? "" : "s"}.` : "";
   return what + big;
 }
 
@@ -178,7 +178,7 @@ function instantHtml(name: string, groups: { label: string; radius_m: number; it
     const size = [i.units > 0 ? plural(i.units, "home") : "", i.com >= 200 ? `${i.com.toLocaleString("en-GB")} m² commercial` : "", esc(i.kind)].filter(Boolean).join(" · ");
     return `<li style="margin-bottom:12px">${tag} · <b style="color:#fff">${esc(i.site)}</b>: ${size}${typeof i.dist === "number" ? ` · ${i.dist.toLocaleString("en-GB")} m away` : ""}` +
       (i.why ? `<br>${esc(i.why)}` : "") + (i.desc ? `<br><span style="color:#8c9ab3">${esc(i.desc)}</span>` : "") +
-      (i.url ? `<br><a href="${esc(i.url)}" style="color:#4c9bff">${esc(i.lpa || "Council")} ref ${esc(i.ref)} →</a>` : "") + `</li>`;
+      (i.url ? `<br><a href="${esc(i.url)}" style="color:#f5b544">${esc(i.lpa || "Council")} ref ${esc(i.ref)} →</a>` : "") + `</li>`;
   };
   return `<div style="background:#060d1a;padding:32px 16px;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#fff"><div style="max-width:620px;margin:0 auto">
 <img src="https://terrayne.co/assets/email-logo.png" width="180" height="60" alt="Terrayne" style="display:block;border:0;color:#ffffff;font-size:18px;margin:0 0 14px">

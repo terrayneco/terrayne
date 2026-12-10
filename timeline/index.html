@@ -614,7 +614,8 @@ function offHtml(b){var R=O&&O.boroughs&&O.boroughs[b];if(!R)return"";var L=O.lo
  if(h&&h.measurement!=null)cells.push('<div><span>Housing Delivery Test '+h.year+'</span><b style="color:'+(h.measurement<0.75?'#ff8a7a':h.measurement<0.95?'#f5b544':'#3ddc97')+'">'+Math.round(h.measurement*100)+'%</b><em>'+(h.consequence&&h.consequence!=="None"?h.consequence:"no penalty")+'</em></div>');
  var notes=[];if(h&&/presumption/i.test(h.consequence||""))notes.push(b+" built "+Math.round(h.measurement*100)+"% of the homes it needed over three years, so the presumption in favour of sustainable development applies: housing schemes there are harder to refuse.");
  if(md.approval!=null&&La.approval!=null&&md.approval<La.approval-0.1)notes.push(b+" approved "+pc(md.approval)+" of major housing schemes in the last two years, well below London’s "+pc(La.approval)+".");
- return '<div class="off"><h3>Official planning record · '+b.replace(/[<>]/g,"")+'</h3><div class="offg">'+cells.join("")+'</div>'+(notes.length?'<p>'+notes.join(" ")+'</p>':'')+'<p>Source: MHCLG planning application statistics ('+(O.ps2_period||"")+') and Housing Delivery Test, via GOV.UK. Updated '+O.generated+'.</p></div>'}
+ return '<div class="off"><h3>Official planning record · '+b.replace(/[<>]/g,"")+'</h3><div class="offg">'+cells.join("")+'</div>'+(notes.length?'<p>'+notes.join(" ")+'</p>':'')+'<p>Source: MHCLG planning application statistics ('+(O.ps2_period||"")+') and Housing Delivery Test, via GOV.UK. Updated '+fd(O.generated)+'.</p></div>'}
+function fd(x){var d=new Date(String(x).slice(0,10)+"T12:00:00Z");return isNaN(d)?String(x):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 function g2w(){var G=O&&O.gateway2;return G?{p50:G.median_weeks,p90:G.worst_weeks}:{p50:20,p90:35}}
 function mo(dd){return dd==null?null:dd/30.44}
 function f1(x){return x==null?"–":(Math.round(x*10)/10).toFixed(x<10?1:0)}
@@ -659,7 +660,7 @@ function run(e){if(e)e.preventDefault();if(!T)return;
   var B=T.boroughs[b],sr=B&&B.start_rate_3y,Lsr=T.london.start_rate_3y;
   if(st!=="building"&&sr!=null&&Lsr!=null&&sr<Lsr-0.1){gi=Math.min(3,gi+1);why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes, against "+Math.round(Lsr*100)+"% across London.")}
   else if(sr!=null)why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes (London "+Math.round((Lsr||0)*100)+"%).");
-  if(tall){var G=O&&O.gateway2;why.push("Tall building: Building Safety Regulator Gateway 2 approval is needed before work starts. The statutory target is 12 weeks"+(G?"; the Regulator’s latest published median for new tall buildings is "+G.median_weeks+" weeks ("+Math.round(G.approval_rate*100)+"% approved, to "+G.as_of+"), and "+G.worst_weeks+" weeks for complex cases, used here as the worst case":"")+".")}
+  if(tall){var G=O&&O.gateway2;why.push("Tall building: Building Safety Regulator Gateway 2 approval is needed before work starts. The statutory target is 12 weeks"+(G?"; the Regulator’s latest published median for new tall buildings is "+G.median_weeks+" weeks ("+Math.round(G.approval_rate*100)+"% approved, to "+fd(G.as_of)+"), and "+G.worst_weeks+" weeks for complex cases, used here as the worst case":"")+".")}
   var G=["A","B","C","D"][gi],C=["#3ddc97","#d8c9a3","#f5b544","#ff8a7a"][gi];
   $("gl").textContent=G;$("gl").style.color=C;$("gl").style.borderColor=C;$("gl").style.background=C+"14";
   $("gt").textContent=["Lower timeline risk than similar London schemes","About average for similar London schemes","Longer than similar London schemes","Much longer or less certain than similar schemes"][gi];
@@ -668,7 +669,7 @@ function run(e){if(e)e.preventDefault();if(!T)return;
   $("out").hidden=false;
   try{if(window.tyTrack)tyTrack("timeline_run",b+"|"+bd)}catch(_){}
 }
-var OF=fetch("/data/official.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){O=d;if(d&&d.gateway2&&$("tg")&&!new URLSearchParams(location.search).get("g2")){$("tg").value=d.gateway2.median_weeks;$("tgs").textContent="The Building Safety Regulator’s latest median for new tall buildings is "+d.gateway2.median_weeks+" weeks (to "+d.gateway2.as_of+"); the statutory target is 12."}if(T)run()}).catch(function(){});
+var OF=fetch("/data/official.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){O=d;if(d&&d.gateway2&&$("tg")&&!new URLSearchParams(location.search).get("g2")){$("tg").value=d.gateway2.median_weeks;$("tgs").textContent="The Building Safety Regulator’s latest median for new tall buildings is "+d.gateway2.median_weeks+" weeks (to "+fd(d.gateway2.as_of)+"); the statutory target is 12."}if(T)run()}).catch(function(){});
 fetch("/data/timeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){
   if(!d||!d.london){$("tmsg").textContent="The Timeline data is being built. Please check back shortly.";return}
   T=d;var bs=Object.keys(d.boroughs).sort();$("tb").innerHTML=bs.map(function(b){return '<option'+(b==="Croydon"?" selected":"")+'>'+b.replace(/[<>]/g,"")+'</option>'}).join("");

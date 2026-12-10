@@ -24,7 +24,7 @@
   }
   /* Minor works that add no real floorspace or homes (plant, ductwork, lighting, temporary events, signs, conditions...).
      Same idea as NOISE in scripts/publish.py, so reports and Monday Briefs agree on what counts as a scheme. */
-  var NOISE = /pursuant to|details of condition|discharge of|\bs106\b|section 106|section 73|variation of condition|deed of|certificate of lawful|lawful development|advertisement|illuminated|signage|fascia|shopfront|cladding|solar panel|\btrees?\b|telecom|street hub|pre-application|ductwork|\bplant\b|air.?condition|extract(ion)? (duct|system|flue)|\bflues?\b|aerials?|antenna|lighting scheme|temporary use|seasonal|market stalls|balustrade/i;
+  var NOISE = /pursuant to|details of condition|discharge of|\bs106\b|section 106|section 73|variation of condition|deed of|certificate of lawful|lawful development|advertisement|illuminated|signage|fascia|shopfront|cladding|solar panel|\btrees?\b|telecom|street hub|pre-application|ductwork|\bplant\b|air.?condition|extract(ion)? (duct|system|flue)|\bflues?\b|aerials?|antenna|lighting scheme|temporary use|seasonal|market stalls|balustrade|windows?\b|fenestration|digital screen|external (amendments|alterations)|outdoor seating|forecourt|canopy|roller shutter/i;
   function noise(r) { return (r[2] || 0) <= 0 && NOISE.test(r[10] || ""); }
   /* Build everything a report needs for a postcode and radius (km). */
   async function build(pc, R) {
