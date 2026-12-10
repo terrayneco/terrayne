@@ -5,6 +5,8 @@ Sources (MHCLG / GOV.UK, Open Government Licence), found fresh each run from the
   PS1 open data  - applications received, decided and on hand (backlog), by quarter
   Table P152     - quality of major decisions: share overturned at appeal (24 months)
   Housing Delivery Test (latest measurement) - homes delivered vs required, and the policy consequence
+  EPC register, table NB1 - new homes certified (energy certificates lodged for new dwellings), by borough and quarter
+  Live Table 122 - net additional dwellings by borough and financial year (the official housing supply count)
   Building Safety Regulator gateway 2 data (latest published figures, entered from the BSR's own release; see GATEWAY2)
 Run in GitHub Actions (gov.uk is not reachable from every network). Needs pandas + odfpy.
 """
@@ -16,6 +18,8 @@ UA = {"User-Agent": "Mozilla/5.0 (Terrayne data; hello@terrayne.co)"}
 PAGES = {
     "ps": "https://www.gov.uk/government/statistical-data-sets/live-tables-on-planning-application-statistics",
     "hdt": "https://www.gov.uk/government/collections/housing-delivery-test",
+    "epc": "https://www.gov.uk/government/statistical-data-sets/live-tables-on-energy-performance-of-buildings-certificates",
+    "supply": "https://www.gov.uk/government/statistical-data-sets/live-tables-on-net-supply-of-housing",
 }
 # Latest Building Safety Regulator figures for NEW higher-risk buildings (gateway 2). Update from each BSR release.
 GATEWAY2 = {"median_weeks": 20, "london_median_weeks": 20, "decisions": 42, "approval_rate": 0.95, "london_approval_rate": 0.97, "as_of": "2026-11-01",
@@ -87,6 +91,9 @@ def ps2_quarterly():
     return out
 
 
+CODES = {}
+
+
 def main():
     out = {"generated": dt.date.today().isoformat(), "sources": {}, "boroughs": {}, "gateway2": GATEWAY2, "errors": []}
     B = out["boroughs"]
@@ -108,6 +115,9 @@ def main():
         mj = {"dec": col("Total decisions", "major total (all)"), "gr": col("Total granted", "major total (all)"), "rf": col("Total refused", "major total (all)"),
               "td": col("Total decisions", "major total (excluding PAs)"), "ti": col("Total decisions in time", "major total (excluding PAs)"),
               "pd": col("Total decisions", "major total (PAs only)"), "pi": col("Total decisions in time", "major total (PAs only)")}
+        for _, r in df.drop_duplicates("LPANM").iterrows():
+            if str(r["LPACD"]).startswith("E09"):
+                CODES[str(r["LPACD"]).strip()] = name(r["LPANM"])
         sub = df[df["Quarter"].isin(qs)]
         for lpa, g in sub.groupby("LPANM"):
             s = lambda c: sum(v for v in (num(x) for x in g[c]) if v is not None) if c else 0
@@ -177,6 +187,53 @@ def main():
                                                    "consequence": (str(r[11]).strip() if str(r[11]) != "nan" else "None")}
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"HDT: {type(e).__name__}: {e}")
+    # ---- EPC: new homes certified, by quarter (freshest official count of finished new homes) ----
+    try:
+        u = find(PAGES["epc"], r"NB1.*New_Domestic.*\.ods$")
+        out["sources"]["epc_nb1"] = u
+        x = pd.read_excel(io.BytesIO(get(u)), engine="odf", sheet_name="NB1_by_LA", header=None)
+        series = {}
+        for _, r in x.iloc[4:].iterrows():
+            code = str(r[0]).strip()
+            if code not in CODES:
+                continue
+            qtr, n = str(r[2]).strip(), num(r[3])
+            if not re.match(r"^\d{4}/[1-4]$", qtr) or n is None:
+                continue
+            series.setdefault(CODES[code], {})[qtr.replace("/", " Q")] = int(n)
+        qs = sorted({q for v in series.values() for q in v})
+        last = qs[-20:]
+        lon = [sum(v.get(q, 0) for v in series.values()) for q in last]
+        out["epc_new_homes"] = {"quarters": last, "london": lon, "latest": qs[-1],
+                                "note": "Energy certificates lodged for new dwellings (new builds, conversions and changes of use). A certificate is needed before a new home is occupied, so this is the most up-to-date official count of homes being finished."}
+        for b, v in series.items():
+            if b not in B:
+                continue
+            a4, p4 = sum(v.get(q, 0) for q in qs[-4:]), sum(v.get(q, 0) for q in qs[-8:-4])
+            B[b]["epc_new_homes"] = {"series": [v.get(q, 0) for q in last], "last_4q": a4, "prev_4q": p4,
+                                     "change": round(a4 / p4 - 1, 3) if p4 >= 50 else None}
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"EPC NB1: {type(e).__name__}: {e}")
+    # ---- Live Table 122: net additional dwellings by financial year ----
+    try:
+        u = find(PAGES["supply"], r"Live_Table_122\.ods$")
+        out["sources"]["lt122"] = u
+        x = pd.read_excel(io.BytesIO(get(u)), engine="odf", sheet_name="LT_122", header=None)
+        hdr = next(i for i in range(10) if "Authority data" in [str(v).strip() for v in x.iloc[i].tolist()])
+        years = [re.sub(r"\s*\[.*", "", str(v)).strip() for v in x.iloc[hdr].tolist()[5:]]
+        keep = years[-10:]
+        tot = [0.0] * len(keep)
+        for _, r in x.iloc[hdr + 1:].iterrows():
+            code = str(r[3]).strip()
+            if code not in CODES or CODES[code] not in B:
+                continue
+            vals = [num(v) for v in r.tolist()[5:]][-10:]
+            B[CODES[code]]["net_additions"] = [None if v is None else round(v) for v in vals]
+            tot = [t + (v or 0) for t, v in zip(tot, vals)]
+        out["net_additions"] = {"years": keep, "london": [round(t) for t in tot],
+                                "note": "Net additional dwellings (MHCLG Live Table 122): new builds plus conversions and changes of use, minus demolitions. The latest year is provisional."}
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"LT122: {type(e).__name__}: {e}")
     # London totals
     tot = lambda k, f: sum((v.get(k) or {}).get(f) or 0 for v in B.values())
     for k in [k for k in B if "excluding the Development Corporation" in k]:
