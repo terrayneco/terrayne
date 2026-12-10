@@ -251,7 +251,7 @@ resource=timeline   planning, pre-start and build times by borough and size
 resource=live       approval odds for big pending schemes + the model’s test record
 resource=classma    office-to-home (Class MA) approval rates by borough
 resource=usage      your calls today and your daily limit</div>
-<p class="pd-note">Errors come back as {"error": "..."} with status 401 (key), 403 (plan), 429 (daily limit). Data updates weekly (Index, Live) and monthly (Timeline). Credit “Terrayne” when you publish figures.</p></div></div></section>'''
+<p class="pd-note">Errors come back as {"error": "..."} with status 401 (key), 403 (plan), 429 (daily limit). Data updates weekly. Credit “Terrayne” when you publish figures.</p></div></div></section>'''
     body += more(e, "api")
     out["/products/api/"] = page("Terrayne Index & API: London Momentum Index data for your systems | Terrayne",
                                  "The public top 10 of the Momentum Index as free open JSON every Monday, and full Terrayne data under licence.",

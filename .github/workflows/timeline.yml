@@ -2,7 +2,7 @@ name: Timeline data
 
 on:
   schedule:
-    - cron: "40 6 2 * *"   # 2nd of each month: rebuild Timeline from the latest borough records
+    - cron: "40 6 * * 1"   # every Monday after the Index: rebuild Timeline and Signals from the latest borough records
   workflow_dispatch:
     inputs:
       mode:
