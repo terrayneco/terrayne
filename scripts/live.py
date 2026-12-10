@@ -120,14 +120,8 @@ def storeys(desc):
 
 
 def feats(r, day):
-    desc = (r.get("desc") or "").lower()
-    xs = ["b:" + (r["lpa"] or "?"), "s:" + r["band"], "t:" + r["type"], "e:" + era(day)] + (["tall"] if r["tall"] else [])
-    xs += sorted({"k:" + v for k, v in KW.items() if k in desc})
-    h = storeys(desc)
-    if h:
-        xs.append("h:" + ("up to 6" if h <= 6 else "7-14" if h <= 14 else "15-29" if h <= 29 else "30+") + " storeys")
-    xs.append("be:" + (r["lpa"] or "?") + "|" + era(day))
-    return xs
+    # Kept deliberately simple: richer versions (description keywords, borough x era) tested worse on unseen decisions.
+    return ["b:" + (r["lpa"] or "?"), "s:" + r["band"], "t:" + r["type"]] + (["tall"] if r["tall"] else [])
 
 
 def row(s):
@@ -150,7 +144,7 @@ def label(r):
     return None
 
 
-def train(X, y, l2=3.0, epochs=400, lr=0.4):
+def train(X, y, l2=2.0, epochs=400, lr=0.4):
     w = {}
     b = math.log(max(1e-3, sum(y)) / max(1e-3, len(y) - sum(y)))
     n = len(X)
