@@ -218,11 +218,10 @@ def build(pages_mod, pub, cm, feed, tline=None):
 
     # ---------------- Signals ----------------
     body = hero(e, "signals", "For investors", "See a developer’s London pipeline move before the results do.",
-                "Signals turns borough records into a quarterly view of London’s housing pipeline: homes approved, started and completed, for London and every borough, with where starts are falling. Next: the same view for each listed housebuilder and developer. Data, not tips.",
+                "Signals turns borough records into a quarterly view of London’s housing pipeline: homes approved, started and completed, for London and every borough. Next: the same view for each listed housebuilder and developer. Data, not tips.",
                 '<a class="btn" href="/signals/" data-ev="signals_open">See the London pipeline</a>' + ask("Terrayne Signals company data", "Ask about company-level data", True))
     body += today_next(["<b>London pipeline</b> (beta, free): homes approved, started and completed per quarter, London and by borough",
-                        "<b>Where starts are falling</b>: boroughs ranked by the change in homes started",
-                        "Every significant London filing and decision, weekly, in the planning tracker"],
+                                                "Every significant London filing and decision, weekly, in the planning tracker"],
                        ["Filings matched to listed housebuilders and developers (the planning data doesn’t name applicants, so this needs council records and Companies House)",
                         "A back-tested record for each company measure before it’s sold",
                         "Delivery through the API"], "Live in beta")
@@ -464,7 +463,7 @@ def live_tool(pages_mod):
 
 SIG_JS = r"""<script>
 (function(){var D=null,$=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-var C={approved:"#8fa3c4",started:"#f5b544",completed:"#3ddc97"};
+var NOMOVERS=1,C={approved:"#8fa3c4",started:"#f5b544",completed:"#3ddc97"};
 function chart(sr){var qs=D.quarters,n=Math.min(24,qs.length),Q=qs.slice(-n),W=900,H=300,pl=54,pb=34,pt=14,pr=12,mx=1;
  ["approved","started","completed"].forEach(function(k){sr[k].slice(-n).forEach(function(v){mx=Math.max(mx,v)})});
  var x=function(i){return pl+i*(W-pl-pr)/(n-1)},y=function(v){return pt+(H-pt-pb)*(1-v/mx)};
@@ -473,15 +472,15 @@ function chart(sr){var qs=D.quarters,n=Math.min(24,qs.length),Q=qs.slice(-n),W=9
  var pv=Q.indexOf(D.provisional[0]);if(pv>=0)g+='<rect x="'+x(pv)+'" y="'+pt+'" width="'+(W-pr-x(pv))+'" height="'+(H-pt-pb)+'" fill="rgba(159,176,200,.06)"/><text x="'+(x(pv)+4)+'" y="'+(pt+12)+'" fill="#9fb0c8" font-size="10">provisional</text>';
  ["approved","started","completed"].forEach(function(k){var s=sr[k].slice(-n);g+='<polyline fill="none" stroke="'+C[k]+'" stroke-width="2.2" points="'+s.map(function(v,i){return x(i).toFixed(1)+","+y(v).toFixed(1)}).join(" ")+'"/>'});
  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Homes approved, started and completed per quarter">'+g+'</svg>'}
-function sum4(xs){return xs.slice(-8,-4).reduce(function(a,b){return a+b},0)}
+function sum4(xs){return xs.slice(-12,-8).reduce(function(a,b){return a+b},0)}
 function draw(){var b=$("sgb").value,sr=b?D.boroughs[b]:D.london;$("sgc").innerHTML=chart(sr);
- $("sgk").innerHTML=["approved","started","completed"].map(function(k){var a=sum4(sr[k]),p=sr[k].slice(-12,-8).reduce(function(x,y){return x+y},0),ch=p?Math.round((a/p-1)*100):null;
+ $("sgk").innerHTML=["approved","started","completed"].map(function(k){var a=sum4(sr[k]),p=sr[k].slice(-16,-12).reduce(function(x,y){return x+y},0),ch=p?Math.round((a/p-1)*100):null;
   return '<div><b style="color:'+C[k]+'">'+a.toLocaleString("en-GB")+'</b><span>homes '+k+' in the latest settled year'+(ch!=null?' · <span style="color:'+(ch>=0?"#3ddc97":"#ff8a7a")+'">'+(ch>=0?"▲":"▼")+Math.abs(ch)+'%</span> on the year before':'')+'</span></div>'}).join("")}
 fetch("/data/pipeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.london){$("sgc").innerHTML='<p class="pd-note">Signals are being built. Please check back shortly.</p>';return}D=d;
  $("sgb").innerHTML='<option value="">All London</option>'+Object.keys(d.boroughs).sort().map(function(b){return "<option>"+E(b)+"</option>"}).join("");$("sgb").onchange=draw;draw();
- var m=d.starts_movers||[],row=function(x){return '<tr><td>'+E(x.lpa)+'</td><td>'+x.started_12m.toLocaleString("en-GB")+'</td><td>'+x.started_prev_12m.toLocaleString("en-GB")+'</td><td style="color:'+(x.change>=0?"#3ddc97":"#ff8a7a")+'">'+(x.change>=0?"▲":"▼")+Math.abs(Math.round(x.change*100))+'%</td></tr>'};
- $("sgm").innerHTML='<tr><th>Borough</th><th>Homes started, latest settled year</th><th>Year before</th><th>Change</th></tr>'+m.slice(0,6).map(row).join("")+(m.length>6?'<tr><td colspan="4" style="color:#9fb0c8;font-family:var(--sans)">…</td></tr>'+m.slice(-6).map(row).join(""):'');
- $("sgg").textContent="Updated "+d.generated+". Settled figures run to "+d.quarters[d.quarters.length-5]+"; later quarters are provisional."}).catch(function(){});
+ var m=[],row=function(x){return '<tr><td>'+E(x.lpa)+'</td><td>'+x.started_12m.toLocaleString("en-GB")+'</td><td>'+x.started_prev_12m.toLocaleString("en-GB")+'</td><td style="color:'+(x.change>=0?"#3ddc97":"#ff8a7a")+'">'+(x.change>=0?"▲":"▼")+Math.abs(Math.round(x.change*100))+'%</td></tr>'};
+ if($("sgm"))$("sgm").innerHTML='<tr><th>Borough</th><th>Homes started, latest settled year</th><th>Year before</th><th>Change</th></tr>'+m.slice(0,6).map(row).join("")+(m.length>6?'<tr><td colspan="4" style="color:#9fb0c8;font-family:var(--sans)">…</td></tr>'+m.slice(-6).map(row).join(""):'');
+ $("sgg").textContent="Updated "+d.generated+". Settled figures run to "+d.quarters[d.quarters.length-9]+"; later quarters are provisional."}).catch(function(){});
 })();</script>"""
 
 
@@ -495,9 +494,7 @@ def signals_tool(pages_mod):
 <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#c9d3e3"><span><i style="display:inline-block;width:12px;height:3px;background:#8fa3c4;vertical-align:middle;margin-right:6px"></i>Approved</span><span><i style="display:inline-block;width:12px;height:3px;background:#f5b544;vertical-align:middle;margin-right:6px"></i>Started</span><span><i style="display:inline-block;width:12px;height:3px;background:#3ddc97;vertical-align:middle;margin-right:6px"></i>Completed</span></div>
 <select id="sgb" aria-label="Borough" style="background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:9px 12px;font:inherit"></select></div>
 <div id="sgc" style="margin-top:12px"></div><div class="pd-k" id="sgk" style="margin-top:12px"></div></div></div></section>
-<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Where starts are falling and rising</div><p class="pd-note" style="margin-top:6px">Boroughs with 200+ homes started in the year before. The latest settled year against the year before it.</p>
-<table class="cal" id="sgm" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
-<p class="pd-note">The last four quarters are provisional: boroughs record starts and completions up to a year late, so recent numbers usually rise later. Settled years are used for every comparison. Company-level pipelines (by developer) are being built.</p></div></section>'''
+<section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">The last eight quarters are provisional: boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later and single quarters jump around. Comparisons use settled years only. Company-level pipelines (by developer) are being built.</p></div></section>'''
     return page("Signals: London housing pipeline, homes approved, started and completed | Terrayne",
                 "Free beta: quarterly London pipeline of homes approved, started and completed, by borough, from borough records. Data, not advice.",
                 "/signals/", CSS + LIVE_CSS + body + SIG_JS)
