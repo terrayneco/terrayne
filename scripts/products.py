@@ -201,16 +201,15 @@ def build(pages_mod, pub, cm, feed, tline=None):
 
     # ---------------- Monitor ----------------
     body = hero(e, "monitor", "Watch every site", "Every site or loan you care about, watched every day.",
-                "Save the places that matter and Terrayne watches them: new filings, approvals and refusals nearby, in your Monday Brief and, on Team, the same afternoon. For lenders, Monitor will take a whole loan book and show every loan’s risk on one screen.",
+                "Save the places that matter and Terrayne watches them: new filings, approvals and refusals nearby, in your Monday Brief and, on Team, the same afternoon. Lenders on Team can upload a whole loan book and see every site’s grade, expected finish and delay cost on one screen.",
                 '<a class="btn" href="/account.html?signup" data-ev="signup">Start free</a><a class="btn ghost" href="/#pricing">See Team</a>')
-    body += today_next(["<b>Saved places</b> with your own search radius, on Pro and Team",
-                        "<b>Same-day alerts</b> (Team) for big filings, approvals and refusals near your saved places",
-                        "<b>Monday Brief</b> for every watchlist area and saved place, with a PDF",
-                        "<b>Shared team watchlists</b> for up to 5 people"],
-                       ["<b>Loan-book upload</b>: a spreadsheet of sites, matched to their planning records",
-                        "<b>One dashboard</b> for every loan: stage, Grade, expected finish and what changed",
-                        "<b>Grade history</b> and alerts when a loan’s timeline risk moves",
-                        "<b>Exports</b> for credit committees and monitoring reports"])
+    body += today_next(["<b>Loan-book upload</b> (Team): a CSV of sites with homes, stage, loan and rate",
+                        "<b>One dashboard</b> for every loan: Terrayne Grade, expected and worst-case finish, delay cost per month",
+                        "<b>Grade changes</b> flagged when a site’s timeline risk moves, plus CSV export for credit committees",
+                        "<b>Same-day alerts</b> (Team) for big filings, approvals and refusals near every site, and the Monday Brief"],
+                       ["<b>Grade-change emails</b>, not just on-screen flags",
+                        "<b>Matching each loan to its own planning application</b>, so the stage updates itself",
+                        "<b>Portfolio PDFs</b> for monitoring reports"], "Live in beta")
     body += more(e, "monitor")
     out["/products/monitor/"] = page("Terrayne Monitor: alerts for every London site or loan | Terrayne",
                                      "Saved places, same-day planning alerts and the Monday Brief today; a whole-loan-book dashboard for development lenders next.",
