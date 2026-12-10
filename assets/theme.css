@@ -123,3 +123,14 @@ html[data-sec] .mon-act .btn{min-width:120px}
 /* Monitor: keep the message clear of the buttons above */
 #mon .mon-act{margin-bottom:6px}
 #mon-msg.on{margin:18px 0 4px!important}
+
+/* Account (Dec 2026): top bar like the website's, more room on wide screens, amber ticks */
+html[data-sec] body>.top{background:rgba(11,22,40,.94)!important;border-bottom:1px solid #1e2c46!important}
+html[data-sec] body>.top .in{max-width:1440px!important;padding:0 clamp(20px,3vw,48px)!important}
+html[data-sec] .top .back{font-size:14px;color:#c9d3e3}
+html[data-sec] .top .who{font-size:14px}
+html[data-sec] body>.wrap{max-width:1440px!important;padding-left:clamp(20px,3vw,48px)!important;padding-right:clamp(20px,3vw,48px)!important}
+@media(min-width:861px){html[data-sec] .layout{grid-template-columns:240px minmax(0,1fr)!important;gap:clamp(32px,4vw,64px)!important}}
+html[data-sec] .grid{gap:20px}
+html[data-sec] .card{padding:clamp(22px,2vw,30px)}
+html[data-sec] input[type=checkbox],html[data-sec] input[type=radio]{accent-color:#f5b544}

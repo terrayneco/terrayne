@@ -33,7 +33,7 @@ document.documentElement.setAttribute("data-sec",s);})();
     var row=it.join('<i aria-hidden="true">·</i>');
     var bar=document.createElement("div");bar.className="tytk";bar.setAttribute("translate","no");bar.setAttribute("aria-label","Live data: "+bar.textContent);
     bar.innerHTML='<div class="tk-t"><span>'+row+'</span><span aria-hidden="true">'+row+'</span></div>';
-    var host=document.querySelector("body > nav")||document.querySelector("nav")||document.querySelector(".top");
+    var host=document.querySelector("body > nav")||document.querySelector("body > .top")||document.querySelector("body > header > nav");
     if(!host)return;
     if(host.tagName==="NAV")host.appendChild(bar);else host.parentNode.insertBefore(bar,host.nextSibling);
     var t=bar.querySelector(".tk-t"),w=t.firstChild.getBoundingClientRect().width;
