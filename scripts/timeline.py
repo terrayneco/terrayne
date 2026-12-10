@@ -198,7 +198,7 @@ def quarter(iso):
 
 def pipeline(schemes, today):
     """Quarterly London pipeline for Signals: homes approved (decision), started and completed, London and by borough.
-    The latest two quarters are provisional: boroughs record starts and completions with a lag."""
+    The latest four quarters are provisional: boroughs record starts and completions up to a year late."""
     first = 2012
     qs = [f"{y}-Q{q}" for y in range(first, today.year + 1) for q in range(1, 5) if (y, q) <= (today.year, (today.month - 1) // 3 + 1)]
     def series(sub):
@@ -216,9 +216,9 @@ def pipeline(schemes, today):
         sub = [s for s in schemes if s["lpa"] == lpa]
         if len(sub) >= 30:
             bor[lpa] = series(sub)
-    def last4(xs, off=2):  # sum of the four quarters before the provisional ones
+    def last4(xs, off=4):  # sum of the four quarters before the provisional ones
         return sum(xs[-(4 + off):-off]) if len(xs) >= 4 + off else None
-    def prev4(xs, off=2):
+    def prev4(xs, off=4):
         return sum(xs[-(8 + off):-(4 + off)]) if len(xs) >= 8 + off else None
     movers = []
     for lpa, sr in bor.items():
@@ -226,7 +226,7 @@ def pipeline(schemes, today):
         if a is not None and b and b >= 200:
             movers.append({"lpa": lpa, "started_12m": a, "started_prev_12m": b, "change": round(a / b - 1, 3)})
     movers.sort(key=lambda m: m["change"])
-    return {"quarters": qs, "provisional": qs[-2:], "london": lon, "boroughs": bor, "starts_movers": movers}
+    return {"quarters": qs, "provisional": qs[-4:], "london": lon, "boroughs": bor, "starts_movers": movers}
 
 
 def main():
@@ -242,7 +242,7 @@ def main():
     (ROOT / "data").mkdir(exist_ok=True)
     pipe = pipeline(schemes, today)
     (ROOT / "data" / "pipeline.json").write_text(json.dumps({"generated": today.isoformat(), "source": out["source"], "units": "net new homes in schemes of 10+",
-        "notes": "Homes approved, started and completed per quarter, as recorded by London boroughs. The latest two quarters are provisional because starts and completions are recorded with a delay.", **pipe}, separators=(",", ":")))
+        "notes": "Homes approved, started and completed per quarter, as recorded by London boroughs. The latest four quarters are provisional because boroughs record starts and completions up to a year late.", **pipe}, separators=(",", ":")))
     (ROOT / "data" / "timeline.json").write_text(json.dumps(out, separators=(",", ":")))
     priv = ROOT / ".cache" / "private"
     priv.mkdir(parents=True, exist_ok=True)
