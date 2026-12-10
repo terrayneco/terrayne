@@ -86,7 +86,7 @@
     }
     var book = rows.reduce(function (s, r) { return s + (+r[0].loan || 0) }, 0), atrisk = rows.filter(function (r) { return r[1] && (r[1].grade === "C" || r[1].grade === "D") }).length;
     box.innerHTML = '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3 style="margin:0">Monitor · your loan book</h3><p class="note" style="margin:4px 0 0">' + rows.length + ' sites' + (book ? ' · ' + gbp(book) + ' lent' : '') + ' · ' + atrisk + ' graded C or D. Grades and timelines use the <a href="/timeline/" target="_blank" rel="noopener">Timeline</a> method (beta). Information, not advice.</p></div>' +
-      '<div class="mon-act" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn ghost sm" id="mon-up">Upload CSV</button><input type="file" id="mon-csv" accept=".csv,text/csv,application/vnd.ms-excel" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"><button type="button" class="btn ghost sm" id="mon-paste">Paste rows</button><button type="button" class="btn ghost sm" id="mon-exp">Export CSV</button><a class="btn ghost sm" href="data:text/csv;charset=utf-8,' + encodeURIComponent("label,postcode,homes,stage,tall,loan,rate\nPlot 1 High St,CR0 1LF,120,approved,no,8000000,9.5\n") + '" download="terrayne-monitor-template.csv">Template</a></div></div><div class="msg" id="mon-msg"></div>' +
+      '<div class="mon-act" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="position:relative;display:inline-flex;overflow:hidden;border-radius:8px"><span class="btn ghost sm" id="mon-up" style="pointer-events:none">Upload CSV</span><input type="file" id="mon-csv" accept=".csv,text/csv,text/plain,application/vnd.ms-excel" title="Upload CSV" aria-label="Upload CSV" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span><button type="button" class="btn ghost sm" id="mon-paste">Paste rows</button><button type="button" class="btn ghost sm" id="mon-exp">Export CSV</button><a class="btn ghost sm" href="data:text/csv;charset=utf-8,' + encodeURIComponent("label,postcode,homes,stage,tall,loan,rate\nPlot 1 High St,CR0 1LF,120,approved,no,8000000,9.5\n") + '" download="terrayne-monitor-template.csv">Template</a></div></div><div class="msg" id="mon-msg"></div>' +
       (has ? '' : '<p class="note">Deal details need a one-off database update (supabase/2026-12-monitor.sql). Ask your administrator.</p>') +
       (rows.length ? '<div class="tw" style="margin-top:12px"><table><thead><tr><th>Site</th><th>Deal</th><th>Grade</th><th>Finish, typical / worst</th><th>Delay cost / month</th><th></th></tr></thead><tbody>' + rows.map(function (r) {
         var p = r[0], c = r[1], ch = (p.grade_prev && p.grade_prev !== p.grade) ? ' <span class="note" style="color:' + ("ABCD".indexOf(p.grade) > "ABCD".indexOf(p.grade_prev) ? "#ff8a7a" : "#3ddc97") + '">' + ("ABCD".indexOf(p.grade) > "ABCD".indexOf(p.grade_prev) ? "▼" : "▲") + ' from ' + esc(p.grade_prev) + '</span>' : '';
@@ -98,7 +98,7 @@
           '<td style="text-align:right"><button class="btn ghost sm" data-ed="' + p.id + '">Details</button></td></tr>';
       }).join("") + '</tbody></table></div>' : '<p class="note" style="margin-top:12px">Add a place below or upload a CSV to start.</p>');
     if (LAST && LAST[0] && /^(Added|Couldn|Upload failed|The CSV|That file|No file)/.test(LAST[0])) { var keep = LAST; say(keep[0], keep[1]); LAST = null }
-    document.getElementById("mon-up").onclick = function () { say("Choose your CSV file…", true); document.getElementById("mon-csv").click() };
+    document.getElementById("mon-csv").onclick = function () { say("Choose your CSV file…", true) };
     document.getElementById("mon-exp").onclick = function () {
       dl("terrayne-monitor-" + today + ".csv", [["label", "postcode", "borough", "homes", "stage", "tall", "loan", "rate", "grade", "previous_grade", "grade_changed", "finish_typical_months", "finish_worst_months", "delay_cost_per_month"]].concat(rows.map(function (r) { var p = r[0], c = r[1] || {}; return [p.label, p.postcode, p.borough, p.homes, p.stage, p.tall ? "yes" : "no", p.loan, p.rate, c.grade, p.grade_prev, p.grade_at, c.m50, c.m90, c.cost ? Math.round(c.cost) : ""] })));
     };
@@ -116,7 +116,7 @@
         };
       };
     });
-    document.getElementById("mon-csv").onchange = function () { var f = this.files && this.files[0]; this.value = ""; if (!f) { say("No file chosen."); return } say("Reading " + f.name + "…", true); upload(f).catch(function (e) { say("Upload failed: " + (e && e.message || e)) }) };
+    document.getElementById("mon-csv").onchange = function () { var f = this.files && this.files[0]; if (!f) { say("No file chosen."); return } say("Reading " + f.name + "…", true); upload(f).catch(function (e) { say("Upload failed: " + (e && e.message || e)) }) };
     document.getElementById("mon-paste").onclick = function () { var t = prompt("Paste your rows here, including the header line (label,postcode,homes,stage,tall,loan,rate):"); if (t) upload(new Blob([t], { type: "text/csv" })).catch(function (e) { say("Upload failed: " + (e && e.message || e)) }) };
     async function upload(file) {
       if (false) return; var m = { set textContent(t) { say(t, /^Added/.test(t)) } };
