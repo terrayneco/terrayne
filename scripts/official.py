@@ -1,7 +1,7 @@
 """Official planning statistics for every London planning authority -> data/official.json (public, all aggregates).
 
 Sources (MHCLG / GOV.UK, Open Government Licence), found fresh each run from their GOV.UK pages:
-  PS2 open data  - decisions, granted, refused and decision-time bands for MAJOR DWELLINGS and all majors, by quarter
+  PS2 open data  - decisions, granted, refused and share decided in time, for major dwellings and all majors, by quarter
   PS1 open data  - applications received, decided and on hand (backlog), by quarter
   Table P152     - quality of major decisions: share overturned at appeal (24 months)
   Housing Delivery Test (latest measurement) - homes delivered vs required, and the policy consequence
@@ -47,7 +47,7 @@ def latest_hdt():
 
 
 def name(n):
-    n = str(n).strip()
+    n = re.sub(r"\d+$", "", str(n).strip()).strip()
     n = re.sub(r"\s+and\s+", " & ", n)
     n = re.sub(r" upon Thames$", "", n)
     n = {"City of Westminster": "Westminster", "Kingston-upon-Thames": "Kingston", "Richmond-upon-Thames": "Richmond",
@@ -90,22 +90,23 @@ def main():
               "b8": col("Total decided within 8 weeks", "major dwellings"), "b13": col("Total decided within 8 to 13 weeks", "major dwellings"),
               "b16": col("Total decided within 13 to 16 weeks", "major dwellings"), "b26": col("Total decided within 16 to 26 weeks", "major dwellings"),
               "b52": col("Total decided within 26 to 52 weeks", "major dwellings"), "b99": col("Total decided beyond 52 weeks", "major dwellings")}
-        mj = {"dec": col("Total decisions", "major total (all)"), "gr": col("Total granted", "major total (all)"), "rf": col("Total refused", "major total (all)")}
+        mj = {"dec": col("Total decisions", "major total (all)"), "gr": col("Total granted", "major total (all)"), "rf": col("Total refused", "major total (all)"),
+              "td": col("Total decisions", "major total (excluding PAs)"), "ti": col("Total decisions in time", "major total (excluding PAs)"),
+              "pd": col("Total decisions", "major total (PAs only)"), "pi": col("Total decisions in time", "major total (PAs only)")}
         sub = df[df["Quarter"].isin(qs)]
         for lpa, g in sub.groupby("LPANM"):
             s = lambda c: sum(v for v in (num(x) for x in g[c]) if v is not None) if c else 0
             d = {k: s(c) for k, c in md.items()}
             m = {k: s(c) for k, c in mj.items()}
-            bands = [d["b8"], d["b13"], d["b16"], d["b26"], d["b52"], d["b99"]]
-            timed = sum(bands)
             rec = B.setdefault(name(lpa), {})
+            if not (d["dec"] or m["dec"]):
+                continue
             rec["major_dwellings_2y"] = {"decided": int(d["dec"]), "granted": int(d["gr"]), "refused": int(d["rf"]),
-                                         "approval": round(d["gr"] / d["dec"], 3) if d["dec"] >= 5 else None,
-                                         "time_bands_weeks": {"<8": int(d["b8"]), "8-13": int(d["b13"]), "13-16": int(d["b16"]), "16-26": int(d["b26"]), "26-52": int(d["b52"]), ">52": int(d["b99"])},
-                                         "over_26_weeks": round((d["b52"] + d["b99"]) / timed, 3) if timed >= 5 else None,
-                                         "over_52_weeks": round(d["b99"] / timed, 3) if timed >= 5 else None}
+                                         "approval": round(d["gr"] / d["dec"], 3) if d["dec"] >= 5 else None}
+            alld, alli = m["td"] + m["pd"], m["ti"] + m["pi"]
             rec["all_majors_2y"] = {"decided": int(m["dec"]), "granted": int(m["gr"]), "refused": int(m["rf"]),
-                                    "approval": round(m["gr"] / m["dec"], 3) if m["dec"] >= 5 else None}
+                                    "approval": round(m["gr"] / m["dec"], 3) if m["dec"] >= 5 else None,
+                                    "in_time": round(alli / alld, 3) if alld >= 5 else None}
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"PS2: {type(e).__name__}: {e}")
     # ---- PS1: backlog and volumes ----
@@ -119,10 +120,12 @@ def main():
         for lpa, g in df.groupby("LPANM"):
             g4 = g[g["Quarter"].isin(last4)]
             gl = g[g["Quarter"] == q[-1]]
-            rec = B.setdefault(name(lpa), {})
+            if name(lpa) not in B:
+                continue
+            rec = B[name(lpa)]
             rec["applications_1y"] = {"received": int(sum(num(x) or 0 for x in g4["Applications received"])),
                                       "decided": int(sum(num(x) or 0 for x in g4["Applications decided"])),
-                                      "on_hand_latest": int(num(gl["Applications at end of the quarter"].iloc[0]) or 0) if len(gl) else None,
+                                      "on_hand_latest": (int(num(gl["Applications at end of the quarter"].iloc[0])) if len(gl) and num(gl["Applications at end of the quarter"].iloc[0]) else None),
                                       "quarter": str(q[-1])}
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"PS1: {type(e).__name__}: {e}")
@@ -139,7 +142,7 @@ def main():
             vals = [num(v) for v in r.tolist()[2:]]
             vals = [v for v in vals if v is not None]
             if len(vals) >= 3:
-                B.setdefault(name(r[0]), {})["appeals_overturned_2y"] = {"pct": round(vals[-1], 1), "note": "share of major decisions overturned at appeal, with penalty for missing data (MHCLG Table P152)"}
+                if name(r[0]) in B: B[name(r[0])]["appeals_overturned_2y"] = {"pct": round(vals[-1], 1), "note": "share of major decisions overturned at appeal, with penalty for missing data (MHCLG Table P152)"}
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"P152: {type(e).__name__}: {e}")
     # ---- Housing Delivery Test ----
@@ -152,19 +155,23 @@ def main():
             if not code.startswith(("E09", "E60", "E51")):
                 continue
             meas = num(r[10])
-            B.setdefault(name(r[1]), {})["hdt"] = {"year": y, "required": round(num(r[5]) or 0), "delivered": round(num(r[9]) or 0),
+            if name(r[1]) not in B:
+                continue
+            B[name(r[1])]["hdt"] = {"year": y, "required": round(num(r[5]) or 0), "delivered": round(num(r[9]) or 0),
                                                    "measurement": round(meas, 2) if meas is not None else None,
                                                    "consequence": (str(r[11]).strip() if str(r[11]) != "nan" else "None")}
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"HDT: {type(e).__name__}: {e}")
     # London totals
     tot = lambda k, f: sum((v.get(k) or {}).get(f) or 0 for v in B.values())
+    for k in [k for k in B if "excluding the Development Corporation" in k]:
+        B.pop(k)
     dec, gr = tot("major_dwellings_2y", "decided"), tot("major_dwellings_2y", "granted")
-    bands = {b: sum(((v.get("major_dwellings_2y") or {}).get("time_bands_weeks") or {}).get(b, 0) for v in B.values()) for b in ["<8", "8-13", "13-16", "16-26", "26-52", ">52"]}
-    tb = sum(bands.values())
-    out["london"] = {"major_dwellings_2y": {"decided": dec, "granted": gr, "approval": round(gr / dec, 3) if dec else None, "time_bands_weeks": bands,
-                                            "over_26_weeks": round((bands["26-52"] + bands[">52"]) / tb, 3) if tb else None,
-                                            "over_52_weeks": round(bands[">52"] / tb, 3) if tb else None},
+    ad, ag = tot("all_majors_2y", "decided"), tot("all_majors_2y", "granted")
+    ovs = sorted(v["appeals_overturned_2y"]["pct"] for v in B.values() if v.get("appeals_overturned_2y"))
+    out["london"] = {"major_dwellings_2y": {"decided": dec, "granted": gr, "approval": round(gr / dec, 3) if dec else None},
+                     "all_majors_2y": {"decided": ad, "granted": ag, "approval": round(ag / ad, 3) if ad else None},
+                     "appeals_overturned_median": ovs[len(ovs) // 2] if ovs else None,
                      "hdt_presumption": sorted(k for k, v in B.items() if (v.get("hdt") or {}).get("consequence", "").lower().startswith("presumption"))}
     (ROOT / "data" / "official.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
     print(json.dumps({"boroughs": len(B), "london": out["london"], "errors": out["errors"], "sample": B.get("Croydon")}, indent=1, ensure_ascii=False))
