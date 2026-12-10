@@ -119,3 +119,7 @@ html[data-sec] select option{background:#101e35;color:#fff}
 html[data-sec] form .btn:not(.sm){min-height:46px}
 html[data-sec] .btn.sm{min-height:36px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 html[data-sec] .mon-act .btn{min-width:120px}
+
+/* Monitor: keep the message clear of the buttons above */
+#mon .mon-act{margin-bottom:6px}
+#mon-msg.on{margin:18px 0 4px!important}
