@@ -159,11 +159,11 @@ EXTRA_CSS = """<style>
 .score{display:flex;align-items:baseline;gap:6px;margin:4px 0 10px}.score b{font-size:clamp(64px,9vw,92px);line-height:.95;letter-spacing:-.04em}.score span{color:var(--mute);font-size:18px}
 .apt{display:inline-block;font-size:12.5px;letter-spacing:0;text-transform:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin:0 6px 8px 0;color:#c9d3e3}
 .apt.hi{background:rgba(245,181,68,.16);border-color:rgba(245,181,68,.45);color:#cfe6ff}
-.apt.up{color:#7ee0b5}.apt.down{color:#ffb38a}
+.apt.up{color:#3ddc97}.apt.down{color:#ff8a7a}
 .muted{color:var(--mute)}.small{font-size:13px;line-height:1.55}
 .sg{display:grid;grid-template-columns:minmax(0,1fr) 54px 78px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(28,43,77,.7);font-size:14.5px}
-.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#3c7fd6,#3ddc97);border-radius:9px}
-.sg .sgv{text-align:right;font-variant-numeric:tabular-nums}.sg .sgt{text-align:right;font-size:12.5px;color:var(--mute)}.sg .sgt.up{color:#7ee0b5}.sg .sgt.down{color:#ffb38a}
+.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#f5b544,#3ddc97);border-radius:9px}
+.sg .sgv{text-align:right;font-variant-numeric:tabular-nums}.sg .sgt{text-align:right;font-size:12.5px;color:var(--mute)}.sg .sgt.up{color:#3ddc97}.sg .sgt.down{color:#ff8a7a}
 .lst{list-style:none;margin:0;padding:0}.lst li{padding:14px 0;border-bottom:1px solid rgba(28,43,77,.7)}.lst li:last-child{border-bottom:0}
 .lst b{display:block;font-size:15.5px;margin-bottom:3px}.lst p{margin:6px 0 0;color:#c9d3e3;font-size:14.5px;line-height:1.55}
 .lst a.ref{display:inline-block;margin-top:6px;color:var(--accent);font-size:13px}.lst span.small{display:block}.lst a.ref:hover{text-decoration:underline}
@@ -181,7 +181,7 @@ EXTRA_CSS = """<style>
 .lock{border:1px dashed #2f4677;background:rgba(13,24,48,.5)}
 .apg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .lb td{vertical-align:middle}.lb .rk{color:var(--mute);width:28px}.lb a.nm b{font-size:15.5px}.lb a.nm:hover b{text-decoration:underline}.lb td span.small{display:block}
-.lb td.up{color:#7ee0b5}.lb td.down{color:#ffb38a}
+.lb td.up{color:#3ddc97}.lb td.down{color:#ff8a7a}
 .scb{display:flex;align-items:center;gap:10px;min-width:130px}.scb b{font-size:20px;font-variant-numeric:tabular-nums;width:30px}.scb i{flex:1;height:6px;background:#16264a;border-radius:9px;overflow:hidden;min-width:60px}.scb u{display:block;height:100%;border-radius:9px}
 .mvr{display:block;transition:border-color .2s}.mvr:hover{border-color:#3a5a92}.mvr .eyebrow{display:block;font-size:11px;margin-bottom:8px}.kn .mvr b{font-size:clamp(18px,2.2vw,22px)}
 .alist.one{grid-template-columns:1fr}
@@ -189,7 +189,7 @@ EXTRA_CSS = """<style>
 .sgx{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(28,43,77,.7)}.sgx:last-of-type{border-bottom:0}.sgx b{display:block;font-size:15px}.sgx span{display:block;color:var(--mute);font-size:13.5px;line-height:1.5;margin-top:3px}.sgx em{font-style:normal;font-weight:700;font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums}
 .vlist{list-style:none;padding:0;margin:10px 0 0}.vlist li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px;color:#c9d3e3}.vlist i{width:10px;height:10px;border-radius:50%;flex:none}.vlist b{width:74px;color:#fff;font-variant-numeric:tabular-nums}
 .bth{font-size:clamp(18px,2.2vw,22px);margin:8px 0 6px;line-height:1.3}
-.btb{display:grid;grid-template-columns:110px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:6px 0}.btb span{color:#c9d3e3}.btb i{height:8px;background:#16264a;border-radius:9px;overflow:hidden}.btb u{display:block;height:100%;background:linear-gradient(90deg,#3c7fd6,#3ddc97);border-radius:9px}.btb b{text-align:right;font-variant-numeric:tabular-nums}
+.btb{display:grid;grid-template-columns:110px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:6px 0}.btb span{color:#c9d3e3}.btb i{height:8px;background:#16264a;border-radius:9px;overflow:hidden}.btb u{display:block;height:100%;background:linear-gradient(90deg,#f5b544,#3ddc97);border-radius:9px}.btb b{text-align:right;font-variant-numeric:tabular-nums}
 .ix-plans{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(30,64,120,.45),rgba(13,24,48,.8))}
 .ixmap{padding:8px;position:relative;overflow:hidden}
 .stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.stp .apc em{display:block;font-style:normal;font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-size:12px;margin-bottom:8px}
@@ -204,13 +204,13 @@ EXTRA_CSS = """<style>
 .mail{background:#0a1529;border:1px solid #24365a;border-radius:20px;padding:18px;font-size:14px;color:#c9d3e3}.mail .mh{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
 .mail .me{letter-spacing:.18em;text-transform:uppercase;font-size:11px;color:var(--accent);margin:0}.mail h3{margin:6px 0 8px;font-size:20px;color:#fff}.mail .hl2{margin:0 0 12px;line-height:1.55}
 .mail .mc{background:#101e35;border:1px solid #24365a;border-radius:14px;padding:14px 16px;margin:0 0 10px}.mail .ma{font-size:12px;color:var(--mute)}.mail h4{margin:4px 0 6px;font-size:15.5px;color:#fff}
-.mail p{margin:6px 0;line-height:1.55}.mail .dim{color:var(--mute);font-size:13px}.mail ul{margin:6px 0 0;padding-left:18px}.mail li{margin:0 0 10px;line-height:1.5}.mail li span{color:var(--mute)}.mail a{color:#4c9bff}
-.mail .mt{font-weight:700;color:#fff;margin:14px 0 8px}.mail .foot{font-size:11.5px;color:#4a5d82;margin:10px 0 0}
+.mail p{margin:6px 0;line-height:1.55}.mail .dim{color:var(--mute);font-size:13px}.mail ul{margin:6px 0 0;padding-left:18px}.mail li{margin:0 0 10px;line-height:1.5}.mail li span{color:var(--mute)}.mail a{color:#f5b544}
+.mail .mt{font-weight:700;color:#fff;margin:14px 0 8px}.mail .foot{font-size:11.5px;color:#9fb0c8;margin:10px 0 0}
 .wk{margin:16px 0 4px;border-color:#2f4677;background:linear-gradient(135deg,rgba(30,64,120,.35),rgba(13,24,48,.75))}.wk p{margin:8px 0 0;font-size:clamp(15.5px,1.8vw,17.5px);line-height:1.65;color:#e3ebf7}
 .lb td.tr{padding-right:0}.spk{display:block}
 .cns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.cn p{margin:6px 0 10px;color:var(--mute);font-size:13px;line-height:1.45}
 .cn ol{list-style:none;margin:0;padding:0}.cn li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid rgba(28,43,77,.7);font-size:14px}
-.cn li em{font-style:normal;color:var(--mute);font-family:ui-monospace,Menlo,monospace;font-size:12px}.cn li a{color:#fff}.cn li a:hover{text-decoration:underline}.cn li b{color:#9fe8d2;font-variant-numeric:tabular-nums;font-size:13px;text-align:right;white-space:nowrap}.cn li.none{display:block;color:var(--mute)}
+.cn li em{font-style:normal;color:var(--mute);font-family:ui-monospace,Menlo,monospace;font-size:12px}.cn li a{color:#fff}.cn li a:hover{text-decoration:underline}.cn li b{color:#3ddc97;font-variant-numeric:tabular-nums;font-size:13px;text-align:right;white-space:nowrap}.cn li.none{display:block;color:var(--mute)}
 @media(max-width:1000px){.cns{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.cns{grid-template-columns:1fr}}
 .ldrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.ldr{display:block;transition:border-color .2s}.ldr:hover{border-color:#3a5a92}
 .ldr .eyebrow{display:block;font-size:11px;margin-bottom:8px}.ldr b{display:block;font-size:18px}.ldr span{display:block;color:#c9d3e3;font-size:14px;margin-top:4px}.ldr em{display:block;font-style:normal;color:var(--mute);font-size:12.5px;margin-top:8px}
@@ -545,7 +545,7 @@ def london_map(pub):
     if river:
         out.append('<path d="M' + "L".join("{:.1f} {:.1f}".format(*P(*_merc(la, lo))) for lo, la in river)
                    + f'" fill="none" stroke="#1d3358" stroke-width="{S * .3:.1f}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>')
-    out.append('<g fill="#4a5d82" font-size="14" letter-spacing="4" font-family="ui-monospace,Menlo,monospace" pointer-events="none">'
+    out.append('<g fill="#9fb0c8" font-size="14" letter-spacing="4" font-family="ui-monospace,Menlo,monospace" pointer-events="none">'
                + "".join('<text x="{:.0f}" y="{:.0f}">{}</text>'.format(*P(*_merc(la, lo)), nm) for lo, la, nm in REGIONS) + "</g>")
     for m in AREAS:
         cx, cy = P(*_merc(m[3], m[4]))
@@ -773,7 +773,7 @@ def sparkline(h, n, w=120, ht=30):
     lo, hi = min(v for _, v in pts_), max(v for _, v in pts_)
     lo, hi = lo - 2, hi + 2
     P = [(3 + (d - d0).days / span * (w - 6), ht - 3 - (v - lo) / (hi - lo) * (ht - 6)) for d, v in pts_]
-    col = "#7ee0b5" if pts_[-1][1] > pts_[0][1] else "#ffb38a" if pts_[-1][1] < pts_[0][1] else "#8fa3c4"
+    col = "#3ddc97" if pts_[-1][1] > pts_[0][1] else "#ff8a7a" if pts_[-1][1] < pts_[0][1] else "#8fa3c4"
     first = pts_[0]
     return (f'<svg class="spk" viewBox="0 0 {w} {ht}" width="{w}" height="{ht}" aria-label="Score from {first[1]} on {e(day(first[0].isoformat()))} to {pts_[-1][1]}">'
             f'<title>{e(day(first[0].isoformat()))}: {first[1]} → now: {pts_[-1][1]}</title>'
@@ -954,7 +954,7 @@ def london_page(pub, hist=None):
 <h2>Reading a score</h2><p class="ap-sub">Every area gets a score, a verdict, a direction of travel and a data confidence rating.</p>
 <div class="apg3">
 <div class="apc"><div class="eyebrow">Verdict</div><ul class="vlist"><li><i style="background:#f5b544"></i><b>80–100</b> Changing fast</li><li><i style="background:#3ddc97"></i><b>65–79</b> Changing</li><li><i style="background:#8fa3c4"></i><b>50–64</b> Steady</li><li><i style="background:#6b7fa3"></i><b>Under 50</b> Quiet</li></ul></div>
-<div class="apc"><div class="eyebrow">Direction of travel</div><p class="small muted" style="margin:8px 0 0">Each signal is marked <span style="color:#7ee0b5">↑ rising</span>, → stable or <span style="color:#ffb38a">↓ falling</span> over 12 months, and every score shows its change over 30 days and 12 months, so you can tell an area that’s speeding up from one that has peaked.</p></div>
+<div class="apc"><div class="eyebrow">Direction of travel</div><p class="small muted" style="margin:8px 0 0">Each signal is marked <span style="color:#3ddc97">↑ rising</span>, → stable or <span style="color:#ff8a7a">↓ falling</span> over 12 months, and every score shows its change over 30 days and 12 months, so you can tell an area that’s speeding up from one that has peaked.</p></div>
 <div class="apc"><div class="eyebrow">Data confidence</div><p class="small muted" style="margin:8px 0 0">High, Medium or Low, depending on gaps in the evidence: no nearby stations, or too few applications, sales or census areas. A Low score rests on less evidence, so check it more carefully. <a href="/methodology.html#confidence" style="color:var(--accent)">How it’s rated</a>.</p></div>
 <div class="apc"><div class="eyebrow">Price headroom</div><p class="small muted" style="margin:8px 0 0">Not part of the score: how local prices compare with the rest of London. 80 means cheaper than 80% of London. Pair it with momentum to find areas that are changing but where prices are still comparatively low.</p></div>
 </div>
@@ -1331,7 +1331,7 @@ def brief_page(pub, feed):
 <section class="ap-s"><div class="wrap apg">
 <div class="apc"><div class="eyebrow">Pro · £29 a month</div><h3 style="margin:8px 0 8px">For one person</h3>{ticks(["The Monday Brief for up to 10 neighbourhoods", "New filings near 10 saved places", "Every past brief, as PDFs", "All tracked neighbourhoods, unlimited postcode checks and reports", "A TERRAYNE / AI summary on every report, in 17 languages"])}
 <div class="ap-cta"><a class="btn" href="/account.html?signup&amp;plan=pro">Get Pro</a></div></div>
-<div class="apc"><div class="eyebrow">Team · £99 a month</div><h3 style="margin:8px 0 8px">For up to 5 people</h3>{ticks(["Everything in Pro, shared across your team", "Unlimited saved places", "Same-day alerts near your saved places", "The brief in Slack, and branded reports", "Ask TERRAYNE / AI and unlimited Planning Appraisals"])}
+<div class="apc"><div class="eyebrow">Team · £99 a month</div><h3 style="margin:8px 0 8px">For up to 5 people</h3>{ticks(["Everything in Pro, shared across your team", "Unlimited saved places", "Same-day alerts near your saved places", "The brief in Slack, and branded reports", "Ask TERRAYNE / AI and unlimited Planning Appraisals", "Monitor for your sites, Timeline Reports and the API"])}
 <div class="ap-cta"><a class="btn ghost" href="/account.html?signup&amp;plan=enterprise">Get Team</a></div></div>
 </div></section>
 

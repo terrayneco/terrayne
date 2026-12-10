@@ -86,11 +86,11 @@ svg.spark{display:block}
 .stocks .sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 4px 8px;border-bottom:1px solid var(--line)}.stocks .sh>span:first-child{font-size:20px;font-weight:700;letter-spacing:-.01em}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) 120px auto 28px;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.07)}.srow:last-child{border-bottom:0}
 .sn b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spk{width:120px;height:34px;display:block}.nohist{font-size:11px;color:#4a5d82;text-align:center}
+.spk{width:120px;height:34px;display:block}.nohist{font-size:11px;color:#9fb0c8;text-align:center}
 .sv{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.sv b{font-size:17px;font-variant-numeric:tabular-nums}
 .spill{min-width:64px;border:0;border-radius:8px;padding:5px 8px;font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;color:#fff;cursor:pointer}
 .spill.up{background:#1f9e7a}.spill.dn{background:#d9653b}.spill.eq,.spill.nw{background:#3a4660}.spill.hd{background:#2f6fb5}
-.sx{background:none;border:0;color:#4a5d82;font-size:20px;cursor:pointer;line-height:1}.sx:hover{color:#fff}
+.sx{background:none;border:0;color:#9fb0c8;font-size:20px;cursor:pointer;line-height:1}.sx:hover{color:#fff}
 @media(max-width:560px){.srow{grid-template-columns:minmax(0,1fr) auto 22px}.spk,.nohist{display:none}}
 .hide{display:none!important}
 .note{font-size:12px;color:var(--mute)}
@@ -432,9 +432,9 @@ billing:function(){
  var line=team?"Your Team access is provided by your team owner.":!live?"You’re on the free plan.":p.cancel_at_period_end?"Cancels on "+fmtDate(p.current_period_end)+". You keep access until then.":"Renews on "+fmtDate(p.current_period_end)+" ("+(p.billing_interval==="year"?"yearly":"monthly")+").";
  $("bl-sub").textContent=live||team?"":"Monthly or yearly, cancel any time. Prices in GBP; no VAT is added.";
  $("bl-cur").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><div class="note">Current plan</div><div class="score">'+cur+' '+(st==="past_due"?'<span class="pill warn">Payment due</span>':p.cancel_at_period_end?'<span class="pill warn">Cancelling</span>':'')+'</div><div class="note">'+esc(line)+'</div></div>'+(live&&!team?'<button class="btn ghost" id="portal">Manage subscription</button>':'')+'</div>';
- var I=S.interval,plans=[["free","Free","£0",["3 postcode checks a month","Top 10 neighbourhoods, and compare them","Preview of the planning feed and office-to-home (Class MA) tracker","Sample Monday Brief"]],
+ var I=S.interval,plans=[["free","Free","£0",["3 postcode checks a month","Top 10 neighbourhoods, and compare them","Preview of the planning feed and office-to-home (Class MA) tracker","Sample Monday Brief","Free Timeline calculator, Odds and Signals"]],
   ["pro","Pro","£"+pr.pro[I].toLocaleString()+"<small> / "+I+"</small>",["All tracked neighbourhoods, with history and 12-month trends","Unlimited postcode checks and comparisons","Monday Brief by 7am UK time for up to 10 neighbourhoods, filtered to the schemes you choose, and the full planning feed","Live Class MA leads","10 saved places, with new filings in your brief","PDF reports and CSV export","TERRAYNE / AI summary on every report, in 17 languages"]],
-  ["enterprise","Team","£"+pr.enterprise[I].toLocaleString()+"<small> / "+I+"</small>",["Everything in Pro, for up to 5 people","Shared team watchlist and saved places","Same-day alerts near your saved places","Unlimited saved places","Your own search radius, branded reports, Slack brief","Ask TERRAYNE / AI and unlimited Planning Appraisals"]]];
+  ["enterprise","Team","£"+pr.enterprise[I].toLocaleString()+"<small> / "+I+"</small>",["Everything in Pro, for up to 5 people","Shared team watchlist and saved places","Same-day alerts near your saved places","Unlimited saved places","Your own search radius, branded reports, Slack brief","Ask TERRAYNE / AI and unlimited Planning Appraisals","Monitor for your sites, Timeline Reports and the API"]]];
  if(S.plan==="investor")plans.splice(1,0,["investor","Investor","Your current plan",["You’re on an older plan, which keeps working.","Switch to Pro any time for the full product."]]);
  $("bl-plans").innerHTML=plans.map(function(x){var isCur=x[0]===S.plan,btn="";
   if(team)btn="";else if(isCur){btn='<button class="btn ghost" disabled>Current plan</button>';
@@ -534,6 +534,6 @@ boot();
 </script>
 <script src="assets/track.js?v=4cbe09a6"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed3ce7710a55414f8f881c84da8964aa"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="assets/i18n.js?v=a64b36d8"></script><script src="assets/motion.js?v=95268af7"></script><script src="assets/monitor.js?v=8065c506"></script><script src="assets/apikeys.js?v=723dd3e0"></script>
+<script src="assets/i18n.js?v=a64b36d8"></script><script src="assets/motion.js?v=95268af7"></script><script src="assets/monitor.js?v=8065c506"></script><script src="assets/apikeys.js?v=bdae74d7"></script>
 </body>
 </html>

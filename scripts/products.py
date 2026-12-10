@@ -173,10 +173,12 @@ def build(pages_mod, pub, cm, feed, tline=None):
     body += today_next(["<b>Timeline calculator</b> (free): every London borough, by scheme size, with tall-building and delay-cost options",
                         "Planning, pre-start and construction times from borough records of decisions, starts and completions",
                         "A Terrayne Grade on every result",
-                        "<b>Timeline Report</b> (£249, included in Team): an A4 PDF with the comparable past schemes behind it"],
-                       ["Gateway 2 and Gateway 3 waiting times for tall buildings",
-                        "Cross-checks against the EPC register",
-                        "A published track record of forecasts against what happened"], "Live in beta", "Being built")
+                        "<b>Timeline Report</b> (£249, included in Team): an A4 PDF with the comparable past schemes behind it",
+                        "Gateway 2 time for tall buildings from the Building Safety Regulator’s latest published figures",
+                        "Each borough’s official planning record: approvals, decisions on time, appeals and the Housing Delivery Test",
+                        "A published <a href=\"/track-record/\">track record</a> of forecasts against what happened"],
+                       ["Gateway 3 (completion) waiting times, once the Regulator publishes enough of them",
+                        "Timelines that allow for the approval odds of schemes still awaiting a decision"], "Live today", "Being built")
     body += more(e, "timeline")
     out["/products/timeline/"] = page("Terrayne Timeline: how long a London development will take, and delay cost | Terrayne",
                                       "The independent benchmark for London development timelines: likely finish, worst case and delay cost, from what thousands of past schemes actually took.",
@@ -236,10 +238,10 @@ def build(pages_mod, pub, cm, feed, tline=None):
     code = ('GET https://terrayne.co/data/momentum.json\n\n{\n  "generated": "' + e(pub.get("generated", "")) + '",\n  "areas": [\n    { "n": "' + e(ex["n"]) + '", "s": ' + str(ex["s"])
             + ', "c12": ' + str(ex.get("c12") or 0) + ', "cf": ["' + e((ex.get("cf") or ["H"])[0]) + '", []] },\n    …\n  ]\n}')
     body = hero(e, "api", "For data teams", "The Momentum Index, in your own systems.",
-                "The public top 10 of the Momentum Index is free to use with a credit, as open JSON updated every Monday. With an API key (Team, or a data licence for banks, funds, insurers and platforms) you get every neighbourhood, every map square, Timeline and Live odds.",
+                "The public top 10 of the Momentum Index is free to use with a credit, as open JSON updated every Monday. With an API key (Team, or a data licence for banks, funds, insurers and platforms) you get every neighbourhood, every map square, Timeline and Terrayne Odds.",
                 '<a class="btn" href="#docs">Read the API docs</a>' + ask("Terrayne data licence", "Ask about a data licence", True))
     body += f'<section class="ap-s" style="padding-top:8px"><div class="wrap pd-two"><div class="apc"><div class="eyebrow">Free, with a credit</div><p style="color:#c9d3e3;line-height:1.6">The public top 10, updated every Monday by 7am UK time. Please credit “Terrayne Momentum Index” with a link to terrayne.co.</p><div class="pd-code">{code}</div></div>'
-    body += '''<div class="apc"><div class="eyebrow">With an API key (Team or a data licence)</div><ul class="pd-list"><li>Every tracked neighbourhood with exact scores, signals, trends and confidence</li><li>Every map square with its exact score</li><li>Timeline aggregates and Live approval odds with their test record</li><li>Class MA approval rates by borough</li><li>1,000 calls a day per key, up to 5 keys</li></ul></div></div></section>
+    body += '''<div class="apc"><div class="eyebrow">With an API key (Team or a data licence)</div><ul class="pd-list"><li>Every tracked neighbourhood with exact scores, signals, trends and confidence</li><li>Every map square with its exact score</li><li>Timeline aggregates and Terrayne Odds with their test record</li><li>Class MA approval rates by borough</li><li>1,000 calls a day per key, up to 5 keys</li></ul></div></div></section>
 <section class="ap-s" id="docs" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">API docs</div><h2 style="margin:6px 0 10px">One endpoint, six resources.</h2>
 <p style="color:#c9d3e3;line-height:1.6">Create a key in your account (Profile → API keys) and send it in the <code>x-api-key</code> header. Responses are JSON.</p>
 <div class="pd-code">curl -H "x-api-key: ty_live_…" \\
@@ -503,7 +505,7 @@ def live_tool(pages_mod):
 <section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Pending schemes</h2><p class="pd-note" id="lgen"></p>
 <div class="lv-bar"><select id="lb" aria-label="Borough"></select><input id="lq" placeholder="Search site, reference or postcode" aria-label="Search"></div>
 <div class="lv-list" id="ll"><p class="pd-note">Loading…</p></div></div></section>'''
-    return page("Live approval odds for London planning applications | Terrayne",
+    return page("Terrayne Odds: approval odds for London planning applications | Terrayne",
                 "Free beta: approval odds for London’s largest pending schemes, from a model of past London decisions with a published test record.",
                 "/live/", CSS + LIVE_CSS + body + LIVE_JS)
 

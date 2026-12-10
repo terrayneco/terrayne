@@ -21,7 +21,7 @@
     ".bs button{background:#f5b544;color:#0b1628;border:0;border-radius:8px;padding:0 22px;font:inherit;font-weight:600;font-size:15px;min-height:46px;cursor:pointer;white-space:nowrap}.bs button:disabled{opacity:.6;cursor:default}" +
     ".bs label.bs-up{grid-column:1/-1;display:flex;gap:9px;align-items:flex-start;color:#9aa7bd;font-size:13px;line-height:1.45;cursor:pointer}.bs label.bs-up input{margin:2px 0 0;accent-color:#f5b544;flex:none}" +
     ".bs .bs-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}" +
-    ".bs .bs-msg{margin:12px 0 0;font-size:14px;line-height:1.5}.bs .bs-msg.ok{color:#7ee0b5}.bs .bs-msg.err{color:#ff9a9a}" +
+    ".bs .bs-msg{margin:12px 0 0;font-size:14px;line-height:1.5}.bs .bs-msg.ok{color:#3ddc97}.bs .bs-msg.err{color:#ff8a7a}" +
     ".bs .bs-note{color:#6f7d96;font-size:12px;margin:10px 0 0;line-height:1.5}.bs .bs-note a{color:#9aa7bd}" +
     "@media (max-width:720px){.bs form{grid-template-columns:1fr}.bs button{width:100%}}";
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

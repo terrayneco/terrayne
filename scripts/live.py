@@ -1,4 +1,4 @@
-"""Terrayne Live: approval odds for significant London planning applications.
+"""Terrayne Odds: approval odds for significant London planning applications.
 
 Training data: every application of 10+ net new homes decided since 2015 in the GLA Planning London Datahub,
 labelled approved (approved / granted / commenced / completed / lapsed / appeal allowed) or refused (refused /
