@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta name="theme-color" content="#0b1628">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://cloudflareinsights.com https://api.postcodes.io https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
+<meta name="robots" content="noindex">
+<title>Terrayne Timeline Report</title>
+<link rel="icon" href="/assets/logo.jpg">
+<style>
+:root{--ink:#0e1a2e;--ink2:#3c4658;--mute:#5a6475;--line:#e2d9c6;--soft:#f6f1e7;--acc:#8a5a08;--bg:#ece4d4}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+.bar{position:sticky;top:0;z-index:5;background:#0b1628;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar img{height:30px;display:block}.bar .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;font-size:13.5px;background:#f5b544;color:#1d1404;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.page{max-width:820px;margin:28px auto;background:#fff;box-shadow:0 10px 40px -20px rgba(11,31,58,.35);border-radius:6px;padding:48px 56px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:22px}
+.hd img{height:30px}.meta{text-align:right;font-size:12px;color:var(--mute)}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px;line-height:1.15}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink2);margin:26px 0 10px}
+.sub{color:var(--ink2);margin:0 0 16px}
+.top{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center;background:var(--ink);color:#fff;border-radius:12px;padding:18px 20px}
+.gl{width:90px;height:90px;border-radius:14px;display:grid;place-items:center;font:700 52px/1 Georgia,serif;border:2px solid}
+.top p{margin:0;color:#c8d4e8}.top b{color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.kpi{background:var(--soft);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:22px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.kpi span{font-size:11.5px;color:var(--mute)}
+.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.clock div{border:1px solid var(--line);border-top:4px solid #1d6b52;border-radius:8px;padding:10px}.clock div.w{border-top-color:#b07d24}.clock div.r{border-top-color:#b3473a}.clock div.x{opacity:.45}
+.clock span{display:block;font-size:11px;color:var(--mute);min-height:2.6em}.clock b{font-size:18px;font-variant-numeric:tabular-nums}.clock em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);padding:6px 6px 6px 0}td{padding:7px 6px 7px 0;border-bottom:1px solid #efe8da;vertical-align:top;font-variant-numeric:tabular-nums}
+ul.why{margin:0;padding-left:18px}ul.why li{margin:4px 0}
+.note{font-size:11px;color:var(--mute);line-height:1.5}.warn{background:#fbf3e2;border:1px solid #e9d4a6;border-radius:8px;padding:10px 12px;font-size:12.5px}
+.msg{max-width:820px;margin:28px auto;background:#fff;border-radius:8px;padding:28px}
+@media(max-width:700px){.page{padding:26px 20px;margin:0}.kpis,.clock{grid-template-columns:1fr 1fr}.top{grid-template-columns:1fr}}
+@media print{.bar{display:none}.page{box-shadow:none;margin:0}}
+</style>
+<script src="/assets/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="/assets/pdf.js"></script>
+</head><body>
+<div class="bar noprint"><a href="/"><img src="/assets/logo-white.svg" alt="Terrayne"></a><div class="r"><a class="btn ghost" href="/timeline/">Timeline calculator</a><button class="btn" id="pdf" disabled>Download PDF</button></div></div>
+<div id="out"><div class="msg">Building your report…</div></div>
+<script>
+(function(){
+var Q=new URLSearchParams(location.search),C=window.TERRAYNE||{},$=function(i){return document.getElementById(i)};
+function E(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function gbp(x){return "£"+(x>=10000?Math.round(x/1000)*1000:Math.round(x)).toLocaleString("en-GB")}
+function mo(d){return d==null?"–":Math.round(d/30.44)}
+var pc=(Q.get("pc")||"").toUpperCase(),b=Q.get("b")||"",h=Math.max(10,+Q.get("h")||10),st=Q.get("st")||"approved",tall=Q.get("tall")==="1",loan=+Q.get("loan")||0,rate=+Q.get("rate")||0,ses=Q.get("session")||"";
+function bandOf(h){return h<50?"10-49":h<150?"50-149":h<500?"150-499":"500+"}
+function pick(T,stage,bd){var B=T.boroughs[b],g=null,src="";
+ if(B&&B.bands&&B.bands[bd]&&B.bands[bd][stage]&&B.bands[bd][stage].n>=8){g=B.bands[bd][stage];src=b+", "+bd+" homes"}
+ else if(B&&B[stage]&&B[stage].n>=10){g=B[stage];src=b+", all sizes"}
+ else if(T.bands[bd]&&T.bands[bd][stage]&&T.bands[bd][stage].n>=8){g=T.bands[bd][stage];src="London, "+bd+" homes"}
+ else{g=T.london[stage];src="London"}
+ if(tall&&T.tall&&T.tall.tall&&T.tall.tall[stage]&&T.tall.tall[stage].n>=8&&T.tall.tall[stage].p50>g.p50){g=T.tall.tall[stage];src="London tall buildings"}
+ return{p50:g.p50,p90:g.p90,n:g.n,src:src}}
+async function token(){try{if(!window.supabase||!C.supabaseUrl)return null;var sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);var s=await sb.auth.getSession();return s.data.session&&s.data.session.access_token}catch(_){return null}}
+async function go(){
+ if(!/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(pc)||!b){$("out").innerHTML='<div class="msg">This link is missing the site details. <a href="/timeline/">Open the Timeline calculator</a>.</div>';return}
+ var T=await fetch("/data/timeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+ if(!T){$("out").innerHTML='<div class="msg">Couldn’t load the Timeline data. Please try again.</div>';return}
+ var tok=await token(),R=await fetch(C.supabaseUrl+"/functions/v1/timeline-report",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+(tok||C.supabaseAnonKey)},body:JSON.stringify({postcode:pc,borough:b,homes:h,session:ses})}).then(function(r){return r.json()}).catch(function(){return null});
+ if(!R||!R.ok){$("out").innerHTML='<div class="msg"><h1>Timeline Report</h1><p>'+E((R&&R.error)||"We couldn’t open this report.")+'</p><p>Timeline Reports are £'+((C.prices&&C.prices.timeline)||249)+' each and included in Team. <a href="/timeline/?'+E(Q.toString().replace(/&?session=[^&]*/,""))+'">Back to the calculator</a> to buy one, or <a href="/account.html?next=brief.html">sign in</a> if you’re on Team.</p></div>';return}
+ var bd=bandOf(h),skip={pre:0,approved:1,building:3}[st],P50=0,V=0,rows="",why=[],stages=[["planning","Planning decision"],["prestart","Pre-start: conditions, funding, contracts"],["gw2","Gateway 2 (tall buildings)"],["build","Construction to completion"]];
+ stages.forEach(function(s,i){var on=i>=skip,x=null;
+  if(s[0]==="gw2"){x=tall?{p50:84,p90:126,src:"12-week statutory target, 18 weeks worst case",n:0}:null}else x=pick(T,s[0],bd);
+  if(!on||!x){rows+='<div class="x"><span>'+(i+1)+' · '+s[1]+'</span><b>'+(on?"n/a":"done")+'</b><em>&nbsp;</em></div>';return}
+  if(s[0]==="build"&&st==="building")x={p50:x.p50/2,p90:x.p90/2,src:x.src+", half remaining (assumed)",n:x.n};
+  P50+=x.p50;V+=Math.pow(Math.max(0,x.p90-x.p50),2);var sp=x.p90/(x.p50||1);
+  rows+='<div class="'+(s[0]==="gw2"?"w":sp>2.2?"r":sp>1.6?"w":"")+'"><span>'+(i+1)+' · '+s[1]+'</span><b>'+mo(x.p50)+' mo</b><em>worst '+mo(x.p90)+' mo</em></div>';
+  why.push(s[1]+": typical "+mo(x.p50)+" months; 1 in 10 take "+mo(x.p90)+"+ ("+x.src+(x.n?", "+x.n+" schemes":"")+").")});
+ var P90=P50+Math.sqrt(V),L50=0,LV=0,LI={planning:0,prestart:1,build:3};
+ ["planning","prestart","build"].forEach(function(k){if(LI[k]>=skip){var g=(T.bands[bd]&&T.bands[bd][k]&&T.bands[bd][k].n>=8)?T.bands[bd][k]:T.london[k],f=(k==="build"&&st==="building")?.5:1;L50+=g.p50*f;LV+=Math.pow((g.p90-g.p50)*f,2)}});
+ var L90=L50+Math.sqrt(LV),r=L90?P90/L90:1,gi=r<=0.92?0:r<=1.08?1:r<=1.3?2:3,B=T.boroughs[b],sr=B&&B.start_rate_3y,Ls=T.london.start_rate_3y;
+ if(st!=="building"&&sr!=null&&Ls!=null&&sr<Ls-0.1){gi=Math.min(3,gi+1);why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes, against "+Math.round(Ls*100)+"% across London.")}
+ else if(sr!=null)why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes (London "+Math.round((Ls||0)*100)+"%).");
+ if(tall)why.push("Tall building: Building Safety Regulator Gateway 2 approval is needed before work starts. This report allows the 12-week statutory target, 18 weeks in the worst case; recent waits have often been longer.");
+ var G="ABCD"[gi],GC=["#1d6b52","#8c7a4a","#b07d24","#b3473a"][gi],GT=["Lower timeline risk than similar London schemes","About average for similar London schemes","Longer than similar London schemes","Much longer or less certain than similar London schemes"][gi];
+ var cost=loan*rate/100/12,today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+ var comps=(R.comps||[]).map(function(c){return '<tr><td>'+E(c.site||"–")+'<br><span class="note">'+E(c.lpa)+' · '+E(c.ref)+(c.tall?' · tall':'')+'</span></td><td>'+c.homes+'</td><td>'+(c.km!=null?c.km+' km':'–')+'</td><td>'+E((c.decision||"").slice(0,7))+'</td><td>'+mo(c.planning_d)+'</td><td>'+mo(c.prestart_d)+'</td><td>'+mo(c.build_d)+'</td><td>'+E((c.complete||"").slice(0,7))+'</td></tr>'}).join("");
+ $("out").innerHTML='<div class="page"><div class="hd"><div><img src="/assets/logo-black.svg" alt="Terrayne"></div><div class="meta">Terrayne Timeline Report<br>'+E(today)+'<br>Data: GLA Planning London Datahub, '+E(T.generated)+'</div></div>'+
+  '<h1>'+E(pc)+' · '+E(b)+'</h1><p class="sub">'+h.toLocaleString("en-GB")+' net new homes · '+({pre:"awaiting a planning decision",approved:"approved, not started",building:"under construction"}[st])+(tall?' · tall building':'')+(loan?' · loan '+gbp(loan)+(rate?' at '+rate+'%':''):'')+'</p>'+
+  '<div class="top"><div class="gl" style="color:'+GC+';border-color:'+GC+';background:#fff">'+G+'</div><div><p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#9fb2d4">Terrayne Grade</p><p style="font-size:17px"><b>'+GT+'.</b></p><p style="margin-top:6px;font-size:13px">Expected finish in about <b>'+mo(P50)+' months</b>; worst case <b>'+Math.round(P90/30.44)+' months</b>.</p></div></div>'+
+  '<div class="kpis"><div class="kpi"><b>Month '+mo(P50)+'</b><span>Expected finish (typical)</span></div><div class="kpi"><b>Month '+Math.round(P90/30.44)+'</b><span>Worst case (slowest 1 in 10 for some stages)</span></div><div class="kpi"><b>'+(cost?gbp(cost):"–")+'</b><span>Interest carry per month of delay'+(cost?'':' (add loan and rate)')+'</span></div></div>'+
+  (cost?'<p class="warn" style="margin-top:12px">If it runs to the worst case, the extra '+Math.round((P90-P50)/30.44)+' months would cost about <b>'+gbp((P90-P50)/30.44*cost)+'</b> in interest, assuming the full loan is drawn.</p>':'')+
+  '<h2>Time-to-build clock</h2><div class="clock">'+rows+'</div>'+
+  '<h2>Why this grade</h2><ul class="why">'+why.map(function(w){return "<li>"+E(w)+"</li>"}).join("")+'</ul>'+
+  '<h2>Comparable schemes</h2>'+(comps?'<table><thead><tr><th>Scheme</th><th>Homes</th><th>Distance</th><th>Decided</th><th>Planning (mo)</th><th>Pre-start (mo)</th><th>Build (mo)</th><th>Completed</th></tr></thead><tbody>'+comps+'</tbody></table><p class="note">Nearest completed schemes in the same borough and size band where available, as recorded by the borough. Check each on the council’s planning register by reference.</p>':'<p class="note">No comparable completed schemes were available for this site.</p>')+
+  '<h2>Method</h2><p class="note">Durations come from '+T.london.schemes.toLocaleString("en-GB")+' London schemes of 10+ homes decided since 2010, using the validation, decision, recorded start and recorded completion dates in the GLA Planning London Datahub. Typical = median (P50) of each remaining stage; worst case = typical plus the combined spread to each stage’s 90th percentile. The grade compares this worst case with London’s for the same size band and adjusts for the borough’s record of starting approved schemes. Some schemes start without it being recorded, and recent schemes are still in progress, so treat figures as a benchmark. <a href="https://terrayne.co/products/timeline/">terrayne.co/products/timeline</a></p>'+
+  '<p class="note"><b>Information, not advice.</b> A Terrayne Grade is a grade of timeline risk from public planning records. It is not a credit rating, says nothing about any borrower and must not be relied on alone for lending or investment decisions. © Terrayne.</p></div>';
+ var bt=$("pdf");bt.disabled=false;bt.onclick=function(){var el=document.querySelector(".page");window.tyPDF?tyPDF(el,"Terrayne Timeline Report "+pc+".pdf",bt):print()};
+}
+go();
+})();
+</script>
+</body></html>

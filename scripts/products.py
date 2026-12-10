@@ -145,7 +145,7 @@ def build(pages_mod, pub, cm, feed, tline=None):
 
     # ---------------- Timeline (flagship) ----------------
     body = hero(e, "timeline", "The flagship · for lenders and developers", "How long will this scheme really take, and what will delay cost?",
-                "The independent benchmark for London development timelines, built from what thousands of past schemes actually took: London boroughs record each scheme’s decision, start-on-site and completion dates in the GLA Planning London Datahub. For your site you get a likely finish, a worst case and the cost of every month of slippage. The calculator is free while in beta.",
+                "The independent benchmark for London development timelines, built from what thousands of past schemes actually took: London boroughs record each scheme’s decision, start-on-site and completion dates in the GLA Planning London Datahub. For your site you get a likely finish, a worst case and the cost of every month of slippage. The calculator is free; the A4 Timeline Report with comparable schemes is £249, and included in Team. Lenders: a licence from £6,000 a year.",
                 '<a class="btn" href="/timeline/" data-ev="timeline_open">Open the Timeline calculator</a>' + ask("Terrayne lender benchmark", "Join the free lender benchmark", True))
     body += '''<section class="ap-s" style="padding-top:8px"><div class="wrap pd-two">
 <div class="apc"><div class="eyebrow">What a Timeline report will show</div><ul class="pd-list">
@@ -172,9 +172,9 @@ def build(pages_mod, pub, cm, feed, tline=None):
 <div><b>{round((tl.get("start_rate_3y") or 0) * 100)}%</b><span>of approved schemes recorded as started within 3 years</span></div></div></div></section>'''
     body += today_next(["<b>Timeline calculator</b> (beta, free): every London borough, by scheme size, with tall-building and delay-cost options",
                         "Planning, pre-start and construction times from borough records of decisions, starts and completions",
-                        "A Terrayne Grade (beta) on every result"],
-                       ["Comparable schemes behind each result, and an A4 PDF for credit papers",
-                        "Gateway 2 and Gateway 3 waiting times for tall buildings",
+                        "A Terrayne Grade (beta) on every result",
+                        "<b>Timeline Report</b> (£249, included in Team): an A4 PDF with the comparable past schemes behind it"],
+                                               "Gateway 2 and Gateway 3 waiting times for tall buildings",
                         "Cross-checks against the EPC register",
                         "A published track record, and per-deal and annual pricing for lenders"], "Live in beta", "Being built")
     body += more(e, "timeline")
@@ -365,9 +365,20 @@ fetch("/data/timeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.j
   if(!d||!d.london){$("tmsg").textContent="The Timeline data is being built. Please check back shortly.";return}
   T=d;var bs=Object.keys(d.boroughs).sort();$("tb").innerHTML=bs.map(function(b){return '<option'+(b==="Croydon"?" selected":"")+'>'+b.replace(/[<>]/g,"")+'</option>'}).join("");
   $("tmeta").textContent=d.london.schemes.toLocaleString("en-GB")+" London schemes of 10+ homes since 2010 · "+bs.length+" boroughs · updated "+d.generated;
+  var q=window.__tq||new URLSearchParams(location.search);if(q.get("b")&&bs.indexOf(q.get("b"))>=0)$("tb").value=q.get("b");if(q.get("h"))$("th").value=q.get("h");if(q.get("st"))$("ts").value=q.get("st");if(q.get("tall")==="1"){$("tt").checked=true;$("tgw").hidden=false}if(+q.get("loan"))$("tl").value=q.get("loan");if(+q.get("rate"))$("tr").value=q.get("rate");if(q.get("pc"))$("tpc").value=q.get("pc");
   $("tform").onsubmit=run;run();
 }).catch(function(){$("tmsg").textContent="Couldn’t load the Timeline data. Please try again."});
 $("tt")&&$("tt").addEventListener("change",function(){$("tgw").hidden=!this.checked});
+var C=window.TERRAYNE||{};if(C.prices&&C.prices.timeline)$("tprice").textContent=C.prices.timeline;
+/* prefill from a link (e.g. back from checkout) */
+(function(){var q=new URLSearchParams(location.search);window.__tq=q})();
+$("tbuy").onsubmit=async function(e){e.preventDefault();var pc=$("tpc").value.trim().toUpperCase(),m=$("tbmsg");
+ if(!/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(pc)){m.textContent="Please enter the site’s full postcode.";return}
+ if(!C.supabaseUrl){m.textContent="Checkout isn’t available right now.";return}
+ m.textContent="Opening secure checkout…";try{if(window.tyTrack)tyTrack("timeline_buy",$("tb").value)}catch(_){}
+ var r=await fetch(C.supabaseUrl+"/functions/v1/create-report-checkout",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey},
+  body:JSON.stringify({kind:"timeline",postcode:pc,borough:$("tb").value,homes:+$("th").value,stage:$("ts").value,tall:$("tt").checked,loan:+$("tl").value||0,rate:+$("tr").value||0})}).then(function(r){return r.json()}).catch(function(){return null});
+ if(r&&r.url)location.href=r.url;else m.textContent=(r&&r.error)||"Checkout isn’t available right now.";};
 })();
 </script>"""
 
@@ -400,6 +411,9 @@ def timeline_tool(pages_mod):
 <div class="tk3"><div><span>Expected finish (P50)</span><b id="k50">–</b></div><div><span>Worst case (P90)</span><b id="k90" style="color:#ff8a7a">–</b></div><div><span>Delay cost / month</span><b id="kc" style="color:var(--accent)">–</b></div></div>
 <div class="slip2" id="slip"></div>
 <ul class="why" id="why"></ul>
+<div class="slip2" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b style="color:#fff;font-family:var(--sans)">Timeline Report · £<span id="tprice">249</span></b><br><span style="font-size:13px">An A4 PDF for credit papers, with the comparable past schemes behind it. Included in Team.</span></div>
+<form id="tbuy" style="display:flex;gap:8px;flex-wrap:wrap"><input id="tpc" placeholder="Site postcode" maxlength="9" required style="background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:10px 12px;font:inherit;width:150px;text-transform:uppercase"><button class="btn" type="submit">Get the report</button></form></div>
+<p class="ckmsg" id="tbmsg" role="status"></p>
 <p class="pd-note">The worst case allows for some stages running as slowly as the slowest 1 in 10 similar schemes, not every stage at once. Delay cost assumes the whole loan is drawn for every extra month; development loans usually draw down during construction. Start and completion dates are as recorded by boroughs; some schemes start without it being recorded. <a href="/products/timeline/">How Timeline works</a></p>
 </div></div></section>'''
     return page("Timeline calculator: how long a London development will take, and delay cost | Terrayne",
