@@ -1488,13 +1488,14 @@ def write_all():
     _sys.path.insert(0, str(ROOT / "scripts"))
     import products  # product pages and /solutions/
     _sys.modules.setdefault("pages", _sys.modules[__name__])
-    prod = products.build(_sys.modules[__name__], pub, cm, feed)
+    _tl = ROOT / "data" / "timeline.json"
+    prod = products.build(_sys.modules[__name__], pub, cm, feed, json.loads(_tl.read_text()) if _tl.exists() else None)
     for path, html_ in prod.items():
         d = ROOT / path.strip("/")
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(html_)
     lastmod = pub["generated"]
-    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
+    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/timeline/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /admin.html\nDisallow: /account.html\nDisallow: /unsubscribe.html\n\n"

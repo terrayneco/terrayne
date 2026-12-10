@@ -1,6 +1,8 @@
 name: Timeline data
 
 on:
+  schedule:
+    - cron: "40 6 2 * *"   # 2nd of each month: rebuild Timeline from the latest borough records
   workflow_dispatch:
     inputs:
       mode:
@@ -25,14 +27,14 @@ jobs:
         if: inputs.mode == 'probe'
         run: python3 scripts/timeline_probe.py
       - name: Build Timeline data
-        if: inputs.mode == 'build'
+        if: inputs.mode != 'probe'
         env:
           EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 scripts/timeline.py
       - name: Commit public Timeline data
-        if: inputs.mode == 'build'
+        if: inputs.mode != 'probe'
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"

@@ -12,8 +12,8 @@ HELLO = "hello@terrayne.co"
 PRODUCTS = [
     ("property", "Terrayne Property", "live", "Where London is changing, and what’s planned around any site."),
     ("live", "Terrayne Live", "beta", "Approval odds for London schemes, and the reasons they move."),
-    ("timeline", "Terrayne Timeline", "build", "How long a London scheme will really take, and what delay will cost."),
-    ("grades", "Terrayne Grades", "build", "An A to D timeline grade for any London development site."),
+    ("timeline", "Terrayne Timeline", "beta", "How long a London scheme will really take, and what delay will cost."),
+    ("grades", "Terrayne Grades", "beta", "An A to D timeline grade for any London development site."),
     ("monitor", "Terrayne Monitor", "beta", "Every site or loan you care about, watched every day."),
     ("signals", "Terrayne Signals", "build", "London pipeline data for investors in developers and housebuilders."),
     ("api", "Terrayne Index & API", "beta", "The Momentum Index and Terrayne data, in your own systems."),
@@ -88,7 +88,7 @@ def more(e, slug):
     return f'<section class="ap-s"><div class="wrap"><h2>One engine, seven products</h2><p class="ap-sub">Every Terrayne product runs on the same official London data, read every week.</p>{catalogue(e, slug)}</div></section>'
 
 
-def build(pages_mod, pub, cm, feed):
+def build(pages_mod, pub, cm, feed, tline=None):
     """Return {path: html} for every product page and the Solutions page."""
     e, page = pages_mod.e, pages_mod.page
     lon = cm.get("london", {})
@@ -144,8 +144,8 @@ def build(pages_mod, pub, cm, feed):
 
     # ---------------- Timeline (flagship) ----------------
     body = hero(e, "timeline", "The flagship · for lenders and developers", "How long will this scheme really take, and what will delay cost?",
-                "Timeline will be the independent benchmark for London development timelines. We are rebuilding how long thousands of past schemes actually took, from planning decision to finished homes, using public records: council decisions, then when the new homes first appear in the EPC register and on the council-tax list. For your site you’ll get a likely finish, a worst case and the cost of every month of slippage, on one A4 page that drops straight into a credit paper.",
-                ask("Terrayne Timeline early access") + ask("Terrayne lender benchmark", "Join the free lender benchmark", True))
+                "The independent benchmark for London development timelines, built from what thousands of past schemes actually took: London boroughs record each scheme’s decision, start-on-site and completion dates in the GLA Planning London Datahub. For your site you get a likely finish, a worst case and the cost of every month of slippage. The calculator is free while in beta.",
+                '<a class="btn" href="/timeline/" data-ev="timeline_open">Open the Timeline calculator</a>' + ask("Terrayne lender benchmark", "Join the free lender benchmark", True))
     body += '''<section class="ap-s" style="padding-top:8px"><div class="wrap pd-two">
 <div class="apc"><div class="eyebrow">What a Timeline report will show</div><ul class="pd-list">
 <li><b>Expected finish (P50)</b> and <b>worst case (P90)</b>, in months from today</li>
@@ -161,12 +161,21 @@ def build(pages_mod, pub, cm, feed):
 <section class="ap-s"><div class="wrap"><div class="apc"><div class="eyebrow">Free lender benchmark</div><h2 style="margin-top:6px">See how your book compares with the London market.</h2>
 <p class="ap-sub">Share your past schemes’ timelines, anonymised, and get a free benchmark of how your loans compared with similar London schemes. Every lender who joins makes the forecasts sharper for all members. Individual lenders’ data is never shown to anyone else.</p>
 <div class="ap-cta">''' + ask("Terrayne lender benchmark", "Join the benchmark") + '''</div></div></div></section>'''
-    body += today_next(["Planning decision times for every London borough, by scheme size and type (from the GLA Planning London Datahub)",
-                        "Class MA decision times by borough, live on the Class MA tracker"],
-                       ["Start-on-site and completion dates for past schemes, matched from the EPC register and council-tax lists",
+    tl = tline.get("london", {}) if tline else {}
+    if tl:
+        m = lambda x: f"{x / 30.44:.0f}" if x else "–"
+        body += f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="eyebrow">London, {tl["schemes"]:,} schemes of 10+ homes since 2010</div><div class="pd-k">
+<div><b>{m(tl["planning"].get("p50"))} mo</b><span>typical planning decision (1 in 10 take {m(tl["planning"].get("p90"))}+)</span></div>
+<div><b>{m(tl["prestart"].get("p50"))} mo</b><span>typical approval to start on site</span></div>
+<div><b>{m(tl["build"].get("p50"))} mo</b><span>typical start to completion (1 in 10 take {m(tl["build"].get("p90"))}+)</span></div>
+<div><b>{round((tl.get("start_rate_3y") or 0) * 100)}%</b><span>of approved schemes recorded as started within 3 years</span></div></div></div></section>'''
+    body += today_next(["<b>Timeline calculator</b> (beta, free): every London borough, by scheme size, with tall-building and delay-cost options",
+                        "Planning, pre-start and construction times from borough records of decisions, starts and completions",
+                        "A Terrayne Grade (beta) on every result"],
+                       ["Comparable schemes behind each result, and an A4 PDF for credit papers",
                         "Gateway 2 and Gateway 3 waiting times for tall buildings",
-                        "The Timeline report, delay-cost calculator and A4 PDF",
-                        "Per-deal and annual pricing for lenders"], "Data already in hand", "Being built")
+                        "Cross-checks against the EPC register",
+                        "A published track record, and per-deal and annual pricing for lenders"], "Live in beta", "Being built")
     body += more(e, "timeline")
     out["/products/timeline/"] = page("Terrayne Timeline: how long a London development will take, and delay cost | Terrayne",
                                       "The independent benchmark for London development timelines: likely finish, worst case and delay cost, from what thousands of past schemes actually took.",
@@ -174,17 +183,17 @@ def build(pages_mod, pub, cm, feed):
 
     # ---------------- Grades ----------------
     body = hero(e, "grades", "A to D", "One letter for a site’s timeline risk.",
-                "Every Timeline report will carry a Terrayne Grade: A to D, for how likely a scheme is to finish on time, compared with similar London schemes. One shorthand a lender, developer and adviser can all use.",
-                ask("Terrayne Grades early access"))
+                "Every Timeline result carries a Terrayne Grade: A to D, for how a scheme’s likely timeline compares with similar London schemes, adjusted for how often its borough’s approved schemes actually start. One shorthand a lender, developer and adviser can all use.",
+                '<a class="btn" href="/timeline/">Grade a site now (beta)</a>')
     body += '''<section class="ap-s" style="padding-top:8px"><div class="wrap"><div class="pd-scale">
 <div><b>A</b><p>Comparable schemes usually finish close to plan. Few known causes of delay.</p></div>
 <div><b>B</b><p>Some slippage is normal here. Risks are known and manageable.</p></div>
 <div><b>C</b><p>Delays are common for schemes like this. Plan contingency into the loan.</p></div>
 <div><b>D</b><p>Long, uncertain timelines are likely: tall-building gateways, refusals, appeals or stalled neighbours.</p></div></div>
 <p class="pd-note">A Terrayne Grade describes a site’s timeline risk from public planning and building records. It isn’t a credit rating, says nothing about a borrower’s ability to repay, and isn’t financial advice. The method and its track record will be published in full.</p></div></section>'''
-    body += today_next(["The building blocks: decision times by borough, size and type, and Class MA approval rates"],
-                       ["Grades on every Timeline report and in Monitor", "Grade history for each site, so you can see when risk changes",
-                        "Developers can buy a report on their own scheme to share with lenders"], "Data already in hand")
+    body += today_next(["Grades (beta) on every Timeline calculator result, with the reasons behind each one"],
+                       ["Grades in Monitor, with grade history for each site", "A published track record of grades against what actually happened",
+                        "Developers can buy a report on their own scheme to share with lenders"], "Live in beta")
     body += more(e, "grades")
     out["/products/grades/"] = page("Terrayne Grades: an A to D timeline grade for London development sites | Terrayne",
                                     "One letter for a site’s timeline risk, compared with similar London schemes. Built from public planning and building records.",
@@ -257,4 +266,129 @@ def build(pages_mod, pub, cm, feed):
     out["/solutions/"] = page("Solutions: Terrayne for lenders, developers, investors and agents | Terrayne",
                               "Terrayne for development lenders, developers and planning consultants, funds, agents and retailers: one engine on official London data.",
                               "/solutions/", CSS + body)
+    out["/timeline/"] = timeline_tool(pages_mod)
     return out
+
+
+TOOL_CSS = """<style>
+.tt{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:18px;align-items:start}
+.tf{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:14px}
+.tf label{display:grid;gap:6px;font-size:13px;color:#c9d3e3}
+.tf input,.tf select{background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:11px 12px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
+.tf .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf .ck{display:flex;align-items:center;gap:10px;font-size:14px}.tf .ck input{width:auto}
+.tf small{color:var(--mute);font-size:12px;line-height:1.45}
+.to{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.to .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.to .gr{display:flex;align-items:center;gap:14px}
+.to .gl{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;font-family:var(--serif);font-size:36px;border:1px solid}
+.ttb2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.ttb2 div{background:#0b1628;border:1px solid #24365a;border-top:3px solid #3ddc97;border-radius:10px;padding:12px}
+.ttb2 div.w{border-top-color:#f5b544}.ttb2 div.r{border-top-color:#ff8a7a}.ttb2 div.x{opacity:.45}
+.ttb2 span{display:block;font-size:11.5px;color:#9fb0c8;min-height:2.6em;line-height:1.35}
+.ttb2 b{display:block;font-family:var(--mono);font-weight:500;font-size:19px;color:#fff;margin-top:4px}
+.ttb2 em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:#9fb0c8;margin-top:3px}
+.tk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #24365a}
+.tk3 span{display:block;font-size:12px;color:#9fb0c8}.tk3 b{font-family:var(--mono);font-weight:500;font-size:22px;color:#fff}
+.why{list-style:none;padding:0;margin:16px 0 0}.why li{padding:8px 0;border-top:1px solid #1e2c46;font-size:14px;color:#c9d3e3;line-height:1.5}
+.slip2{margin-top:14px;background:rgba(245,181,68,.08);border:1px solid rgba(245,181,68,.35);border-radius:10px;padding:12px 14px;font-size:14px;color:#e9dcc0}
+.slip2 b{font-family:var(--mono);color:var(--accent)}
+@media(max-width:900px){.tt{grid-template-columns:1fr}.ttb2{grid-template-columns:repeat(2,minmax(0,1fr))}.tk3{grid-template-columns:1fr 1fr}}
+</style>"""
+
+TOOL_JS = r"""<script>
+(function(){
+var T=null,$=function(i){return document.getElementById(i)};
+function mo(dd){return dd==null?null:dd/30.44}
+function f1(x){return x==null?"–":(Math.round(x*10)/10).toFixed(x<10?1:0)}
+function gbp(x){return "£"+(x>=10000?Math.round(x/1000)*1000:Math.round(x)).toLocaleString("en-GB")}
+function bandOf(h){return h<50?"10-49":h<150?"50-149":h<500?"150-499":"500+"}
+function pick(stage,b,bd,tall){ /* borough+band if enough data, else borough, else London band; tall uses the longer of that and London tall */
+  var g=null,src="";
+  var B=T.boroughs[b];
+  if(B&&B.bands&&B.bands[bd]&&B.bands[bd][stage]&&B.bands[bd][stage].n>=8){g=B.bands[bd][stage];src=b+", "+bd+" homes"}
+  else if(B&&B[stage]&&B[stage].n>=10){g=B[stage];src=b+", all sizes"}
+  else if(T.bands[bd]&&T.bands[bd][stage]&&T.bands[bd][stage].n>=8){g=T.bands[bd][stage];src="London, "+bd+" homes"}
+  else{g=T.london[stage];src="London, all schemes"}
+  if(tall&&T.tall&&T.tall.tall&&T.tall.tall[stage]&&T.tall.tall[stage].n>=8&&T.tall.tall[stage].p50>g.p50){g=T.tall.tall[stage];src="London tall buildings (longer)"}
+  return {p50:g.p50,p90:g.p90,n:g.n,src:src};
+}
+function run(e){if(e)e.preventDefault();if(!T)return;
+  var b=$("tb").value,h=Math.max(10,+$("th").value||10),tall=$("tt").checked,st=$("ts").value,
+      loan=+$("tl").value||0,rate=(+$("tr").value||0)/100,oth=+$("to").value||0,g2=tall?(+$("tg").value||0)*7:0,bd=bandOf(h);
+  var stages=[["planning","Planning decision"],["prestart","Pre-start (conditions, funding, contracts)"],["gw2","Gateway 2 (tall buildings)"],["build","Construction to completion"]];
+  var skip={"pre":0,"approved":1,"building":3}[st];
+  var P50=0,V=0,html="",why=[];
+  stages.forEach(function(s,i){
+    var on=i>=skip,x;
+    if(s[0]==="gw2"){x=tall?{p50:g2,p90:g2*1.5,src:"your allowance",n:0}:null}
+    else x=pick(s[0],b,bd,tall);
+    if(!on||!x||(s[0]==="gw2"&&!tall)){html+='<div class="x"><span>'+(i+1)+" · "+s[1]+'</span><b>'+(on?"n/a":"done")+'</b><em>&nbsp;</em></div>';return}
+    if(s[0]==="build"&&st==="building")x={p50:x.p50/2,p90:x.p90/2,src:x.src+" (half remaining, assumed)",n:x.n};
+    P50+=x.p50;V+=Math.pow(Math.max(0,x.p90-x.p50),2);
+    var spread=x.p90/(x.p50||1),cls=s[0]==="gw2"?"w":spread>2.2?"r":spread>1.6?"w":"";
+    html+='<div class="'+cls+'"><span>'+(i+1)+" · "+s[1]+'</span><b>'+f1(mo(x.p50))+' mo</b><em>worst '+f1(mo(x.p90))+' mo</em></div>';
+    if(x.n)why.push(s[1]+": typical "+f1(mo(x.p50))+" months, 1 in 10 take "+f1(mo(x.p90))+"+ ("+x.src+", "+x.n+" schemes).");
+  });
+  $("clock").innerHTML=html;var P90=P50+Math.sqrt(V);
+  var m50=mo(P50),m90=mo(P90),cost=loan*rate/12+oth;
+  $("k50").textContent="Month "+Math.round(m50);$("k90").textContent="Month "+Math.round(m90);$("kc").textContent=cost?gbp(cost):"–";
+  $("slip").innerHTML=cost?"If it runs to the worst case, the extra <b>"+f1(m90-m50)+" months</b> would cost about <b>"+gbp((m90-m50)*cost)+"</b> in interest and holding costs.":"Add your loan, rate and monthly costs to price each month of delay.";
+  // Grade: this scheme's worst case against London's for the same size, then the borough's record of starting approved schemes
+  var L50=0,LV=0,LI={planning:0,prestart:1,build:3};["planning","prestart","build"].forEach(function(k){if(LI[k]>=skip){var g=(T.bands[bd]&&T.bands[bd][k]&&T.bands[bd][k].n>=8)?T.bands[bd][k]:T.london[k],h=(k==="build"&&st==="building")?.5:1;L50+=g.p50*h;LV+=Math.pow((g.p90-g.p50)*h,2)}});var L90=L50+Math.sqrt(LV);
+  var r=L90?P90/L90:1,gi=r<=0.92?0:r<=1.08?1:r<=1.3?2:3;
+  var B=T.boroughs[b],sr=B&&B.start_rate_3y,Lsr=T.london.start_rate_3y;
+  if(st!=="building"&&sr!=null&&Lsr!=null&&sr<Lsr-0.1){gi=Math.min(3,gi+1);why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes, against "+Math.round(Lsr*100)+"% across London.")}
+  else if(sr!=null)why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes (London "+Math.round((Lsr||0)*100)+"%).");
+  if(tall)why.push("Tall building: Building Safety Regulator Gateway 2 approval is needed before work starts. The statutory target is 12 weeks; recent waits have often been longer, so check your allowance.");
+  var G=["A","B","C","D"][gi],C=["#3ddc97","#d8c9a3","#f5b544","#ff8a7a"][gi];
+  $("gl").textContent=G;$("gl").style.color=C;$("gl").style.borderColor=C;$("gl").style.background=C+"14";
+  $("gt").textContent=["Lower timeline risk than similar London schemes","About average for similar London schemes","Longer than similar London schemes","Much longer or less certain than similar schemes"][gi];
+  $("why").innerHTML=why.map(function(w){return "<li>"+w.replace(/[<>]/g,"")+"</li>"}).join("");
+  $("out").hidden=false;
+  try{if(window.tyTrack)tyTrack("timeline_run",b+"|"+bd)}catch(_){}
+}
+fetch("/data/timeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){
+  if(!d||!d.london){$("tmsg").textContent="The Timeline data is being built. Please check back shortly.";return}
+  T=d;var bs=Object.keys(d.boroughs).sort();$("tb").innerHTML=bs.map(function(b){return '<option'+(b==="Croydon"?" selected":"")+'>'+b.replace(/[<>]/g,"")+'</option>'}).join("");
+  $("tmeta").textContent=d.london.schemes.toLocaleString("en-GB")+" London schemes of 10+ homes since 2010 · "+bs.length+" boroughs · updated "+d.generated;
+  $("tform").onsubmit=run;run();
+}).catch(function(){$("tmsg").textContent="Couldn’t load the Timeline data. Please try again."});
+$("tt")&&$("tt").addEventListener("change",function(){$("tgw").hidden=!this.checked});
+})();
+</script>"""
+
+
+def timeline_tool(pages_mod):
+    e, page = pages_mod.e, pages_mod.page
+    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/timeline/">Timeline</a> › Calculator</div>
+<span class="st-chip st-beta">Beta · free while in beta</span> <span class="eyebrow" style="margin-left:10px">Terrayne Timeline</span>
+<h1>How long will this scheme take, and what will delay cost?</h1>
+<p class="ap-lead">Built from what thousands of London schemes actually took, as recorded by London boroughs in the GLA Planning London Datahub. Pick a borough and size; add your loan to price each month of slippage.</p>
+<p class="pd-note" id="tmeta" style="margin-top:8px"></p></div></section>
+<section class="ap-s" style="padding-top:8px"><div class="wrap tt">
+<form class="tf" id="tform">
+<label>Borough<select id="tb"></select></label>
+<div class="row2"><label>Net new homes<input id="th" type="number" min="10" value="120" inputmode="numeric"></label>
+<label>Where is it now?<select id="ts"><option value="pre">Awaiting a decision</option><option value="approved">Approved, not started</option><option value="building">Under construction</option></select></label></div>
+<label class="ck"><input id="tt" type="checkbox"> Tall building (7+ storeys or 18 m+)</label>
+<label id="tgw" hidden>Gateway 2 allowance, weeks<input id="tg" type="number" min="0" value="12"><small>Statutory target 12 weeks. Use your own figure if you expect longer.</small></label>
+<div class="row2"><label>Loan (£)<input id="tl" type="number" min="0" step="10000" placeholder="e.g. 8000000" inputmode="numeric"></label>
+<label>Interest rate (% a year)<input id="tr" type="number" min="0" step="0.1" placeholder="e.g. 9.5"></label></div>
+<label>Other holding costs (£ a month)<input id="to" type="number" min="0" step="1000" placeholder="optional" inputmode="numeric"></label>
+<button class="btn" type="submit">Work out the timeline</button>
+<small>Information, not advice. Figures are typical (P50) and worst-case (P90, the slowest 1 in 10) durations for similar schemes. Not a credit rating.</small>
+<p class="ckmsg" id="tmsg" role="status"></p>
+</form>
+<div class="to" id="out" hidden>
+<div class="top"><div class="gr"><div class="gl" id="gl">–</div><div><div class="eyebrow" style="margin:0">Terrayne Grade · beta</div><div id="gt" style="color:#fff;font-size:15px;margin-top:4px"></div></div></div>
+<span class="exl" style="font-family:var(--mono);font-size:11px;color:#9fb0c8;border:1px solid #2c3f66;border-radius:6px;padding:3px 7px">TIME-TO-BUILD CLOCK</span></div>
+<div class="ttb2" id="clock"></div>
+<div class="tk3"><div><span>Expected finish (P50)</span><b id="k50">–</b></div><div><span>Worst case (P90)</span><b id="k90" style="color:#ff8a7a">–</b></div><div><span>Delay cost / month</span><b id="kc" style="color:var(--accent)">–</b></div></div>
+<div class="slip2" id="slip"></div>
+<ul class="why" id="why"></ul>
+<p class="pd-note">The worst case allows for some stages running as slowly as the slowest 1 in 10 similar schemes, not every stage at once. Delay cost assumes the whole loan is drawn for every extra month; development loans usually draw down during construction. Start and completion dates are as recorded by boroughs; some schemes start without it being recorded. <a href="/products/timeline/">How Timeline works</a></p>
+</div></div></section>'''
+    return page("Timeline calculator: how long a London development will take, and delay cost | Terrayne",
+                "Free beta: expected and worst-case timelines for London schemes from borough records, with the cost of each month of delay and an A to D timeline grade.",
+                "/timeline/", CSS + TOOL_CSS + body + TOOL_JS)
