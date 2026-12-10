@@ -1495,7 +1495,7 @@ def write_all():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(html_)
     lastmod = pub["generated"]
-    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/timeline/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
+    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/timeline/", "/live/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /admin.html\nDisallow: /account.html\nDisallow: /unsubscribe.html\n\n"

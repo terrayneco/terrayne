@@ -105,8 +105,29 @@ def era(day):
     return "2015-19" if day.year <= 2019 else "2020-22" if day.year <= 2022 else "2023+"
 
 
+KW = {"student": "student housing", "co-living": "co-living", "coliving": "co-living", "hotel": "hotel", "build to rent": "build to rent",
+      "green belt": "green belt", "metropolitan open land": "metropolitan open land", "listed building": "listed building",
+      "conservation area": "conservation area", "demolition": "demolition", "affordable": "affordable housing mentioned",
+      "estate regeneration": "estate regeneration", "garden": "garden land", "basement": "basement", "hmo": "shared housing (HMO)",
+      "hybrid": "hybrid application", "care home": "care or extra-care homes", "extra care": "care or extra-care homes",
+      "office": "office space", "industrial": "industrial land", "retail": "retail", "school": "school"}
+
+
+def storeys(desc):
+    import re
+    ns = [int(n) for n in re.findall(r"(\d{1,2})[\s-]*(?:storey|storeys|story|stories)", desc.lower())]
+    return max(ns) if ns else 0
+
+
 def feats(r, day):
-    return ["b:" + (r["lpa"] or "?"), "s:" + r["band"], "t:" + r["type"], "e:" + era(day)] + (["tall"] if r["tall"] else [])
+    desc = (r.get("desc") or "").lower()
+    xs = ["b:" + (r["lpa"] or "?"), "s:" + r["band"], "t:" + r["type"], "e:" + era(day)] + (["tall"] if r["tall"] else [])
+    xs += sorted({"k:" + v for k, v in KW.items() if k in desc})
+    h = storeys(desc)
+    if h:
+        xs.append("h:" + ("up to 6" if h <= 6 else "7-14" if h <= 14 else "15-29" if h <= 29 else "30+") + " storeys")
+    xs.append("be:" + (r["lpa"] or "?") + "|" + era(day))
+    return xs
 
 
 def row(s):
@@ -117,7 +138,7 @@ def row(s):
     return {"ref": s.get("lpa_app_no"), "lpa": s.get("lpa_name"), "status": s.get("status") or "", "homes": h, "band": band(h),
             "tall": tall(s), "type": atype(s), "valid": d(s.get("valid_date")), "decision": d(s.get("decision_date")),
             "site": (s.get("site_name") or s.get("street_name") or "").strip()[:80], "pc": s.get("postcode"),
-            "lat": c.get("lat"), "lon": c.get("lon"), "desc": (s.get("description") or "").strip()[:180]}
+            "lat": c.get("lat"), "lon": c.get("lon"), "desc": (s.get("description") or "").strip()[:600]}
 
 
 def label(r):
@@ -129,7 +150,7 @@ def label(r):
     return None
 
 
-def train(X, y, l2=1.0, epochs=300, lr=0.3):
+def train(X, y, l2=3.0, epochs=400, lr=0.4):
     w = {}
     b = math.log(max(1e-3, sum(y)) / max(1e-3, len(y) - sum(y)))
     n = len(X)
@@ -172,7 +193,9 @@ def reasons(w, xs):
     for v, f in parts:
         if abs(v) < 0.05:
             continue
-        name = NAMES.get(f, (f[2:] + " decisions") if f.startswith("b:") else f)
+        if f.startswith("be:"):
+            continue
+        name = NAMES.get(f, (f[2:] + "’s record") if f.startswith("b:") else f[2:] if f[:2] in ("k:", "h:") else f)
         out.append(("raises" if v > 0 else "lowers") + " the odds: " + name)
     return out
 
@@ -222,7 +245,7 @@ def main():
         seen.add((r["lpa"], r["ref"]))
         xs = feats(r, today)
         pend.append({"ref": r["ref"], "lpa": r["lpa"], "site": r["site"], "pc": r["pc"], "homes": r["homes"], "tall": r["tall"],
-                     "type": r["type"], "valid": r["valid"] and r["valid"].isoformat(), "desc": r["desc"],
+                     "type": r["type"], "valid": r["valid"] and r["valid"].isoformat(), "desc": r["desc"][:200],
                      "lat": r["lat"], "lon": r["lon"], "odds": round(prob(w, b, xs), 3), "why": reasons(w, xs)})
     pend.sort(key=lambda r: -r["homes"])
     top = pend[:80]

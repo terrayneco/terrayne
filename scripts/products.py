@@ -267,6 +267,7 @@ def build(pages_mod, pub, cm, feed, tline=None):
                               "Terrayne for development lenders, developers and planning consultants, funds, agents and retailers: one engine on official London data.",
                               "/solutions/", CSS + body)
     out["/timeline/"] = timeline_tool(pages_mod)
+    out["/live/"] = live_tool(pages_mod)
     return out
 
 
@@ -392,3 +393,57 @@ def timeline_tool(pages_mod):
     return page("Timeline calculator: how long a London development will take, and delay cost | Terrayne",
                 "Free beta: expected and worst-case timelines for London schemes from borough records, with the cost of each month of delay and an A to D timeline grade.",
                 "/timeline/", CSS + TOOL_CSS + body + TOOL_JS)
+
+
+LIVE_CSS = """<style>
+.lv-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.lv-k div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.lv-k b{display:block;font-family:var(--mono);font-weight:500;font-size:26px;color:#fff}.lv-k span{display:block;color:var(--mute);font-size:13px;margin-top:6px;line-height:1.45}
+.lv-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 12px}
+.lv-bar select,.lv-bar input{background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:10px 12px;font:inherit;font-size:14px}
+.lv-list{display:grid;gap:10px}
+.lv-r{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;align-items:center}
+.lv-r h3{margin:0;font-family:var(--sans);font-size:16px;font-weight:600;color:#fff}.lv-r p{margin:4px 0 0;font-size:13px;color:#9fb0c8;line-height:1.5}
+.lv-r .ref{font-family:var(--mono);font-size:12px;color:#c9d3e3}
+.lv-o b{font-family:var(--mono);font-weight:500;font-size:24px}.lv-o .tr{height:8px;border-radius:4px;background:#1b2b47;margin-top:6px;overflow:hidden}.lv-o .tr i{display:block;height:8px;border-radius:4px}
+.lv-o small{display:block;font-size:12px;color:#9fb0c8;margin-top:6px}
+.lv-why{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:#c9d3e3}.lv-why li::before{content:"· ";color:var(--accent)}
+.cal{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.cal td,.cal th{padding:8px 10px 8px 0;border-bottom:1px solid #1e2c46;text-align:left}.cal th{color:#9fb0c8;font-weight:500;font-size:12px}.cal td{font-family:var(--mono);color:#fff}
+@media(max-width:700px){.lv-r{grid-template-columns:1fr}}
+</style>"""
+
+LIVE_JS = r"""<script>
+(function(){var L=null,$=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+function col(p){return p>=.9?"#3ddc97":p>=.75?"#d8c9a3":p>=.6?"#f5b544":"#ff8a7a"}
+function draw(){var b=$("lb").value,q=$("lq").value.toLowerCase(),rows=L.schemes.filter(function(r){return(!b||r.lpa===b)&&(!q||(r.site+" "+r.ref+" "+r.desc+" "+(r.pc||"")).toLowerCase().indexOf(q)>=0)});
+ $("ll").innerHTML=rows.length?rows.map(function(r){var p=r.odds,mv=r.move?(r.move>0?' <span style="color:#3ddc97">▲'+Math.round(r.move*100)+'</span>':' <span style="color:#ff8a7a">▼'+Math.round(-r.move*100)+'</span>'):"";
+  return '<div class="lv-r"><div><h3>'+E(r.site||"Site")+'</h3><p><span class="ref">'+E(r.lpa)+' · '+E(r.ref)+'</span> · '+r.homes.toLocaleString("en-GB")+' homes'+(r.tall?' · tall building':'')+' · '+E(r.type)+' application · valid '+E(r.valid||"")+'</p><p>'+E(r.desc)+'</p>'+(r.why&&r.why.length?'<ul class="lv-why">'+r.why.map(function(w){return "<li>"+E(w)+"</li>"}).join("")+'</ul>':'')+'</div>'+
+   '<div class="lv-o"><b style="color:'+col(p)+'">'+Math.round(p*100)+'%</b>'+mv+'<div class="tr"><i style="width:'+Math.round(p*100)+'%;background:'+col(p)+'"></i></div><small>approval odds</small></div></div>'}).join(""):'<p class="pd-note">No pending schemes match.</p>'}
+fetch("/data/live.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.schemes){$("ll").innerHTML='<p class="pd-note">The odds are being calculated. Please check back shortly.</p>';return}L=d;
+ var t=d.test||{};$("k1").textContent=(d.pending_total||0).toLocaleString("en-GB");$("k2").textContent=(d.pending_homes||0).toLocaleString("en-GB");
+ $("k3").textContent=(t.trained_on||0).toLocaleString("en-GB");$("k4").textContent=t.auc!=null?t.auc.toFixed(2):"–";
+ $("tst").innerHTML="Tested on "+(t.tested_on||0).toLocaleString("en-GB")+" decisions from "+E(t.test_period||"")+" that the model never saw. Error score (Brier) "+(t.brier!=null?t.brier:"–")+" against "+(t.brier_baseline!=null?t.brier_baseline:"–")+" for simply guessing London’s average approval rate; lower is better.";
+ $("cal").innerHTML="<tr><th>Predicted odds</th><th>Schemes</th><th>Average predicted</th><th>Actually approved</th></tr>"+(t.calibration||[]).map(function(c){return "<tr><td>"+E(c.band)+"</td><td>"+c.n+"</td><td>"+Math.round(c.predicted*100)+"%</td><td>"+Math.round(c.actual*100)+"%</td></tr>"}).join("");
+ var bs={};d.schemes.forEach(function(r){bs[r.lpa]=1});$("lb").innerHTML='<option value="">All boroughs</option>'+Object.keys(bs).sort().map(function(b){return "<option>"+E(b)+"</option>"}).join("");
+ $("lgen").textContent="Updated "+d.generated+" · the "+d.schemes.length+" largest pending schemes of 10+ homes";
+ $("lb").onchange=draw;$("lq").oninput=draw;draw()}).catch(function(){$("ll").innerHTML='<p class="pd-note">Couldn’t load the odds.</p>'});
+})();</script>"""
+
+
+def live_tool(pages_mod):
+    page = pages_mod.page
+    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/live/">Live</a> › Approval odds</div>
+<span class="st-chip st-beta">Beta · free while in beta</span> <span class="eyebrow" style="margin-left:10px">Terrayne Live</span>
+<h1>Approval odds for London’s biggest pending schemes.</h1>
+<p class="ap-lead">A model of past London decisions on schemes of 10+ homes, retrained every week, scores every pending application. Below: how accurate it was on decisions it had never seen, then the odds.</p></div></section>
+<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="lv-k">
+<div><b id="k1">–</b><span>pending schemes of 10+ homes</span></div><div><b id="k2">–</b><span>homes waiting for a decision</span></div>
+<div><b id="k3">–</b><span>past decisions the model learned from</span></div><div><b id="k4">–</b><span>test AUC (0.5 = guessing, 1 = perfect)</span></div></div>
+<div class="apc" style="margin-top:14px"><div class="eyebrow">Honest track record</div><p id="tst" style="color:#c9d3e3;line-height:1.6;margin:8px 0 0"></p><table class="cal" id="cal"></table>
+<p class="pd-note">The model knows the borough, size, height, application type and when it was decided. It doesn’t yet know about objections, officer recommendations or design changes, so treat the odds as a starting point. Information, not advice.</p></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Pending schemes</h2><p class="pd-note" id="lgen"></p>
+<div class="lv-bar"><select id="lb" aria-label="Borough"></select><input id="lq" placeholder="Search site, reference or postcode" aria-label="Search"></div>
+<div class="lv-list" id="ll"><p class="pd-note">Loading…</p></div></div></section>'''
+    return page("Live approval odds for London planning applications | Terrayne",
+                "Free beta: approval odds for London’s largest pending schemes, from a model of past London decisions with a published test record.",
+                "/live/", CSS + LIVE_CSS + body + LIVE_JS)
