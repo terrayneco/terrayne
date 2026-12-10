@@ -1,19 +1,31 @@
-"""Print header rows of official planning datasets (GitHub Actions only)."""
-import io, urllib.request, pandas as pd
-pd.set_option("display.width", 10000); pd.set_option("display.max_columns", 400); pd.set_option("display.max_colwidth", 60)
-def get(u):
-    return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 terrayne-data"}), timeout=180).read()
-for k, u in {"PS1": "https://assets.publishing.service.gov.uk/media/6ab28129734e2435f202ee7c/PS1_data_-_open_data_table__202606_.csv",
-             "PS2": "https://assets.publishing.service.gov.uk/media/6ab2813aa9c3d267bcccecfc/PS2_data_-_open_data_table__202606_.csv"}.items():
-    df = pd.read_csv(io.BytesIO(get(u)), encoding="latin-1", low_memory=False, header=None, nrows=8)
-    print(f"\n=== {k}")
-    for i in range(8):
-        row = [str(x) for x in df.iloc[i].tolist()]
-        print(i, " | ".join(f"{j}:{v}" for j, v in enumerate(row) if v != "nan")[:6000])
-for k, u, sh in [("P151", "https://assets.publishing.service.gov.uk/media/6ab3b649997a4b2950ccedbc/Table_P151.ods", "Table_P151a"),
-                 ("P152", "https://assets.publishing.service.gov.uk/media/6ab3b638734e2435f202ef08/Table_P152_October_2023_to_September_2025_.ods", "P152a")]:
-    df = pd.read_excel(io.BytesIO(get(u)), engine="odf", sheet_name=sh, header=None, nrows=10)
-    print(f"\n=== {k}")
-    for i in range(10):
-        row = [str(x) for x in df.iloc[i].tolist()]
-        print(i, " | ".join(f"{j}:{v}" for j, v in enumerate(row) if v != "nan")[:4000])
+"""Find and print the layout of extra official datasets (GitHub Actions only)."""
+import io, re, urllib.request, pandas as pd
+UA={"User-Agent":"Mozilla/5.0 terrayne-data"}
+def get(u,b=True):
+    r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=180).read();return r if b else r.decode("utf-8","replace")
+pages={"epc":"https://www.gov.uk/government/statistical-data-sets/live-tables-on-energy-performance-of-buildings-certificates",
+       "supply":"https://www.gov.uk/government/statistical-data-sets/live-tables-on-net-supply-of-housing",
+       "build":"https://www.gov.uk/government/statistical-data-sets/live-tables-on-house-building"}
+for k,p in pages.items():
+    try:
+        h=get(p,False);links=sorted(set(re.findall(r'https://assets\.publishing\.service\.gov\.uk/[^"\s<>]+\.(?:ods|xlsx|csv)',h)))
+        print(f"\n##### {k}: {len(links)} files");[print(" ",u) for u in links[:60]]
+    except Exception as e: print(k,"ERR",e)
+def show(u,pat):
+    try:
+        x=pd.read_excel(io.BytesIO(get(u)),engine="odf" if u.endswith(".ods") else None,sheet_name=None,header=None)
+        print(f"\n===== {u}\nsheets:",list(x)[:30])
+        for n,df in x.items():
+            if not re.search(pat,n,re.I):continue
+            print(f"--- sheet {n} shape {df.shape}")
+            for i in range(min(12,len(df))):print(i," | ".join(f"{j}:{v}" for j,v in enumerate(df.iloc[i].tolist()) if str(v)!="nan")[:900])
+            m=df[df.apply(lambda r:r.astype(str).str.contains("Croydon").any(),axis=1)]
+            for i,r in m.head(2).iterrows():print("CROYDON",i," | ".join(f"{j}:{v}" for j,v in enumerate(r.tolist()) if str(v)!="nan")[:1200])
+            break
+    except Exception as e: print(u,"ERR",e)
+h=get(pages["epc"],False);l=[u for u in re.findall(r'https://assets\.publishing\.service\.gov\.uk/[^"\s<>]+\.(?:ods|xlsx)',h) if re.search(r"NB1",u,re.I)]
+if l:show(l[0],r"NB1|LA|local")
+h=get(pages["build"],False);l=[u for u in re.findall(r'https://assets\.publishing\.service\.gov\.uk/[^"\s<>]+\.(?:ods|xlsx)',h) if re.search(r"253",u)]
+if l:show(l[0],r"253|Q|quarter")
+h=get(pages["supply"],False);l=[u for u in re.findall(r'https://assets\.publishing\.service\.gov\.uk/[^"\s<>]+\.(?:ods|xlsx)',h) if re.search(r"122",u)]
+if l:show(l[0],r"122")
