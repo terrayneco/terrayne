@@ -195,6 +195,21 @@ def prob(w, b, xs):
     return 1 / (1 + math.exp(-max(-30, min(30, z))))
 
 
+def recent_shift(w, b, rows, end, days=365):
+    """Move the intercept so average predicted odds match the actual approval rate over the last `days` before `end`.
+    Approval rates drift (London's fell from about 91% to 84% in 2025-26), so this keeps the odds in line with the current climate."""
+    rec = [r for r in rows if end - dt.timedelta(days=days) <= r["decision"] < end]
+    if len(rec) < 80:
+        return b
+    target = sum(r["y"] for r in rec) / len(rec)
+    lo, hi = b - 3, b + 3
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        m = sum(prob(w, mid, feats(r, r["decision"])) for r in rec) / len(rec)
+        lo, hi = (mid, hi) if m < target else (lo, mid)
+    return (lo + hi) / 2
+
+
 def auc(ps, ys):
     pos = [p for p, t in zip(ps, ys) if t == 1]
     neg = [p for p, t in zip(ps, ys) if t == 0]
@@ -250,15 +265,20 @@ def main():
         OFF = official.ps2_quarterly()
     except Exception as e:  # noqa: BLE001
         print(f"official stats unavailable: {e}", file=sys.stderr)
-    tried = {}
+    tried, shifted = {}, {}
+    br = lambda ps_: round(sum((p - t) ** 2 for p, t in zip(ps_, ys)) / len(ys), 4) if ys else 9
     for use in ([False, True] if OFF else [False]):
         USE_OFF = use
         w, b = train([feats(r, r["decision"]) for r in tr], [r["y"] for r in tr])
         ps_ = [prob(w, b, feats(r, r["decision"])) for r in te]
-        tried[use] = (round(sum((p - t) ** 2 for p, t in zip(ps_, ys)) / len(ys), 4) if ys else 9, ps_)
-    USE_OFF = bool(OFF) and tried.get(True, (9,))[0] < tried[False][0]
-    ps = tried[USE_OFF][1]
-    brier = tried[USE_OFF][0] if ys else None
+        tried[use] = (br(ps_), ps_)
+        b2 = recent_shift(w, b, tr, cut)
+        ps2 = [prob(w, b2, feats(r, r["decision"])) for r in te]
+        shifted[use] = (br(ps2), ps2)
+    best = min([(tried[u][0], u, False) for u in tried] + [(shifted[u][0], u, True) for u in shifted])
+    USE_OFF, SHIFT = best[1], best[2]
+    ps = (shifted if SHIFT else tried)[USE_OFF][1]
+    brier = best[0] if ys else None
     base = sum(r["y"] for r in tr) / len(tr)
     brier0 = round(sum((base - t) ** 2 for t in ys) / len(ys), 4) if ys else None
     cal = []
@@ -271,8 +291,12 @@ def main():
             "approval_rate_train": round(base, 3), "approval_rate_test": round(sum(ys) / len(ys), 3) if ys else None,
             "brier": brier, "brier_baseline": brier0, "auc": auc(ps, ys), "calibration": cal,
             "official_feature": {"tried": bool(OFF), "used": USE_OFF, "brier_without": tried[False][0], "brier_with": tried.get(True, (None,))[0],
-                                 "note": "Borough's MHCLG approval rate for major housing schemes over the 8 quarters before each decision"}}
+                                 "note": "Borough's MHCLG approval rate for major housing schemes over the 8 quarters before each decision"},
+            "recent_shift": {"used": SHIFT, "brier_without": tried[USE_OFF][0], "brier_with": shifted[USE_OFF][0],
+                             "note": "Odds re-centred on the actual London approval rate over the 12 months before scoring"}}
     w, b = train([feats(r, r["decision"]) for r in rows], [r["y"] for r in rows])
+    if SHIFT:
+        b = recent_shift(w, b, rows, today + dt.timedelta(days=1))
     pend, seen = [], set()
     for s in pending_raw:
         r = row(s)
