@@ -8,7 +8,7 @@ on:
       mode:
         description: "probe = list the fields the GLA data has; build = build data/timeline.json"
         type: choice
-        options: [probe, build]
+        options: [probe, build, official-probe, official]
         default: probe
 
 permissions:
@@ -26,8 +26,14 @@ jobs:
       - name: Probe GLA fields
         if: inputs.mode == 'probe'
         run: python3 scripts/timeline_probe.py
+      - name: Official data libraries
+        if: inputs.mode == 'official-probe' || inputs.mode == 'official' || inputs.mode != 'probe'
+        run: pip install --quiet pandas odfpy
+      - name: Probe official datasets
+        if: inputs.mode == 'official-probe'
+        run: python3 scripts/official_probe.py
       - name: Build Timeline data
-        if: inputs.mode != 'probe'
+        if: inputs.mode != 'probe' && inputs.mode != 'official-probe'
         env:
           EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
