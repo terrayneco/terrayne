@@ -193,3 +193,9 @@ Exact Momentum scores for every map square are paid data, so they no longer go i
 2. Deploy the new function and redeploy the AI one (Mac Terminal):
    `cd ~/terrayne-deploy && git pull && supabase functions deploy score --no-verify-jwt && supabase functions deploy ai --no-verify-jwt`
 3. GitHub → Actions → "Weekly Momentum Index and Monday brief" → Run workflow, with **data_only** ticked. This uploads the full scores privately and publishes the band-only public file. Until it runs, the site keeps working from the old public file.
+
+## Dec 2026: Monitor and API (one-off)
+1. Supabase → SQL editor: run `supabase/2026-12-monitor.sql`, then `supabase/2026-12-api.sql`.
+2. Deploy the API function: `supabase functions deploy api --no-verify-jwt`.
+3. To give a customer API access without Team (a data licence): Supabase → Table editor → profiles → set `api_access` to true on their row.
+Timeline (`.github/workflows/timeline.yml`) and Live (`.github/workflows/live.yml`) run by themselves in GitHub and need no setup.

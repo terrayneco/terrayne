@@ -7,6 +7,7 @@ Edit PRODUCTS / STATUS here, never the generated HTML.
 """
 
 HELLO = "hello@terrayne.co"
+API_URL = "https://wpkfxynevyaxmiikzgsb.supabase.co/functions/v1/api"
 
 # slug, name, status ("live" | "beta" | "build"), one-line promise
 PRODUCTS = [
@@ -236,10 +237,22 @@ def build(pages_mod, pub, cm, feed, tline=None):
     code = ('GET https://terrayne.co/data/momentum.json\n\n{\n  "generated": "' + e(pub.get("generated", "")) + '",\n  "areas": [\n    { "n": "' + e(ex["n"]) + '", "s": ' + str(ex["s"])
             + ', "c12": ' + str(ex.get("c12") or 0) + ', "cf": ["' + e((ex.get("cf") or ["H"])[0]) + '", []] },\n    …\n  ]\n}')
     body = hero(e, "api", "For data teams", "The Momentum Index, in your own systems.",
-                "The public top 10 of the Momentum Index is free to use with a credit, as open JSON updated every Monday. Full data, every map square, the planning feed and, soon, Timeline and Grades are available under licence for banks, funds, insurers and platforms.",
-                ask("Terrayne data licence", "Ask about a data licence") + '<a class="btn ghost" href="/london/">See the Index</a>')
+                "The public top 10 of the Momentum Index is free to use with a credit, as open JSON updated every Monday. With an API key (Team, or a data licence for banks, funds, insurers and platforms) you get every neighbourhood, every map square, Timeline and Live odds.",
+                '<a class="btn" href="#docs">Read the API docs</a>' + ask("Terrayne data licence", "Ask about a data licence", True))
     body += f'<section class="ap-s" style="padding-top:8px"><div class="wrap pd-two"><div class="apc"><div class="eyebrow">Free, with a credit</div><p style="color:#c9d3e3;line-height:1.6">The public top 10, updated every Monday by 7am UK time. Please credit “Terrayne Momentum Index” with a link to terrayne.co.</p><div class="pd-code">{code}</div></div>'
-    body += '''<div class="apc"><div class="eyebrow">Under licence</div><ul class="pd-list"><li>All tracked neighbourhoods and every map square, with exact scores and history</li><li>The weekly planning feed, with “why it matters” notes</li><li>Class MA approval rates and decision times by borough</li><li>Timeline, Grades and Signals as they launch</li></ul><ul class="pd-list dim"><li>Being built: API keys, usage limits and a documented REST API</li></ul></div></div></section>'''
+    body += '''<div class="apc"><div class="eyebrow">With an API key (Team or a data licence)</div><ul class="pd-list"><li>Every tracked neighbourhood with exact scores, signals, trends and confidence</li><li>Every map square with its exact score</li><li>Timeline aggregates and Live approval odds with their test record</li><li>Class MA approval rates by borough</li><li>1,000 calls a day per key, up to 5 keys</li></ul></div></div></section>
+<section class="ap-s" id="docs" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">API docs</div><h2 style="margin:6px 0 10px">One endpoint, six resources.</h2>
+<p style="color:#c9d3e3;line-height:1.6">Create a key in your account (Profile → API keys) and send it in the <code>x-api-key</code> header. Responses are JSON.</p>
+<div class="pd-code">curl -H "x-api-key: ty_live_…" \\
+  "''' + API_URL + '''?resource=index"
+
+resource=index      every neighbourhood (city=london|manchester)
+resource=tiles      every map square with exact scores (city=london|manchester)
+resource=timeline   planning, pre-start and build times by borough and size
+resource=live       approval odds for big pending schemes + the model’s test record
+resource=classma    office-to-home (Class MA) approval rates by borough
+resource=usage      your calls today and your daily limit</div>
+<p class="pd-note">Errors come back as {"error": "..."} with status 401 (key), 403 (plan), 429 (daily limit). Data updates weekly (Index, Live) and monthly (Timeline). Credit “Terrayne” when you publish figures.</p></div></div></section>'''
     body += more(e, "api")
     out["/products/api/"] = page("Terrayne Index & API: London Momentum Index data for your systems | Terrayne",
                                  "The public top 10 of the Momentum Index as free open JSON every Monday, and full Terrayne data under licence.",
