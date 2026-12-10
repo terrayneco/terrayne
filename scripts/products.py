@@ -16,7 +16,7 @@ PRODUCTS = [
     ("timeline", "Terrayne Timeline", "beta", "How long a London scheme will really take, and what delay will cost."),
     ("grades", "Terrayne Grades", "beta", "An A to D timeline grade for any London development site."),
     ("monitor", "Terrayne Monitor", "beta", "Every site or loan you care about, watched every day."),
-    ("signals", "Terrayne Signals", "build", "London pipeline data for investors in developers and housebuilders."),
+    ("signals", "Terrayne Signals", "beta", "London pipeline data for investors in developers and housebuilders."),
     ("api", "Terrayne Index & API", "beta", "The Momentum Index and Terrayne data, in your own systems."),
 ]
 STATUS = {"live": ("st-live", "Live"), "beta": ("st-beta", "Beta"), "build": ("st-build", "In build")}
@@ -218,14 +218,14 @@ def build(pages_mod, pub, cm, feed, tline=None):
 
     # ---------------- Signals ----------------
     body = hero(e, "signals", "For investors", "See a developer’s London pipeline move before the results do.",
-                "Signals will turn planning data into a weekly view of the London pipeline behind listed housebuilders, developers and REITs: what they’ve filed, what’s been approved or refused, and how long it’s taking compared with the market. Data, not tips.",
-                ask("Terrayne Signals early access"))
-    body += today_next(["Every significant London filing and decision, weekly, with applicant and council reference",
-                        "Homes, office-to-home and commercial floorspace for each scheme"],
-                       ["Filings matched to listed companies and their subsidiaries (with Companies House)",
-                        "Weekly pipeline measures for each company: filed, approved, refused, stalled, time to decision",
-                        "A back-tested record before anything is sold",
-                        "Delivery as a data feed and through the API"], "Data already in hand")
+                "Signals turns borough records into a quarterly view of London’s housing pipeline: homes approved, started and completed, for London and every borough, with where starts are falling. Next: the same view for each listed housebuilder and developer. Data, not tips.",
+                '<a class="btn" href="/signals/" data-ev="signals_open">See the London pipeline</a>' + ask("Terrayne Signals company data", "Ask about company-level data", True))
+    body += today_next(["<b>London pipeline</b> (beta, free): homes approved, started and completed per quarter, London and by borough",
+                        "<b>Where starts are falling</b>: boroughs ranked by the change in homes started",
+                        "Every significant London filing and decision, weekly, in the planning tracker"],
+                       ["Filings matched to listed housebuilders and developers (the planning data doesn’t name applicants, so this needs council records and Companies House)",
+                        "A back-tested record for each company measure before it’s sold",
+                        "Delivery through the API"], "Live in beta")
     body += '<section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">Signals will provide data and analysis only. It won’t make recommendations to buy or sell any investment.</p></div></section>'
     body += more(e, "signals")
     out["/products/signals/"] = page("Terrayne Signals: London planning pipeline data for investors | Terrayne",
@@ -280,6 +280,7 @@ resource=usage      your calls today and your daily limit</div>
                               "/solutions/", CSS + body)
     out["/timeline/"] = timeline_tool(pages_mod)
     out["/live/"] = live_tool(pages_mod)
+    out["/signals/"] = signals_tool(pages_mod)
     return out
 
 
@@ -459,3 +460,44 @@ def live_tool(pages_mod):
     return page("Live approval odds for London planning applications | Terrayne",
                 "Free beta: approval odds for London’s largest pending schemes, from a model of past London decisions with a published test record.",
                 "/live/", CSS + LIVE_CSS + body + LIVE_JS)
+
+
+SIG_JS = r"""<script>
+(function(){var D=null,$=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var C={approved:"#8fa3c4",started:"#f5b544",completed:"#3ddc97"};
+function chart(sr){var qs=D.quarters,n=Math.min(24,qs.length),Q=qs.slice(-n),W=900,H=300,pl=54,pb=34,pt=14,pr=12,mx=1;
+ ["approved","started","completed"].forEach(function(k){sr[k].slice(-n).forEach(function(v){mx=Math.max(mx,v)})});
+ var x=function(i){return pl+i*(W-pl-pr)/(n-1)},y=function(v){return pt+(H-pt-pb)*(1-v/mx)};
+ var g='';for(var t=0;t<=4;t++){var v=mx*t/4,yy=y(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#1e2c46"/><text x="'+(pl-8)+'" y="'+(yy+4)+'" text-anchor="end" fill="#9fb0c8" font-size="11" font-family="JetBrains Mono,monospace">'+Math.round(v).toLocaleString("en-GB")+'</text>'}
+ Q.forEach(function(q,i){if(i%4===0)g+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" fill="#9fb0c8" font-size="11" font-family="JetBrains Mono,monospace">'+q.slice(0,4)+'</text>'});
+ var pv=Q.indexOf(D.provisional[0]);if(pv>=0)g+='<rect x="'+x(pv)+'" y="'+pt+'" width="'+(W-pr-x(pv))+'" height="'+(H-pt-pb)+'" fill="rgba(159,176,200,.06)"/><text x="'+(x(pv)+4)+'" y="'+(pt+12)+'" fill="#9fb0c8" font-size="10">provisional</text>';
+ ["approved","started","completed"].forEach(function(k){var s=sr[k].slice(-n);g+='<polyline fill="none" stroke="'+C[k]+'" stroke-width="2.2" points="'+s.map(function(v,i){return x(i).toFixed(1)+","+y(v).toFixed(1)}).join(" ")+'"/>'});
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Homes approved, started and completed per quarter">'+g+'</svg>'}
+function sum4(xs){return xs.slice(-6,-2).reduce(function(a,b){return a+b},0)}
+function draw(){var b=$("sgb").value,sr=b?D.boroughs[b]:D.london;$("sgc").innerHTML=chart(sr);
+ $("sgk").innerHTML=["approved","started","completed"].map(function(k){var a=sum4(sr[k]),p=sr[k].slice(-10,-6).reduce(function(x,y){return x+y},0),ch=p?Math.round((a/p-1)*100):null;
+  return '<div><b style="color:'+C[k]+'">'+a.toLocaleString("en-GB")+'</b><span>homes '+k+' in the last 4 full quarters'+(ch!=null?' · <span style="color:'+(ch>=0?"#3ddc97":"#ff8a7a")+'">'+(ch>=0?"▲":"▼")+Math.abs(ch)+'%</span> on the year before':'')+'</span></div>'}).join("")}
+fetch("/data/pipeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.london){$("sgc").innerHTML='<p class="pd-note">Signals are being built. Please check back shortly.</p>';return}D=d;
+ $("sgb").innerHTML='<option value="">All London</option>'+Object.keys(d.boroughs).sort().map(function(b){return "<option>"+E(b)+"</option>"}).join("");$("sgb").onchange=draw;draw();
+ var m=d.starts_movers||[],row=function(x){return '<tr><td>'+E(x.lpa)+'</td><td>'+x.started_12m.toLocaleString("en-GB")+'</td><td>'+x.started_prev_12m.toLocaleString("en-GB")+'</td><td style="color:'+(x.change>=0?"#3ddc97":"#ff8a7a")+'">'+(x.change>=0?"▲":"▼")+Math.abs(Math.round(x.change*100))+'%</td></tr>'};
+ $("sgm").innerHTML='<tr><th>Borough</th><th>Homes started, last 12m</th><th>Year before</th><th>Change</th></tr>'+m.slice(0,6).map(row).join("")+(m.length>6?'<tr><td colspan="4" style="color:#9fb0c8;font-family:var(--sans)">…</td></tr>'+m.slice(-6).map(row).join(""):'');
+ $("sgg").textContent="Updated "+d.generated+". Last full quarter: "+d.quarters[d.quarters.length-3]+"."}).catch(function(){});
+})();</script>"""
+
+
+def signals_tool(pages_mod):
+    page = pages_mod.page
+    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/signals/">Signals</a> › London pipeline</div>
+<span class="st-chip st-beta">Beta · free while in beta</span> <span class="eyebrow" style="margin-left:10px">Terrayne Signals</span>
+<h1>London’s housing pipeline, quarter by quarter.</h1>
+<p class="ap-lead">Homes approved, started and completed in schemes of 10+ homes, as recorded by London boroughs. When approvals keep coming but starts fall, schemes are stalling. Data, not investment advice.</p><p class="pd-note" id="sgg"></p></div></section>
+<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#c9d3e3"><span><i style="display:inline-block;width:12px;height:3px;background:#8fa3c4;vertical-align:middle;margin-right:6px"></i>Approved</span><span><i style="display:inline-block;width:12px;height:3px;background:#f5b544;vertical-align:middle;margin-right:6px"></i>Started</span><span><i style="display:inline-block;width:12px;height:3px;background:#3ddc97;vertical-align:middle;margin-right:6px"></i>Completed</span></div>
+<select id="sgb" aria-label="Borough" style="background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:9px 12px;font:inherit"></select></div>
+<div id="sgc" style="margin-top:12px"></div><div class="pd-k" id="sgk" style="margin-top:12px"></div></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Where starts are falling and rising</div><p class="pd-note" style="margin-top:6px">Boroughs with 200+ homes started in the year before. Last 4 full quarters against the 4 before.</p>
+<table class="cal" id="sgm" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
+<p class="pd-note">The last two quarters are provisional: boroughs record starts and completions with a delay, so recent numbers usually rise later. Company-level pipelines (by developer) are being built.</p></div></section>'''
+    return page("Signals: London housing pipeline, homes approved, started and completed | Terrayne",
+                "Free beta: quarterly London pipeline of homes approved, started and completed, by borough, from borough records. Data, not advice.",
+                "/signals/", CSS + LIVE_CSS + body + SIG_JS)
