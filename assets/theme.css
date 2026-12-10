@@ -108,3 +108,14 @@ html[data-sec] .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:2p
 @keyframes tyTick{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tytk{overflow-x:auto}.tytk .tk-t{animation:none}.tytk .tk-t>span+span{display:none}}
 nav.open .tytk{display:none}
+
+/* Forms: inputs, dropdowns and buttons line up at one height; tidy dropdown with an amber chevron */
+html[data-sec] :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:46px;box-sizing:border-box;border-radius:10px}
+html[data-sec] select:not([multiple]){-webkit-appearance:none;appearance:none;padding-right:38px!important;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23f5b544' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 8px!important}
+html[data-sec] select:not([multiple]):hover{border-color:#3b5486}
+html[data-sec] select option{background:#101e35;color:#fff}
+html[data-sec] form .btn:not(.sm){min-height:46px}
+html[data-sec] .btn.sm{min-height:36px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+html[data-sec] .mon-act .btn{min-width:120px}
