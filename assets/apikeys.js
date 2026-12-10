@@ -6,9 +6,12 @@
     var pane = document.getElementById("p-profile"); if (!pane || !ctx || !ctx.sb) return;
     var box = document.getElementById("apik");
     if (!box) { box = document.createElement("div"); box.id = "apik"; box.className = "card"; box.style.marginTop = "16px"; pane.appendChild(box) }
-    var r = await ctx.sb.functions.invoke("api", { body: { action: "list" } }).catch(function () { return {} });
+    var r = await ctx.sb.functions.invoke("api", { body: { action: "list" } }).catch(function (e) { return { error: e } });
     var d = r && r.data;
-    if (!d || d.error) { box.innerHTML = '<h3>API keys</h3><p class="note" style="margin:0">The API isn’t switched on yet. <a href="/products/api/">About the API</a></p>'; return }
+    if (!d || d.error) {
+      var why = (d && d.error) || (r && r.error && (r.error.message || String(r.error))) || "no response";
+      if (r && r.error && r.error.context && r.error.context.status) why += " (status " + r.error.context.status + ")";
+      box.innerHTML = '<h3>API keys</h3><p class="note" style="margin:0">The API isn’t switched on yet. <a href="/products/api/">About the API</a></p><p class="note" style="margin:8px 0 0;font-size:12px;opacity:.8">Details for support: ' + esc(why) + '</p>'; return }
     if (!d.allowed) { box.innerHTML = '<span class="pill">Team</span><h3 style="margin-top:10px">API keys</h3><p class="note" style="margin:0 0 12px">Pull the full Momentum Index, every map square, Timeline and Live odds into your own systems. Part of Team, or a data licence.</p><a class="btn" href="#billing">See Team</a> <a class="btn ghost" href="/products/api/">API docs</a>'; return }
     var live = (d.keys || []).filter(function (k) { return !k.revoked });
     box.innerHTML = '<h3>API keys</h3><p class="note" style="margin:0 0 12px">Use a key in the <code>x-api-key</code> header. Each key allows 1,000 calls a day. <a href="/products/api/#docs">How to use the API</a></p><div class="msg" id="apik-msg"></div>' +
