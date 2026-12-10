@@ -24,7 +24,12 @@
       var x = await ctx.sb.functions.invoke("api", { body: { action: "create", name: document.getElementById("apik-n").value } });
       if (!x.data || !x.data.key) { document.getElementById("apik-msg").textContent = (x.data && x.data.error) || "Couldn’t create a key."; return }
       await window.tyApiKeys(ctx);
-      document.getElementById("apik-new").innerHTML = '<div class="card" style="border-color:var(--accent);margin-bottom:12px"><b>Copy your new key now. It won’t be shown again.</b><div style="font-family:var(--mono);word-break:break-all;margin-top:8px;color:#fff">' + esc(x.data.key) + '</div></div>';
+      document.getElementById("apik-new").innerHTML = '<div class="card" style="border-color:var(--accent);margin-bottom:12px;position:relative;padding-right:120px"><button type="button" class="btn sm" id="apik-copy" style="position:absolute;top:16px;right:16px">Copy</button><b>Copy your new key now. It won’t be shown again.</b><div id="apik-key" style="font-family:var(--mono);word-break:break-all;margin-top:8px;color:#fff">' + esc(x.data.key) + '</div></div>';
+      document.getElementById("apik-copy").onclick = function () {
+        var b = this, k = x.data.key, done = function () { b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy" }, 2000) };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(k).then(done, function () { fallback() }); else fallback();
+        function fallback() { var r = document.createRange(); r.selectNodeContents(document.getElementById("apik-key")); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); try { document.execCommand("copy"); done() } catch (_) { b.textContent = "Press Cmd+C" } }
+      };
     };
     box.querySelectorAll("[data-rv]").forEach(function (b) {
       b.onclick = async function () { if (!confirm("Revoke this key? Anything using it will stop working.")) return; await ctx.sb.functions.invoke("api", { body: { action: "revoke", id: b.dataset.rv } }); window.tyApiKeys(ctx) };
