@@ -19,6 +19,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Libraries
+        if: ${{ inputs.mode == 'probe2' }}
+        run: pip install --quiet pandas openpyxl odfpy
+      - name: Probe file layouts
+        if: ${{ inputs.mode == 'probe2' }}
+        env:
+          EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
+          EPC_EMAIL: ${{ secrets.EPC_EMAIL }}
+          UKPN_API_KEY: ${{ secrets.UKPN_API_KEY }}
+        run: python3 scripts/sources_probe2.py
       - name: Probe sources
         if: ${{ inputs.mode == 'probe' }}
         env:

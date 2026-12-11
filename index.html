@@ -478,7 +478,7 @@ html.mapopen{overflow:hidden}
 <script src="assets/config.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://terrayne.co/#org","name":"Terrayne","url":"https://terrayne.co/","logo":"https://terrayne.co/assets/icon-192.png","description":"London property intelligence: planning applications, station use, population and sale prices for developers, site finders and planning consultants.","email":"hello@terrayne.co","areaServed":"London","sameAs":["https://www.linkedin.com/company/terrayne"]},{"@type":"WebSite","@id":"https://terrayne.co/#site","name":"Terrayne","url":"https://terrayne.co/","publisher":{"@id":"https://terrayne.co/#org"}}]}</script>
 <script>function _h(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}</script>
-<script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=89d270f8"><script src="/assets/theme.js?v=af152af4"></script>
+<script src="/assets/score.js?v=7b76c3a1"></script><script src="/assets/site.js" defer></script><link rel="stylesheet" href="/assets/theme.css?v=89d270f8"><script src="/assets/theme.js?v=af152af4"></script>
 <style>
 /* Midnight Ledger homepage (Dec 2026) */
 .lh{position:relative;overflow:hidden;padding:clamp(40px,8vh,84px) 0 clamp(32px,6vh,56px)}
@@ -990,6 +990,7 @@ async function run(pc,demo){var R=parseFloat($("ckr").value),msg=$("ckmsg"),out=
     :'<p style="color:#c9d3e3">'+(MAN?'No brownfield register sites within '+rl+'.':'No significant schemes filed within '+rl+' in the last 24 months.')+'</p>')+
    '<p class="note" style="margin-top:14px">* Uses '+(MAN?'England’s average household size of 2.36':'London’s average household size of 2.47')+' (ONS Census 2021). Source: '+(MAN?'council brownfield land registers via planning.data.gov.uk. Greater Manchester councils don’t publish planning applications as open data yet, so individual applications aren’t shown.':'GLA Planning London Datahub. Check the council’s planning register by reference for the latest status.')+'</p></div>';
   out.innerHTML='<div class="ckres">'+left+right+'</div>';msg.textContent=place?"Showing "+place.name+" (nearest postcode "+pc+").":"";
+  if(!MAN&&window.tySite)tySite.render(out,g.lat,g.lon);
   var c=$("ckcsv");if(c)c.onclick=function(){var rows=[["site","homes","commercial_m2","type","status","distance_m","council","reference","filed","description"]].concat(near.map(function(o){var r=o.r;return [r[9],r[2],r[3],KIND[r[4]],r[5],Math.round(o.d*1000),r[8],r[7],r[6],r[10]]}));
    var s=rows.map(function(r){return r.map(function(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")}).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv"}));a.download="terrayne-"+pc.replace(/\s/g,"")+".csv";a.click()};
   try{history.replaceState(null,"","?pc="+encodeURIComponent(pc)+"#check")}catch(e){}

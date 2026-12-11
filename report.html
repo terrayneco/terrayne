@@ -90,7 +90,7 @@ td[data-l=Status],td[data-l=Type]{min-width:4.5em}td[data-l=Status]{white-space:
 <div id="out"></div>
 
 <script src="assets/config.js"></script>
-<script src="assets/report-core.js"></script><script src="assets/score.js?v=7b76c3a1"></script>
+<script src="assets/report-core.js"></script><script src="assets/site.js"></script><script src="assets/score.js?v=7b76c3a1"></script>
 <script>
 (function(){
 var C=window.TERRAYNE||{},Q=new URLSearchParams(location.search),$=function(i){return document.getElementById(i)};
@@ -223,6 +223,7 @@ async function run(){var pc=TerrayneReport.normPC(Q.get("pc")),r=parseInt(Q.get(
  }
  if(type==="memo"&&plan!=="enterprise"){$("out").innerHTML='<div class="page"><h1>IC memos are part of Team</h1><p class="sub">Team plans get one-click Investment Committee memos with their own branding, for £99 a month. <a href="./#pricing">See plans</a>.</p></div>';return}
  $("out").innerHTML=(acc.why==="sample"?'<div class="page" style="padding:16px 22px;margin-bottom:14px;border:1px dashed #8a5a08"><b>Sample report.</b> This is a real, full report for '+SAMPLE_PC+' (Croydon), using live data. <a href="report.html">Get one for your postcode for £12</a>.</div>':"")+(type==="memo"?memo(d):type==="appraisal"?appraisalPage(d):report(d,acc.full));
+ if(d.city==="london"&&window.tySite&&type!=="memo"){var pgs=document.querySelectorAll("#out .page"),pg=pgs[pgs.length-1];if(pg){var ft=pg.querySelector(".ft");tySite.render(ft?ft.parentNode:pg,d.g.lat,d.g.lon,{light:true,before:ft||null})}}
  document.title=(type==="memo"?"IC memo ":type==="appraisal"?"Planning Appraisal ":"Postcode Report ")+d.pc+" · Terrayne";
  var full=acc.full||type==="appraisal";
  var act='';

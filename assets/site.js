@@ -49,9 +49,11 @@
     ["aq", "Air quality management area", "An air quality assessment is usually needed."]
   ];
 
-  function html(f) {
+  function html(f, o) {
     if (!f) return "";
-    var h = '<div class="panel tysite" style="margin-top:18px"><small class="mono" style="color:var(--mute,#9fb0c8);font-size:11px">SITE CONSTRAINTS AND DESIGNATIONS · AT THIS POINT</small>';
+    o = o || {};
+    var h = o.light ? '<div class="tysite light"><h2>Site constraints and designations</h2><small style="color:#5a6475;font-size:11px;letter-spacing:.08em">AT THE POSTCODE POINT</small>'
+      : '<div class="panel tysite" style="margin-top:18px"><small class="mono" style="color:#9fb0c8;font-size:11px">SITE CONSTRAINTS AND DESIGNATIONS · AT THIS POINT</small>';
     h += '<div class="tys-g">';
     h += '<div class="tys-k"><span>Public transport access (PTAL)</span><b>' + (f.ptal ? esc(f.ptal) + ' <em>' + (PTAL[f.ptal] || "") + '</em>' : '–') + '</b></div>';
     var on = ROWS.filter(function (r) { return f.inside[r[0]]; }), off = ROWS.filter(function (r) { return !f.inside[r[0]]; });
@@ -72,17 +74,20 @@
     if (document.getElementById("tysite-css")) return;
     var s = document.createElement("style"); s.id = "tysite-css";
     s.textContent = ".tys-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}" +
-      ".tys-k{border:1px solid var(--line,#24365a);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}" +
-      ".tys-k span{font-size:12px;color:var(--mute,#9fb0c8)}.tys-k b{font-size:15px;color:var(--ink,#fff);font-weight:600}" +
-      ".tys-k b em{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--soft,#c9d3e3);margin-top:2px}" +
-      ".tys-k i{font-style:normal;font-size:12px;color:var(--mute,#9fb0c8)}.tys-k.on{border-color:var(--accent,#f5b544)}" +
-      ".tys-no{font-size:13px;color:var(--mute,#9fb0c8);margin:12px 0 0}";
+      ".tys-k{border:1px solid #24365a;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}" +
+      ".tys-k span{font-size:12px;color:#9fb0c8}.tys-k b{font-size:15px;color:#fff;font-weight:600}" +
+      ".tys-k b em{display:block;font-style:normal;font-weight:400;font-size:13px;color:#c9d3e3;margin-top:2px}" +
+      ".tys-k i{font-style:normal;font-size:12px;color:#9fb0c8}.tys-k.on{border-color:var(--accent,#f5b544)}" +
+      ".tys-no{font-size:13px;color:#9fb0c8;margin:12px 0 0}" +
+      ".tysite.light .tys-k{border-color:#e2d9c6}.tysite.light .tys-k span,.tysite.light .tys-k i,.tysite.light .tys-no{color:#5a6475}" +
+      ".tysite.light .tys-k b{color:#0e1a2e}.tysite.light .tys-k b em{color:#3c4658}.tysite.light .tys-k.on{border-color:#8a5a08}" +
+      ".tysite.light{margin-top:26px}.tysite.light h2{font-size:17px;margin:0 0 4px}";
     document.head.appendChild(s);
   }
 
-  async function render(el, lat, lon) {
+  async function render(el, lat, lon, o) {
     if (!el) return;
-    try { var f = await get(lat, lon); if (!f) return; css(); var d = document.createElement("div"); d.innerHTML = html(f); el.appendChild(d.firstChild); } catch (e) { }
+    try { var f = await get(lat, lon); if (!f) return; css(); var d = document.createElement("div"); d.innerHTML = html(f, o); if (o && o.before) el.insertBefore(d.firstChild, o.before); else el.appendChild(d.firstChild); } catch (e) { }
   }
   window.tySite = { get: get, html: html, render: render, css: css };
 })();
