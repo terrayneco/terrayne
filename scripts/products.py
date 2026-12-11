@@ -631,6 +631,25 @@ fetch("/data/pipeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.j
 })();</script>"""
 
 
+def developers_section():
+    """Static block from data/developers.json (scripts/companies.py): companies behind London planning appeals,
+    with Companies House status and registered charges. Public records only."""
+    import json, pathlib, html as H
+    p = pathlib.Path(__file__).resolve().parent.parent / "data" / "developers.json"
+    if not p.exists():
+        return ""
+    d = json.loads(p.read_text())
+    cs = sorted(d.get("companies", []), key=lambda c: -c["homes"])[:40]
+    rows = "".join(
+        f'<tr><td><a href="https://find-and-update.company-information.service.gov.uk/company/{H.escape(c["number"])}" target="_blank" rel="noopener" style="color:var(--accent)">{H.escape(c["name"].title())}</a>'
+        f'<br><small style="color:#9fb0c8">{H.escape(", ".join(c["boroughs"][:3]))}</small></td><td>{c["appeals"]}</td><td>{c["allowed"]}</td><td>{c["homes"]:,}</td>'
+        f'<td>{c["outstanding"]} of {c["charges"]}</td><td>{H.escape(c["lender"].title()) if c["lender"] else "–"}{("<br><small style=\"color:#9fb0c8\">" + c["latest_charge"] + "</small>") if c["latest_charge"] else ""}</td>'
+        f'<td>{H.escape(c["status"])}</td></tr>' for c in cs)
+    return f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Developers at appeal, and who lends to them</h2>
+<p class="pd-note">Companies that appealed against London planning decisions on schemes of 5+ homes (Planning Inspectorate casework), matched to Companies House, with their registered charges: outstanding charges are usually loans secured on land or the company. Public records, updated weekly ({d.get("generated", "")}). Data, not investment advice.</p>
+<div class="apc" style="overflow-x:auto;margin-top:12px"><table class="cal" style="width:100%;min-width:720px"><tr><th>Company</th><th>Appeals</th><th>Allowed</th><th>Homes appealed</th><th>Charges outstanding</th><th>Latest charge holder</th><th>Status</th></tr>{rows}</table></div></div></section>'''
+
+
 def signals_tool(pages_mod):
     page = pages_mod.page
     body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/signals/">Signals</a> › London pipeline</div>
@@ -646,7 +665,7 @@ def signals_tool(pages_mod):
 <section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">The last eight quarters are provisional: boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later and single quarters jump around. Comparisons use settled years only. Company-level pipelines (by developer) are being built.</p></div></section>'''
     return page("Signals: London housing pipeline, homes approved, started and completed | Terrayne",
                 "Free: quarterly London pipeline of homes approved, started and completed, by borough, from borough records. Data, not advice.",
-                "/signals/", CSS + LIVE_CSS + body + SIG_JS)
+                "/signals/", CSS + LIVE_CSS + body + developers_section() + SIG_JS)
 
 
 def track_record(pages_mod, tline, live):

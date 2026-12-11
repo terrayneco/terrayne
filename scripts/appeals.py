@@ -85,8 +85,21 @@ def main():
                      "ref": str(r.get("LPA Application Reference") or "").strip(), "case": str(r["Case Number"]),
                      "appellant": str(r.get("Appellant") or "")[:80] if re.search(r"ltd|limited|plc|llp|homes|developments|group|trust|association|council|properties|estates", str(r.get("Appellant") or ""), re.I) else "",
                      "procedure": str(r.get("Procedure") or "")})
+    co = re.compile(r"\b(ltd|limited|plc|llp|homes|developments?|group|properties|estates|investments?|housing|regeneration)\b", re.I)
+    apps = {}
+    for _, r in df[(df["homes"] >= 5)].iterrows():
+        nm = re.sub(r"\s+", " ", str(r.get("Appellant") or "")).strip()
+        if not nm or nm.lower() == "nan" or not co.search(nm):
+            continue
+        a = apps.setdefault(nm.upper(), {"name": nm, "appeals": 0, "allowed": 0, "homes": 0, "boroughs": set(), "last": ""})
+        a["appeals"] += 1
+        a["allowed"] += int(r["allowed"])
+        a["homes"] += int(r["homes"])
+        a["boroughs"].add(r["borough"])
+        a["last"] = max(a["last"], r["decided"].date().isoformat())
+    appellants = sorted(({**a, "boroughs": sorted(a["boroughs"])} for a in apps.values()), key=lambda a: -a["homes"])[:300]
     out = {"generated": dt.date.today().isoformat(), "source": "Planning Inspectorate Casework Database (GOV.UK)",
-           "window": "last 3 years", "london": stats(recent), "boroughs": boroughs, "years": years, "recent_major": rows,
+           "window": "last 3 years", "london": stats(recent), "boroughs": boroughs, "years": years, "recent_major": rows, "appellants": appellants,
            }
     refs = {f'{r["borough"]}|{str(r.get("LPA Application Reference") or "").strip()}': [int(r["allowed"]), r["decided"].date().isoformat()]
                     for _, r in df.iterrows() if str(r.get("LPA Application Reference") or "").strip()}
