@@ -827,14 +827,9 @@ def stocks_board(pub, hist):
                      "hd": a.get("hd"), "u": a.get("u"), "cf": (a.get("cf") or ["M"])[0], "h": pts_,
                      "slug": next((m[5] for m in AREAS if m[0] == a["n"]), "")})
     data = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return f"""<section class="ap-s" style="padding-top:18px" id="board"><div class="wrap">
-<div class="sbw"><div class="eyebrow">The board</div><h2>The top 10, at a glance.</h2>
-<p class="ap-sub">Tap the coloured box to switch between the six-week change, the 12-month change and the score. Tap a row for its chart. Updated every Monday.</p>
-<div class="sb" id="sb" role="list"></div>
-<p class="small muted" style="margin-top:10px">Momentum measures how fast an area is changing, not where prices will go. Information, not investment advice.</p>
-</div></div></section>
+    return f"""<div class="sb" id="sb" role="list"></div>
 <style>
-.sbw{{max-width:600px;margin:0 auto;text-align:center}}.sbw .ap-sub{{margin-left:auto;margin-right:auto}}.sb{{border:1px solid #24365A;border-radius:14px;background:#101E35;overflow:hidden;text-align:left;margin-top:18px}}
+.sb{{border:1px solid #24365A;border-radius:14px;background:#101E35;overflow:hidden;max-width:620px}}.tvw{{display:inline-flex;gap:4px;padding:4px;border:1px solid #24365A;border-radius:12px;margin:4px 0 16px}}.tvw button{{background:none;border:0;color:#9FB0C8;font:600 13.5px Inter,system-ui,sans-serif;padding:7px 14px;border-radius:8px!important;cursor:pointer}}.tvw button[aria-pressed="true"]{{background:rgba(245,181,68,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(245,181,68,.4)}}
 .sb-r{{display:grid;grid-template-columns:minmax(0,1fr) 84px 68px;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #1E2C46;cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit;border-left:0;border-right:0;border-bottom:0;border-radius:0!important}}
 .sb-r:first-child{{border-top:0}}.sb-r:hover{{background:rgba(255,255,255,.025)}}
 .sb-n b{{display:block;color:#fff;font-size:14.5px;font-weight:600}}.sb-n span{{display:block;color:#9FB0C8;font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
@@ -975,10 +970,13 @@ def london_page(pub, hist=None):
 <div class="apc wk"><div class="eyebrow">This week in brief · {e(upd)}</div><p>{e(week_summary(pub))}</p></div>
 <div class="ap-cta"><a class="btn" href="/#check">Score any London postcode</a><a class="btn ghost" href="/compare.html">Open the interactive map</a></div>
 </div></section>
-{stocks_board(pub, hist)}
-<section class="ap-s"><div class="wrap">
-<h2>This week’s top 10</h2><p class="ap-sub">Click a neighbourhood for its signals, numbers and largest schemes. Changes are in points. Homes proposed are net, from the last 12 months. Price headroom 80 means cheaper than 80% of London. Trend lines run from a year ago to now, and fill in week by week.</p>
-{board}
+<section class="ap-s" id="board"><div class="wrap">
+<h2>This week’s top 10</h2><p class="ap-sub">The board shows each area’s trend at a glance: tap the coloured box to switch between the six-week change, the 12-month change and the score, and tap a row for its chart. The full table adds the verdict, data confidence, homes proposed and price headroom, and opens each area’s signals and largest schemes.</p>
+<div class="tvw" role="group" aria-label="View"><button type="button" data-v="b" aria-pressed="true">Board</button><button type="button" data-v="t" aria-pressed="false">Full table</button></div>
+<div id="v-b">{stocks_board(pub, hist)}</div>
+<div id="v-t" hidden>{board}</div>
+<p class="small muted" style="margin-top:10px">Momentum measures how fast an area is changing, not where prices will go. Information, not investment advice. Updated every Monday.</p>
+<script>(function(){{var B=document.querySelectorAll(".tvw button");B.forEach(function(b){{b.onclick=function(){{B.forEach(function(x){{x.setAttribute("aria-pressed",x===b)}});document.getElementById("v-b").hidden=b.dataset.v!=="b";document.getElementById("v-t").hidden=b.dataset.v!=="t"}}}})}})();</script>
 </div></section>
 
 {changing_next(pub)}
