@@ -37,6 +37,31 @@
     return f;
   }
 
+  async function area(lat, lon) {
+    try {
+      var r = await fetch("https://api.postcodes.io/postcodes?lon=" + lon + "&lat=" + lat + "&radius=300&limit=1"), j = r.ok ? await r.json() : null, p = j && j.result && j.result[0];
+      if (!p || !p.codes) return null;
+      var lad = p.codes.admin_district, ls = p.codes.lsoa21 || p.codes.lsoa, d = await J(base + "data/area/" + lad + ".json");
+      var a = d && (d[ls] || d[p.codes.lsoa]);
+      return a ? Object.assign({ name: p.lsoa21 || p.lsoa || "", code: ls }, a) : null;
+    } catch (e) { return null; }
+  }
+  function dec(v) { return v == null ? "–" : v + '<em>' + (v <= 2 ? "among the most deprived 20% in England" : v <= 4 ? "more deprived than average" : v <= 6 ? "around the middle" : v <= 8 ? "less deprived than average" : "among the least deprived 20%") + '</em>'; }
+  function areaHtml(a, o) {
+    if (!a) return "";
+    var light = o && o.light, h = light ? '<div class="tysite light"><h2>The neighbourhood</h2><small style="color:#5a6475;font-size:11px;letter-spacing:.08em">SMALL AREA ' + esc(a.name) + '</small>'
+      : '<div class="panel tysite" style="margin-top:18px"><small class="mono" style="color:#9fb0c8;font-size:11px">THE NEIGHBOURHOOD · SMALL AREA ' + esc(a.name).toUpperCase() + '</small>';
+    h += '<div class="tys-g">';
+    h += '<div class="tys-k"><span>Deprivation (1 = most deprived, 10 = least)</span><b>' + dec(a.imd) + '</b></div>';
+    if (a.crime != null) h += '<div class="tys-k"><span>Crime (same scale)</span><b>' + dec(a.crime) + '</b></div>';
+    if (a.env != null) h += '<div class="tys-k"><span>Living environment (housing quality, air, traffic)</span><b>' + dec(a.env) + '</b></div>';
+    if (a.own != null) h += '<div class="tys-k"><span>Homes by tenure (Census 2021)</span><b>' + a.own + '% owned<em>' + a.prs + '% private rent · ' + a.social + '% social rent</em></b></div>';
+    if (a.off != null) { var ch = a.off0 ? Math.round((a.off - a.off0) / a.off0 * 100) : null; h += '<div class="tys-k"><span>Office properties (VOA)</span><b>' + a.off + (ch != null ? '<em>' + (ch > 0 ? "+" : "") + ch + '% in ten years' + (ch <= -15 ? ', a sign of office-to-home conversion' : '') + '</em>' : '') + '</b></div>'; }
+    if (a.shop != null) h += '<div class="tys-k"><span>Shops and industrial units (VOA)</span><b>' + a.shop + ' shops<em>' + (a.ind != null ? a.ind + ' industrial units' : '') + '</em></b></div>';
+    h += '</div><p class="note" style="margin-top:10px;font-size:12px">For the small census area (about 1,500 people) around this point. Sources: English Indices of Deprivation 2025 (MHCLG), Census 2021 (ONS via Nomis), VOA business rates property counts. Information, not advice.</p></div>';
+    return h;
+  }
+
   var PTAL = { "0": "very poor", "1a": "very poor", "1b": "very poor", "2": "poor", "3": "moderate", "4": "good", "5": "very good", "6a": "excellent", "6b": "excellent" };
   var ROWS = [
     ["ca", "Conservation area", "Extra design scrutiny; demolition needs consent."],
@@ -92,7 +117,11 @@
 
   async function render(el, lat, lon, o) {
     if (!el) return;
-    try { var f = await get(lat, lon); if (!f) return; css(); var d = document.createElement("div"); d.innerHTML = html(f, o); if (o && o.before) el.insertBefore(d.firstChild, o.before); else el.appendChild(d.firstChild); } catch (e) { }
+    try {
+      var r = await Promise.all([get(lat, lon), area(lat, lon)]), f = r[0], a = r[1]; if (!f && !a) return; css();
+      var d = document.createElement("div"); d.innerHTML = html(f, o) + areaHtml(a, o);
+      while (d.firstChild) { if (o && o.before) el.insertBefore(d.firstChild, o.before); else el.appendChild(d.firstChild); }
+    } catch (e) { }
   }
-  window.tySite = { get: get, html: html, render: render, css: css };
+  window.tySite = { get: get, area: area, html: html, areaHtml: areaHtml, render: render, css: css };
 })();

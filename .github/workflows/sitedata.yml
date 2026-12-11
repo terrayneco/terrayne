@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "20 4 * * 0"   # every Sunday: planning constraints, GLA designations and PTAL for every London map tile
   workflow_dispatch:
+    inputs:
+      only:
+        description: "all (default) or area"
+        default: all
 
 permissions:
   contents: write
@@ -24,15 +28,23 @@ jobs:
       - name: Libraries
         run: pip install --quiet geopandas pyogrio shapely pyproj pandas odfpy openpyxl
       - name: Build site data
+        if: ${{ inputs.only != 'area' }}
         env:
           PROJ_NETWORK: "ON"
         run: python3 scripts/sitedata.py
       - name: Planning appeals
+        if: ${{ inputs.only != 'area' }}
         continue-on-error: true
         run: python3 scripts/appeals.py
+      - name: Neighbourhood facts (deprivation, tenure, business property)
+        continue-on-error: true
+        env:
+          NOMIS_UID: ${{ secrets.NOMIS_UID }}
+          UKPN_API_KEY: ${{ secrets.UKPN_API_KEY }}
+        run: python3 scripts/areadata.py
       - name: Commit site data
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          git add data/site; [ -f data/appeals.json ] && git add data/appeals.json data/appeals-refs.json
+          git add data/site; [ -d data/area ] && git add data/area; [ -f data/appeals.json ] && git add data/appeals.json data/appeals-refs.json
           git diff --cached --quiet || (git commit -m "Site constraints refresh" && git pull --rebase && git push)
