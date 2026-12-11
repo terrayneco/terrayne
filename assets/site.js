@@ -11,7 +11,7 @@
   function inRing(lon, lat, r) { var c = false; for (var i = 0, j = r.length - 1; i < r.length; j = i++) { var xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1]; if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) c = !c; } return c; }
   function inPoly(lon, lat, rs) { if (!inRing(lon, lat, rs[0])) return false; for (var i = 1; i < rs.length; i++) if (inRing(lon, lat, rs[i])) return false; return true; }
   function tc(s) { s = String(s || ""); return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s'(-])([a-z])/g, function (a, b, c) { return b + c.toUpperCase(); }) : s; }
-  function isRef(s) { return /\d{2,}[\/\-]/.test(String(s || "")); }
+  function isRef(s) { s = String(s || "").trim(); return /\d{2,}[\/\-]/.test(s) || /^[\d\s.\-]+$/.test(s) || s.length < 3; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   async function get(lat, lon) {
