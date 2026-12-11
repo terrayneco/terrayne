@@ -116,7 +116,7 @@ nav .wrap>a:first-child{display:flex;align-items:center}
 .why{margin:8px 0 6px;color:#e6edf8}.why b{color:var(--accent);font-weight:600}.src{margin-top:8px;font-size:12.5px;color:var(--mute)}.src a{color:var(--accent);white-space:normal}
 .pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 @media(max-width:900px){.pills{justify-content:flex-start}}
-.fp{background:var(--panel);border:1px solid var(--line);color:#c9d3e3;font:inherit;font-size:14px;padding:12px 20px;border-radius:99px;cursor:pointer;transition:.2s}
+.fact{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin:22px 0 0;text-align:center}.fp[hidden]{display:none}.fp{background:var(--panel);border:1px solid var(--line);color:#c9d3e3;font:inherit;font-size:14px;padding:12px 20px;border-radius:8px;cursor:pointer;transition:.2s}
 .fp:hover{border-color:#3b5486}
 .fp.on{background:#fff;color:#0d1a2f;border-color:#fff}
 .tw{background:var(--panel);border:1px solid var(--line);border-radius:28px;overflow-x:auto}
@@ -451,8 +451,7 @@ footer .fl{align-items:center}footer .fl a.tmark{color:#fff}.tmark{display:inlin
 <section id="feed" style="padding-top:0"><div class="wrap">
 <div class="feedhead"><div><div class="eyebrow mono">Every significant application, in plain English</div><h2>London planning feed</h2><p class="sub">Terrayne pulls raw filings from the GLA’s Planning London Datahub, filters out minor domestic works, and sums up each significant scheme in plain English, with why it matters and where to check the original record. Every row is a real application.</p></div><div class="pills" id="pills"></div></div>
 <div class="tw"><table><thead><tr class="mono"><th>Borough</th><th>Site / corridor</th><th>Land use</th><th>Net units / scale</th><th>Status</th><th>What it is, and why it matters</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p style="text-align:center;margin:18px 0 0"><button id="fmore" class="fp" hidden onclick="FN=1e9;feed()">Show all filings</button><a id="fpro" class="fp" hidden href="./#pricing" style="text-decoration:none">See the full feed with Pro →</a></p>
-<p style="margin:18px 0 0"><a class="btn ghost" href="./#pricing">Get new filings in your areas every Monday</a></p>
+<div class="fact"><button id="fmore" class="fp" hidden onclick="FN=1e9;feed()">Show all filings</button><a id="fpro" class="fp" hidden href="./#pricing" style="text-decoration:none">See the full feed with Pro →</a><a class="btn" href="./#pricing">Get new filings in your areas every Monday</a></div>
 <p class="note" style="margin-top:14px">The latest significant applications from the GLA <a href="https://www.london.gov.uk/programmes-strategies/planning/digital-planning/planning-london-datahub" target="_blank" rel="noopener" style="text-decoration:underline">Planning London Datahub</a> (last two months), collected and processed every Monday by 7am UK time. Last update: <span id="feedupd">…</span>. Summaries and “why it matters” are built only from each application’s own figures, the local Momentum score and borough decision data; statuses can change, so check the council’s planning register by reference for the latest.</p>
 </div></section>
 
