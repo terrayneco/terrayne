@@ -1,13 +1,14 @@
 """London public-sector development opportunities from Find a Tender and Contracts Finder (OCDS APIs, open).
 
-Reads notices published in the last 12 months, keeps those whose buyer is a London borough, the GLA group or a London
+Reads notices published in the last DAYS days (merged with earlier runs, kept for 12 months), keeps those whose buyer is a London borough, the GLA group or a London
 housing body, and whose title or description is about development: development partners, joint ventures, land or site
 disposals, housing delivery, regeneration. Writes public data/tenders.json, shown on /developers/.
 Run weekly by .github/workflows/sitedata.yml.
 """
-import json, re, sys, time, datetime as dt, urllib.request, urllib.parse, pathlib
+import json, re, sys, time, datetime as dt, urllib.request, urllib.error, urllib.parse, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+DAYS = 120   # window per run; notices are kept in data/tenders.json and merged, so the list builds up to 12 months
 UA = {"User-Agent": "terrayne.co data bot (hello@terrayne.co)", "Accept": "application/json"}
 LONDON = re.compile(r"barking|barnet|bexley|brent|bromley|camden|city of london|croydon|ealing|enfield|greenwich|hackney|hammersmith|"
                     r"haringey|harrow|havering|hillingdon|hounslow|islington|kensington|kingston upon thames|lambeth|lewisham|merton|"
@@ -21,15 +22,22 @@ NOT = re.compile(r"cleaning|catering|software|insurance|legal services|recruitme
 
 
 def fetch(u):
-    for i in range(3):
+    for i in range(6):
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as r:
                 return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and i < 5:
+                wait = int(e.headers.get("Retry-After") or 60)
+                time.sleep(min(max(wait, 20), 300))
+                continue
+            print(f"failed {u[:100]}: {e}", file=sys.stderr)
+            return None
         except Exception as e:  # noqa: BLE001
-            if i == 2:
+            if i >= 2:
                 print(f"failed {u[:100]}: {e}", file=sys.stderr)
                 return None
-            time.sleep(3 * (i + 1))
+            time.sleep(5 * (i + 1))
 
 
 def keep(rel, src, out):
@@ -50,8 +58,14 @@ def keep(rel, src, out):
 
 
 def main():
-    since = (dt.datetime.utcnow() - dt.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%S")
+    since = (dt.datetime.utcnow() - dt.timedelta(days=DAYS)).strftime("%Y-%m-%dT%H:%M:%S")
+    p = ROOT / "data" / "tenders.json"
     out = {}
+    if p.exists():
+        cut = (dt.date.today() - dt.timedelta(days=365)).isoformat()
+        for t in json.loads(p.read_text()).get("items", []):
+            if t.get("published", "") >= cut:
+                out[t.get("url") or t["title"]] = t
     # Find a Tender: cursor-paged OCDS release packages
     url = "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?" + urllib.parse.urlencode({"updatedFrom": since, "limit": 100})
     pages = 0
@@ -63,7 +77,7 @@ def main():
             keep(rel, "Find a Tender", out)
         url = (d.get("links") or {}).get("next")
         pages += 1
-        time.sleep(0.3)
+        time.sleep(1.5)
     print(f"Find a Tender pages {pages}, kept {len(out)}", file=sys.stderr)
     # Contracts Finder
     n0 = len(out)
@@ -77,7 +91,7 @@ def main():
             keep(rel, "Contracts Finder", out)
         url = (d.get("links") or {}).get("next")
         pages += 1
-        time.sleep(0.3)
+        time.sleep(1.5)
     print(f"Contracts Finder pages {pages}, kept {len(out) - n0}", file=sys.stderr)
     items = sorted(out.values(), key=lambda r: r["published"], reverse=True)
     (ROOT / "data" / "tenders.json").write_text(json.dumps({"generated": dt.date.today().isoformat(),
