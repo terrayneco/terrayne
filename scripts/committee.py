@@ -5,9 +5,8 @@ Most London councils publish meeting papers through ModernGov, which has a publi
 1. finds its planning committees (GetCommittees),
 2. lists their meetings from three years ago to three months ahead (GetMeetings),
 3. reads each agenda (GetMeeting) and keeps items that name a planning application reference,
-4. downloads the item's officer report (PDF) and reads the recommendation (grant / refuse) from its first pages.
-Reports already read are kept in data/committee.json and not downloaded again; at most MAX_PDFS new reports per run,
-newest first, with a pause between requests. Public data only (meeting papers councils publish).
+4. links the item's officer report. Reports are not downloaded: council document servers refuse automated downloads,
+so the officer recommendation is not read (MAX_PDFS = 0). Public data only (meeting papers councils publish).
 
 Output: data/committee.json  {"generated", "councils": {name: host}, "items": {"<council>|<REF>": {...}}}
 Used by live.py (officer recommendation and committee date, both known before the decision) and the /live/ page.
@@ -18,7 +17,7 @@ import io, json, re, sys, time, datetime as dt, urllib.request, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "committee.json"
 UA = {"User-Agent": "terrayne.co planning data bot (hello@terrayne.co)"}
-MAX_PDFS = 900
+MAX_PDFS = 0   # councils' document servers refuse automated downloads (403), so reports are linked, not read
 PAUSE = 0.6
 HOSTS = {
     "Hackney": "hackney.moderngov.co.uk", "Southwark": "moderngov.southwark.gov.uk", "Tower Hamlets": "democracy.towerhamlets.gov.uk",

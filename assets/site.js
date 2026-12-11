@@ -101,8 +101,8 @@
     h += '<div class="tys-k' + (lb50.length ? ' on' : '') + '"><span>Listed buildings</span><b>' + (lb50.length ? 'On or next to the site <em>' + esc(tc(lb50[0].n)) + (lb50[0].g ? ' · Grade ' + esc(lb50[0].g) : '') + '</em>' : f.lb.length ? f.lb.length + ' within 250 m <em>nearest ' + Math.round(f.lb[0].d) + ' m</em>' : 'None within 250 m') + '</b></div>';
     h += '<div class="tys-k"><span>Brownfield register sites</span><b>' + (f.bf.length ? f.bf.length + ' within 800 m' + ' <em>nearest ' + (f.bf[0].n && !isRef(f.bf[0].n) ? esc(tc(f.bf[0].n)) + ', ' : '') + Math.round(f.bf[0].d) + ' m' + (f.bf[0].homes ? ', up to ' + esc(f.bf[0].homes) + ' homes' : '') + '</em>' : 'None within 800 m') + '</b></div>';
     if (f.grid && f.grid.length) {
-      var g0 = f.grid[0], hd = g0.s.d, low = hd != null && hd < 5;
-      h += '<div class="tys-k' + (low ? ' on' : '') + '"><span>Electricity network (nearest substation)</span><b>' + (hd != null ? hd + ' MVA demand headroom' : esc(g0.s.rag || "–")) +
+      var g0 = f.grid[0], hd = g0.s.d, low = (hd != null && hd < 5) || /red/i.test(g0.s.rag || "");
+      h += '<div class="tys-k' + (low ? ' on' : '') + '"><span>Electricity network (nearest substation)</span><b>' + (hd != null ? hd + ' MVA spare for new demand' : esc(g0.s.rag || "–")) + (g0.s.rag ? ' · ' + esc(String(g0.s.rag).toLowerCase()) : '') +
         '<em>' + esc(tc(g0.s.n) || "Substation") + (g0.s.v ? ' · ' + esc(g0.s.v) : '') + ', ' + (g0.d < 1000 ? Math.round(g0.d) + ' m' : (g0.d / 1000).toFixed(1) + ' km') + '</em></b>' +
         (low ? '<i>Little spare capacity: a large scheme may need network reinforcement, which can take years.</i>' : '<i>UK Power Networks long-term development statement.</i>') + '</div>';
     }

@@ -39,9 +39,10 @@ def main():
     name_k = next((c for c in keys if c.lower() in ("substation", "substation_name", "sitename", "site_name", "name", "substationname")), None) \
         or next((c for c in keys if "name" in c.lower()), None)
     volt_k = next((c for c in keys if "voltage" in c.lower()), None)
-    dem_k = next((c for c in keys if "demand" in c.lower() and "headroom" in c.lower()), None)
-    gen_k = next((c for c in keys if "gen" in c.lower() and "headroom" in c.lower()), None)
-    rag_k = next((c for c in keys if "rag" in c.lower() or "colour" in c.lower() or "color" in c.lower()), None)
+    dem_k = "demandavailablecapacity" if "demandavailablecapacity" in keys else next((c for c in keys if "demand" in c.lower() and ("headroom" in c.lower() or "available" in c.lower())), None)
+    gen_k = "generationavailablecapacity" if "generationavailablecapacity" in keys else next((c for c in keys if "gen" in c.lower() and ("headroom" in c.lower() or "available" in c.lower())), None)
+    rag_k = "demandconstraint" if "demandconstraint" in keys else next((c for c in keys if "rag" in c.lower() or "colour" in c.lower()), None)
+    volt_k = "voltages" if "voltages" in keys else volt_k
     geo_k = next((c for c in keys if c.lower() in ("geopoint", "geo_point_2d", "location", "spatial_coordinates", "geo_point", "coordinates")), None)
     out = []
     for r in rows:
@@ -55,7 +56,7 @@ def main():
             lat, lon = num(r.get("latitude") or r.get("lat")), num(r.get("longitude") or r.get("lon"))
         if lat is None or not (W < lon < E and S < lat < N):
             continue
-        out.append({"n": str(r.get(name_k) or "")[:60], "v": str(r.get(volt_k) or ""), "lat": round(lat, 5), "lon": round(lon, 5),
+        out.append({"n": str(r.get(name_k) or "")[:60], "v": (f'{r.get(volt_k):g} kV' if isinstance(r.get(volt_k), (int, float)) else str(r.get(volt_k) or "")), "t": str(r.get("type") or ""), "lat": round(lat, 5), "lon": round(lon, 5),
                     "d": num(r.get(dem_k)) if dem_k else None, "g": num(r.get(gen_k)) if gen_k else None,
                     "rag": str(r.get(rag_k) or "") if rag_k else ""})
     if len(out) < 20:
