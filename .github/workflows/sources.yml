@@ -1,0 +1,32 @@
+name: Data sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe (default)"
+        default: probe
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe sources
+        if: ${{ inputs.mode == 'probe' }}
+        env:
+          CH_API_KEY: ${{ secrets.CH_API_KEY }}
+          EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
+          EPC_EMAIL: ${{ secrets.EPC_EMAIL }}
+          TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
+          OS_API_KEY: ${{ secrets.OS_API_KEY }}
+          UKPN_API_KEY: ${{ secrets.UKPN_API_KEY }}
+          NOMIS_UID: ${{ secrets.NOMIS_UID }}
+        run: python3 scripts/sources_probe.py
