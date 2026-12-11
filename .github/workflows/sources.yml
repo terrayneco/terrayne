@@ -29,6 +29,9 @@ jobs:
           EPC_EMAIL: ${{ secrets.EPC_EMAIL }}
           UKPN_API_KEY: ${{ secrets.UKPN_API_KEY }}
         run: python3 scripts/sources_probe2.py
+      - name: Probe council meetings
+        if: ${{ inputs.mode == 'probe3' }}
+        run: python3 scripts/sources_probe3.py
       - name: Probe sources
         if: ${{ inputs.mode == 'probe' }}
         env:
