@@ -1,10 +1,13 @@
 """Terrayne Odds: approval odds for significant London planning applications.
 
-Training data: every application of 10+ net new homes decided since 2015 in the GLA Planning London Datahub,
+Training data: every application of 10+ net new homes decided since 2022 in the GLA Planning London Datahub (earlier
+years hold almost only approvals, so they are used only as context),
 labelled approved (approved / granted / commenced / completed / lapsed / appeal allowed) or refused (refused /
 appeal dismissed). Withdrawn applications are left out.
 Model: L2-regularised logistic regression (standard library only) on borough, size band, tall building (7+ storeys
-or 18 m+), application type (full / outline / other), and decision era (2015-19, 2020-22, 2023+).
+or 18 m+), application type (full / outline / other), plus optional extras (borough's recent approval rate, earlier
+refusal on the site, garden land, homes lost, public ownership, official MHCLG rate) kept only if they help on three
+validation years before the test year. Optional Platt recalibration, same rule.
 Honest test: the model is trained on decisions up to 12 months ago and tested on the last 12 months, reporting
 accuracy (Brier score, AUC) and calibration; then retrained on everything to score pending applications.
 Pending = valid in the last 3 years, no decision date, not withdrawn.
@@ -143,6 +146,8 @@ def off_rate(lpa, day):
     return gr / dec if dec >= 8 else None
 
 
+CONTEXT_FROM = dt.date(2021, 1, 1)
+TRAIN_FROM = dt.date(2022, 1, 1)
 EXTRA = set()   # optional features, chosen in main() on a validation year (never on the test year)
 CANDIDATES = ["rate", "prev_refused", "garden", "homes_lost", "public"]
 
@@ -351,7 +356,7 @@ def forward_log(pend, rows, wk):
 def main():
     today = dt.date.today()
     decided = []
-    for a, b in quarters(dt.date(2015, 1, 1), today):
+    for a, b in quarters(CONTEXT_FROM, today):
         decided += fetch_window("decision_date", a, b)
         print(f"decided {a}: {len(decided)}", file=sys.stderr)
     pending_raw = []
@@ -371,7 +376,10 @@ def main():
         g = by_year.setdefault(r["decision"].year, [0, 0]); g[0] += r["y"]; g[1] += 1
     by_year = {y: {"n": v[1], "approved": round(v[0] / v[1], 3)} for y, v in sorted(by_year.items())}
     print("by year:", by_year, file=sys.stderr)
+    # The Datahub recorded almost only approvals before 2021 (approval rate 99-100% for 2015-2020), so those years
+    # can't teach the model what gets refused. Train from TRAIN_FROM; use 2021 only as context (borough rates, past refusals).
     add_context(rows, rows)
+    rows = [r for r in rows if r["decision"] >= TRAIN_FROM]
     cut = today - dt.timedelta(days=365)
     tr = [r for r in rows if r["decision"] < cut]
     te = [r for r in rows if r["decision"] >= cut]
@@ -392,7 +400,7 @@ def main():
         a_, b_ = cut - dt.timedelta(days=365 * k), cut - dt.timedelta(days=365 * (k - 1))
         ftr = [r for r in tr if r["decision"] < a_]
         fva = [r for r in tr if a_ <= r["decision"] < b_]
-        if len(ftr) > 300 and len(fva) > 50:
+        if len(ftr) > 250 and len(fva) > 50:
             folds.append((ftr, fva, a_, b_))
 
     def fold_fit(ftr, fva):

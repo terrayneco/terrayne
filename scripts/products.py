@@ -108,7 +108,7 @@ FAQS = {
         ("Is it a credit rating?", "No. It describes a site’s timeline risk from public planning and building records. It says nothing about a borrower’s ability to repay and isn’t financial advice."),
     ],
     "/products/live/": [
-        ("How are the odds worked out?", "A statistical model learns from London decisions on applications of 10+ homes since 2015: the borough, the scheme’s size, the type of application and whether it’s a tall building. It’s retrained every week and scores the largest pending schemes."),
+        ("How are the odds worked out?", "A statistical model learns from London decisions on applications of 10+ homes since 2022 (earlier records hold almost only approvals): the borough, the scheme’s size, the type of application, whether it’s a tall building, and extras such as the borough’s recent approval rate when they’re shown to help. It’s retrained every week and scores the largest pending schemes."),
         ("How good are they?", "Each week the model is tested on the last 12 months of decisions it never saw, and the result is published on the <a href=\"/live/\">odds page</a>. It does better than guessing London’s average approval rate, but only modestly, which is why Odds is in beta."),
         ("What doesn’t it know?", "Objections, officer recommendations, design changes and the politics of a committee. Treat the odds as a starting point and read the council record."),
         ("Does it cost anything?", "No. The odds, the test record and the office-to-home (Class MA) approval rates are free."),
