@@ -48,6 +48,12 @@ jobs:
         env:
           CH_API_KEY: ${{ secrets.CH_API_KEY }}
         run: python3 scripts/companies.py
+      - name: Commercial energy ratings (EPC)
+        continue-on-error: true
+        env:
+          EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
+          EPC_TOKEN: ${{ secrets.EPC_TOKEN }}
+        run: python3 scripts/epc.py
       - name: GLA affordable housing starts and completions
         continue-on-error: true
         run: python3 scripts/affordable.py
@@ -63,5 +69,5 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          for f in data/site data/area data/appeals.json data/appeals-refs.json data/grid.json data/developers.json data/tenders.json data/affordable.json; do [ -e "$f" ] && git add "$f"; done; true
+          for f in data/site data/area data/appeals.json data/appeals-refs.json data/grid.json data/developers.json data/tenders.json data/affordable.json data/epc.json; do [ -e "$f" ] && git add "$f"; done; true
           git diff --cached --quiet || (git commit -m "Site constraints refresh" && git pull --rebase && git push)

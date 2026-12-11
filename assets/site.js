@@ -2,7 +2,7 @@
    Reads data/site/<x>_<y>.json (built weekly by scripts/sitedata.py from planning.data.gov.uk, the London Datastore and TfL).
    tySite.get(lat, lon) -> facts; tySite.html(facts) -> panel HTML; tySite.render(el, lat, lon) appends the panel to el. */
 (function () {
-  var Z = 13, cache = {}, idx = null, grid, base = (document.querySelector('script[src*="assets/site.js"]') || {}).src || "";
+  var Z = 13, cache = {}, idx = null, grid, epc, base = (document.querySelector('script[src*="assets/site.js"]') || {}).src || "";
   base = base ? base.replace(/assets\/site\.js.*$/, "") : "/";
   function tile(lat, lon) { var n = Math.pow(2, Z), r = lat * Math.PI / 180; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; }
   function J(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -50,7 +50,10 @@
       if (!p || !p.codes) return null;
       var lad = p.codes.admin_district, ls = p.codes.lsoa21 || p.codes.lsoa, d = await J(base + "data/area/" + lad + ".json");
       var a = d && (d[ls] || d[p.codes.lsoa]);
-      return a ? Object.assign({ name: p.lsoa21 || p.lsoa || "", code: ls }, a) : null;
+      if (epc === undefined) epc = await J(base + "data/epc.json");
+      var sec = String(p.postcode || "").toUpperCase().slice(0, -2).trim(), e = epc && epc.sectors && epc.sectors[sec];
+      if (!a && !e) return null;
+      return Object.assign({ name: p.lsoa21 || p.lsoa || "", code: ls, epc: e ? Object.assign({ sector: sec }, e) : null, epcLondon: epc && epc.london }, a || {});
     } catch (e) { return null; }
   }
   function dec(v) { return v == null ? "–" : v + '<em>' + (v <= 2 ? "among the most deprived 20% in England" : v <= 4 ? "more deprived than average" : v <= 6 ? "around the middle" : v <= 8 ? "less deprived than average" : "among the least deprived 20%") + '</em>'; }
@@ -65,7 +68,9 @@
     if (a.own != null) h += '<div class="tys-k"><span>Homes by tenure (Census 2021)</span><b>' + a.own + '% owned<em>' + a.prs + '% private rent · ' + a.social + '% social rent</em></b></div>';
     if (a.off != null) { var ch = a.off0 ? Math.round((a.off - a.off0) / a.off0 * 100) : null; h += '<div class="tys-k"><span>Office properties (VOA)</span><b>' + a.off + (ch != null ? '<em>' + (ch > 0 ? "+" : "") + ch + '% in ten years' + (ch <= -15 ? ', a sign of office-to-home conversion' : '') + '</em>' : '') + '</b></div>'; }
     if (a.shop != null) h += '<div class="tys-k"><span>Shops and industrial units (VOA)</span><b>' + a.shop + ' shops<em>' + (a.ind != null ? a.ind + ' industrial units' : '') + '</em></b></div>';
-    h += '</div><p class="note" style="margin-top:10px;font-size:12px">For the small census area (about 1,500 people) around this point. Sources: English Indices of Deprivation 2025 (MHCLG), Census 2021 (ONS via Nomis), VOA business rates property counts. Information, not advice.</p></div>';
+    if (a.epc && a.epc.n >= 5) { var fg = Math.round(a.epc.fg / a.epc.n * 100), lf = a.epcLondon ? Math.round(a.epcLondon.fg / a.epcLondon.n * 100) : null;
+      h += '<div class="tys-k' + (lf != null && fg >= lf + 5 ? ' on' : '') + '"><span>Commercial energy ratings (postcode sector ' + esc(a.epc.sector) + ')</span><b>' + fg + '% rated F or G<em>' + a.epc.n + ' commercial buildings with a certificate in the last 5 years' + (lf != null ? '; London ' + lf + '%' : '') + '</em></b><i>F and G buildings can’t be newly let, so they’re often refurbished, sold or converted.</i></div>'; }
+    h += '</div><p class="note" style="margin-top:10px;font-size:12px">For the small census area (about 1,500 people) around this point. Sources: English Indices of Deprivation 2025 (MHCLG), Census 2021 (ONS via Nomis), VOA business rates property counts, commercial EPCs (MHCLG). Information, not advice.</p></div>';
     return h;
   }
 
