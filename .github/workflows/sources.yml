@@ -32,6 +32,11 @@ jobs:
       - name: Probe rents and programmes
         if: ${{ inputs.mode == 'probe4' }}
         run: pip install --quiet pandas openpyxl && python3 scripts/sources_probe4.py
+      - name: Probe EPC API
+        if: ${{ inputs.mode == 'probe5' }}
+        env:
+          EPC_TOKEN: ${{ secrets.EPC_TOKEN }}
+        run: python3 scripts/sources_probe5.py
       - name: Probe council meetings
         if: ${{ inputs.mode == 'probe3' }}
         run: python3 scripts/sources_probe3.py
