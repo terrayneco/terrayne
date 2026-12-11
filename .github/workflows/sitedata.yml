@@ -46,5 +46,5 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          git add data/site; [ -d data/area ] && git add data/area; [ -f data/appeals.json ] && git add data/appeals.json data/appeals-refs.json
+          for f in data/site data/area data/appeals.json data/appeals-refs.json; do [ -e "$f" ] && git add "$f"; done; true
           git diff --cached --quiet || (git commit -m "Site constraints refresh" && git pull --rebase && git push)
