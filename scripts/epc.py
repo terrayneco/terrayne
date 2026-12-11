@@ -33,6 +33,14 @@ def main():
             except urllib.error.HTTPError as e:
                 if e.code == 404:
                     return {"data": [], "pagination": {}}
+                if e.code == 400:
+                    body = e.read(300).decode("utf-8", "replace")
+                    print(f"400 for {params}: {body}", file=sys.stderr)
+                    if params.get("page_size", 0) > 100:
+                        params = {**params, "page_size": params["page_size"] // 5}
+                        url = API + "?" + urllib.parse.urlencode(params, doseq=True)
+                        continue
+                    return {"data": [], "pagination": {}}
                 if e.code == 429:
                     time.sleep(int(e.headers.get("Retry-After") or 30))
                     continue
@@ -52,14 +60,14 @@ def main():
             a, b = today - dt.timedelta(days=365 * (y + 1)), today - dt.timedelta(days=365 * y)
             page = 1
             while True:
-                d = get({"date_start": a.isoformat(), "date_end": b.isoformat(), "council[]": council, "page_size": 5000, "page": page})
+                d = get({"date_start": a.isoformat(), "date_end": b.isoformat(), "council[]": council, "page_size": 1000, "page": page})
                 for c in d.get("data", []):
                     k = c.get("uprn") or f'{c.get("addressLine1")}|{c.get("addressLine2")}|{c.get("postcode")}'
                     if k not in latest or (c.get("registrationDate") or "") > latest[k][0]:
                         latest[k] = (c.get("registrationDate") or "", c.get("postcode") or "", c.get("currentEnergyEfficiencyBand") or "", council)
                     n += 1
                 p = d.get("pagination") or {}
-                if not p.get("nextPage") or page >= 40:
+                if not p.get("nextPage") or page >= 200:
                     break
                 page += 1
                 time.sleep(0.4)

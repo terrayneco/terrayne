@@ -62,6 +62,8 @@ T0 = time.time()
 
 
 def main():
+    global T0
+    T0 = time.time()
     since = (dt.datetime.utcnow() - dt.timedelta(days=DAYS)).strftime("%Y-%m-%dT%H:%M:%S")
     p = ROOT / "data" / "tenders.json"
     out = {}
@@ -84,7 +86,6 @@ def main():
         time.sleep(1.5)
     print(f"Find a Tender pages {pages}, kept {len(out)}", file=sys.stderr)
     # Contracts Finder (its own 20-minute budget)
-    global T0
     T0 = time.time()
     n0 = len(out)
     url = "https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?" + urllib.parse.urlencode({"publishedFrom": since[:10], "limit": 100})
