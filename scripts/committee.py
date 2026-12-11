@@ -29,9 +29,9 @@ HOSTS = {
     "Wandsworth": "democracy.wandsworth.gov.uk", "Westminster": "committees.westminster.gov.uk", "Bexley": "democracy.bexley.gov.uk",
     "Hammersmith and Fulham": "democracy.lbhf.gov.uk", "City of London": "democracy.cityoflondon.gov.uk",
 }
-GOOD = re.compile(r"planning|development (control|management)|applications", re.I)
+GOOD = re.compile(r"planning|development (control|management|committee)|applications", re.I)
 BAD = re.compile(r"scrutiny|policy|forward|member|local plan|agenda planning|learning|advisory|briefing|pre[- ]?app|hedge|licens|forum|"
-                 r"borough plan|economic|strategy|cabinet|transport|christmas|business planning|merantun|joint|health|children|school|"
+                 r"borough plan|economic|cabinet|transport|christmas|business planning|merantun|joint|health|children|school|"
                  r"education|regeneration board|archived|decommission|panel", re.I)
 REF = re.compile(r"\b(\d{2,4}/\d{2,6}/[A-Z]{1,6}\d?|\d{4}/\d{3,6}/?[A-Z]{0,5}|[A-Z]{1,4}/\d{2,4}/\d{3,6}(?:/[A-Z]{1,5})?|"
                  r"\d{2}/[A-Z]{2}/\d{3,5}|P\d{4}\.\d{2,4}|\d{2}/\d{4,5}/[A-Z]{2,4}|\d{2}[A-Z]?/\d{4,5})\b")
@@ -107,7 +107,7 @@ def main():
                     for block in re.findall(r"<agendaitem>(.*?)</agendaitem>", m, re.S | re.I):
                         title = (tag(block, "agendaitemtitle") or [""])[0]
                         text = " ".join(tag(block, "agendatext"))
-                        refs = {r.upper().strip(".") for r in REF.findall(title + " " + text[:600])}
+                        refs = {r.upper().strip(".") for r in REF.findall(title + " " + text[:600] + " " + " ".join(tag(block, "title"))[:600])}
                         if not refs:
                             continue
                         docs = [(d, u) for d, u in zip(tag(block, "title"), tag(block, "url")) if u.startswith("http")]
