@@ -150,9 +150,10 @@ CONTEXT_FROM = dt.date(2021, 1, 1)
 TRAIN_FROM = dt.date(2022, 1, 1)
 EXTRA = set()   # optional features, chosen in main() on a validation year (never on the test year)
 CANDIDATES = ["rate", "prev_refused", "garden", "homes_lost", "public", "shift",
-              "conservation", "listed", "flood", "green_belt", "industrial", "opportunity", "ptal"]
+              "conservation", "listed", "flood", "green_belt", "industrial", "opportunity", "ptal", "committee"]
 SITE = {}
 APPEALS = {}
+COMMITTEE = {}
 
 
 def _tile(lat, lon, z=13):
@@ -243,6 +244,8 @@ def feats(r, day):
     if "ptal" in EXTRA:
         v = str(sf.get("ptal") or "?")
         f.append("p:" + ("?" if v == "?" else "0-2" if v[:1] in "012" else "3-4" if v[:1] in "34" else "5-6"))
+    if "committee" in EXTRA and r.get("cm") and (r.get("decision") is None or r["cm"]["date"] <= r["decision"].isoformat()):
+        f.append("committee")
     if "appeal_site" in EXTRA and r.get("appeal_before"):
         f.append("appeal_site")
     return f
@@ -260,6 +263,7 @@ def add_context(rows, targets):
     for t in targets:
         day = t.get("decision") or dt.date.today()
         ap = APPEALS.get(f'{norm_lpa(t["lpa"])}|{t["ref"]}')
+        t["cm"] = COMMITTEE.get(f'{norm_lpa(t["lpa"])}|{str(t["ref"] or "").upper().strip()}')
         t["appeal_before"] = bool(ap and ap[1] < day.isoformat())
         hist = by_lpa.get(t["lpa"], [])
         ds = [h["decision"] for h in hist]
@@ -381,7 +385,7 @@ def auc(ps, ys):
 
 NAMES = {"conservation": "in a conservation area", "listed": "listed building on or next to the site", "flood": "in a flood risk zone",
          "green_belt": "in the green belt", "industrial": "on Strategic Industrial Land", "opportunity": "in an Opportunity Area or Housing Zone",
-         "appeal_site": "earlier appeal on this application", "prev_refused": "an earlier refusal on the same site", "garden": "building on garden land", "homes_lost": "existing homes lost",
+         "appeal_site": "earlier appeal on this application", "committee": "on a planning committee agenda", "prev_refused": "an earlier refusal on the same site", "garden": "building on garden land", "homes_lost": "existing homes lost",
          "public": "public or mixed land ownership", "tall": "tall building (7+ storeys or 18 m+)", "t:outline": "outline application", "t:full": "full application",
          "s:10-49": "10–49 homes", "s:50-149": "50–149 homes", "s:150-499": "150–499 homes", "s:500+": "500+ homes"}
 
@@ -433,6 +437,9 @@ def forward_log(pend, rows, wk):
 
 def main():
     today = dt.date.today()
+    cp = ROOT / "data" / "committee.json"
+    if cp.exists():
+        COMMITTEE.update(json.loads(cp.read_text()).get("items", {}))
     ap = ROOT / "data" / "appeals-refs.json"
     if ap.exists():
         APPEALS.update(json.loads(ap.read_text()))
@@ -557,7 +564,7 @@ def main():
     NAMES_F = {"conservation": "being in a conservation area", "listed": "a listed building on or next to the site",
                "flood": "flood risk zone", "green_belt": "green belt", "industrial": "Strategic Industrial Land",
                "opportunity": "Opportunity Area or Housing Zone", "ptal": "public transport access (PTAL)",
-               "appeal_site": "an earlier appeal on the application",
+               "appeal_site": "an earlier appeal on the application", "committee": "going to a planning committee (from council agendas)",
                "rate": "the borough’s approval rate over the 2 years before", "prev_refused": "an earlier refusal on the same site",
                "garden": "building on garden land", "homes_lost": "existing homes demolished or lost", "public": "public or mixed land ownership",
                "official": "the borough’s official MHCLG approval rate", "shift": "re-centring on London’s approval rate over the last 12 months"}
@@ -585,7 +592,8 @@ def main():
         xs = feats(r, today)
         pend.append({"ref": r["ref"], "lpa": r["lpa"], "site": r["site"], "pc": r["pc"], "homes": r["homes"], "tall": r["tall"],
                      "type": r["type"], "valid": r["valid"] and r["valid"].isoformat(), "desc": r["desc"][:200],
-                     "lat": r["lat"], "lon": r["lon"], "odds": round(recal(prob(w, b, xs), A, B) if use_cal else prob(w, b, xs), 3), "why": reasons(w, xs)})
+                     "lat": r["lat"], "lon": r["lon"], "odds": round(recal(prob(w, b, xs), A, B) if use_cal else prob(w, b, xs), 3), "why": reasons(w, xs),
+                     **({"cm": {"date": r["cm"]["date"], "page": r["cm"].get("page", "")}} if r.get("cm") else {})})
     pend.sort(key=lambda r: -r["homes"])
     top = pend[:80]
     hist_p = ROOT / "data" / "live-history.json"
