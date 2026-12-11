@@ -15,10 +15,11 @@
   async function get(lat, lon) {
     if (!idx) idx = await J(base + "data/site/index.json");
     if (!idx) return null;
-    var t = tile(lat, lon), ts = [];
-    for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) ts.push(load(t[0] + dx, t[1] + dy));
+    var t = tile(lat, lon), ts = [], dLat = 0.0075, dLon = 0.0075 / Math.cos(lat * Math.PI / 180),
+      a = tile(lat + dLat, lon - dLon), b = tile(lat - dLat, lon + dLon);
+    for (var x = a[0]; x <= b[0]; x++) for (var y = a[1]; y <= b[1]; y++) ts.push(load(x, y));
     var all = (await Promise.all(ts)).filter(Boolean), here = (await load(t[0], t[1])) || {};
-    var f = { inside: {}, lb: [], bf: [], ptal: null, generated: idx.generated, layers: idx.layers || {} };
+    var f = { inside: {}, lb: [], bf: [], sh: [], ptal: null, generated: idx.generated, layers: idx.layers || {} };
     Object.keys((here.poly) || {}).forEach(function (k) {
       here.poly[k].forEach(function (o) { if (o.g.some(function (rs) { return inPoly(lon, lat, rs); })) (f.inside[k] = f.inside[k] || []).push(o); });
     });
@@ -26,10 +27,11 @@
     all.forEach(function (d) {
       ((d.pt || {}).lb || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 250) f.lb.push({ d: dd, g: p[2], n: p[3] }); });
       ((d.pt || {}).bf || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 800) f.bf.push({ d: dd, n: p[2], ha: p[3], homes: p[4], st: p[5] }); });
+      ((d.pt || {}).sh || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 800) f.sh.push({ d: dd, n: p[2], homes: p[3] }); });
       (d.ptal || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd < best) { best = dd; f.ptal = p[2]; } });
     });
     if (best > 150) f.ptal = null;
-    f.lb.sort(function (a, b) { return a.d - b.d; }); f.bf.sort(function (a, b) { return a.d - b.d; });
+    f.lb.sort(function (a, b) { return a.d - b.d; }); f.bf.sort(function (a, b) { return a.d - b.d; }); f.sh.sort(function (a, b) { return a.d - b.d; });
     return f;
   }
 
@@ -64,9 +66,10 @@
     var lb50 = f.lb.filter(function (o) { return o.d <= 40; });
     h += '<div class="tys-k' + (lb50.length ? ' on' : '') + '"><span>Listed buildings</span><b>' + (lb50.length ? 'On or next to the site <em>' + esc(lb50[0].n) + (lb50[0].g ? ' · Grade ' + esc(lb50[0].g) : '') + '</em>' : f.lb.length ? f.lb.length + ' within 250 m <em>nearest ' + Math.round(f.lb[0].d) + ' m</em>' : 'None within 250 m') + '</b></div>';
     h += '<div class="tys-k"><span>Brownfield register sites</span><b>' + (f.bf.length ? f.bf.length + ' within 800 m' + (f.bf[0].homes ? ' <em>nearest: ' + esc(f.bf[0].n || "site") + ', up to ' + esc(f.bf[0].homes) + ' homes</em>' : ' <em>nearest ' + Math.round(f.bf[0].d) + ' m</em>') : 'None within 800 m') + '</b></div>';
+    if (f.sh.length) { var tot = f.sh.reduce(function (a, o) { return a + (+o.homes || 0); }, 0); h += '<div class="tys-k"><span>London Plan housing sites (SHLAA)</span><b>' + f.sh.length + ' within 800 m' + (tot ? ' <em>about ' + tot.toLocaleString("en-GB") + ' homes of capacity; nearest ' + esc(f.sh[0].n || "site") + ', ' + Math.round(f.sh[0].d) + ' m</em>' : '') + '</b></div>'; }
     h += '</div>';
     if (off.length) h += '<p class="tys-no">Not in: ' + off.map(function (r) { return esc(r[1].toLowerCase()); }).join(", ") + '.</p>';
-    h += '<p class="note" style="margin-top:10px;font-size:12px">From council and government records on planning.data.gov.uk, GLA London Plan maps and TfL PTAL (2015 grid), updated weekly (' + esc(f.generated || "") + '). Some councils’ records are incomplete, so check the council’s own map before relying on this. Information, not advice.</p></div>';
+    h += '<p class="note" style="margin-top:10px;font-size:12px">From council and government records on planning.data.gov.uk, GLA London Plan maps, the GLA 2026 housing land availability assessment and TfL PTAL (2015 grid), updated weekly (' + esc(f.generated || "") + '). Some councils’ records are incomplete, so check the council’s own map before relying on this. Information, not advice.</p></div>';
     return h;
   }
 

@@ -15,7 +15,7 @@ Run by .github/workflows/sitedata.yml (weekly). Needs geopandas, shapely, pyproj
 import io, json, math, sys, time, zipfile, urllib.request, urllib.parse, datetime as dt, pathlib
 
 import geopandas as gpd
-from shapely.geometry import shape, box, mapping, Point
+from shapely.geometry import shape, box
 from shapely import make_valid
 from pyproj import Transformer
 
@@ -32,7 +32,7 @@ PD = {
     "a4": ("article-4-direction-area", "Article 4 direction", "poly", 0.00003),
     "fz": ("flood-risk-zone", "Flood zone", "poly", 0.00006),
     "gb": ("green-belt", "Green belt", "poly", 0.00006),
-    "tpz": ("tree-preservation-zone", "Tree preservation zone", "poly", 0.00002),
+    "tpz": ("tree-preservation-zone", "Tree preservation zone", "poly", 0.00004),
     "sm": ("scheduled-monument", "Scheduled monument", "poly", 0.00002),
     "pg": ("park-and-garden", "Registered park or garden", "poly", 0.00003),
     "aq": ("air-quality-management-area", "Air quality management area", "poly", 0.0001),
@@ -45,6 +45,7 @@ GLA = {
     "caz": ("https://data.london.gov.uk/download/23jxk/0a89db50-b158-4c87-9139-4dd9f887cf15/caz_lp_2021.gpkg", "Central Activities Zone"),
     "sil": ("https://data.london.gov.uk/download/2y5xy/b0616b02-d392-4564-b45a-eeb2945e5df9/Strategic_Industrial_Land.gpkg", "Strategic Industrial Land"),
 }
+SHLAA = "https://data.london.gov.uk/download/20gq8/k0j/Appendix%20I%20-%20SHLAA%20sites%20with%20capacity.ods"
 PTAL_ZIP = "https://data.london.gov.uk/download/24rz6/514d2847-94a8-4b9d-8a70-fdded01719a0/2015%20%20PTALs%20Grid%20Values.zip"
 
 
@@ -208,9 +209,20 @@ def main():
               file=sys.stderr)
 
     # 2. GLA designations
+    import pyogrio
     for key, (url, label) in GLA.items():
         try:
-            g = gpd.read_file(io.BytesIO(fetch(url))).to_crs(4326)
+            path = OUT.parent / f".{key}.gpkg"
+            path.write_bytes(fetch(url))
+            layers = [l for l in pyogrio.list_layers(path) if "polygon" in str(l[1]).lower()] or list(pyogrio.list_layers(path))
+            print(f"{label}: layers {[tuple(l) for l in pyogrio.list_layers(path)]}", file=sys.stderr)
+            frames = [gpd.read_file(path, layer=l[0]) for l in layers]
+            g = gpd.GeoDataFrame(__import__("pandas").concat(frames, ignore_index=True), crs=frames[0].crs)
+            path.unlink()
+            try:
+                g = g.to_crs(4326)
+            except Exception:  # noqa: BLE001  (missing OSTN15 grid on the runner: fall back to the plain EPSG:27700 transform)
+                g = g.set_crs(27700, allow_override=True).to_crs(4326)
         except Exception as e:  # noqa: BLE001
             errors.append(f"{label}: {e}")
             print(f"{label}: FAILED {e}", file=sys.stderr)
@@ -225,18 +237,25 @@ def main():
         meta[key] = {"label": label, "count": int(len(g)), "source": "London Datastore (GLA)"}
 
     # 3. PTAL grid
+    tr = Transformer.from_crs(27700, 4326, always_xy=True)
     try:
         z = zipfile.ZipFile(io.BytesIO(fetch(PTAL_ZIP)))
-        name = next(n for n in z.namelist() if n.lower().endswith(".csv"))
+        names = z.namelist()
+        print("PTAL zip:", names[:10], file=sys.stderr)
+        name = next((n for n in names if n.lower().endswith((".csv", ".txt"))), None)
+        if name is None:
+            inner = next(n for n in names if n.lower().endswith(".zip"))
+            z = zipfile.ZipFile(io.BytesIO(z.read(inner)))
+            name = next(n for n in z.namelist() if n.lower().endswith((".csv", ".txt")))
         txt = z.read(name).decode("utf-8-sig", "replace").splitlines()
-        head = [h.strip().lower() for h in txt[0].split(",")]
+        head = [h.strip().strip('"').lower() for h in txt[0].split(",")]
         print("PTAL columns:", head, file=sys.stderr)
-        ix, iy = head.index("x"), head.index("y")
+        ix = next(i for i, h in enumerate(head) if h in ("x", "easting", "x_coord"))
+        iy = next(i for i, h in enumerate(head) if h in ("y", "northing", "y_coord"))
         ip = next(i for i, h in enumerate(head) if h.startswith("ptal"))
-        tr = Transformer.from_crs(27700, 4326, always_xy=True)
         n = 0
         for line in txt[1:]:
-            c = line.split(",")
+            c = [v.strip().strip('"') for v in line.split(",")]
             try:
                 lon, lat = tr.transform(float(c[ix]), float(c[iy]))
             except (ValueError, IndexError):
@@ -244,13 +263,41 @@ def main():
             if not (W < lon < E and S < lat < N):
                 continue
             x, y = tile_xy(lat, lon)
-            t = tiles.setdefault(f"{x}_{y}", {})
-            t.setdefault("ptal", []).append([round(lat, 4), round(lon, 4), c[ip].strip()])
+            tiles.setdefault(f"{x}_{y}", {}).setdefault("ptal", []).append([round(lat, 4), round(lon, 4), c[ip]])
             n += 1
         meta["ptal"] = {"label": "Public transport access (PTAL)", "count": n, "source": "TfL via London Datastore", "year": 2015}
     except Exception as e:  # noqa: BLE001
-        errors.append(f"PTAL: {e}")
-        print(f"PTAL: FAILED {e}", file=sys.stderr)
+        errors.append(f"PTAL: {type(e).__name__} {e}")
+        print(f"PTAL: FAILED {type(e).__name__} {e}", file=sys.stderr)
+
+    # 4. GLA 2026 SHLAA sites (sites the London Plan counts on for new homes, with capacity)
+    try:
+        import pandas as pd
+        df = pd.read_excel(io.BytesIO(fetch(SHLAA)), engine="odf")
+        df.columns = [str(c).strip() for c in df.columns]
+        print("SHLAA columns:", list(df.columns)[:40], file=sys.stderr)
+        cap = next((c for c in ("Remaining Net Units", "Net Units", "Design Led Capacity", "System-Calculated Capacity (After Constraints)") if c in df.columns), None)
+        n = 0
+        for _, r in df.iterrows():
+            try:
+                lon, lat = tr.transform(float(r["Easting"]), float(r["Northing"]))
+            except (ValueError, TypeError, KeyError):
+                continue
+            if not (W < lon < E and S < lat < N):
+                continue
+            homes = r.get(cap) if cap else None
+            try:
+                homes = int(float(homes)) if homes == homes and homes is not None else ""
+            except (ValueError, TypeError):
+                homes = ""
+            x, y = tile_xy(lat, lon)
+            put(x, y, "pt", "sh", [round(lat, 5), round(lon, 5), str(r.get("Site Name") or "")[:90], homes,
+                                  str(r.get("Source type") or "")[:40], r.get("Site Area (ha)") if r.get("Site Area (ha)") == r.get("Site Area (ha)") else ""])
+            n += 1
+        meta["sh"] = {"label": "London Plan housing sites (SHLAA 2026)", "count": n, "source": "GLA 2026 London SHLAA, Appendix I"}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"SHLAA: {type(e).__name__} {e}")
+        print(f"SHLAA: FAILED {type(e).__name__} {e}", file=sys.stderr)
 
     if len(tiles) < 50:
         print(f"Only {len(tiles)} tiles built; refusing to overwrite data/site", file=sys.stderr)

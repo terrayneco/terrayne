@@ -22,8 +22,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Libraries
-        run: pip install --quiet geopandas pyogrio shapely pyproj
+        run: pip install --quiet geopandas pyogrio shapely pyproj pandas odfpy
       - name: Build site data
+        env:
+          PROJ_NETWORK: "ON"
         run: python3 scripts/sitedata.py
       - name: Commit site data
         run: |
