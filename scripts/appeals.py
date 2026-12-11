@@ -28,13 +28,13 @@ def fetch(u, timeout=300):
 
 
 def borough(name):
-    n = str(name or "")
+    n = str(name or "").replace("&", "and")
     for b in BOROUGHS:
-        if b.lower() in n.lower().replace("&", "and"):
-            return "Hammersmith and Fulham" if b == "Hammersmith and Fulham" else b
-    if "kingston" in n.lower():
+        if re.search(r"\b" + re.escape(b) + r"\b", n, re.I):
+            return b
+    if re.search(r"\bKingston\b", n, re.I) and not re.search(r"hull", n, re.I):
         return "Kingston upon Thames"
-    if "richmond" in n.lower():
+    if re.search(r"\bRichmond\b", n, re.I) and re.search(r"thames|london", n, re.I):
         return "Richmond upon Thames"
     return None
 
@@ -87,11 +87,13 @@ def main():
                      "procedure": str(r.get("Procedure") or "")})
     out = {"generated": dt.date.today().isoformat(), "source": "Planning Inspectorate Casework Database (GOV.UK)",
            "window": "last 3 years", "london": stats(recent), "boroughs": boroughs, "years": years, "recent_major": rows,
-           # refs of every London appeal decided, so other scripts (live.py) can join on council reference
-           "refs": {f'{r["borough"]}|{str(r.get("LPA Application Reference") or "").strip()}': [int(r["allowed"]), r["decided"].date().isoformat()]
-                    for _, r in df.iterrows() if str(r.get("LPA Application Reference") or "").strip()}}
+           }
+    refs = {f'{r["borough"]}|{str(r.get("LPA Application Reference") or "").strip()}': [int(r["allowed"]), r["decided"].date().isoformat()]
+                    for _, r in df.iterrows() if str(r.get("LPA Application Reference") or "").strip()}
     (ROOT / "data" / "appeals.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-    print(json.dumps({"london": out["london"], "years": years, "boroughs": len(boroughs), "major_rows": len(rows), "refs": len(out["refs"])}, indent=1))
+    # every London appeal decided, keyed borough|council reference, so live.py and pages can join on it
+    (ROOT / "data" / "appeals-refs.json").write_text(json.dumps(refs, separators=(",", ":")))
+    print(json.dumps({"london": out["london"], "years": years, "boroughs": len(boroughs), "major_rows": len(rows), "refs": len(refs)}, indent=1))
 
 
 if __name__ == "__main__":

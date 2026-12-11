@@ -10,6 +10,8 @@
   function m(lat1, lon1, lat2, lon2) { var dy = (lat2 - lat1) * 111320, dx = (lon2 - lon1) * 111320 * Math.cos(lat1 * Math.PI / 180); return Math.sqrt(dx * dx + dy * dy); }
   function inRing(lon, lat, r) { var c = false; for (var i = 0, j = r.length - 1; i < r.length; j = i++) { var xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1]; if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) c = !c; } return c; }
   function inPoly(lon, lat, rs) { if (!inRing(lon, lat, rs[0])) return false; for (var i = 1; i < rs.length; i++) if (inRing(lon, lat, rs[i])) return false; return true; }
+  function tc(s) { s = String(s || ""); return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s'(-])([a-z])/g, function (a, b, c) { return b + c.toUpperCase(); }) : s; }
+  function isRef(s) { return /\d{2,}[\/\-]/.test(String(s || "")); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   async function get(lat, lon) {
@@ -60,12 +62,12 @@
     h += '<div class="tys-k"><span>Public transport access (PTAL)</span><b>' + (f.ptal ? esc(f.ptal) + ' <em>' + (PTAL[f.ptal] || "") + '</em>' : '–') + '</b></div>';
     var on = ROWS.filter(function (r) { return f.inside[r[0]]; }), off = ROWS.filter(function (r) { return !f.inside[r[0]]; });
     on.forEach(function (r) {
-      var names = f.inside[r[0]].map(function (o) { return o.n; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 2).join(", ");
+      var names = f.inside[r[0]].map(function (o) { return r[0] === "caz" ? "" : tc(o.n); }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 2).join(", ");
       h += '<div class="tys-k on"><span>' + esc(r[1]) + '</span><b>Yes' + (names && names !== r[1] ? ' <em>' + esc(names) + '</em>' : '') + '</b><i>' + esc(r[2]) + '</i></div>';
     });
     var lb50 = f.lb.filter(function (o) { return o.d <= 40; });
-    h += '<div class="tys-k' + (lb50.length ? ' on' : '') + '"><span>Listed buildings</span><b>' + (lb50.length ? 'On or next to the site <em>' + esc(lb50[0].n) + (lb50[0].g ? ' · Grade ' + esc(lb50[0].g) : '') + '</em>' : f.lb.length ? f.lb.length + ' within 250 m <em>nearest ' + Math.round(f.lb[0].d) + ' m</em>' : 'None within 250 m') + '</b></div>';
-    h += '<div class="tys-k"><span>Brownfield register sites</span><b>' + (f.bf.length ? f.bf.length + ' within 800 m' + (f.bf[0].homes ? ' <em>nearest: ' + esc(f.bf[0].n || "site") + ', up to ' + esc(f.bf[0].homes) + ' homes</em>' : ' <em>nearest ' + Math.round(f.bf[0].d) + ' m</em>') : 'None within 800 m') + '</b></div>';
+    h += '<div class="tys-k' + (lb50.length ? ' on' : '') + '"><span>Listed buildings</span><b>' + (lb50.length ? 'On or next to the site <em>' + esc(tc(lb50[0].n)) + (lb50[0].g ? ' · Grade ' + esc(lb50[0].g) : '') + '</em>' : f.lb.length ? f.lb.length + ' within 250 m <em>nearest ' + Math.round(f.lb[0].d) + ' m</em>' : 'None within 250 m') + '</b></div>';
+    h += '<div class="tys-k"><span>Brownfield register sites</span><b>' + (f.bf.length ? f.bf.length + ' within 800 m' + ' <em>nearest ' + (f.bf[0].n && !isRef(f.bf[0].n) ? esc(tc(f.bf[0].n)) + ', ' : '') + Math.round(f.bf[0].d) + ' m' + (f.bf[0].homes ? ', up to ' + esc(f.bf[0].homes) + ' homes' : '') + '</em>' : 'None within 800 m') + '</b></div>';
     if (f.sh.length) { var tot = f.sh.reduce(function (a, o) { return a + (+o.homes || 0); }, 0); h += '<div class="tys-k"><span>London Plan housing sites (SHLAA)</span><b>' + f.sh.length + ' within 800 m' + (tot ? ' <em>about ' + tot.toLocaleString("en-GB") + ' homes of capacity; nearest ' + esc(f.sh[0].n || "site") + ', ' + Math.round(f.sh[0].d) + ' m</em>' : '') + '</b></div>'; }
     h += '</div>';
     if (off.length) h += '<p class="tys-no">Not in: ' + off.map(function (r) { return esc(r[1].toLowerCase()); }).join(", ") + '.</p>';

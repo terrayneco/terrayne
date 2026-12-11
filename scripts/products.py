@@ -553,6 +553,30 @@ fetch("/data/live.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json(
 })();</script>"""
 
 
+def appeals_section():
+    """Static block from data/appeals.json (scripts/appeals.py): London planning appeals, built with the page."""
+    import json, pathlib, html as H
+    p = pathlib.Path(__file__).resolve().parent.parent / "data" / "appeals.json"
+    if not p.exists():
+        return ""
+    a = json.loads(p.read_text())
+    L, b = a.get("london") or {}, a.get("boroughs") or {}
+    pc = lambda v: "–" if v is None else f"{round(v * 100)}%"
+    rows = "".join(f'<tr><td>{H.escape(k)}</td><td>{v["appeals"]:,}</td><td>{pc(v["allowed"])}</td><td>{v["major_housing"]}</td><td>{pc(v["major_allowed"])}</td></tr>'
+                   for k, v in sorted(b.items(), key=lambda kv: -kv[1]["appeals"]) if v["appeals"] >= 10)
+    rec = "".join(f'<li><b>{H.escape(r["site"][:90])}</b><span>{H.escape(r["borough"])} · {r["homes"]:,} homes · '
+                  f'<em style="font-style:normal;color:{"#3DDC97" if r["allowed"] else "#FF8A7A"}">{H.escape(r["decision"])}</em> · {r["date"]}'
+                  f'{(" · ref " + H.escape(r["ref"])) if r["ref"] else ""}</span></li>' for r in (a.get("recent_major") or [])[:10])
+    return f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Planning appeals in London</h2>
+<p class="pd-note">From the Planning Inspectorate’s casework database, {a.get("window", "last 3 years")}, updated weekly ({a.get("generated", "")}). When a council refuses, the developer can appeal. These figures show how often that works.</p>
+<div class="lv-k" style="margin-top:12px"><div><b>{L.get("appeals", 0):,}</b><span>planning appeals decided in London</span></div><div><b>{pc(L.get("allowed"))}</b><span>allowed</span></div>
+<div><b>{L.get("major_housing", 0)}</b><span>on schemes of 10+ homes</span></div><div><b>{pc(L.get("major_allowed"))}</b><span>of those allowed</span></div></div>
+<div class="apc" style="margin-top:14px;overflow-x:auto"><table class="cal" style="width:100%"><tr><th>Borough</th><th>Appeals</th><th>Allowed</th><th>10+ homes</th><th>Allowed</th></tr>{rows}</table></div>
+<div class="apc" style="margin-top:14px"><div class="eyebrow">Latest appeal decisions on schemes of 10+ homes</div><ul class="apl" style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px">{rec}</ul></div>
+<style>.apl li{{display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line);padding-bottom:10px}}.apl li span{{color:#9fb0c8;font-size:13.5px}}</style>
+</div></section>'''
+
+
 def live_tool(pages_mod):
     page = pages_mod.page
     body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/live/">Odds</a> › This week</div>
@@ -563,10 +587,10 @@ def live_tool(pages_mod):
 <div><b id="k1">–</b><span>pending schemes of 10+ homes</span></div><div><b id="k2">–</b><span>homes waiting for a decision</span></div>
 <div><b id="k3">–</b><span>past decisions the model learned from</span></div><div><b id="k4">–</b><span>test AUC (0.5 = guessing, 1 = perfect)</span></div></div>
 <div class="apc" style="margin-top:14px"><div class="eyebrow">Honest track record</div><p id="tst" style="color:#c9d3e3;line-height:1.6;margin:8px 0 0"></p><table class="cal" id="cal"></table><p id="fwd" class="pd-note" style="margin-top:12px"></p><div class="eyebrow" style="margin-top:16px">What it takes to leave beta</div><ul id="bar" style="list-style:none;padding:0;margin:8px 0 0;color:#c9d3e3;font-size:14px"></ul>
-<p class="pd-note">The model knows the borough, size, height, application type and when it was decided. It doesn’t yet know about objections, officer recommendations or design changes, so treat the odds as a starting point. Information, not advice.</p></div></div></section>
+<p class="pd-note">The model can use the borough, size, height, application type, the site’s planning constraints and public transport access, and the borough’s recent record; each is kept only if it improves the test. It doesn’t yet know about objections, officer recommendations or design changes, so treat the odds as a starting point. Information, not advice.</p></div></div></section>
 <section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Pending schemes</h2><p class="pd-note" id="lgen"></p>
 <div class="lv-bar"><select id="lb" aria-label="Borough"></select><input id="lq" placeholder="Search site, reference or postcode" aria-label="Search"></div>
-<div class="lv-list" id="ll"><p class="pd-note">Loading…</p></div></div></section>'''
+<div class="lv-list" id="ll"><p class="pd-note">Loading…</p></div></div></section>''' + appeals_section()
     return page("Terrayne Odds: approval odds for London planning applications | Terrayne",
                 "Free beta: approval odds for London’s largest pending schemes, from a model of past London decisions with a published test record.",
                 "/live/", CSS + LIVE_CSS + body + LIVE_JS)

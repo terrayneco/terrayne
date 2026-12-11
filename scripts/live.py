@@ -149,7 +149,62 @@ def off_rate(lpa, day):
 CONTEXT_FROM = dt.date(2021, 1, 1)
 TRAIN_FROM = dt.date(2022, 1, 1)
 EXTRA = set()   # optional features, chosen in main() on a validation year (never on the test year)
-CANDIDATES = ["rate", "prev_refused", "garden", "homes_lost", "public", "shift"]
+CANDIDATES = ["rate", "prev_refused", "garden", "homes_lost", "public", "shift",
+              "conservation", "listed", "flood", "green_belt", "industrial", "opportunity", "ptal"]
+SITE = {}
+APPEALS = {}
+
+
+def _tile(lat, lon, z=13):
+    n = 2 ** z
+    return int((lon + 180) / 360 * n), int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+
+
+def _in_ring(lon, lat, r):
+    c, j = False, len(r) - 1
+    for i in range(len(r)):
+        xi, yi, xj, yj = r[i][0], r[i][1], r[j][0], r[j][1]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            c = not c
+        j = i
+    return c
+
+
+def norm_lpa(n):
+    n = str(n or "").replace("&", "and")
+    return {"Kingston": "Kingston upon Thames", "Richmond": "Richmond upon Thames"}.get(n, n)
+
+
+def site_facts(lat, lon):
+    """Constraints at a point from data/site (scripts/sitedata.py): designations it falls inside, a listed building
+    within 40 m, and the PTAL band. Known before any decision."""
+    try:
+        lat, lon = float(lat), float(lon)
+    except (TypeError, ValueError):
+        return {}
+    k = "%d_%d" % _tile(lat, lon)
+    if k not in SITE:
+        p = ROOT / "data" / "site" / f"{k}.json"
+        SITE[k] = json.loads(p.read_text()) if p.exists() else {}
+    t, out = SITE[k], {}
+    for key, polys in (t.get("poly") or {}).items():
+        for o in polys:
+            if any(_in_ring(lon, lat, rs[0]) and not any(_in_ring(lon, lat, h) for h in rs[1:]) for rs in o["g"]):
+                out[key] = o.get("z") or True
+                break
+    cl = math.cos(math.radians(lat))
+    for p in (t.get("pt") or {}).get("lb") or []:
+        if ((p[0] - lat) * 111320) ** 2 + ((p[1] - lon) * 111320 * cl) ** 2 < 1600:
+            out["lb"] = True
+            break
+    best, val = 1e9, None
+    for p in t.get("ptal") or []:
+        d = (p[0] - lat) ** 2 + ((p[1] - lon) * cl) ** 2
+        if d < best:
+            best, val = d, p[2]
+    if val is not None and best < (0.0015 ** 2):
+        out["ptal"] = val
+    return out
 
 
 def rate_band(v):
@@ -172,6 +227,24 @@ def feats(r, day):
         f.append("homes_lost")
     if "public" in EXTRA and r.get("public"):
         f.append("public")
+    sf = r.get("sf") or {}
+    if "conservation" in EXTRA and sf.get("ca"):
+        f.append("conservation")
+    if "listed" in EXTRA and sf.get("lb"):
+        f.append("listed")
+    if "flood" in EXTRA and sf.get("fz"):
+        f.append("flood")
+    if "green_belt" in EXTRA and sf.get("gb"):
+        f.append("green_belt")
+    if "industrial" in EXTRA and sf.get("sil"):
+        f.append("industrial")
+    if "opportunity" in EXTRA and (sf.get("oa") or sf.get("hz")):
+        f.append("opportunity")
+    if "ptal" in EXTRA:
+        v = str(sf.get("ptal") or "?")
+        f.append("p:" + ("?" if v == "?" else "0-2" if v[:1] in "012" else "3-4" if v[:1] in "34" else "5-6"))
+    if "appeal_site" in EXTRA and r.get("appeal_before"):
+        f.append("appeal_site")
     return f
 
 
@@ -186,6 +259,8 @@ def add_context(rows, targets):
     import bisect
     for t in targets:
         day = t.get("decision") or dt.date.today()
+        ap = APPEALS.get(f'{norm_lpa(t["lpa"])}|{t["ref"]}')
+        t["appeal_before"] = bool(ap and ap[1] < day.isoformat())
         hist = by_lpa.get(t["lpa"], [])
         ds = [h["decision"] for h in hist]
         i, j = bisect.bisect_left(ds, day - dt.timedelta(days=730)), bisect.bisect_left(ds, day)
@@ -213,7 +288,8 @@ def row(s):
             "uprn": (str(s.get("uprn") or "").strip().lstrip("0") or None),
             "garden": str(get(s, "application_details.garden_land_lost")) == "True",
             "lost": _num(get(s, EXIST)) > 0,
-            "public": str(get(s, "application_details.ownership_status") or "") in ("Public", "Mixed")}
+            "public": str(get(s, "application_details.ownership_status") or "") in ("Public", "Mixed"),
+            "sf": site_facts(c.get("lat"), c.get("lon"))}
 
 
 def _num(v):
@@ -303,7 +379,9 @@ def auc(ps, ys):
     return round(wins / (len(pos) * len(neg)), 3)
 
 
-NAMES = {"prev_refused": "an earlier refusal on the same site", "garden": "building on garden land", "homes_lost": "existing homes lost",
+NAMES = {"conservation": "in a conservation area", "listed": "listed building on or next to the site", "flood": "in a flood risk zone",
+         "green_belt": "in the green belt", "industrial": "on Strategic Industrial Land", "opportunity": "in an Opportunity Area or Housing Zone",
+         "appeal_site": "earlier appeal on this application", "prev_refused": "an earlier refusal on the same site", "garden": "building on garden land", "homes_lost": "existing homes lost",
          "public": "public or mixed land ownership", "tall": "tall building (7+ storeys or 18 m+)", "t:outline": "outline application", "t:full": "full application",
          "s:10-49": "10–49 homes", "s:50-149": "50–149 homes", "s:150-499": "150–499 homes", "s:500+": "500+ homes"}
 
@@ -316,7 +394,7 @@ def reasons(w, xs):
             continue
         if f.startswith("be:"):
             continue
-        name = NAMES.get(f, (f[2:] + "’s record") if f.startswith("b:") else f[2:] if f[:2] in ("k:", "h:") else ("borough’s official approval rate for major housing, last 2 years: " + f[2:]) if f.startswith("o:") else ("borough’s approval rate for big schemes, last 2 years: " + f[2:]) if f.startswith("r:") else f)
+        name = NAMES.get(f, (f[2:] + "’s record") if f.startswith("b:") else f[2:] if f[:2] in ("k:", "h:") else ("borough’s official approval rate for major housing, last 2 years: " + f[2:]) if f.startswith("o:") else ("borough’s approval rate for big schemes, last 2 years: " + f[2:]) if f.startswith("r:") else ("public transport access (PTAL " + f[2:] + ")") if f.startswith("p:") else f)
         out.append(("raises" if v > 0 else "lowers") + " the odds: " + name)
     return out
 
@@ -355,6 +433,9 @@ def forward_log(pend, rows, wk):
 
 def main():
     today = dt.date.today()
+    ap = ROOT / "data" / "appeals-refs.json"
+    if ap.exists():
+        APPEALS.update(json.loads(ap.read_text()))
     decided = []
     for a, b in quarters(CONTEXT_FROM, today):
         decided += fetch_window("decision_date", a, b)
@@ -473,7 +554,11 @@ def main():
         if idx:
             cal.append({"band": f"{round(lo*100)}–{min(100, round(hi*100))}%", "n": len(idx),
                         "predicted": round(sum(ps[i] for i in idx) / len(idx), 3), "actual": round(sum(ys[i] for i in idx) / len(idx), 3)})
-    NAMES_F = {"rate": "the borough’s approval rate over the 2 years before", "prev_refused": "an earlier refusal on the same site",
+    NAMES_F = {"conservation": "being in a conservation area", "listed": "a listed building on or next to the site",
+               "flood": "flood risk zone", "green_belt": "green belt", "industrial": "Strategic Industrial Land",
+               "opportunity": "Opportunity Area or Housing Zone", "ptal": "public transport access (PTAL)",
+               "appeal_site": "an earlier appeal on the application",
+               "rate": "the borough’s approval rate over the 2 years before", "prev_refused": "an earlier refusal on the same site",
                "garden": "building on garden land", "homes_lost": "existing homes demolished or lost", "public": "public or mixed land ownership",
                "official": "the borough’s official MHCLG approval rate", "shift": "re-centring on London’s approval rate over the last 12 months"}
     test = {"trained_on": len(tr), "tested_on": len(te), "test_period": f"{cut.isoformat()} to {today.isoformat()}",
