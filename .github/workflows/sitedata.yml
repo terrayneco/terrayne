@@ -19,7 +19,7 @@ concurrency:
 jobs:
   sitedata:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,6 +48,9 @@ jobs:
         env:
           CH_API_KEY: ${{ secrets.CH_API_KEY }}
         run: python3 scripts/companies.py
+      - name: Council development opportunities (Find a Tender, Contracts Finder)
+        continue-on-error: true
+        run: python3 scripts/tenders.py
       - name: Electricity network capacity (UK Power Networks)
         continue-on-error: true
         env:
@@ -57,5 +60,5 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          for f in data/site data/area data/appeals.json data/appeals-refs.json data/grid.json data/developers.json; do [ -e "$f" ] && git add "$f"; done; true
+          for f in data/site data/area data/appeals.json data/appeals-refs.json data/grid.json data/developers.json data/tenders.json; do [ -e "$f" ] && git add "$f"; done; true
           git diff --cached --quiet || (git commit -m "Site constraints refresh" && git pull --rebase && git push)

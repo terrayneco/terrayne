@@ -1231,6 +1231,26 @@ def worked_example(pub, cm, feed):
 </div></section>"""
 
 
+def tenders_section():
+    """Council and GLA development opportunities from data/tenders.json (scripts/tenders.py)."""
+    p = ROOT / "data" / "tenders.json"
+    if not p.exists():
+        return ""
+    d = json.loads(p.read_text())
+    items = d.get("items", [])[:12]
+    if not items:
+        return ""
+    li = "".join(f'<li><b>{e(t["title"])}</b><span>{e(t["buyer"])} · published {e(t["published"])}'
+                 f'{(" · closes " + e(t["deadline"])) if t.get("deadline") else ""}{(" · £" + format(int(t["value"]), ",")) if t.get("value") else ""}'
+                 f'{(" · <a href=\"" + e(t["url"]) + "\" target=\"_blank\" rel=\"noopener\">notice</a>") if t.get("url") else ""}</span>'
+                 f'{("<em>" + e(t["summary"]) + "</em>") if t.get("summary") else ""}</li>' for t in items)
+    return f"""<section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Councils looking for development partners</h2>
+<p class="muted">London boroughs, the GLA and housing bodies advertising development partners, joint ventures, land sales and housing delivery, from Find a Tender and Contracts Finder ({len(d.get("items", []))} notices in the last 12 months, updated weekly).</p>
+<ul class="tnd" style="list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px">{li}</ul>
+<style>.tnd li{{display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--line);padding-bottom:12px}}.tnd li span{{color:#9fb0c8;font-size:13.5px}}.tnd li a{{color:var(--accent)}}.tnd li em{{font-style:normal;color:#c9d3e3;font-size:14px}}</style>
+</div></section>"""
+
+
 def developers_page(pub, cm, feed):
     L = cm.get("london") or {}
     rate = f"{round(L['approval_rate'] * 100)}%" if L.get("approval_rate") is not None else "—"
@@ -1316,6 +1336,7 @@ def developers_page(pub, cm, feed):
 <h2>Questions from firms</h2>{faq_html(qs)}
 <p class="small muted" style="margin-top:26px">Sources: GLA Planning London Datahub, TfL, Office of Rail and Road, ONS and HM Land Registry. Contains public sector information licensed under the Open Government Licence v3.0 (<a href="/methodology.html#sources" style="color:inherit;text-decoration:underline">full data credits</a>). Statuses can change, so check the council record by reference.</p>
 </div></section>"""
+    body += tenders_section()
     return page("For developers and planning consultants: London planning intelligence | Terrayne",
                 "Find London areas that are moving, see everything planned and decided around a site, Class MA approval odds by borough, and same-day alerts near your sites.",
                 "/developers/", body, faq_ld(qs))
