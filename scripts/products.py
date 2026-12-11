@@ -683,7 +683,7 @@ def signals_tool(pages_mod):
 <div id="sgc" style="margin-top:12px"></div><div class="pd-k" id="sgk" style="margin-top:12px"></div></div>
 <h2 style="margin:28px 0 6px;font-size:22px">Official counts, up to date</h2><p class="pd-note" style="margin:0 0 12px">Two government counts of finished homes. They cover all new homes, not only schemes of 10+, and arrive sooner than borough records.</p>
 <div id="sgo"></div></div></section>
-<section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">The last eight quarters are provisional: boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later and single quarters jump around. Comparisons use settled years only. Company-level pipelines (by developer) are being built.</p></div></section>'''
+<section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">The last eight quarters are provisional: boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later and single quarters jump around. Comparisons use settled years only. Developers at appeal and their lenders are listed below.</p></div></section>'''
     return page("Signals: London housing pipeline, homes approved, started and completed | Terrayne",
                 "Free: quarterly London pipeline of homes approved, started and completed, by borough, from borough records. Data, not advice.",
                 "/signals/", CSS + LIVE_CSS + body + affordable_section() + developers_section() + SIG_JS)
