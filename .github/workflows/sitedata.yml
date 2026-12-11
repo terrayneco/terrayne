@@ -1,0 +1,33 @@
+name: Site data
+
+on:
+  schedule:
+    - cron: "20 4 * * 0"   # every Sunday: planning constraints, GLA designations and PTAL for every London map tile
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: momentum
+  cancel-in-progress: false
+
+jobs:
+  sitedata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Libraries
+        run: pip install --quiet geopandas pyogrio shapely pyproj
+      - name: Build site data
+        run: python3 scripts/sitedata.py
+      - name: Commit site data
+        run: |
+          git config user.name "terrayne-bot"
+          git config user.email "bot@terrayne.co"
+          git add data/site
+          git diff --cached --quiet || (git commit -m "Site constraints refresh" && git pull --rebase && git push)
