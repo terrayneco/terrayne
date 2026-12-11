@@ -122,6 +122,8 @@ svg.spark{display:block}
 <div class="card"><div class="eyebrow">Accounts</div><h2>Accounts are unavailable right now.</h2><p class="sub" style="margin-bottom:18px">Please try again in a few minutes. If it keeps happening, email us and we’ll sort it out.</p><a class="btn" href="mailto:hello@terrayne.co?subject=Terrayne%20account">Email hello@terrayne.co</a></div>
 </section>
 
+<section id="v-go" class="auth hide"><div class="card" style="text-align:center"><div class="eyebrow">Secure checkout</div><h2 id="go-h">Taking you to checkout…</h2><p class="sub">You’ll pay on Stripe’s secure page and come straight back here.</p></div></section>
+
 <section id="v-auth" class="auth hide">
 <div class="eyebrow">Terrayne account</div>
 <h1 id="a-title">Sign in</h1>
@@ -244,7 +246,7 @@ svg.spark{display:block}
 (function(){
 var C=window.TERRAYNE||{},$=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function show(id){["v-off","v-auth","v-reset","v-app"].forEach(function(v){$(v).classList.toggle("hide",v!==id)})}
+function show(id){["v-off","v-go","v-auth","v-reset","v-app"].forEach(function(v){$(v).classList.toggle("hide",v!==id)})}
 function msg(id,text,ok){var m=$(id);m.textContent=text||"";m.className="msg"+(text?" on "+(ok?"ok":"err"):"")}
 function fmtDate(d){return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}
 function sg(c){return (c>0?"+":c<0?"−":"")+Math.abs(c)}
@@ -534,15 +536,21 @@ async function watchIntent(){var w;try{w=JSON.parse(localStorage.getItem("terray
  S.watch=S.watch.concat(w.n);history.replaceState(null,"",location.pathname+location.search+"#watchlist");msg("g-msg","Added "+w.f+" to your watchlist.",true)}
 async function boot(){var s=await sb.auth.getSession();if(!s.data.session){show("v-auth");return}
  try{var nx=new URLSearchParams(location.search).get("next");if(nx&&/^brief\.html(\?[\w=&.%-]*)?$/.test(nx)){location.replace(nx);return}}catch(e){}
- S.user=s.data.session.user;await loadProfile();await loadIndex();show("v-app");
+ S.user=s.data.session.user;
+ var qs=new URLSearchParams(location.search),want=qs.get("plan"),wi=qs.get("interval")==="year"?"year":"month",auto=false;
+ try{var st=JSON.parse(localStorage.getItem("terrayne-want")||"null");if(!want&&st&&Date.now()-st.t<864e5){want=st.plan;wi=st.interval}localStorage.removeItem("terrayne-want")}catch(e){}
+ if(want==="pro"||want==="enterprise"){$("go-h").textContent="Taking you to checkout for "+(want==="pro"?"Pro":"Team")+"…";show("v-go")}
+ await loadProfile();
+ if((want==="pro"||want==="enterprise")&&!paid()&&!S.profile.team_owner){S.interval=wi;
+  if(window.tyTrack)tyTrack("checkout_start",want+" · "+wi);
+  var cr=await sb.functions.invoke("create-checkout",{body:{plan:want,interval:wi}});
+  if(cr.data&&cr.data.url){location.href=cr.data.url;return}
+  history.replaceState(null,"",location.pathname+"#billing");auto=true}
+ await loadIndex();show("v-app");
  $("who").innerHTML='<span>'+esc(S.user.email)+'</span><button class="btn ghost sm" id="so">Sign out</button>';$("so").onclick=signOut;
  $("nav-team").classList.toggle("hide",!(S.plan==="enterprise"&&!S.profile.team_owner));
- var want=new URLSearchParams(location.search).get("plan");
- var wi=new URLSearchParams(location.search).get("interval")==="year"?"year":"month",auto=false;
- try{var st=JSON.parse(localStorage.getItem("terrayne-want")||"null");if(!want&&st&&Date.now()-st.t<864e5){want=st.plan;wi=st.interval}localStorage.removeItem("terrayne-want")}catch(e){}
- if(want&&!paid()&&!S.profile.team_owner&&(want==="pro"||want==="enterprise")){history.replaceState(null,"",location.pathname+"#billing");S.interval=wi;auto=true}
  showInvites();await watchIntent();route();firstBrief();
- if(auto){var bs=$("bl-sub");if(bs)bs.textContent="Taking you to checkout for "+(want==="pro"?"Pro":"Team")+"…";go("create-checkout",{plan:want,interval:wi})}}
+ if(auto)msg("g-msg","We couldn’t open checkout just now. Please press the upgrade button below to try again.");}
 boot();
 })();
 </script>
