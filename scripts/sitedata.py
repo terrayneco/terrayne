@@ -299,6 +299,39 @@ def main():
         errors.append(f"SHLAA: {type(e).__name__} {e}")
         print(f"SHLAA: FAILED {type(e).__name__} {e}", file=sys.stderr)
 
+    # 5. Schools (DfE Get Information About Schools, open establishments in London)
+    try:
+        import pandas as pd
+        raw = None
+        for back in range(0, 10):
+            d = (dt.date.today() - dt.timedelta(days=back)).strftime("%Y%m%d")
+            try:
+                raw = fetch(f"https://ea-edubase-api-prod.azurewebsites.net/edubase/downloads/public/edubasealldata{d}.csv", tries=1)
+                break
+            except Exception:  # noqa: BLE001
+                continue
+        df = pd.read_csv(io.BytesIO(raw), encoding="latin-1", low_memory=False)
+        df = df[df["EstablishmentStatus (name)"].astype(str).str.startswith("Open")]
+        ofc = next((c for c in df.columns if c.lower().startswith("ofstedrating")), None)
+        n = 0
+        for _, r in df.iterrows():
+            try:
+                lon, lat = tr.transform(float(r["Easting"]), float(r["Northing"]))
+            except (ValueError, TypeError):
+                continue
+            if not (W < lon < E and S < lat < N):
+                continue
+            ph = str(r.get("PhaseOfEducation (name)") or "")
+            ph = "p" if "Primary" in ph else "s" if "Secondary" in ph or "All-through" in ph else "o"
+            of = str(r.get(ofc) or "") if ofc else ""
+            x, y = tile_xy(lat, lon)
+            put(x, y, "pt", "sc", [round(lat, 5), round(lon, 5), str(r.get("EstablishmentName") or "")[:80], ph, "" if of == "nan" else of])
+            n += 1
+        meta["sc"] = {"label": "Schools", "count": n, "source": "DfE Get Information About Schools"}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"Schools: {type(e).__name__} {e}")
+        print(f"Schools: FAILED {type(e).__name__} {e}", file=sys.stderr)
+
     if len(tiles) < 50:
         print(f"Only {len(tiles)} tiles built; refusing to overwrite data/site", file=sys.stderr)
         sys.exit(1)

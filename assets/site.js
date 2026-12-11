@@ -2,7 +2,7 @@
    Reads data/site/<x>_<y>.json (built weekly by scripts/sitedata.py from planning.data.gov.uk, the London Datastore and TfL).
    tySite.get(lat, lon) -> facts; tySite.html(facts) -> panel HTML; tySite.render(el, lat, lon) appends the panel to el. */
 (function () {
-  var Z = 13, cache = {}, idx = null, base = (document.querySelector('script[src*="assets/site.js"]') || {}).src || "";
+  var Z = 13, cache = {}, idx = null, grid, base = (document.querySelector('script[src*="assets/site.js"]') || {}).src || "";
   base = base ? base.replace(/assets\/site\.js.*$/, "") : "/";
   function tile(lat, lon) { var n = Math.pow(2, Z), r = lat * Math.PI / 180; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; }
   function J(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -16,12 +16,13 @@
 
   async function get(lat, lon) {
     if (!idx) idx = await J(base + "data/site/index.json");
+    if (grid === undefined) grid = await J(base + "data/grid.json");
     if (!idx) return null;
     var t = tile(lat, lon), ts = [], dLat = 0.0075, dLon = 0.0075 / Math.cos(lat * Math.PI / 180),
       a = tile(lat + dLat, lon - dLon), b = tile(lat - dLat, lon + dLon);
     for (var x = a[0]; x <= b[0]; x++) for (var y = a[1]; y <= b[1]; y++) ts.push(load(x, y));
     var all = (await Promise.all(ts)).filter(Boolean), here = (await load(t[0], t[1])) || {};
-    var f = { inside: {}, lb: [], bf: [], sh: [], ptal: null, generated: idx.generated, layers: idx.layers || {} };
+    var f = { inside: {}, lb: [], bf: [], sh: [], sc: [], ptal: null, generated: idx.generated, layers: idx.layers || {} };
     Object.keys((here.poly) || {}).forEach(function (k) {
       here.poly[k].forEach(function (o) { if (o.g.some(function (rs) { return inPoly(lon, lat, rs); })) (f.inside[k] = f.inside[k] || []).push(o); });
     });
@@ -29,11 +30,17 @@
     all.forEach(function (d) {
       ((d.pt || {}).lb || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 250) f.lb.push({ d: dd, g: p[2], n: p[3] }); });
       ((d.pt || {}).bf || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 800) f.bf.push({ d: dd, n: p[2], ha: p[3], homes: p[4], st: p[5] }); });
+      ((d.pt || {}).sc || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 1000) f.sc.push({ d: dd, n: p[2], ph: p[3], of: p[4] }); });
       ((d.pt || {}).sh || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 800) f.sh.push({ d: dd, n: p[2], homes: p[3] }); });
       (d.ptal || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd < best) { best = dd; f.ptal = p[2]; } });
     });
     if (best > 150) f.ptal = null;
-    f.lb.sort(function (a, b) { return a.d - b.d; }); f.bf.sort(function (a, b) { return a.d - b.d; }); f.sh.sort(function (a, b) { return a.d - b.d; });
+    if (grid && grid.substations) {
+      f.grid = grid.substations.map(function (g) { return { d: m(lat, lon, g.lat, g.lon), s: g }; }).filter(function (o) { return o.s.d != null || o.s.rag; })
+        .sort(function (a, b) { return a.d - b.d; }).slice(0, 2);
+      f.gridDate = grid.generated;
+    }
+    f.lb.sort(function (a, b) { return a.d - b.d; }); f.bf.sort(function (a, b) { return a.d - b.d; }); f.sh.sort(function (a, b) { return a.d - b.d; }); f.sc.sort(function (a, b) { return a.d - b.d; });
     return f;
   }
 
@@ -93,10 +100,20 @@
     var lb50 = f.lb.filter(function (o) { return o.d <= 40; });
     h += '<div class="tys-k' + (lb50.length ? ' on' : '') + '"><span>Listed buildings</span><b>' + (lb50.length ? 'On or next to the site <em>' + esc(tc(lb50[0].n)) + (lb50[0].g ? ' · Grade ' + esc(lb50[0].g) : '') + '</em>' : f.lb.length ? f.lb.length + ' within 250 m <em>nearest ' + Math.round(f.lb[0].d) + ' m</em>' : 'None within 250 m') + '</b></div>';
     h += '<div class="tys-k"><span>Brownfield register sites</span><b>' + (f.bf.length ? f.bf.length + ' within 800 m' + ' <em>nearest ' + (f.bf[0].n && !isRef(f.bf[0].n) ? esc(tc(f.bf[0].n)) + ', ' : '') + Math.round(f.bf[0].d) + ' m' + (f.bf[0].homes ? ', up to ' + esc(f.bf[0].homes) + ' homes' : '') + '</em>' : 'None within 800 m') + '</b></div>';
+    if (f.grid && f.grid.length) {
+      var g0 = f.grid[0], hd = g0.s.d, low = hd != null && hd < 5;
+      h += '<div class="tys-k' + (low ? ' on' : '') + '"><span>Electricity network (nearest substation)</span><b>' + (hd != null ? hd + ' MVA demand headroom' : esc(g0.s.rag || "–")) +
+        '<em>' + esc(tc(g0.s.n) || "Substation") + (g0.s.v ? ' · ' + esc(g0.s.v) : '') + ', ' + (g0.d < 1000 ? Math.round(g0.d) + ' m' : (g0.d / 1000).toFixed(1) + ' km') + '</em></b>' +
+        (low ? '<i>Little spare capacity: a large scheme may need network reinforcement, which can take years.</i>' : '<i>UK Power Networks long-term development statement.</i>') + '</div>';
+    }
+    if (f.sc.length) {
+      var pr = f.sc.filter(function (o) { return o.ph === "p"; }), se = f.sc.filter(function (o) { return o.ph === "s"; });
+      h += '<div class="tys-k"><span>Schools within 1 km</span><b>' + pr.length + ' primary, ' + se.length + ' secondary<em>nearest: ' + esc(f.sc[0].n) + ', ' + Math.round(f.sc[0].d) + ' m' + (f.sc[0].of ? ' · Ofsted ' + esc(f.sc[0].of) : '') + '</em></b></div>';
+    }
     if (f.sh.length) { var tot = f.sh.reduce(function (a, o) { return a + (+o.homes || 0); }, 0); h += '<div class="tys-k"><span>London Plan housing sites (SHLAA)</span><b>' + f.sh.length + ' within 800 m' + (tot ? ' <em>about ' + tot.toLocaleString("en-GB") + ' homes of capacity; nearest ' + esc(f.sh[0].n || "site") + ', ' + Math.round(f.sh[0].d) + ' m</em>' : '') + '</b></div>'; }
     h += '</div>';
     if (off.length) h += '<p class="tys-no">Not in: ' + off.map(function (r) { return esc(r[1].toLowerCase()); }).join(", ") + '.</p>';
-    h += '<p class="note" style="margin-top:10px;font-size:12px">From council and government records on planning.data.gov.uk, GLA London Plan maps, the GLA 2026 housing land availability assessment and TfL PTAL (2015 grid), updated weekly (' + esc(f.generated || "") + '). Some councils’ records are incomplete, so check the council’s own map before relying on this. Information, not advice.</p></div>';
+    h += '<p class="note" style="margin-top:10px;font-size:12px">From council and government records on planning.data.gov.uk, GLA London Plan maps, the GLA 2026 housing land availability assessment and TfL PTAL (2015 grid), DfE school records and UK Power Networks, updated weekly (' + esc(f.generated || "") + '). Some councils’ records are incomplete, so check the council’s own map before relying on this. Information, not advice.</p></div>';
     return h;
   }
 
