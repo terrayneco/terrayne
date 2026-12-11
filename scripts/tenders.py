@@ -83,7 +83,9 @@ def main():
         pages += 1
         time.sleep(1.5)
     print(f"Find a Tender pages {pages}, kept {len(out)}", file=sys.stderr)
-    # Contracts Finder
+    # Contracts Finder (its own 20-minute budget)
+    global T0
+    T0 = time.time()
     n0 = len(out)
     url = "https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?" + urllib.parse.urlencode({"publishedFrom": since[:10], "limit": 100})
     pages = 0
