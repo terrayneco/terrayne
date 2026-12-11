@@ -366,6 +366,11 @@ def main():
         t = label(r)
         if t is not None:
             r["y"] = t; rows.append(r)
+    by_year = {}
+    for r in rows:
+        g = by_year.setdefault(r["decision"].year, [0, 0]); g[0] += r["y"]; g[1] += 1
+    by_year = {y: {"n": v[1], "approved": round(v[0] / v[1], 3)} for y, v in sorted(by_year.items())}
+    print("by year:", by_year, file=sys.stderr)
     add_context(rows, rows)
     cut = today - dt.timedelta(days=365)
     tr = [r for r in rows if r["decision"] < cut]
@@ -459,7 +464,7 @@ def main():
                "official": "the borough’s official MHCLG approval rate"}
     test = {"trained_on": len(tr), "tested_on": len(te), "test_period": f"{cut.isoformat()} to {today.isoformat()}",
             "approval_rate_train": round(base, 3), "approval_rate_test": round(sum(ys) / len(ys), 3) if ys else None,
-            "brier": brier, "brier_baseline": brier0, "auc": auc(ps, ys), "calibration": cal,
+            "brier": brier, "brier_baseline": brier0, "by_year": by_year, "auc": auc(ps, ys), "calibration": cal,
             "brier_before_recalibration": brier_of(raw, ys) if ys else None, "recalibrated": use_cal,
             "features_used": ["borough", "size band", "application type", "tall building"] + [NAMES_F[f] for f in sorted(EXTRA)] + ([NAMES_F["official"]] if USE_OFF else []),
             "features_tried": [NAMES_F[c] for c in cands], "validation": {"period": f"{folds[0][2].isoformat()} to {cut.isoformat()}" if folds else "", "folds": len(folds), "brier_base": base_v, "brier_chosen": best_v},
