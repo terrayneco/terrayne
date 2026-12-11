@@ -149,7 +149,7 @@ def off_rate(lpa, day):
 CONTEXT_FROM = dt.date(2021, 1, 1)
 TRAIN_FROM = dt.date(2022, 1, 1)
 EXTRA = set()   # optional features, chosen in main() on a validation year (never on the test year)
-CANDIDATES = ["rate", "prev_refused", "garden", "homes_lost", "public"]
+CANDIDATES = ["rate", "prev_refused", "garden", "homes_lost", "public", "shift"]
 
 
 def rate_band(v):
@@ -405,7 +405,11 @@ def main():
 
     def fold_fit(ftr, fva):
         w_, b_ = train([feats(r, r["decision"]) for r in ftr], [r["y"] for r in ftr])
+        if "shift" in EXTRA:
+            b_ = recent_shift(w_, b_, ftr, fva[0]["decision"] if fva else today)
         return [prob(w_, b_, feats(r, r["decision"])) for r in fva]
+
+    folds = [(f[0], sorted(f[1], key=lambda r: r["decision"]), f[2], f[3]) for f in folds]
 
     def val_scores():
         return [brier_of(fold_fit(f[0], f[1]), [r["y"] for r in f[1]]) for f in folds]
@@ -456,6 +460,8 @@ def main():
 
     # 3. Test once, on the last 12 months, with everything fixed in advance.
     w, b = train([feats(r, r["decision"]) for r in tr], [r["y"] for r in tr])
+    if "shift" in EXTRA:
+        b = recent_shift(w, b, tr, cut)
     raw = [prob(w, b, feats(r, r["decision"])) for r in te]
     ps = [recal(p, A, B) for p in raw] if use_cal else raw
     brier = brier_of(ps, ys) if ys else None
@@ -469,7 +475,7 @@ def main():
                         "predicted": round(sum(ps[i] for i in idx) / len(idx), 3), "actual": round(sum(ys[i] for i in idx) / len(idx), 3)})
     NAMES_F = {"rate": "the borough’s approval rate over the 2 years before", "prev_refused": "an earlier refusal on the same site",
                "garden": "building on garden land", "homes_lost": "existing homes demolished or lost", "public": "public or mixed land ownership",
-               "official": "the borough’s official MHCLG approval rate"}
+               "official": "the borough’s official MHCLG approval rate", "shift": "re-centring on London’s approval rate over the last 12 months"}
     test = {"trained_on": len(tr), "tested_on": len(te), "test_period": f"{cut.isoformat()} to {today.isoformat()}",
             "approval_rate_train": round(base, 3), "approval_rate_test": round(sum(ys) / len(ys), 3) if ys else None,
             "brier": brier, "brier_baseline": brier0, "by_year": by_year, "auc": auc(ps, ys), "calibration": cal,
@@ -482,6 +488,8 @@ def main():
     if use_cal:
         A, B = platt(raw, ys)
     w, b = train([feats(r, r["decision"]) for r in rows], [r["y"] for r in rows])
+    if "shift" in EXTRA:
+        b = recent_shift(w, b, rows, today + dt.timedelta(days=1))
     pend, seen = [], set()
     for s in pending_raw:
         r = row(s)
