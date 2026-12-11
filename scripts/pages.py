@@ -816,6 +816,63 @@ def changing_next(pub):
             f'<a href="/monday-brief/" style="color:var(--accent)">What’s in the brief →</a></p></div></section>')
 
 
+def stocks_board(pub, hist):
+    """A Stocks-app style list of the public top 10: name, trend line, score and a change pill (tap to switch 30 days / 12 months / score).
+    Tapping a row opens a larger chart of its weekly history. Public data only (momentum.json top 10 + history.json)."""
+    weeks = (hist or {}).get("weeks", [])
+    rows = []
+    for a in sorted(pub["areas"], key=lambda a: -a["s"]):
+        pts_ = [[w["d"], w["a"][a["n"]], 1 if w.get("derived") else 0] for w in weeks if a["n"] in w.get("a", {})]
+        rows.append({"n": a["n"], "f": a.get("f") or a["n"], "b": a.get("b", ""), "s": a["s"], "c": a.get("c"), "c12": a.get("c12"),
+                     "hd": a.get("hd"), "u": a.get("u"), "cf": (a.get("cf") or ["M"])[0], "h": pts_,
+                     "slug": next((m[5] for m in AREAS if m[0] == a["n"]), "")})
+    data = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f"""<section class="ap-s" style="padding-top:18px" id="board"><div class="wrap">
+<div class="eyebrow">The board</div><h2>London’s top 10, like a stock list.</h2>
+<p class="ap-sub">Each neighbourhood’s Momentum score with its trend. Tap the coloured box to switch between the six-week change, the 12-month change and the score; tap a row for its chart. Lines show the last six weeks; scores update every Monday.</p>
+<div class="sb" id="sb" role="list"></div>
+<p class="small muted" style="margin-top:10px">Momentum measures how fast an area is changing, not where prices will go. Information, not investment advice.</p>
+</div></section>
+<style>
+.sb{{border:1px solid #24365A;border-radius:14px;background:#101E35;overflow:hidden;max-width:760px}}
+.sb-r{{display:grid;grid-template-columns:minmax(0,1fr) 110px 92px;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid #1E2C46;cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit;border-left:0;border-right:0;border-bottom:0;border-radius:0!important}}
+.sb-r:first-child{{border-top:0}}.sb-r:hover{{background:rgba(255,255,255,.025)}}
+.sb-n b{{display:block;color:#fff;font-size:16px;font-weight:600}}.sb-n span{{display:block;color:#9FB0C8;font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.sb-p{{justify-self:end;min-width:86px;text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;font-size:15px;padding:7px 10px;border-radius:8px;color:#0B1628;border:0;cursor:pointer}}
+.sb-p.pu{{background:#3DDC97}}.sb-p.pd{{background:#FF8A7A}}.sb-p.pf{{background:#8FA3C4}}.sb-p.ps{{background:#F5B544}}.sb .sb-p{{color:#0B1628!important}}
+.sb-d{{padding:4px 18px 18px;border-top:1px solid #1E2C46;background:#0E1A2F}}
+.sb-d .sb-k{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}}
+.sb-k div{{border:1px solid #24365A;border-radius:10px;padding:10px 12px}}.sb-k small{{display:block;color:#9FB0C8;font-size:11.5px}}.sb-k b{{font-family:"JetBrains Mono",ui-monospace,monospace;color:#fff;font-size:17px}}
+.sb-d a{{color:#F5B544}}
+@media(max-width:560px){{.sb-r{{grid-template-columns:minmax(0,1fr) 76px 84px;gap:10px;padding:13px 14px}}.sb-d .sb-k{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
+</style>
+<script>(function(){{var D={data},M=0,O=-1,box=document.getElementById("sb");if(!box)return;
+var C={{pu:"#3DDC97",pd:"#FF8A7A",pf:"#8FA3C4"}};
+function dir(v){{return v==null?"pf":v>0?"pu":v<0?"pd":"pf"}}
+function sg(v){{return v==null?"–":(v>0?"+":v<0?"−":"±")+Math.abs(v)}}
+function esc(t){{return String(t).replace(/[&<>"]/g,function(c){{return{{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c]}})}}
+function rec(h){{var L=+new Date(h[h.length-1][0]);return h.filter(function(p){{return L-new Date(p[0])<=45*864e5}})}}
+function line(h,w,ht,big){{h=h&&h.length?rec(h):h;if(!h||h.length<2)return"";var t0=+new Date(h[0][0]),t1=+new Date(h[h.length-1][0]),sp=Math.max(1,t1-t0),
+ lo=Math.min.apply(0,h.map(function(p){{return p[1]}}))-2,hi=Math.max.apply(0,h.map(function(p){{return p[1]}}))+2,pad=big?28:3,
+ P=h.map(function(p){{return[pad+(+new Date(p[0])-t0)/sp*(w-pad-4),(big?10:3)+(hi-p[1])/(hi-lo)*(ht-(big?34:6))]}}),
+ k=dir(h[h.length-1][1]-h[0][1]),c=C[k],d="M"+P.map(function(q){{return q[0].toFixed(1)+" "+q[1].toFixed(1)}}).join(" L"),
+ g="g"+Math.random().toString(36).slice(2),out='<svg viewBox="0 0 '+w+' '+ht+'" width="'+(big?w:"100%")+'" height="'+ht+'" style="max-width:100%;display:block" preserveAspectRatio="'+(big?"xMinYMin meet":"none")+'" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".28"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs>';
+ out+='<path d="'+d+" L"+P[P.length-1][0].toFixed(1)+" "+(ht-(big?24:0))+" L"+P[0][0].toFixed(1)+" "+(ht-(big?24:0))+' Z" fill="url(#'+g+')"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(big?2.2:1.6)+'" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+ if(big){{out+=P.map(function(q,i){{return'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="'+(h[i][2]?"#0E1A2F":c)+'" stroke="'+c+'" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'}}).join("");
+  out+='<text x="'+pad+'" y="'+(ht-6)+'" fill="#9FB0C8" font-size="11" font-family="Inter,sans-serif">'+h[0][0]+'</text><text x="'+(w-4)+'" y="'+(ht-6)+'" fill="#9FB0C8" font-size="11" text-anchor="end" font-family="Inter,sans-serif">'+h[h.length-1][0]+'</text>';
+  out+='<text x="2" y="14" fill="#9FB0C8" font-size="11" font-family="JetBrains Mono,monospace">'+Math.round(hi-2)+'</text><text x="2" y="'+(ht-28)+'" fill="#9FB0C8" font-size="11" font-family="JetBrains Mono,monospace">'+Math.round(lo+2)+'</text>'}}
+ return out+"</svg>"}}
+function wk(a){{var h=a.h&&a.h.length?rec(a.h):[];return h.length>1?h[h.length-1][1]-h[0][1]:null}}
+function pill(a){{if(M===2)return'<span class="sb-p ps">'+a.s+"</span>";var v=M===0?wk(a):a.c12;return'<span class="sb-p '+dir(v)+'">'+sg(v)+"</span>"}}
+var LBL=["six-week change","12-month change","Momentum score"],CF={{H:"High",M:"Medium",L:"Low"}};
+function draw(){{box.innerHTML=D.map(function(a,i){{var r='<div role="listitem"><button class="sb-r" data-i="'+i+'" aria-expanded="'+(O===i)+'"><span class="sb-n"><b>'+esc(a.n)+'</b><span>'+esc(a.b||a.f)+'</span></span><span>'+line(a.h,110,34,false)+'</span>'+pill(a).replace("<span ",'<span role="button" tabindex="0" title="Showing '+LBL[M]+' · tap to switch" ')+"</button>";
+ if(O===i)r+='<div class="sb-d"><div style="color:#9FB0C8;font-size:12.5px;margin-top:12px">'+esc(a.f)+' · Momentum score, last six weeks</div>'+line(a.h,Math.max(260,box.clientWidth-36),190,true)+'<div class="sb-k"><div><small>Score</small><b>'+a.s+'</b></div><div><small>6 weeks</small><b style="color:'+C[dir(wk(a))]+'">'+sg(wk(a))+'</b></div><div><small>12 months</small><b style="color:'+C[dir(a.c12)]+'">'+sg(a.c12)+'</b></div><div><small>Price headroom</small><b>'+(a.hd==null?"–":a.hd)+'</b></div></div><p class="small muted" style="margin:12px 0 0">Data confidence: '+(CF[a.cf]||"Medium")+(a.u?" · "+esc(a.u)+" net new homes proposed in 12 months":"")+'. '+(a.slug?'<a href="/london/'+a.slug+'/">Full '+esc(a.n)+' page →</a>':"")+"</p></div>";
+ return r+"</div>"}}).join("")}}
+box.addEventListener("click",function(ev){{if(ev.target.closest(".sb-p")){{M=(M+1)%3;draw();return}}var b=ev.target.closest(".sb-r");if(!b)return;var i=+b.dataset.i;O=O===i?-1:i;draw()}});
+box.addEventListener("keydown",function(ev){{if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList.contains("sb-p")){{ev.preventDefault();ev.stopPropagation();M=(M+1)%3;draw()}}}});
+draw()}})();</script>"""
+
+
 def london_page(pub, hist=None):
     by = {a["n"]: a for a in pub["areas"]}
     top = sorted(pub["areas"], key=lambda a: -a["s"])
@@ -918,8 +975,8 @@ def london_page(pub, hist=None):
 <div class="apc wk"><div class="eyebrow">This week in brief · {e(upd)}</div><p>{e(week_summary(pub))}</p></div>
 <div class="ap-cta"><a class="btn" href="/#check">Score any London postcode</a><a class="btn ghost" href="/compare.html">Open the interactive map</a></div>
 </div></section>
-
-<section class="ap-s" style="padding-top:18px"><div class="wrap">
+{stocks_board(pub, hist)}
+<section class="ap-s"><div class="wrap">
 <h2>This week’s top 10</h2><p class="ap-sub">Click a neighbourhood for its signals, numbers and largest schemes. Changes are in points. Homes proposed are net, from the last 12 months. Price headroom 80 means cheaper than 80% of London. Trend lines run from a year ago to now, and fill in week by week.</p>
 {board}
 </div></section>
