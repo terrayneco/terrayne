@@ -139,6 +139,7 @@ html[data-sec] input[type=checkbox],html[data-sec] input[type=radio]{accent-colo
    Segmented controls (walk distance, billing, filters) use a 10px frame with 7px segments. */
 html[data-sec] input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-sec] select,html[data-sec] textarea{border-radius:8px!important}
 html[data-sec] button:not(.tab):not(.mapz),html[data-sec] .btn,html[data-sec] a.btn{border-radius:8px!important}
+html[data-sec] .cities{border-radius:12px!important}
 html[data-sec] .ckrad,html[data-sec] .bill{border-radius:10px!important}
 html[data-sec] .ckrad button,html[data-sec] .ckind,html[data-sec] .bill button{border-radius:7px!important}
 html[data-sec] .ckrad button small,html[data-sec] .bill button small{font-family:var(--mono,"JetBrains Mono",monospace);letter-spacing:.08em}
