@@ -828,23 +828,23 @@ def stocks_board(pub, hist):
                      "slug": next((m[5] for m in AREAS if m[0] == a["n"]), "")})
     data = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f"""<section class="ap-s" style="padding-top:18px" id="board"><div class="wrap">
-<div class="eyebrow">The board</div><h2>London’s top 10, like a stock list.</h2>
-<p class="ap-sub">Each neighbourhood’s Momentum score with its trend. Tap the coloured box to switch between the six-week change, the 12-month change and the score; tap a row for its chart. Lines show the last six weeks; scores update every Monday.</p>
+<div class="sbw"><div class="eyebrow">The board</div><h2>The top 10, at a glance.</h2>
+<p class="ap-sub">Tap the coloured box to switch between the six-week change, the 12-month change and the score. Tap a row for its chart. Updated every Monday.</p>
 <div class="sb" id="sb" role="list"></div>
 <p class="small muted" style="margin-top:10px">Momentum measures how fast an area is changing, not where prices will go. Information, not investment advice.</p>
-</div></section>
+</div></div></section>
 <style>
-.sb{{border:1px solid #24365A;border-radius:14px;background:#101E35;overflow:hidden;max-width:760px}}
-.sb-r{{display:grid;grid-template-columns:minmax(0,1fr) 110px 92px;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid #1E2C46;cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit;border-left:0;border-right:0;border-bottom:0;border-radius:0!important}}
+.sbw{{max-width:600px;margin:0 auto;text-align:center}}.sbw .ap-sub{{margin-left:auto;margin-right:auto}}.sb{{border:1px solid #24365A;border-radius:14px;background:#101E35;overflow:hidden;text-align:left;margin-top:18px}}
+.sb-r{{display:grid;grid-template-columns:minmax(0,1fr) 84px 68px;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #1E2C46;cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit;border-left:0;border-right:0;border-bottom:0;border-radius:0!important}}
 .sb-r:first-child{{border-top:0}}.sb-r:hover{{background:rgba(255,255,255,.025)}}
-.sb-n b{{display:block;color:#fff;font-size:16px;font-weight:600}}.sb-n span{{display:block;color:#9FB0C8;font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.sb-p{{justify-self:end;min-width:86px;text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;font-size:15px;padding:7px 10px;border-radius:8px;color:#0B1628;border:0;cursor:pointer}}
+.sb-n b{{display:block;color:#fff;font-size:14.5px;font-weight:600}}.sb-n span{{display:block;color:#9FB0C8;font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.sb-p{{justify-self:end;min-width:64px;text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;font-size:13px;padding:5px 8px;border-radius:6px!important;border-radius:8px;color:#0B1628;border:0;cursor:pointer}}
 .sb-p.pu{{background:#3DDC97}}.sb-p.pd{{background:#FF8A7A}}.sb-p.pf{{background:#8FA3C4}}.sb-p.ps{{background:#F5B544}}.sb .sb-p{{color:#0B1628!important}}
-.sb-d{{padding:4px 18px 18px;border-top:1px solid #1E2C46;background:#0E1A2F}}
+.sb-d{{padding:2px 16px 14px;border-top:1px solid #1E2C46;background:#0E1A2F}}
 .sb-d .sb-k{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}}
-.sb-k div{{border:1px solid #24365A;border-radius:10px;padding:10px 12px}}.sb-k small{{display:block;color:#9FB0C8;font-size:11.5px}}.sb-k b{{font-family:"JetBrains Mono",ui-monospace,monospace;color:#fff;font-size:17px}}
+.sb-k div{{border:1px solid #24365A;border-radius:10px;padding:10px 12px}}.sb-k small{{display:block;color:#9FB0C8;font-size:11.5px}}.sb-k b{{font-family:"JetBrains Mono",ui-monospace,monospace;color:#fff;font-size:15px}}
 .sb-d a{{color:#F5B544}}
-@media(max-width:560px){{.sb-r{{grid-template-columns:minmax(0,1fr) 76px 84px;gap:10px;padding:13px 14px}}.sb-d .sb-k{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
+@media(max-width:560px){{.sb-r{{grid-template-columns:minmax(0,1fr) 70px 62px;gap:10px;padding:10px 14px}}.sb-d .sb-k{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
 </style>
 <script>(function(){{var D={data},M=0,O=-1,box=document.getElementById("sb");if(!box)return;
 var C={{pu:"#3DDC97",pd:"#FF8A7A",pf:"#8FA3C4"}};
@@ -865,8 +865,8 @@ function line(h,w,ht,big){{h=h&&h.length?rec(h):h;if(!h||h.length<2)return"";var
 function wk(a){{var h=a.h&&a.h.length?rec(a.h):[];return h.length>1?h[h.length-1][1]-h[0][1]:null}}
 function pill(a){{if(M===2)return'<span class="sb-p ps">'+a.s+"</span>";var v=M===0?wk(a):a.c12;return'<span class="sb-p '+dir(v)+'">'+sg(v)+"</span>"}}
 var LBL=["six-week change","12-month change","Momentum score"],CF={{H:"High",M:"Medium",L:"Low"}};
-function draw(){{box.innerHTML=D.map(function(a,i){{var r='<div role="listitem"><button class="sb-r" data-i="'+i+'" aria-expanded="'+(O===i)+'"><span class="sb-n"><b>'+esc(a.n)+'</b><span>'+esc(a.b||a.f)+'</span></span><span>'+line(a.h,110,34,false)+'</span>'+pill(a).replace("<span ",'<span role="button" tabindex="0" title="Showing '+LBL[M]+' · tap to switch" ')+"</button>";
- if(O===i)r+='<div class="sb-d"><div style="color:#9FB0C8;font-size:12.5px;margin-top:12px">'+esc(a.f)+' · Momentum score, last six weeks</div>'+line(a.h,Math.max(260,box.clientWidth-36),190,true)+'<div class="sb-k"><div><small>Score</small><b>'+a.s+'</b></div><div><small>6 weeks</small><b style="color:'+C[dir(wk(a))]+'">'+sg(wk(a))+'</b></div><div><small>12 months</small><b style="color:'+C[dir(a.c12)]+'">'+sg(a.c12)+'</b></div><div><small>Price headroom</small><b>'+(a.hd==null?"–":a.hd)+'</b></div></div><p class="small muted" style="margin:12px 0 0">Data confidence: '+(CF[a.cf]||"Medium")+(a.u?" · "+esc(a.u)+" net new homes proposed in 12 months":"")+'. '+(a.slug?'<a href="/london/'+a.slug+'/">Full '+esc(a.n)+' page →</a>':"")+"</p></div>";
+function draw(){{box.innerHTML=D.map(function(a,i){{var r='<div role="listitem"><button class="sb-r" data-i="'+i+'" aria-expanded="'+(O===i)+'"><span class="sb-n"><b>'+esc(a.n)+'</b><span>'+esc(a.b||a.f)+'</span></span><span>'+line(a.h,84,26,false)+'</span>'+pill(a).replace("<span ",'<span role="button" tabindex="0" title="Showing '+LBL[M]+' · tap to switch" ')+"</button>";
+ if(O===i)r+='<div class="sb-d"><div style="color:#9FB0C8;font-size:12.5px;margin-top:12px">'+esc(a.f)+' · Momentum score, last six weeks</div>'+line(a.h,Math.max(240,box.clientWidth-32),160,true)+'<div class="sb-k"><div><small>Score</small><b>'+a.s+'</b></div><div><small>6 weeks</small><b style="color:'+C[dir(wk(a))]+'">'+sg(wk(a))+'</b></div><div><small>12 months</small><b style="color:'+C[dir(a.c12)]+'">'+sg(a.c12)+'</b></div><div><small>Price headroom</small><b>'+(a.hd==null?"–":a.hd)+'</b></div></div><p class="small muted" style="margin:12px 0 0">Data confidence: '+(CF[a.cf]||"Medium")+(a.u?" · "+esc(a.u)+" net new homes proposed in 12 months":"")+'. '+(a.slug?'<a href="/london/'+a.slug+'/">Full '+esc(a.n)+' page →</a>':"")+"</p></div>";
  return r+"</div>"}}).join("")}}
 box.addEventListener("click",function(ev){{if(ev.target.closest(".sb-p")){{M=(M+1)%3;draw();return}}var b=ev.target.closest(".sb-r");if(!b)return;var i=+b.dataset.i;O=O===i?-1:i;draw()}});
 box.addEventListener("keydown",function(ev){{if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList.contains("sb-p")){{ev.preventDefault();ev.stopPropagation();M=(M+1)%3;draw()}}}});
