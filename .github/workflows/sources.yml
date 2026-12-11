@@ -36,6 +36,7 @@ jobs:
         if: ${{ inputs.mode == 'probe5' }}
         env:
           EPC_TOKEN: ${{ secrets.EPC_TOKEN }}
+          EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
         run: python3 scripts/sources_probe5.py
       - name: Probe council meetings
         if: ${{ inputs.mode == 'probe3' }}

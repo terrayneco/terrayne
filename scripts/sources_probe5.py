@@ -1,6 +1,7 @@
 """Probe the new GOV.UK EPC API (Get energy performance of buildings data). Prints only; never prints the token."""
 import os, json, urllib.request, urllib.error
-T = os.environ.get("EPC_TOKEN") or ""
+T = os.environ.get("EPC_TOKEN") or os.environ.get("EPC_API_KEY") or ""
+print("from:", "EPC_TOKEN" if os.environ.get("EPC_TOKEN") else "EPC_API_KEY")
 print("token present:", bool(T), len(T))
 B = "https://api.get-energy-performance-data.communities.gov.uk"
 for path in ["/api/non-domestic/search?page_size=2", "/api/non-domestic/search?local_authority=E09000001&page_size=2",
