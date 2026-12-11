@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "50 6 * * 2"   # every Tuesday: retrain on the latest London decisions and score pending schemes
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "run (default) or probe (list Datahub fields, writes nothing)"
+        default: run
 
 permissions:
   contents: write
@@ -19,9 +23,14 @@ jobs:
           python-version: "3.12"
       - name: Libraries for official statistics
         run: pip install --quiet pandas odfpy
+      - name: Probe fields
+        if: ${{ inputs.mode == 'probe' }}
+        run: python3 scripts/live_probe.py
       - name: Train and score
+        if: ${{ inputs.mode != 'probe' }}
         run: python3 scripts/live.py
       - name: Commit public odds
+        if: ${{ inputs.mode != 'probe' }}
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
