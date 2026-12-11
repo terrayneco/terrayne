@@ -1,0 +1,29 @@
+name: Council committees
+
+on:
+  schedule:
+    - cron: "10 3 * * 6"   # every Saturday: planning committee agendas and officer recommendations
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  committee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Libraries
+        run: pip install --quiet pypdf
+      - name: Read committee papers
+        run: python3 scripts/committee.py
+      - name: Commit committee data
+        run: |
+          git config user.name "terrayne-bot"
+          git config user.email "bot@terrayne.co"
+          git add data/committee.json
+          git diff --cached --quiet || (git commit -m "Committee papers refresh" && git pull --rebase && git push)
