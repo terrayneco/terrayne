@@ -34,5 +34,5 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          git add data/live.json data/live-history.json
+          git add data/live.json data/live-history.json data/live-log.json
           git diff --cached --quiet || (git commit -m "Live odds refresh" && git pull --rebase && git push)
