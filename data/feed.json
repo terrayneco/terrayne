@@ -1,8 +1,24 @@
 {
- "generated": "2026-12-09",
+ "generated": "2026-12-11",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
+  {
+   "borough": "Lewisham",
+   "site": "3 & 5-9 Creekside",
+   "ref": "DC/26/146107",
+   "kind": "major",
+   "homes": 410,
+   "commercial_m2": 14031,
+   "status": "Pending",
+   "valid": "2026-12-08",
+   "summary": "410 new homes and 14,031 m² of commercial space proposed.",
+   "why": "If built, about 1,010 new residents, one of the largest housing filings in London in the last two months. 14,031 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 69/100, −8 in 12 months).",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Schedule 2 application for the partial retention of Medina Works, demolition of the remaining existing buildings and redevelopment of the site to provide…",
+   "lat": 51.47679,
+   "lon": -0.02195
+  },
   {
    "borough": "Hounslow",
    "site": "Cloisters Nursing Home",
@@ -66,6 +82,22 @@
    "description": "Refurbishment and extension of existing office building including new terraces, installation of plant and associated works.",
    "lat": 51.51171,
    "lon": -0.14582
+  },
+  {
+   "borough": "Westminster",
+   "site": "Arlington House",
+   "ref": "26/08113/FULL",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 7015,
+   "status": "Pending",
+   "valid": "2026-11-30",
+   "summary": "7,015 m² of commercial space proposed.",
+   "why": "7,015 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −5 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Comprehensive refurbishment and selective demolition for a residential led retrofit first rejuvenation of the existing Arlington House including the…",
+   "lat": 51.50652,
+   "lon": -0.14092
   },
   {
    "borough": "Kingston",
@@ -157,7 +189,7 @@
    "status": "Pending",
    "valid": "2026-11-23",
    "summary": "350 new homes and 15,114 m² of commercial space proposed.",
-   "why": "If built, about 860 new residents, one of the largest housing filings in London in the last two months. 15,114 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 65/100, −4 in 12 months).",
+   "why": "If built, about 860 new residents. 15,114 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 65/100, −4 in 12 months).",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Redevelopment of the site, involving the demolition of all existing buildings, to provide three separate blocks ranging from 6 to 8 storeys comprising…",
    "lat": 51.48258,
@@ -196,22 +228,6 @@
    "lon": 0.02114
   },
   {
-   "borough": "Kensington & Chelsea",
-   "site": "Royal Hospital, South Grounds",
-   "ref": "PP/26/06222",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 9900,
-   "status": "Pending",
-   "valid": "2026-11-20",
-   "summary": "9,900 m² of commercial space proposed.",
-   "why": "9,900 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −5 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Temporary use of The South Grounds of the Royal Hospital Chelsea for an design event, to take place in September each year for five years (2027 – 2031…",
-   "lat": 51.48584,
-   "lon": -0.15524
-  },
-  {
    "borough": "Newham",
    "site": "Crescent Wharf",
    "ref": "26/02411/FUL",
@@ -226,6 +242,22 @@
    "description": "Temporary change of use of the existing site from Class B8 and erection of enclosure over rear service yard to facilitate; padel courts and ancillary cafe…",
    "lat": 51.5017,
    "lon": 0.02729
+  },
+  {
+   "borough": "Kensington & Chelsea",
+   "site": "Royal Hospital, South Grounds",
+   "ref": "PP/26/06222",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 9900,
+   "status": "Pending",
+   "valid": "2026-11-20",
+   "summary": "9,900 m² of commercial space proposed.",
+   "why": "9,900 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −5 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Temporary use of The South Grounds of the Royal Hospital Chelsea for an design event, to take place in September each year for five years (2027 – 2031…",
+   "lat": 51.48584,
+   "lon": -0.15524
   },
   {
    "borough": "Barking & Dagenham",
@@ -397,7 +429,7 @@
    "status": "Pending",
    "valid": "2026-11-10",
    "summary": "Offices or shops proposed for conversion to 16 homes.",
-   "why": "If built, about 40 new residents. It sits in an area that is changing (Momentum 71/100, unchanged over 12 months). Croydon approves 75% of office-to-home conversions, typically in 92 days.",
+   "why": "If built, about 40 new residents. It sits in an area that is changing (Momentum 71/100, unchanged over 12 months). Croydon approves 74% of office-to-home conversions, typically in 92 days.",
    "next": "Check the council record for the applicant and whether prior approval was granted.",
    "description": "Prior approval for the change of use of the existing building falling within Use Class E to 16 self-contained residential flats, with other ancillary…",
    "lat": 51.384,
@@ -415,7 +447,7 @@
    "summary": "1,046 m² of commercial space proposed.",
    "why": "1,046 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 55/100, −4 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Demolition of the existing building on the Parsifal Road elevation and the existing Glass House, and the erection of a new Parsifal Road building and a new…",
+   "description": "Demolition of the existing building on the Parsifal Road elevation and the existing Glass House, and erection of a replacement building on the Parsifal Road…",
    "lat": 51.55503,
    "lon": -0.19334
   },
@@ -450,38 +482,6 @@
    "description": "Reconsultation. Demolition of the building and erection of a part 5/part 6-storey building to provide mixed-use development comprising 30 residential units…",
    "lat": 51.46483,
    "lon": -0.11131
-  },
-  {
-   "borough": "Hounslow",
-   "site": "Street Record Chiswick Roundabout",
-   "ref": "P/2026/3073",
-   "kind": "major",
-   "homes": 556,
-   "commercial_m2": 29460,
-   "status": "Pending",
-   "valid": "2026-11-05",
-   "summary": "556 new homes and 29,460 m² of commercial space proposed.",
-   "why": "If built, about 1,370 new residents, one of the largest housing filings in London in the last two months. 29,460 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 68/100, +5 in 12 months).",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Redevelopment of the site to provide a mixed-use building with a maximum height of 27 storeys comprising of 496 Purpose-Built Shared Living units (Sui…",
-   "lat": 51.49179,
-   "lon": -0.28248
-  },
-  {
-   "borough": "Richmond",
-   "site": "St George House",
-   "ref": "PA26/2967",
-   "kind": "major",
-   "homes": 19,
-   "commercial_m2": 376,
-   "status": "Pending",
-   "valid": "2026-11-04",
-   "summary": "19 new homes and 376 m² of commercial space proposed.",
-   "why": "If built, about 50 new residents. It sits in an area that is changing (Momentum 59/100, +5 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Change of use and conversion of the vacant office building (Class E(g)(i)) to provide 19 dwellings (Class C3) comprising 2 x 1b/2p, 3 x 2b/3p, 10 x 2b/4p, 3 x…",
-   "lat": 51.45213,
-   "lon": -0.31898
   }
  ]
 }

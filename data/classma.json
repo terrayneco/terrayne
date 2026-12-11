@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09",
+ "generated": "2026-12-11",
  "boroughs": [
   {
    "borough": "Barnet",
@@ -14,8 +14,8 @@
    "borough": "Croydon",
    "filed_12m": 30,
    "homes_12m": 830,
-   "decided_24m": 71,
-   "approval_rate": 0.746,
+   "decided_24m": 70,
+   "approval_rate": 0.743,
    "median_days": 92,
    "pending": 7
   },
@@ -29,15 +29,6 @@
    "pending": 10
   },
   {
-   "borough": "Hammersmith & Fulham",
-   "filed_12m": 24,
-   "homes_12m": 693,
-   "decided_24m": 60,
-   "approval_rate": 0.567,
-   "median_days": 76,
-   "pending": 27
-  },
-  {
    "borough": "Wandsworth",
    "filed_12m": 22,
    "homes_12m": 115,
@@ -47,13 +38,22 @@
    "pending": 6
   },
   {
+   "borough": "Hammersmith & Fulham",
+   "filed_12m": 19,
+   "homes_12m": 523,
+   "decided_24m": 59,
+   "approval_rate": 0.559,
+   "median_days": 75,
+   "pending": 25
+  },
+  {
    "borough": "Richmond",
-   "filed_12m": 18,
+   "filed_12m": 19,
    "homes_12m": 37,
    "decided_24m": 40,
    "approval_rate": 0.8,
    "median_days": 50,
-   "pending": 5
+   "pending": 6
   },
   {
    "borough": "Westminster",
@@ -95,17 +95,17 @@
    "borough": "Greenwich",
    "filed_12m": 13,
    "homes_12m": 50,
-   "decided_24m": 22,
-   "approval_rate": 0.682,
-   "median_days": 53,
-   "pending": 3
+   "decided_24m": 23,
+   "approval_rate": 0.696,
+   "median_days": 55,
+   "pending": 2
   },
   {
    "borough": "Kingston",
    "filed_12m": 11,
    "homes_12m": 42,
-   "decided_24m": 20,
-   "approval_rate": 0.7,
+   "decided_24m": 19,
+   "approval_rate": 0.684,
    "median_days": 56,
    "pending": 0
   },
@@ -131,8 +131,8 @@
    "borough": "Newham",
    "filed_12m": 9,
    "homes_12m": 226,
-   "decided_24m": 21,
-   "approval_rate": 0.429,
+   "decided_24m": 20,
+   "approval_rate": 0.45,
    "median_days": 55,
    "pending": 1
   },
@@ -140,8 +140,8 @@
    "borough": "Sutton",
    "filed_12m": 9,
    "homes_12m": 34,
-   "decided_24m": 15,
-   "approval_rate": 0.8,
+   "decided_24m": 14,
+   "approval_rate": 0.786,
    "median_days": 56,
    "pending": 2
   },
@@ -185,8 +185,8 @@
    "borough": "Hounslow",
    "filed_12m": 6,
    "homes_12m": 91,
-   "decided_24m": 35,
-   "approval_rate": 0.543,
+   "decided_24m": 34,
+   "approval_rate": 0.559,
    "median_days": 56,
    "pending": 4
   },
@@ -198,15 +198,6 @@
    "approval_rate": null,
    "median_days": null,
    "pending": 5
-  },
-  {
-   "borough": "Merton",
-   "filed_12m": 3,
-   "homes_12m": 6,
-   "decided_24m": 24,
-   "approval_rate": 0.792,
-   "median_days": 55,
-   "pending": 4
   },
   {
    "borough": "Brent",
@@ -225,6 +216,15 @@
    "approval_rate": 0.833,
    "median_days": 104,
    "pending": 0
+  },
+  {
+   "borough": "Merton",
+   "filed_12m": 1,
+   "homes_12m": 0,
+   "decided_24m": 24,
+   "approval_rate": 0.792,
+   "median_days": 55,
+   "pending": 3
   },
   {
    "borough": "Harrow",
@@ -282,8 +282,8 @@
   }
  ],
  "london": {
-  "filed_12m": 326,
-  "homes_12m": 3407,
+  "filed_12m": 320,
+  "homes_12m": 3231,
   "approval_rate": 0.704,
   "median_days": 56
  },
