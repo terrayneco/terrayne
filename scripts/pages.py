@@ -1052,7 +1052,7 @@ def classma_page(cm):
 <div class="crumb"><a href="/">Terrayne</a> › Class MA tracker</div>
 <div class="eyebrow">For planning consultants and developers · Updated {e(upd)}</div>
 <h1>Class MA approvals, borough by borough.</h1>
-<p class="ap-lead">See where office-to-home conversions get approved, how long each London council takes to decide, and every new Class MA filing, without trawling 33 planning portals. Updated every Monday from the GLA Planning London Datahub.</p>
+<p class="ap-lead">See where office-to-home conversions get approved, how long each London council takes to decide, and every new Class MA filing, without trawling 33 planning portals. Refreshed every morning from the GLA Planning London Datahub.</p>
 <div class="ap-cta"><a class="btn" href="/account.html?signup" data-ev="signup_click" data-evd="class-ma hero">Start free</a><a class="btn ghost" href="#boroughs">See the borough table</a></div>
 </div></section>
 <section class="ap-s" style="padding-top:20px"><div class="wrap">
@@ -1083,7 +1083,7 @@ def classma_page(cm):
 <div class="apc"><ul class="tk">
 <li><b>Median decision time:</b> days from the valid date to the decision, for decided applications from the last 24 months, shown where there are at least 5. The legal limit is 56 days: if the council hasn’t decided by then, the development can generally go ahead by default.</li>
 <li><b>Pending:</b> applications with no decision recorded yet.</li>
-<li><b>Limits:</b> figures are as recorded by each council in the Datahub, which can lag by days or weeks, and a few councils record some applications late or incompletely. Every filing links to the council’s own record. Updated every Monday.</li>
+<li><b>Limits:</b> figures are as recorded by each council in the Datahub, which can lag by days or weeks, and a few councils record some applications late or incompletely. Every filing links to the council’s own record. Refreshed every morning.</li>
 </ul></div>
 </div>
 <p class="small muted" style="margin-top:12px">Source: GLA Planning London Datahub. Contains public sector information licensed under the Open Government Licence v3.0. <a href="/methodology.html" style="color:var(--accent)">How the Momentum Index works</a>.</p>

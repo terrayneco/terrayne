@@ -101,6 +101,27 @@ def upload_file(path, name, folder="timeline"):
     return True
 
 
+def download(city="london"):
+    """Fetch the full tile scores from the private bucket into .cache/private (for the daily feed refresh). True if done."""
+    sb, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not sb or not key:
+        print("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set; can't fetch the private scores.")
+        return False
+    try:
+        req = urllib.request.Request(f"{sb}/storage/v1/object/{BUCKET}/tiles/{city}-tiles.json",
+                                     headers={"Authorization": f"Bearer {key}", "apikey": key})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = r.read()
+        json.loads(body)
+        PRIVATE.mkdir(parents=True, exist_ok=True)
+        (PRIVATE / f"{city}-tiles.json").write_bytes(body)
+        print(f"  fetched private {city}-tiles.json ({len(body) // 1024} KB)")
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"Private download failed ({type(e).__name__}: {e}).")
+        return False
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["upload"]:
         upload()

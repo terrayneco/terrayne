@@ -1,0 +1,48 @@
+name: Daily planning data (feed, Class MA, postcode check)
+
+on:
+  schedule:
+    - cron: "35 5 * * 0,2-6"   # Tuesday to Sunday, 05:35 UTC; Mondays get the full weekly rebuild
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: momentum   # never at the same time as the weekly rebuild
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install chart library (Class MA share images)
+        continue-on-error: true
+        run: pip install --quiet matplotlib
+
+      - name: Refresh planning data and pages
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 scripts/daily.py
+
+      - name: Publish (public files only; exact scores stay private)
+        run: |
+          git config user.name "terrayne-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/pts data/classma.json data/feed.json data/history.json london/ class-ma/ developers/ monday-brief/ postcode-report/ planning-appraisal/ products/ solutions/ timeline/ live/ signals/ track-record/ sitemap.xml robots.txt assets/og-class-ma.png assets/class-ma-chart.png
+          git add -u '*.html'
+          if git diff --cached --quiet; then
+            echo "No changes today."
+          else
+            git commit -m "Daily planning data update"
+            git pull --rebase --autostash origin main
+            git push origin main
+          fi
