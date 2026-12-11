@@ -18,7 +18,7 @@ LONDON = re.compile(r"barking|barnet|bexley|brent|bromley|camden|city of london|
 TOPIC = re.compile(r"development partner|joint venture|land disposal|disposal of (land|site)|sale of (land|site)|housing delivery|"
                    r"residential development|regeneration (partner|programme|scheme)|estate regeneration|mixed[- ]use development|"
                    r"build to rent|affordable homes|new homes|housing development|developer|site development", re.I)
-NOT = re.compile(r"cleaning|catering|software|insurance|legal services|recruitment|agency staff|vehicle|uniform|stationery|"
+NOT = re.compile(r"system|software|platform|cleaning|catering|software|insurance|legal services|recruitment|agency staff|vehicle|uniform|stationery|"
                  r"maintenance contract|repairs|gas servicing|lift|window cleaning", re.I)
 
 
@@ -53,7 +53,7 @@ def keep(rel, src, out):
         if d.get("url"):
             url = d["url"]
             break
-    out[rel.get("ocid") or title] = {"buyer": buyer[:90], "title": title[:160], "summary": re.sub(r"\s+", " ", desc)[:280],
+    out[(buyer.lower().strip() + "|" + title.lower().strip())[:200]] = {"buyer": buyer[:90], "title": title[:160], "summary": re.sub(r"\s+", " ", desc)[:280],
                                      "published": (rel.get("date") or "")[:10], "deadline": ((t.get("tenderPeriod") or {}).get("endDate") or "")[:10],
                                      "value": val, "source": src, "url": url or (f"https://www.find-tender.service.gov.uk/Notice/{rel.get('id', '')}" if src == "Find a Tender" else "")}
 
@@ -69,7 +69,7 @@ def main():
         cut = (dt.date.today() - dt.timedelta(days=365)).isoformat()
         for t in json.loads(p.read_text()).get("items", []):
             if t.get("published", "") >= cut:
-                out[t.get("url") or t["title"]] = t
+                out[(t["buyer"].lower().strip() + "|" + t["title"].lower().strip())[:200]] = t
     # Find a Tender: cursor-paged OCDS release packages
     url = "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?" + urllib.parse.urlencode({"updatedFrom": since, "limit": 100})
     pages = 0
