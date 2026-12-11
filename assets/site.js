@@ -1,0 +1,88 @@
+/* Terrayne site data: planning constraints, designations and public transport access for a London point.
+   Reads data/site/<x>_<y>.json (built weekly by scripts/sitedata.py from planning.data.gov.uk, the London Datastore and TfL).
+   tySite.get(lat, lon) -> facts; tySite.html(facts) -> panel HTML; tySite.render(el, lat, lon) appends the panel to el. */
+(function () {
+  var Z = 13, cache = {}, idx = null, base = (document.querySelector('script[src*="assets/site.js"]') || {}).src || "";
+  base = base ? base.replace(/assets\/site\.js.*$/, "") : "/";
+  function tile(lat, lon) { var n = Math.pow(2, Z), r = lat * Math.PI / 180; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; }
+  function J(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function load(x, y) { var k = x + "_" + y; if (!(k in cache)) cache[k] = (idx && idx.tiles.indexOf(k) < 0) ? Promise.resolve(null) : J(base + "data/site/" + k + ".json"); return cache[k]; }
+  function m(lat1, lon1, lat2, lon2) { var dy = (lat2 - lat1) * 111320, dx = (lon2 - lon1) * 111320 * Math.cos(lat1 * Math.PI / 180); return Math.sqrt(dx * dx + dy * dy); }
+  function inRing(lon, lat, r) { var c = false; for (var i = 0, j = r.length - 1; i < r.length; j = i++) { var xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1]; if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) c = !c; } return c; }
+  function inPoly(lon, lat, rs) { if (!inRing(lon, lat, rs[0])) return false; for (var i = 1; i < rs.length; i++) if (inRing(lon, lat, rs[i])) return false; return true; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  async function get(lat, lon) {
+    if (!idx) idx = await J(base + "data/site/index.json");
+    if (!idx) return null;
+    var t = tile(lat, lon), ts = [];
+    for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) ts.push(load(t[0] + dx, t[1] + dy));
+    var all = (await Promise.all(ts)).filter(Boolean), here = (await load(t[0], t[1])) || {};
+    var f = { inside: {}, lb: [], bf: [], ptal: null, generated: idx.generated, layers: idx.layers || {} };
+    Object.keys((here.poly) || {}).forEach(function (k) {
+      here.poly[k].forEach(function (o) { if (o.g.some(function (rs) { return inPoly(lon, lat, rs); })) (f.inside[k] = f.inside[k] || []).push(o); });
+    });
+    var best = 1e9;
+    all.forEach(function (d) {
+      ((d.pt || {}).lb || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 250) f.lb.push({ d: dd, g: p[2], n: p[3] }); });
+      ((d.pt || {}).bf || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 800) f.bf.push({ d: dd, n: p[2], ha: p[3], homes: p[4], st: p[5] }); });
+      (d.ptal || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd < best) { best = dd; f.ptal = p[2]; } });
+    });
+    if (best > 150) f.ptal = null;
+    f.lb.sort(function (a, b) { return a.d - b.d; }); f.bf.sort(function (a, b) { return a.d - b.d; });
+    return f;
+  }
+
+  var PTAL = { "0": "very poor", "1a": "very poor", "1b": "very poor", "2": "poor", "3": "moderate", "4": "good", "5": "very good", "6a": "excellent", "6b": "excellent" };
+  var ROWS = [
+    ["ca", "Conservation area", "Extra design scrutiny; demolition needs consent."],
+    ["a4", "Article 4 direction", "Some permitted development rights removed, often office-to-home (Class MA)."],
+    ["fz", "Flood risk zone", "A flood risk assessment and sequential test are usually needed."],
+    ["gb", "Green belt", "New building is refused except in very special circumstances."],
+    ["sil", "Strategic Industrial Land", "Protected for industry; homes are usually refused."],
+    ["caz", "Central Activities Zone", "Offices and central uses are protected."],
+    ["oa", "Opportunity Area", "London Plan priority for growth and density."],
+    ["hz", "Housing Zone", "GLA-backed area for accelerated housing delivery."],
+    ["sm", "Scheduled monument", "Works need Historic England consent."],
+    ["pg", "Registered park or garden", "Heritage setting is a planning consideration."],
+    ["tpz", "Tree preservation zone", "Protected trees need consent to fell or prune."],
+    ["aq", "Air quality management area", "An air quality assessment is usually needed."]
+  ];
+
+  function html(f) {
+    if (!f) return "";
+    var h = '<div class="panel tysite" style="margin-top:18px"><small class="mono" style="color:var(--mute,#9fb0c8);font-size:11px">SITE CONSTRAINTS AND DESIGNATIONS · AT THIS POINT</small>';
+    h += '<div class="tys-g">';
+    h += '<div class="tys-k"><span>Public transport access (PTAL)</span><b>' + (f.ptal ? esc(f.ptal) + ' <em>' + (PTAL[f.ptal] || "") + '</em>' : '–') + '</b></div>';
+    var on = ROWS.filter(function (r) { return f.inside[r[0]]; }), off = ROWS.filter(function (r) { return !f.inside[r[0]]; });
+    on.forEach(function (r) {
+      var names = f.inside[r[0]].map(function (o) { return o.n; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 2).join(", ");
+      h += '<div class="tys-k on"><span>' + esc(r[1]) + '</span><b>Yes' + (names && names !== r[1] ? ' <em>' + esc(names) + '</em>' : '') + '</b><i>' + esc(r[2]) + '</i></div>';
+    });
+    var lb50 = f.lb.filter(function (o) { return o.d <= 40; });
+    h += '<div class="tys-k' + (lb50.length ? ' on' : '') + '"><span>Listed buildings</span><b>' + (lb50.length ? 'On or next to the site <em>' + esc(lb50[0].n) + (lb50[0].g ? ' · Grade ' + esc(lb50[0].g) : '') + '</em>' : f.lb.length ? f.lb.length + ' within 250 m <em>nearest ' + Math.round(f.lb[0].d) + ' m</em>' : 'None within 250 m') + '</b></div>';
+    h += '<div class="tys-k"><span>Brownfield register sites</span><b>' + (f.bf.length ? f.bf.length + ' within 800 m' + (f.bf[0].homes ? ' <em>nearest: ' + esc(f.bf[0].n || "site") + ', up to ' + esc(f.bf[0].homes) + ' homes</em>' : ' <em>nearest ' + Math.round(f.bf[0].d) + ' m</em>') : 'None within 800 m') + '</b></div>';
+    h += '</div>';
+    if (off.length) h += '<p class="tys-no">Not in: ' + off.map(function (r) { return esc(r[1].toLowerCase()); }).join(", ") + '.</p>';
+    h += '<p class="note" style="margin-top:10px;font-size:12px">From council and government records on planning.data.gov.uk, GLA London Plan maps and TfL PTAL (2015 grid), updated weekly (' + esc(f.generated || "") + '). Some councils’ records are incomplete, so check the council’s own map before relying on this. Information, not advice.</p></div>';
+    return h;
+  }
+
+  function css() {
+    if (document.getElementById("tysite-css")) return;
+    var s = document.createElement("style"); s.id = "tysite-css";
+    s.textContent = ".tys-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}" +
+      ".tys-k{border:1px solid var(--line,#24365a);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}" +
+      ".tys-k span{font-size:12px;color:var(--mute,#9fb0c8)}.tys-k b{font-size:15px;color:var(--ink,#fff);font-weight:600}" +
+      ".tys-k b em{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--soft,#c9d3e3);margin-top:2px}" +
+      ".tys-k i{font-style:normal;font-size:12px;color:var(--mute,#9fb0c8)}.tys-k.on{border-color:var(--accent,#f5b544)}" +
+      ".tys-no{font-size:13px;color:var(--mute,#9fb0c8);margin:12px 0 0}";
+    document.head.appendChild(s);
+  }
+
+  async function render(el, lat, lon) {
+    if (!el) return;
+    try { var f = await get(lat, lon); if (!f) return; css(); var d = document.createElement("div"); d.innerHTML = html(f); el.appendChild(d.firstChild); } catch (e) { }
+  }
+  window.tySite = { get: get, html: html, render: render, css: css };
+})();

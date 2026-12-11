@@ -88,19 +88,43 @@ def rings(g):
     return out
 
 
-def pd_features(dataset):
+def _pd_box(dataset, wkt, limit):
     feats, offset = [], 0
     while True:
-        q = urllib.parse.urlencode({"dataset": dataset, "geometry": BBOX, "geometry_relation": "intersects",
-                                    "limit": 500, "offset": offset})
-        d = json.loads(fetch("https://www.planning.data.gov.uk/entity.geojson?" + q))
+        q = urllib.parse.urlencode({"dataset": dataset, "geometry": wkt, "geometry_relation": "intersects",
+                                    "limit": limit, "offset": offset})
+        d = json.loads(fetch("https://www.planning.data.gov.uk/entity.geojson?" + q, tries=2))
         fs = d.get("features") or []
         feats += fs
-        if len(fs) < 500:
-            break
-        offset += 500
-        if offset > 60000:
-            break
+        if len(fs) < limit or offset > 60000:
+            return feats
+        offset += limit
+
+
+def pd_features(dataset):
+    """Whole London in one query; if the API refuses (big or complex shapes), split London into smaller boxes."""
+    try:
+        return _pd_box(dataset, BBOX, 500)
+    except Exception as e:  # noqa: BLE001
+        print(f"  {dataset}: whole-London query failed ({e}); splitting", file=sys.stderr)
+    seen, feats, n = set(), [], 6
+    for i in range(n):
+        for j in range(n):
+            w, e_ = W + (E - W) * i / n, W + (E - W) * (i + 1) / n
+            s_, nn = S + (N - S) * j / n, S + (N - S) * (j + 1) / n
+            wkt = f"POLYGON(({w} {s_},{e_} {s_},{e_} {nn},{w} {nn},{w} {s_}))"
+            try:
+                fs = _pd_box(dataset, wkt, 100)
+            except Exception as ex:  # noqa: BLE001
+                print(f"  {dataset} box {i},{j} failed: {ex}", file=sys.stderr)
+                continue
+            for f in fs:
+                k = (f.get("properties") or {}).get("entity")
+                if k not in seen:
+                    seen.add(k)
+                    feats.append(f)
+    if not feats:
+        raise RuntimeError("no features from any box")
     return feats
 
 
@@ -116,7 +140,8 @@ def main():
         try:
             g = make_valid(geom)
             if tol:
-                g = g.simplify(tol, preserve_topology=True)
+                g = make_valid(g.simplify(tol, preserve_topology=True))
+            g = g.buffer(0) if g.geom_type in ("Polygon", "MultiPolygon") else g
         except Exception:  # noqa: BLE001
             return
         if g.is_empty:
@@ -126,9 +151,12 @@ def main():
         for x in range(x0, x1 + 1):
             for y in range(y0, y1 + 1):
                 tb = tile_box(x, y)
-                if not g.intersects(tb):
+                try:
+                    if not g.intersects(tb):
+                        continue
+                    part = g.intersection(tb.buffer(0.0005))
+                except Exception:  # noqa: BLE001
                     continue
-                part = g.intersection(tb.buffer(0.0005))
                 rs = rings(part) if not part.is_empty else []
                 if rs:
                     put(x, y, "poly", key, {"n": name, "g": rs, **(extra or {})})
