@@ -1237,15 +1237,22 @@ def tenders_section():
     if not p.exists():
         return ""
     d = json.loads(p.read_text())
-    items = d.get("items", [])[:12]
+    seen, items = set(), []
+    for t in d.get("items", []):
+        k = (t["buyer"].lower(), t["title"].lower())
+        if k in seen or re.search(r"system|software|platform", t["title"], re.I):
+            continue
+        seen.add(k)
+        items.append({**t, "summary": (t["summary"][:240].rsplit(" ", 1)[0] + "…") if len(t.get("summary") or "") > 240 else t.get("summary")})
+    items = items[:12]
     if not items:
         return ""
     li = "".join(f'<li><b>{e(t["title"])}</b><span>{e(t["buyer"])} · published {e(t["published"])}'
                  f'{(" · closes " + e(t["deadline"])) if t.get("deadline") else ""}{(" · £" + format(int(t["value"]), ",")) if t.get("value") else ""}'
                  f'{(" · <a href=\"" + e(t["url"]) + "\" target=\"_blank\" rel=\"noopener\">notice</a>") if t.get("url") else ""}</span>'
                  f'{("<em>" + e(t["summary"]) + "</em>") if t.get("summary") else ""}</li>' for t in items)
-    return f"""<section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Councils looking for development partners</h2>
-<p class="muted">London boroughs, the GLA and housing bodies advertising development partners, joint ventures, land sales and housing delivery, from Find a Tender and Contracts Finder ({len(d.get("items", []))} notices in the last 12 months, updated weekly).</p>
+    return f"""<section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Council housing and development opportunities</h2>
+<p class="muted">London boroughs, the GLA and housing bodies advertising for development partners, joint ventures, land sales, and contractors to build new homes, from Find a Tender and Contracts Finder (updated weekly).</p>
 <ul class="tnd" style="list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px">{li}</ul>
 <style>.tnd li{{display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--line);padding-bottom:12px}}.tnd li span{{color:#9fb0c8;font-size:13.5px}}.tnd li a{{color:var(--accent)}}.tnd li em{{font-style:normal;color:#c9d3e3;font-size:14px}}</style>
 </div></section>"""
