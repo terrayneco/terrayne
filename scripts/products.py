@@ -650,6 +650,27 @@ def developers_section():
 <div class="apc" style="overflow-x:auto;margin-top:12px"><table class="cal" style="width:100%;min-width:720px"><tr><th>Company</th><th>Appeals</th><th>Allowed</th><th>Homes appealed</th><th>Charges outstanding</th><th>Latest charge holder</th><th>Status</th></tr>{rows}</table></div></div></section>'''
 
 
+def affordable_section():
+    """GLA affordable housing starts and completions by borough (data/affordable.json, scripts/affordable.py)."""
+    import json, pathlib, html as H
+    p = pathlib.Path(__file__).resolve().parent.parent / "data" / "affordable.json"
+    if not p.exists():
+        return ""
+    d = json.loads(p.read_text())
+    ys = sorted(d.get("boroughs", {}))
+    if not ys:
+        return ""
+    last = ys[-1]
+    b = d["boroughs"][last]
+    rows = "".join(f'<tr><td>{H.escape(k)}</td><td>{v["starts"]:,}</td><td>{v["social_starts"]:,}</td><td>{v["completions"]:,}</td></tr>'
+                   for k, v in sorted(b.items(), key=lambda kv: -kv[1]["starts"]))
+    trend = "".join(f'<div><b>{d["london"][y]["starts"]:,}</b><span>affordable starts {H.escape(y)}</span></div>' for y in ys[-4:])
+    return f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Affordable homes started with GLA funding</h2>
+<p class="pd-note">GLA housing programmes, homes started on site and completed by borough, financial year {H.escape(last)} (updated weekly from the London Datastore, {d.get("generated", "")}). Grant-funded affordable starts are an early sign of where housing associations and councils are building.</p>
+<div class="lv-k" style="margin-top:12px">{trend}</div>
+<div class="apc" style="overflow-x:auto;margin-top:12px"><table class="cal" style="width:100%"><tr><th>Borough</th><th>Affordable starts</th><th>of which social rent</th><th>Affordable completions</th></tr>{rows}</table></div></div></section>'''
+
+
 def signals_tool(pages_mod):
     page = pages_mod.page
     body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/signals/">Signals</a> › London pipeline</div>
@@ -665,7 +686,7 @@ def signals_tool(pages_mod):
 <section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">The last eight quarters are provisional: boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later and single quarters jump around. Comparisons use settled years only. Company-level pipelines (by developer) are being built.</p></div></section>'''
     return page("Signals: London housing pipeline, homes approved, started and completed | Terrayne",
                 "Free: quarterly London pipeline of homes approved, started and completed, by borough, from borough records. Data, not advice.",
-                "/signals/", CSS + LIVE_CSS + body + developers_section() + SIG_JS)
+                "/signals/", CSS + LIVE_CSS + body + affordable_section() + developers_section() + SIG_JS)
 
 
 def track_record(pages_mod, tline, live):
