@@ -228,7 +228,7 @@ def main():
             print(f"{label}: FAILED {e}", file=sys.stderr)
             continue
         namecol = next((c for c in g.columns if c.lower() in ("name", "oa_name", "sitename", "site_name", "hz_name", "zone_name",
-                                                               "location", "sil_name", "title")), None)
+                                                               "location", "sil_name", "title", "address")), None)
         print(f"{label}: {len(g)} rows, columns {list(g.columns)[:15]}", file=sys.stderr)
         for _, r in g.iterrows():
             if r.geometry is None:
@@ -242,17 +242,17 @@ def main():
         z = zipfile.ZipFile(io.BytesIO(fetch(PTAL_ZIP)))
         names = z.namelist()
         print("PTAL zip:", names[:10], file=sys.stderr)
-        name = next((n for n in names if n.lower().endswith((".csv", ".txt"))), None)
-        if name is None:
-            inner = next(n for n in names if n.lower().endswith(".zip"))
-            z = zipfile.ZipFile(io.BytesIO(z.read(inner)))
-            name = next(n for n in z.namelist() if n.lower().endswith((".csv", ".txt")))
-        txt = z.read(name).decode("utf-8-sig", "replace").splitlines()
-        head = [h.strip().strip('"').lower() for h in txt[0].split(",")]
-        print("PTAL columns:", head, file=sys.stderr)
-        ix = next(i for i, h in enumerate(head) if h in ("x", "easting", "x_coord"))
-        iy = next(i for i, h in enumerate(head) if h in ("y", "northing", "y_coord"))
-        ip = next(i for i, h in enumerate(head) if h.startswith("ptal"))
+        name = next(n for n in names if n.lower().endswith((".xlsx", ".csv", ".txt")))
+        import pandas as pd
+        raw = z.read(name)
+        df = pd.read_excel(io.BytesIO(raw)) if name.lower().endswith(".xlsx") else pd.read_csv(io.BytesIO(raw))
+        df.columns = [str(c).strip().lower() for c in df.columns]
+        print("PTAL columns:", list(df.columns), len(df), file=sys.stderr)
+        cx = next(c for c in df.columns if c in ("x", "easting", "x_coord"))
+        cy = next(c for c in df.columns if c in ("y", "northing", "y_coord"))
+        cp = next(c for c in df.columns if c.startswith("ptal"))
+        txt = ["x,y,p"] + [f"{a},{b},{c}" for a, b, c in zip(df[cx], df[cy], df[cp])]
+        ix, iy, ip = 0, 1, 2
         n = 0
         for line in txt[1:]:
             c = [v.strip().strip('"') for v in line.split(",")]
