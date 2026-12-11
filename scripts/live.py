@@ -368,7 +368,6 @@ def main():
             r["y"] = t; rows.append(r)
     add_context(rows, rows)
     cut = today - dt.timedelta(days=365)
-    vcut = cut - dt.timedelta(days=365)
     tr = [r for r in rows if r["decision"] < cut]
     te = [r for r in rows if r["decision"] >= cut]
     ys = [r["y"] for r in te]
@@ -381,57 +380,66 @@ def main():
         print(f"official stats unavailable: {e}", file=sys.stderr)
     brier_of = lambda ps_, ys_: round(sum((p - t) ** 2 for p, t in zip(ps_, ys_)) / len(ys_), 4) if ys_ else 9
 
-    # 1. Choose features on a VALIDATION year (the year before the test year), never on the test year.
-    vtr = [r for r in tr if r["decision"] < vcut]
-    va = [r for r in tr if r["decision"] >= vcut]
-    vys = [r["y"] for r in va]
+    # 1. Choose features on VALIDATION years before the test year (rolling origin, 3 folds), never on the test year.
+    #    London's approval rate swings year to year, so a feature must help on average AND in at least 2 of 3 folds.
+    folds = []
+    for k in (3, 2, 1):
+        a_, b_ = cut - dt.timedelta(days=365 * k), cut - dt.timedelta(days=365 * (k - 1))
+        ftr = [r for r in tr if r["decision"] < a_]
+        fva = [r for r in tr if a_ <= r["decision"] < b_]
+        if len(ftr) > 300 and len(fva) > 50:
+            folds.append((ftr, fva, a_, b_))
 
-    def val_brier():
-        w_, b_ = train([feats(r, r["decision"]) for r in vtr], [r["y"] for r in vtr])
-        return brier_of([prob(w_, b_, feats(r, r["decision"])) for r in va], vys), w_, b_
+    def fold_fit(ftr, fva):
+        w_, b_ = train([feats(r, r["decision"]) for r in ftr], [r["y"] for r in ftr])
+        return [prob(w_, b_, feats(r, r["decision"])) for r in fva]
+
+    def val_scores():
+        return [brier_of(fold_fit(f[0], f[1]), [r["y"] for r in f[1]]) for f in folds]
+
+    def set_feat(c, on):
+        global USE_OFF
+        if c == "official":
+            USE_OFF = on
+        elif on:
+            EXTRA.add(c)
+        else:
+            EXTRA.discard(c)
 
     USE_OFF, EXTRA = False, set()
-    best_v, _, _ = val_brier()
-    base_v = best_v
-    tried_feats = []
+    cur = val_scores()
+    base_v = cur[:]
     cands = CANDIDATES + (["official"] if OFF else [])
-    improved = True
-    while improved:
-        improved, pick = False, None
+    chosen = []
+    while True:
+        pick = None
         for c in cands:
-            if c in EXTRA or (c == "official" and USE_OFF):
+            if c in chosen:
                 continue
-            if c == "official":
-                USE_OFF = True
-            else:
-                EXTRA.add(c)
-            v, _, _ = val_brier()
-            tried_feats.append({"feature": c, "validation_brier": v, "with": sorted(EXTRA) + (["official"] if USE_OFF else [])})
-            if c == "official":
-                USE_OFF = False
-            else:
-                EXTRA.discard(c)
-            if v < best_v - 0.0005 and (pick is None or v < pick[0]):
-                pick = (v, c)
-        if pick:
-            best_v = pick[0]
-            if pick[1] == "official":
-                USE_OFF = True
-            else:
-                EXTRA.add(pick[1])
-            improved = True
-    print("features chosen on validation:", sorted(EXTRA), "official" if USE_OFF else "", base_v, "->", best_v, file=sys.stderr)
+            set_feat(c, True)
+            sc = val_scores()
+            set_feat(c, False)
+            wins = sum(1 for x, y_ in zip(sc, cur) if x < y_)
+            gain = sum(cur) / len(cur) - sum(sc) / len(sc)
+            if wins >= 2 and gain > 0.0005 and (pick is None or gain > pick[0]):
+                pick = (gain, c, sc)
+        if not pick:
+            break
+        set_feat(pick[1], True); chosen.append(pick[1]); cur = pick[2]
+    best_v = cur
+    print("features chosen on validation folds:", chosen, base_v, "->", best_v, file=sys.stderr)
 
-    # 2. Recalibration (Platt scaling on the logit), learned on the first half of the validation year and checked on the
-    #    second half; used only if it helps there.
-    _, wv, bv = val_brier()
-    vps = [prob(wv, bv, feats(r, r["decision"])) for r in va]
-    order = sorted(range(len(va)), key=lambda i: va[i]["decision"])
-    h1, h2 = order[: len(order) // 2], order[len(order) // 2:]
-    A, B = platt([vps[i] for i in h1], [vys[i] for i in h1])
-    use_cal = brier_of([recal(vps[i], A, B) for i in h2], [vys[i] for i in h2]) < brier_of([vps[i] for i in h2], [vys[i] for i in h2]) - 0.0005
-    if use_cal:
-        A, B = platt(vps, vys)
+    # 2. Recalibration (Platt scaling): learned on each fold's predictions from the earlier folds; kept only if it helps
+    #    in at least 2 of the 3 folds out-of-sample.
+    fold_ps = [(fold_fit(f[0], f[1]), [r["y"] for r in f[1]]) for f in folds]
+    wins_c = 0
+    for i in range(1, len(fold_ps)):
+        A_, B_ = platt(sum((fold_ps[j][0] for j in range(i)), []), sum((fold_ps[j][1] for j in range(i)), []))
+        ps_i, ys_i = fold_ps[i]
+        if brier_of([recal(p, A_, B_) for p in ps_i], ys_i) < brier_of(ps_i, ys_i) - 0.0005:
+            wins_c += 1
+    use_cal = len(fold_ps) >= 3 and wins_c >= 2
+    A, B = (platt(sum((f[0] for f in fold_ps), []), sum((f[1] for f in fold_ps), [])) if use_cal else (1.0, 0.0))
 
     # 3. Test once, on the last 12 months, with everything fixed in advance.
     w, b = train([feats(r, r["decision"]) for r in tr], [r["y"] for r in tr])
@@ -454,7 +462,7 @@ def main():
             "brier": brier, "brier_baseline": brier0, "auc": auc(ps, ys), "calibration": cal,
             "brier_before_recalibration": brier_of(raw, ys) if ys else None, "recalibrated": use_cal,
             "features_used": ["borough", "size band", "application type", "tall building"] + [NAMES_F[f] for f in sorted(EXTRA)] + ([NAMES_F["official"]] if USE_OFF else []),
-            "features_tried": [NAMES_F[c] for c in cands], "validation": {"period": f"{vcut.isoformat()} to {cut.isoformat()}", "brier_base": base_v, "brier_chosen": best_v},
+            "features_tried": [NAMES_F[c] for c in cands], "validation": {"period": f"{folds[0][2].isoformat()} to {cut.isoformat()}" if folds else "", "folds": len(folds), "brier_base": base_v, "brier_chosen": best_v},
             "official_feature": {"tried": bool(OFF), "used": USE_OFF, "brier_without": None, "brier_with": None,
                                  "note": "Borough's MHCLG approval rate for major housing schemes over the 8 quarters before each decision"}}
     # final model on everything; its recalibration learned on the test year it never trained on
