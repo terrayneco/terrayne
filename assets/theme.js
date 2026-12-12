@@ -70,11 +70,17 @@ document.addEventListener("wheel", function (ev) {
   if ((up && atTop) || (!up && atEnd)) ev.preventDefault();
 }, { passive: false });
 
-/* Signed in? Hide "Sign in" and "Start free" and turn "Book a demo" into "Dashboard", on every page. */
-(function(){try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.+-auth-token$/.test(x)})[0];if(!k)return;
-var t=JSON.parse(localStorage.getItem(k)||"null");if(!t||!t.user)return;
-document.documentElement.classList.add("ty-in");
-var go=function(){document.querySelectorAll("nav .ncta").forEach(function(a){a.textContent="Dashboard";a.href="/account.html";a.removeAttribute("data-ev")});
-var m=document.querySelectorAll("#menu li.mcta");if(m[0]){var a=m[0].querySelector("a");if(a){a.textContent="Dashboard";a.href="/account.html"}}if(m[1])m[1].style.display="none"};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
-}catch(e){}})();
+/* Signed in? Hide "Sign in" and "Start free" and turn "Book a demo" into "Dashboard", on every page.
+   Re-checked when the page is shown again (phone back button), when another tab signs in or out, and on focus. */
+(function(){
+function signedIn(){try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.+-auth-token$/.test(x)})[0];if(!k)return false;
+ var t=JSON.parse(localStorage.getItem(k)||"null");return !!(t&&t.user&&t.refresh_token)}catch(e){return false}}
+function keep(a){if(!a.hasAttribute("data-t0")){a.setAttribute("data-t0",a.textContent);a.setAttribute("data-h0",a.getAttribute("href")||"");if(a.hasAttribute("data-ev"))a.setAttribute("data-e0",a.getAttribute("data-ev"))}}
+function back(a){if(a.hasAttribute("data-t0")){a.textContent=a.getAttribute("data-t0");a.setAttribute("href",a.getAttribute("data-h0"));if(a.hasAttribute("data-e0"))a.setAttribute("data-ev",a.getAttribute("data-e0"))}}
+function apply(){var on=signedIn();document.documentElement.classList.toggle("ty-in",on);
+ document.querySelectorAll("nav .ncta").forEach(function(a){keep(a);if(on){a.textContent="Dashboard";a.href="/account.html";a.removeAttribute("data-ev")}else back(a)});
+ var m=document.querySelectorAll("#menu li.mcta");if(m[0]){var a=m[0].querySelector("a");if(a){keep(a);if(on){a.textContent="Dashboard";a.href="/account.html"}else back(a)}}if(m[1])m[1].style.display=on?"none":""}
+if(signedIn())document.documentElement.classList.add("ty-in");
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();
+window.addEventListener("pageshow",apply);window.addEventListener("storage",function(e){if(!e.key||/^sb-/.test(e.key))apply()});window.addEventListener("focus",apply);
+})();

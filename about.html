@@ -410,7 +410,7 @@ footer .fl{align-items:center}footer .fl a.tmark{color:#fff}.tmark{display:inlin
 </style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
 <script src="assets/config.js"></script>
-<script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=13388ffb"><script src="/assets/theme.js?v=a16004d3"></script>
+<script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=13388ffb"><script src="/assets/theme.js?v=e0e4f4ea"></script>
 </head>
 <body>
 <nav><div class="wrap">
@@ -594,14 +594,6 @@ var last=null;new MutationObserver(function(){var b=document.querySelector("#det
  var from=last==null?Math.max(0,to-25):last,t0=null;last=to;if(from===to)return;
  (function step(){var t=Date.now();if(!t0)t0=t;var k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);b.textContent=Math.round(from+(to-from)*e);if(k<1)setTimeout(step,16)})()}).observe(document.getElementById("detail")||document.body,{childList:true,subtree:true});
 })();
-</script>
-<script>/* Signed in? Swap "Sign in / Start free" for "Dashboard". */
-(function(){try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.+-auth-token$/.test(x)})[0];if(!k)return;
- var t=JSON.parse(localStorage.getItem(k)||"null");if(!t||!t.user)return;
- document.querySelectorAll(".nsign").forEach(function(a){a.style.display="none"});
- document.querySelectorAll(".ncta").forEach(function(a){a.textContent="Dashboard";a.href="account.html"});
- var m=document.querySelectorAll("#menu li.mcta");if(m[0]){m[0].querySelector("a").textContent="Dashboard"}if(m[1]){m[1].style.display="none"}
-}catch(e){}})();
 </script>
 <script src="assets/track.js?v=4cbe09a6"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed3ce7710a55414f8f881c84da8964aa"}'></script><!-- End Cloudflare Web Analytics -->
