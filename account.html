@@ -113,7 +113,7 @@ svg.spark{display:block}
 @media(max-width:520px){.bk-l{display:none}.bk-s{display:inline}.top .in>a img{height:24px!important}}
 </style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
-<script>/* password rule, matches Supabase Auth settings */function pwBad(p){return p.length<10||!/[A-Za-z]/.test(p)||!/[0-9]/.test(p)}var PWMSG="Use at least 10 characters, with both letters and numbers.";</script><link rel="stylesheet" href="/assets/theme.css?v=13388ffb"><script src="/assets/theme.js?v=e0e4f4ea"></script>
+<script>/* password rule, matches Supabase Auth settings */function pwBad(p){return p.length<10||!/[A-Za-z]/.test(p)||!/[0-9]/.test(p)}var PWMSG="Use at least 10 characters, with both letters and numbers.";</script><link rel="stylesheet" href="/assets/theme.css?v=13388ffb"><script src="/assets/theme.js?v=b0fb0201"></script>
 </head>
 <body>
 <div class="top"><div class="in"><div class="tl"><a href="./"><img src="assets/logo-white.svg" alt="Terrayne"></a><span class="tlang" data-lang-picker></span></div><div class="tr"><a class="back" href="./">&larr; <span class="bk-l">Back to website</span><span class="bk-s">Website</span></a><div class="who" id="who"></div></div></div></div>
@@ -302,7 +302,7 @@ $("r-form").onsubmit=async function(e){e.preventDefault();if(pwBad($("r-pass").v
  if(r.error)msg("r-msg",r.error.message);else{msg("r-msg","Password saved.",true);setTimeout(function(){boot()},800)}};
 async function signOut(){try{var r=await sb.auth.signOut();if(r&&r.error)await sb.auth.signOut({scope:"local"})}catch(e){try{await sb.auth.signOut({scope:"local"})}catch(_){}}
  try{Object.keys(localStorage).filter(function(k){return /^sb-.+-auth-token/.test(k)}).forEach(function(k){localStorage.removeItem(k)})}catch(_){}
- location.hash="";show("v-auth")}
+ location.href="./?signedout=1"}
 $("signout2").onclick=signOut;
 
 sb.auth.onAuthStateChange(function(ev,session){

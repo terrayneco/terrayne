@@ -84,3 +84,10 @@ if(signedIn())document.documentElement.classList.add("ty-in");
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();
 window.addEventListener("pageshow",apply);window.addEventListener("storage",function(e){if(!e.key||/^sb-/.test(e.key))apply()});window.addEventListener("focus",apply);
 })();
+/* Just signed out (account.html sends you to /?signedout=1): a short note, then tidy the address. */
+(function(){if(!/[?&]signedout=1/.test(location.search))return;
+var show=function(){var n=document.createElement("div");n.setAttribute("role","status");n.textContent="You’re signed out.";
+n.style.cssText="position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:80;background:#101e35;color:#fff;border:1px solid #24365a;border-radius:10px;padding:10px 16px;font:500 14px/1.3 Inter,system-ui,sans-serif;box-shadow:0 10px 30px -12px rgba(0,0,0,.6);transition:opacity .4s";
+document.body.appendChild(n);setTimeout(function(){n.style.opacity="0"},2600);setTimeout(function(){n.remove()},3100)};
+try{history.replaceState(null,"",location.pathname+location.search.replace(/[?&]signedout=1/,"").replace(/^&/,"?")+location.hash)}catch(e){}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show);else show();})();
