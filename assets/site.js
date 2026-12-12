@@ -162,7 +162,7 @@
     }
     if (f.sh.length) { var tot = f.sh.reduce(function (a, o) { return a + (+o.homes || 0); }, 0); h += '<div class="tys-k"><span>London Plan housing sites (SHLAA)</span><b>' + f.sh.length + ' within 800 m' + (tot ? ' <em>about ' + tot.toLocaleString("en-GB") + ' homes of capacity; nearest ' + (f.sh[0].n && !isRef(f.sh[0].n) ? esc(tc(f.sh[0].n)) + ', ' : '') + Math.round(f.sh[0].d) + ' m</em>' : '') + '</b></div>'; }
     h += '</div>';
-    if (off.length) h += '<p class="tys-no">Not in: ' + off.map(function (r) { return esc(r[1].replace(/^(?!LVMF)\w/, function (c) { return c.toLowerCase(); })); }).join(", ") + '.</p>';
+    if (off.length) h += '<p class="tys-no">Not in: ' + off.map(function (r) { return esc(r[1].toLowerCase().replace("lvmf", "LVMF")); }).join(", ") + '.</p>';
     h += '<p class="note" style="margin-top:10px;font-size:12px">From council and government records on planning.data.gov.uk, GLA London Plan maps, the GLA 2026 housing land availability assessment and TfL PTAL (2015 grid), DfE school records, UK Power Networks, Historic England, Natural England, GLA air quality and DfT Street Manager, updated weekly (' + esc(f.generated || "") + '). Some councils’ records are incomplete, so check the council’s own map before relying on this. Information, not advice.</p></div>';
     return h;
   }
