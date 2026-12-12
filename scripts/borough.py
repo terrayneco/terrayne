@@ -86,7 +86,7 @@ def main():
         url = next(a["url"] for a in attachments("/government/statistical-data-sets/live-tables-on-dwelling-stock-including-vacants") if "615" in a["url"])
         x = pd.ExcelFile(io.BytesIO(fetch(url)), engine="odf")
         print("vacants sheets:", x.sheet_names, file=sys.stderr)
-        yr = lambda v: (re.match(r"^(20[0-3]\d)\b", str(v).strip()) or [None, None])[1]
+        yr = lambda v: (re.fullmatch(r"(?:\d{2}/\d{2}/)?(20[0-3]\d)(?:\.0)?", str(v).strip()) or [None, None])[1]
         done = set()
         for sh in x.sheet_names:
             low = sh.lower()
