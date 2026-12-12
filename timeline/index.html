@@ -411,7 +411,7 @@ footer .fl{align-items:center}footer .fl a.tmark{color:#fff}.tmark{display:inlin
 </style>
 <script>/* Refresh = start at the top of this page */(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);var t=function(){scrollTo(0,0)};t();addEventListener("DOMContentLoaded",t);addEventListener("load",function(){t();setTimeout(t,60)})}catch(e){}})();</script>
 <script src="/assets/config.js"></script>
-<script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=98676a79"><script src="/assets/theme.js?v=c09d5c17"></script>
+<script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=baf6442f"><script src="/assets/theme.js?v=c09d5c17"></script>
 <style>
 .ap-h{padding:clamp(36px,7vh,76px) 0 8px}
 .ap-h h1{font-size:clamp(36px,6.2vw,68px);max-width:980px;margin-bottom:18px}
@@ -589,7 +589,7 @@ a.pd-card:hover{border-color:var(--accent)}
 <label>Interest rate (% a year)<input id="tr" type="number" min="0" step="0.1" placeholder="e.g. 9.5"></label></div>
 <label>Other holding costs (£ a month)<input id="to" type="number" min="0" step="1000" placeholder="optional" inputmode="numeric"></label>
 <button class="btn" type="submit">Work out the timeline</button>
-<small>Information, not advice. Figures are typical (P50) and worst-case (P90, the slowest 1 in 10) durations for similar schemes. Not a credit rating.</small>
+<small>Information, not advice. Figures are the typical time for similar schemes, and a worst case that only the slowest 1 in 10 exceed. Not a credit rating.</small>
 <p class="ckmsg" id="tmsg" role="status"></p>
 </form>
 <div class="to" id="out" hidden>
@@ -645,7 +645,7 @@ function run(e){if(e)e.preventDefault();if(!T)return;
     var on=i>=skip,x;
     if(s[0]==="gw2"){var gw=g2w();x=tall?{p50:g2,p90:Math.max(g2*1.5,gw.p90*7),src:"your allowance",n:0}:null}
     else x=pick(s[0],b,bd,tall);
-    if(!on||!x||(s[0]==="gw2"&&!tall)){html+='<div class="x"><span>'+(i+1)+" · "+s[1]+'</span><b>'+(on?"n/a":"done")+'</b><em>&nbsp;</em></div>';return}
+    if(!on||!x||(s[0]==="gw2"&&!tall)){html+='<div class="x"><span>'+(i+1)+" · "+s[1]+'</span><b>'+(on?"not needed":"done")+'</b><em>&nbsp;</em></div>';return}
     if(s[0]==="build"&&st==="building")x={p50:x.p50/2,p90:x.p90/2,src:x.src+" (half remaining, assumed)",n:x.n};
     P50+=x.p50;V+=Math.pow(Math.max(0,x.p90-x.p50),2);
     var spread=x.p90/(x.p50||1),cls=s[0]==="gw2"?"w":spread>2.2?"r":spread>1.6?"w":"";

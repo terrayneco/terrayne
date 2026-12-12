@@ -174,3 +174,8 @@ nav a.nfree{display:none!important}
 @media (min-width:641px){
   nav:not(.open) .ddm{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#24365a transparent}
 }
+
+/* Phones: inline links in lists and tables get a taller tap area (no change to the layout) */
+@media (max-width:640px){
+  main li a, main span > a, main td a, main .ref{padding-block:6px}
+}
