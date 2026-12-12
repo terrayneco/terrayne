@@ -63,7 +63,7 @@
       var bz = biz && biz.sectors && biz.sectors[sec], nb = nbs && nbs.sectors && nbs.sectors[sec];
       return Object.assign({ name: p.lsoa21 || p.lsoa || "", code: ls, epc: e ? Object.assign({ sector: sec }, e) : null, epcLondon: epc && epc.london,
         biz: bz ? { sector: sec, live: bz[0], n12: bz[1], p12: bz[2] } : null, bizLondon: biz && biz.london,
-        nb: nb ? { sector: sec, n12: nb[0], med: nb[1], p12: nb[2], medp: nb[3], rn: nb[4], rmed: nb[5], window: nbs.window } : null,
+        nb: nb ? { sector: sec, n: nb[0], med: nb[1], rn: nb[2], rmed: nb[3], window: nbs.window } : null,
         bor: bor && bor.boroughs && bor.boroughs[lad] ? Object.assign({ code: lad }, bor.boroughs[lad]) : null, borLondon: bor && bor.london }, a || {});
     } catch (e) { return null; }
   }
@@ -83,10 +83,10 @@
       h += '<div class="tys-k' + (ll != null && lo >= ll + 5 ? ' on' : '') + '"><span>Commercial energy ratings (postcode sector ' + esc(a.epc.sector) + ')</span><b>' + lo + '% rated E or below<em>' + a.epc.n + ' commercial buildings certified in the last 5 years, ' + a.epc.fg + ' rated F or G' + (ll != null ? '; London ' + ll + '% E or below' : '') + '</em></b><i>F and G can’t be newly let and E is at risk as standards tighten, so these buildings are often refurbished, sold or converted.</i></div>'; }
     if (a.biz && a.biz.live >= 10) { var gr = a.biz.p12 ? Math.round((a.biz.n12 - a.biz.p12) / a.biz.p12 * 100) : null;
       h += '<div class="tys-k"><span>New businesses (postcode sector ' + esc(a.biz.sector) + ')</span><b>' + a.biz.n12 + ' companies registered in the last year<em>' + (gr != null ? (gr > 0 ? '+' : '') + gr + '% on the year before · ' : '') + a.biz.live.toLocaleString("en-GB") + ' live companies here</em></b><i>Companies House; formation-agent addresses left out.</i></div>'; }
-    if (a.nb && (a.nb.n12 || a.nb.p12)) { var gbp = function (v) { return v == null ? "–" : "£" + (v >= 1e6 ? (v / 1e6).toFixed(2) + "m" : Math.round(v / 1000) + "k"); },
-        prem = a.nb.med && a.nb.rmed && a.nb.n12 >= 5 && a.nb.rn >= 10 ? Math.round((a.nb.med - a.nb.rmed) / a.nb.rmed * 100) : null;
-      h += '<div class="tys-k"><span>New-build home sales (postcode sector ' + esc(a.nb.sector) + ')</span><b>' + a.nb.n12 + ' sold in the year to ' + esc(String(a.nb.window || '').split(' to ')[1] || '') + (a.nb.n12 ? ', median ' + gbp(a.nb.med) : '')
-        + '<em>' + a.nb.p12 + ' the year before' + (a.nb.p12 ? ' (median ' + gbp(a.nb.medp) + ')' : '') + (prem != null ? ' · ' + (prem > 0 ? '+' : '') + prem + '% vs resales here (' + gbp(a.nb.rmed) + ')' : '') + '</em></b>'
+    if (a.nb && a.nb.n) { var gbp = function (v) { return v == null ? "–" : "£" + (v >= 1e6 ? (v / 1e6).toFixed(2) + "m" : Math.round(v / 1000) + "k"); },
+        prem = a.nb.med && a.nb.rmed && a.nb.n >= 5 && a.nb.rn >= 10 ? Math.round((a.nb.med - a.nb.rmed) / a.nb.rmed * 100) : null;
+      h += '<div class="tys-k"><span>New-build home sales (postcode sector ' + esc(a.nb.sector) + ')</span><b>' + a.nb.n + ' sold over two years, median ' + gbp(a.nb.med)
+        + (prem != null ? '<em>' + (prem > 0 ? '+' : '') + prem + '% vs resales here (median ' + gbp(a.nb.rmed) + ')</em>' : '') + '</b>'
         + '<i>HM Land Registry, standard sales ' + esc(a.nb.window || '') + '. New-build sales are registered months after completion, so the latest six months are left out.</i></div>'; }
     h += '</div><p class="note" style="margin-top:10px;font-size:12px">For the small census area (about 1,500 people) around this point. Sources: English Indices of Deprivation 2025 (MHCLG), Census 2021 (ONS via Nomis), VOA business rates property counts, commercial EPCs (MHCLG), Companies House. Information, not advice.</p></div>';
     return h;

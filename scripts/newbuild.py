@@ -67,11 +67,12 @@ def main():
         for i, v in enumerate((n1, n0, re1)):
             ln[i].extend(v)
         if n1 or n0:
-            # [new-build sales last 12m, median, sales 12m before, median, resales last 12m, resale median]
-            out[sec] = [len(n1), med(n1), len(n0), med(n0), len(re1), med(re1)]
-    london = {"n12": len(ln[0]), "med12": med(ln[0]), "p12": len(ln[1]), "medp": med(ln[1]), "resale_med": med(ln[2])}
+            # [new-build sales over the two years, their median, resales in the later year, resale median]
+            # (no year-on-year trend: late registration makes the later year look weaker than it is)
+            out[sec] = [len(n1) + len(n0), med(n1 + n0), len(re1), med(re1)]
+    london = {"n24": len(ln[0]) + len(ln[1]), "med24": med(ln[0] + ln[1]), "resale_med": med(ln[2])}
     (ROOT / "data" / "newbuild.json").write_text(json.dumps({"generated": today.isoformat(), "latest_sale": latest.isoformat(),
-        "window": f"{(cut1 + dt.timedelta(days=1)).isoformat()} to {end.isoformat()}", "source": "HM Land Registry Price Paid Data",
+        "window": f"{(cut0 + dt.timedelta(days=1)).isoformat()} to {end.isoformat()}", "source": "HM Land Registry Price Paid Data",
         "london": london, "sectors": out}, separators=(",", ":")))
     print(json.dumps({"sectors": len(out), "latest": latest.isoformat(), "london": london}))
 
