@@ -17,9 +17,9 @@
     ".bs form{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;align-items:stretch}" +
     ".bs input[type=email],.bs select{width:100%;box-sizing:border-box;background:#081226;border:1px solid #24355a;color:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;min-height:46px}" +
     ".bs select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9aa7bd 50%),linear-gradient(135deg,#9aa7bd 50%,transparent 50%);background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}" +
-    ".bs input:focus,.bs select:focus{outline:2px solid #BDB0F0;outline-offset:1px}" +
-    ".bs button{background:#BDB0F0;color:#0b1628;border:0;border-radius:8px;padding:0 22px;font:inherit;font-weight:600;font-size:15px;min-height:46px;cursor:pointer;white-space:nowrap}.bs button:disabled{opacity:.6;cursor:default}" +
-    ".bs label.bs-up{grid-column:1/-1;display:flex;gap:9px;align-items:flex-start;color:#9aa7bd;font-size:13px;line-height:1.45;cursor:pointer}.bs label.bs-up input{margin:2px 0 0;accent-color:#BDB0F0;flex:none}" +
+    ".bs input:focus,.bs select:focus{outline:2px solid #F5B544;outline-offset:1px}" +
+    ".bs button{background:#F5B544;color:#0b1628;border:0;border-radius:8px;padding:0 22px;font:inherit;font-weight:600;font-size:15px;min-height:46px;cursor:pointer;white-space:nowrap}.bs button:disabled{opacity:.6;cursor:default}" +
+    ".bs label.bs-up{grid-column:1/-1;display:flex;gap:9px;align-items:flex-start;color:#9aa7bd;font-size:13px;line-height:1.45;cursor:pointer}.bs label.bs-up input{margin:2px 0 0;accent-color:#F5B544;flex:none}" +
     ".bs .bs-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}" +
     ".bs .bs-msg{margin:12px 0 0;font-size:14px;line-height:1.5}.bs .bs-msg.ok{color:#3ddc97}.bs .bs-msg.err{color:#ff8a7a}" +
     ".bs .bs-note{color:#6f7d96;font-size:12px;margin:10px 0 0;line-height:1.5}.bs .bs-note a{color:#9aa7bd}" +

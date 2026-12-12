@@ -375,14 +375,14 @@ TOOL_CSS = """<style>
 .to .gl{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;font-family:var(--serif);font-size:36px;border:1px solid}
 .ttb2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
 .ttb2 div{background:#0b1628;border:1px solid #24365a;border-top:3px solid #3ddc97;border-radius:10px;padding:12px}
-.ttb2 div.w{border-top-color:#BDB0F0}.ttb2 div.r{border-top-color:#ff8a7a}.ttb2 div.x{opacity:.45}
+.ttb2 div.w{border-top-color:#F5B544}.ttb2 div.r{border-top-color:#ff8a7a}.ttb2 div.x{opacity:.45}
 .ttb2 span{display:block;font-size:11.5px;color:#9fb0c8;min-height:2.6em;line-height:1.35}
 .ttb2 b{display:block;font-family:var(--mono);font-weight:500;font-size:19px;color:#fff;margin-top:4px}
 .ttb2 em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:#9fb0c8;margin-top:3px}
 .tk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #24365a}
 .tk3 span{display:block;font-size:12px;color:#9fb0c8}.tk3 b{font-family:var(--mono);font-weight:500;font-size:22px;color:#fff}
 .why{list-style:none;padding:0;margin:16px 0 0}.why li{padding:8px 0;border-top:1px solid #1e2c46;font-size:14px;color:#c9d3e3;line-height:1.5}
-.slip2{margin-top:14px;background:rgba(189,176,240,.08);border:1px solid rgba(189,176,240,.35);border-radius:10px;padding:12px 14px;font-size:14px;color:#e9dcc0}
+.slip2{margin-top:14px;background:rgba(245,181,68,.08);border:1px solid rgba(245,181,68,.35);border-radius:10px;padding:12px 14px;font-size:14px;color:#e9dcc0}
 .slip2 b{font-family:var(--mono);color:var(--accent)}
 .off{margin-top:16px;border-top:1px solid #24365a;padding-top:14px}
 .off h3{font-family:var(--sans);font-size:13px;font-weight:600;color:#fff;margin:0 0 10px;letter-spacing:.02em}
@@ -405,7 +405,7 @@ function offHtml(b){var R=O&&O.boroughs&&O.boroughs[b];if(!R)return"";var L=O.lo
  cells.push('<div><span>Approved, '+lab+' (2 years)</span><b>'+pc(a.approval)+'</b><em>'+a.granted+' of '+a.decided+' · London '+pc(La.approval)+'</em></div>');
  if(am.in_time!=null)cells.push('<div><span>Major decisions made on time</span><b>'+pc(am.in_time)+'</b><em>13 weeks or agreed date</em></div>');
  if(ap)cells.push('<div><span>Major decisions overturned at appeal</span><b>'+ap.pct.toFixed(1)+'%</b><em>London median '+(L.appeals_overturned_median!=null?L.appeals_overturned_median.toFixed(1)+'%':'–')+'</em></div>');
- if(h&&h.measurement!=null)cells.push('<div><span>Housing Delivery Test '+h.year+'</span><b style="color:'+(h.measurement<0.75?'#ff8a7a':h.measurement<0.95?'#BDB0F0':'#3ddc97')+'">'+Math.round(h.measurement*100)+'%</b><em>'+(h.consequence&&h.consequence!=="None"?h.consequence:"no penalty")+'</em></div>');
+ if(h&&h.measurement!=null)cells.push('<div><span>Housing Delivery Test '+h.year+'</span><b style="color:'+(h.measurement<0.75?'#ff8a7a':h.measurement<0.95?'#F5B544':'#3ddc97')+'">'+Math.round(h.measurement*100)+'%</b><em>'+(h.consequence&&h.consequence!=="None"?h.consequence:"no penalty")+'</em></div>');
  var notes=[];if(h&&/presumption/i.test(h.consequence||""))notes.push(b+" built "+Math.round(h.measurement*100)+"% of the homes it needed over three years, so the presumption in favour of sustainable development applies: housing schemes there are harder to refuse.");
  if(md.approval!=null&&La.approval!=null&&md.approval<La.approval-0.1)notes.push(b+" approved "+pc(md.approval)+" of major housing schemes in the last two years, well below London’s "+pc(La.approval)+".");
  return '<div class="off"><h3>Official planning record · '+b.replace(/[<>]/g,"")+'</h3><div class="offg">'+cells.join("")+'</div>'+(notes.length?'<p>'+notes.join(" ")+'</p>':'')+'<p>Source: MHCLG planning application statistics ('+(O.ps2_period||"")+') and Housing Delivery Test, via GOV.UK. Updated '+fd(O.generated)+'.</p></div>'}
@@ -455,7 +455,7 @@ function run(e){if(e)e.preventDefault();if(!T)return;
   if(st!=="building"&&sr!=null&&Lsr!=null&&sr<Lsr-0.1){gi=Math.min(3,gi+1);why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes, against "+Math.round(Lsr*100)+"% across London.")}
   else if(sr!=null)why.push(b+" records a start within 3 years for "+Math.round(sr*100)+"% of approved schemes (London "+Math.round((Lsr||0)*100)+"%).");
   if(tall){var G=O&&O.gateway2;why.push("Tall building: Building Safety Regulator Gateway 2 approval is needed before work starts. The statutory target is 12 weeks"+(G?"; the Regulator’s latest published median for new tall buildings is "+G.median_weeks+" weeks ("+Math.round(G.approval_rate*100)+"% approved, to "+fd(G.as_of)+"), and "+G.worst_weeks+" weeks for complex cases, used here as the worst case":"")+".")}
-  var G=["A","B","C","D"][gi],C=["#3ddc97","#CFC6EC","#BDB0F0","#ff8a7a"][gi];
+  var G=["A","B","C","D"][gi],C=["#3ddc97","#D8C9A3","#F5B544","#ff8a7a"][gi];
   $("gl").textContent=G;$("gl").style.color=C;$("gl").style.borderColor=C;$("gl").style.background=C+"14";
   $("gt").textContent=["Lower timeline risk than similar London schemes","About average for similar London schemes","Longer than similar London schemes","Much longer or less certain than similar schemes"][gi];
   $("why").innerHTML=why.map(function(w){return "<li>"+w.replace(/[<>]/g,"")+"</li>"}).join("");
@@ -544,7 +544,7 @@ LIVE_CSS = """<style>
 
 LIVE_JS = r"""<script>
 (function(){var L=null,O=null,$=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-function col(p){return p>=.9?"#3ddc97":p>=.75?"#CFC6EC":p>=.6?"#BDB0F0":"#ff8a7a"}
+function col(p){return p>=.9?"#3ddc97":p>=.75?"#D8C9A3":p>=.6?"#F5B544":"#ff8a7a"}
 function offl(b){var R=O&&O.boroughs&&O.boroughs[b];if(!R)return"";var m=R.major_dwellings_2y||{},h=R.hdt,t=[];
  if(m.approval!=null)t.push(Math.round(m.approval*100)+"% of major housing schemes approved in 2 years ("+m.granted+" of "+m.decided+")");
  if(h&&h.measurement!=null)t.push("Housing Delivery Test "+Math.round(h.measurement*100)+"%"+(/presumption/i.test(h.consequence||"")?", presumption in favour applies":""));
@@ -613,7 +613,7 @@ def live_tool(pages_mod):
 
 SIG_JS = r"""<script>
 (function(){var D=null,$=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-var NOMOVERS=1,C={approved:"#8fa3c4",started:"#BDB0F0",completed:"#3ddc97"};
+var NOMOVERS=1,C={approved:"#8fa3c4",started:"#F5B544",completed:"#3ddc97"};
 function chart(sr){var qs=D.quarters,n=Math.min(24,qs.length),Q=qs.slice(-n),W=900,H=300,pl=54,pb=34,pt=14,pr=12,mx=1;
  ["approved","started","completed"].forEach(function(k){sr[k].slice(-n).forEach(function(v){mx=Math.max(mx,v)})});
  var x=function(i){return pl+i*(W-pl-pr)/(n-1)},y=function(v){return pt+(H-pt-pb)*(1-v/mx)};
@@ -712,7 +712,7 @@ def signals_tool(pages_mod):
 <h1>London’s housing pipeline, quarter by quarter.</h1>
 <p class="ap-lead">Homes approved, started and completed in schemes of 10+ homes, as recorded by London boroughs. When approvals keep coming but starts fall, schemes are stalling. Data, not investment advice.</p><p class="pd-note" id="sgg"></p></div></section>
 <section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
-<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#c9d3e3"><span><i style="display:inline-block;width:12px;height:3px;background:#8fa3c4;vertical-align:middle;margin-right:6px"></i>Approved</span><span><i style="display:inline-block;width:12px;height:3px;background:#BDB0F0;vertical-align:middle;margin-right:6px"></i>Started</span><span><i style="display:inline-block;width:12px;height:3px;background:#3ddc97;vertical-align:middle;margin-right:6px"></i>Completed</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#c9d3e3"><span><i style="display:inline-block;width:12px;height:3px;background:#8fa3c4;vertical-align:middle;margin-right:6px"></i>Approved</span><span><i style="display:inline-block;width:12px;height:3px;background:#F5B544;vertical-align:middle;margin-right:6px"></i>Started</span><span><i style="display:inline-block;width:12px;height:3px;background:#3ddc97;vertical-align:middle;margin-right:6px"></i>Completed</span></div>
 <select id="sgb" aria-label="Borough" style="background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:9px 12px;font:inherit"></select></div>
 <div id="sgc" style="margin-top:12px"></div><div class="pd-k" id="sgk" style="margin-top:12px"></div></div>
 <h2 style="margin:28px 0 6px;font-size:22px">Official counts, up to date</h2><p class="pd-note" style="margin:0 0 12px">Two government counts of finished homes. They cover all new homes, not only schemes of 10+, and arrive sooner than borough records.</p>

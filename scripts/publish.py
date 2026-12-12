@@ -225,7 +225,7 @@ def li(i, decided=False):
     why = f"<br><span>{H.escape(i['why'])}</span>" if i.get("why") and not decided else ""
     return (f"<li style='margin:0 0 10px'>{tag}<b>{H.escape(i['site'])}</b>: {H.escape(meta)}{why}<br>"
             f"<span style='{G}'>{H.escape(i['desc'])}</span><br>"
-            f"<a href='{H.escape(i['url'])}' style='color:#BDB0F0'>{H.escape(i['lpa'] or 'Council')} ref {H.escape(i['ref'] or '')} →</a></li>")
+            f"<a href='{H.escape(i['url'])}' style='color:#F5B544'>{H.escape(i['lpa'] or 'Council')} ref {H.escape(i['ref'] or '')} →</a></li>")
 
 
 SIG_WORDS = {"act": "planning activity", "pipe": "the housing pipeline", "ma": "office-to-home conversions", "com": "commercial floorspace",
@@ -315,7 +315,7 @@ def brief_for(a, prev, items, decided=(), keys=None, ai=""):
     trend = " ".join(x for x in [f"Rising over 12 months: {', '.join(up)}." if up else "",
                                  f"Falling: {', '.join(dn)}." if dn else ""] if x)
     # The AI line sits inside the first paragraph, which the land-use filter (assets/uses.js, send-briefs) always keeps.
-    ai_html = (f"<br><br><b style='color:#BDB0F0;letter-spacing:.08em;font-size:12px'>TERRAYNE / AI</b><br>"
+    ai_html = (f"<br><br><b style='color:#F5B544;letter-spacing:.08em;font-size:12px'>TERRAYNE / AI</b><br>"
                + re.sub(r"\[([A-Za-z0-9/\-. ]{3,40})\]", r"<b>\1</b>", H.escape(ai))) if ai else ""
     p = [f"<p>Momentum Index <b>{a['s']}/100</b> ({move} {when}). {H.escape(trend)}{ai_html}</p>"]
     if decided:
