@@ -295,6 +295,7 @@ def forecast_log(schemes, model, cal, today):
     sys.path.insert(0, str(ROOT / "scripts"))
     import private_data
     priv = ROOT / ".cache" / "private"
+    priv.mkdir(parents=True, exist_ok=True)
     raw = private_data.download_file("timeline-forecast-log.json") if hasattr(private_data, "download_file") else None
     if raw is None and (priv / "timeline-forecast-log.json").exists():
         raw = (priv / "timeline-forecast-log.json").read_bytes()
