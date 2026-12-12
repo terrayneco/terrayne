@@ -542,6 +542,8 @@ a.pd-card:hover{border-color:var(--accent)}
 .tt{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:18px;align-items:start}
 .tf{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:14px}
 .tf label{display:grid;gap:6px;font-size:13px;color:#c9d3e3}
+.tf label[hidden]{display:none}
+@media(max-width:480px){.tf .row2:first-of-type{grid-template-columns:1fr!important}}
 .tf input,.tf select{background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:11px 12px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
 .tf .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tf .ck{display:flex;align-items:center;gap:10px;font-size:14px}.tf .ck input{width:auto}
@@ -580,7 +582,7 @@ a.pd-card:hover{border-color:var(--accent)}
 <form class="tf" id="tform">
 <label>Borough<select id="tb"></select></label>
 <div class="row2"><label>Net new homes<input id="th" type="number" min="10" value="120" inputmode="numeric"></label>
-<label>Where is it now?<select id="ts"><option value="pre">Awaiting a decision</option><option value="approved">Approved, not started</option><option value="building">Under construction</option></select></label></div>
+<label>Where is it now?<select id="ts"><option value="pre">Awaiting decision</option><option value="approved">Approved, not started</option><option value="building">Being built</option></select></label></div>
 <label class="ck"><input id="tt" type="checkbox"> Tall building (7+ storeys or 18 m+)</label>
 <label id="tgw" hidden>Gateway 2 allowance, weeks<input id="tg" type="number" min="0" value="20"><small id="tgs">Building Safety Regulator median for new tall buildings, latest published figure. Use your own if you expect longer.</small></label>
 <div class="row2"><label>Loan (£)<input id="tl" type="number" min="0" step="10000" placeholder="e.g. 8000000" inputmode="numeric"></label>
@@ -594,7 +596,7 @@ a.pd-card:hover{border-color:var(--accent)}
 <div class="top"><div class="gr"><div class="gl" id="gl">–</div><div><div class="eyebrow" style="margin:0">Terrayne Grade</div><div id="gt" style="color:#fff;font-size:15px;margin-top:4px"></div></div></div>
 <span class="exl" style="font-family:var(--mono);font-size:11px;color:#9fb0c8;border:1px solid #2c3f66;border-radius:6px;padding:3px 7px">TIME-TO-BUILD CLOCK</span></div>
 <div class="ttb2" id="clock"></div>
-<div class="tk3"><div><span>Expected finish (P50)</span><b id="k50">–</b></div><div><span>Worst case (P90)</span><b id="k90" style="color:#ff8a7a">–</b></div><div><span>Delay cost / month</span><b id="kc" style="color:var(--accent)">–</b></div></div>
+<div class="tk3"><div><span>Expected finish</span><b id="k50">–</b></div><div><span>Worst case (1 in 10 take longer)</span><b id="k90" style="color:#ff8a7a">–</b></div><div><span>Delay cost / month</span><b id="kc" style="color:var(--accent)">–</b></div></div>
 <div class="slip2" id="slip"></div>
 <ul class="why" id="why"></ul>
 <div id="off"></div>
@@ -691,7 +693,7 @@ $("tbuy").onsubmit=async function(e){e.preventDefault();var pc=$("tpc").value.tr
 })();
 </script>
 </main>
-<footer><div class="wrap"><span>© 2026 Terrayne. Property intelligence.</span><span class="fl"><a href="/about.html">About</a><a href="/london/">Momentum Index</a><a href="/monday-brief/">Monday Brief</a><a href="/postcode-report/">Postcode Report</a><a href="/planning-appraisal/">Planning Appraisal</a><a href="/developers/">For firms</a><a href="/class-ma/">Class MA</a><a href="/planning.html">Planning tracker</a><a href="/methodology.html">Methodology</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a class="ig" href="https://www.linkedin.com/company/terrayne" target="_blank" rel="noopener" aria-label="Terrayne on LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a><a class="tmark" href="#" aria-label="Back to top"><svg viewBox="0 0 270 143" aria-hidden="true"><path d="M0 40L270 0V46H0Z" fill="currentColor"/><rect x="96" y="45" width="20" height="98" fill="currentColor"/></svg></a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 Terrayne. Property intelligence.</span><span class="fl"><a href="/timeline/">Timeline</a><a href="/live/">Approval odds</a><a href="/london/">Momentum Index</a><a href="/delivery-index/">Delivery Index</a><a href="/activity-index/">Activity Index</a><a href="/monday-brief/">Monday Brief</a><a href="/postcode-report/">Postcode Report</a><a href="/planning.html">Planning tracker</a><a href="/#pricing">Pricing</a><a href="/track-record/">Track record</a><a href="/methodology.html">Method</a><a href="/about.html">About</a><a href="mailto:hello@terrayne.co">Contact</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a class="ig" href="https://www.linkedin.com/company/terrayne" target="_blank" rel="noopener" aria-label="Terrayne on LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a><a class="tmark" href="#" aria-label="Back to top"><svg viewBox="0 0 270 143" aria-hidden="true"><path d="M0 40L270 0V46H0Z" fill="currentColor"/><rect x="96" y="45" width="20" height="98" fill="currentColor"/></svg></a></span></div></footer>
 <script>
 (function(){var n=document.querySelector("nav"),b=document.getElementById("burger"),L=document.querySelectorAll("#menu a");
 b.onclick=function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)};

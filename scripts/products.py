@@ -362,6 +362,8 @@ TOOL_CSS = """<style>
 .tt{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:18px;align-items:start}
 .tf{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:14px}
 .tf label{display:grid;gap:6px;font-size:13px;color:#c9d3e3}
+.tf label[hidden]{display:none}
+@media(max-width:480px){.tf .row2:first-of-type{grid-template-columns:1fr!important}}
 .tf input,.tf select{background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:11px 12px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
 .tf .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tf .ck{display:flex;align-items:center;gap:10px;font-size:14px}.tf .ck input{width:auto}
@@ -494,7 +496,7 @@ def timeline_tool(pages_mod):
 <form class="tf" id="tform">
 <label>Borough<select id="tb"></select></label>
 <div class="row2"><label>Net new homes<input id="th" type="number" min="10" value="120" inputmode="numeric"></label>
-<label>Where is it now?<select id="ts"><option value="pre">Awaiting a decision</option><option value="approved">Approved, not started</option><option value="building">Under construction</option></select></label></div>
+<label>Where is it now?<select id="ts"><option value="pre">Awaiting decision</option><option value="approved">Approved, not started</option><option value="building">Being built</option></select></label></div>
 <label class="ck"><input id="tt" type="checkbox"> Tall building (7+ storeys or 18 m+)</label>
 <label id="tgw" hidden>Gateway 2 allowance, weeks<input id="tg" type="number" min="0" value="20"><small id="tgs">Building Safety Regulator median for new tall buildings, latest published figure. Use your own if you expect longer.</small></label>
 <div class="row2"><label>Loan (£)<input id="tl" type="number" min="0" step="10000" placeholder="e.g. 8000000" inputmode="numeric"></label>
@@ -508,7 +510,7 @@ def timeline_tool(pages_mod):
 <div class="top"><div class="gr"><div class="gl" id="gl">–</div><div><div class="eyebrow" style="margin:0">Terrayne Grade</div><div id="gt" style="color:#fff;font-size:15px;margin-top:4px"></div></div></div>
 <span class="exl" style="font-family:var(--mono);font-size:11px;color:#9fb0c8;border:1px solid #2c3f66;border-radius:6px;padding:3px 7px">TIME-TO-BUILD CLOCK</span></div>
 <div class="ttb2" id="clock"></div>
-<div class="tk3"><div><span>Expected finish (P50)</span><b id="k50">–</b></div><div><span>Worst case (P90)</span><b id="k90" style="color:#ff8a7a">–</b></div><div><span>Delay cost / month</span><b id="kc" style="color:var(--accent)">–</b></div></div>
+<div class="tk3"><div><span>Expected finish</span><b id="k50">–</b></div><div><span>Worst case (1 in 10 take longer)</span><b id="k90" style="color:#ff8a7a">–</b></div><div><span>Delay cost / month</span><b id="kc" style="color:var(--accent)">–</b></div></div>
 <div class="slip2" id="slip"></div>
 <ul class="why" id="why"></ul>
 <div id="off"></div>
