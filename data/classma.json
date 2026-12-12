@@ -1,28 +1,28 @@
 {
- "generated": "2026-12-11",
+ "generated": "2026-12-12",
  "boroughs": [
   {
    "borough": "Barnet",
    "filed_12m": 32,
    "homes_12m": 283,
-   "decided_24m": 51,
-   "approval_rate": 0.765,
-   "median_days": 56,
+   "decided_24m": 50,
+   "approval_rate": 0.76,
+   "median_days": 57,
    "pending": 12
   },
   {
    "borough": "Croydon",
-   "filed_12m": 30,
+   "filed_12m": 31,
    "homes_12m": 830,
-   "decided_24m": 70,
-   "approval_rate": 0.743,
-   "median_days": 92,
-   "pending": 7
+   "decided_24m": 69,
+   "approval_rate": 0.739,
+   "median_days": 88,
+   "pending": 8
   },
   {
    "borough": "Islington",
-   "filed_12m": 25,
-   "homes_12m": 169,
+   "filed_12m": 26,
+   "homes_12m": 204,
    "decided_24m": 68,
    "approval_rate": 0.647,
    "median_days": 55,
@@ -41,17 +41,17 @@
    "borough": "Hammersmith & Fulham",
    "filed_12m": 19,
    "homes_12m": 523,
-   "decided_24m": 59,
-   "approval_rate": 0.559,
-   "median_days": 75,
+   "decided_24m": 58,
+   "approval_rate": 0.569,
+   "median_days": 74,
    "pending": 25
   },
   {
    "borough": "Richmond",
    "filed_12m": 19,
    "homes_12m": 37,
-   "decided_24m": 40,
-   "approval_rate": 0.8,
+   "decided_24m": 39,
+   "approval_rate": 0.821,
    "median_days": 50,
    "pending": 6
   },
@@ -59,17 +59,17 @@
    "borough": "Westminster",
    "filed_12m": 17,
    "homes_12m": 150,
-   "decided_24m": 52,
-   "approval_rate": 0.769,
+   "decided_24m": 53,
+   "approval_rate": 0.774,
    "median_days": 53,
-   "pending": 4
+   "pending": 3
   },
   {
    "borough": "Haringey",
-   "filed_12m": 16,
-   "homes_12m": 36,
-   "decided_24m": 27,
-   "approval_rate": 0.852,
+   "filed_12m": 17,
+   "homes_12m": 37,
+   "decided_24m": 28,
+   "approval_rate": 0.857,
    "median_days": 56,
    "pending": 3
   },
@@ -282,9 +282,9 @@
   }
  ],
  "london": {
-  "filed_12m": 320,
-  "homes_12m": 3231,
-  "approval_rate": 0.704,
+  "filed_12m": 323,
+  "homes_12m": 3267,
+  "approval_rate": 0.706,
   "median_days": 56
  },
  "latest": [

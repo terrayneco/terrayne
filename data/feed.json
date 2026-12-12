@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11",
+ "generated": "2026-12-12",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
@@ -18,6 +18,38 @@
    "description": "Schedule 2 application for the partial retention of Medina Works, demolition of the remaining existing buildings and redevelopment of the site to provide…",
    "lat": 51.47679,
    "lon": -0.02195
+  },
+  {
+   "borough": "Havering",
+   "site": "1 Park End Road",
+   "ref": "P1207.26",
+   "kind": "major",
+   "homes": 16,
+   "commercial_m2": 1265,
+   "status": "Pending",
+   "valid": "2026-12-07",
+   "summary": "16 new homes and 1,265 m² of commercial space proposed.",
+   "why": "If built, about 40 new residents. 1,265 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 66/100, −3 in 12 months).",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Residential development comprising 16 dwellings within part 2, 3 and 4 storey blocks together with landscaping, cycle storage and amenity space",
+   "lat": 51.58078,
+   "lon": 0.18276
+  },
+  {
+   "borough": "City of London",
+   "site": "Houndsditch",
+   "ref": "26/01753/FULEIA",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 38069,
+   "status": "Pending",
+   "valid": "2026-12-07",
+   "summary": "38,069 m² of commercial space proposed.",
+   "why": "38,069 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 64/100, +1 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Phased development for the demolition of all buildings and structures to existing basement slab level, erection of a new building comprising 1 basement level…",
+   "lat": 51.51518,
+   "lon": -0.07826
   },
   {
    "borough": "Hounslow",
@@ -429,7 +461,7 @@
    "status": "Pending",
    "valid": "2026-11-10",
    "summary": "Offices or shops proposed for conversion to 16 homes.",
-   "why": "If built, about 40 new residents. It sits in an area that is changing (Momentum 71/100, unchanged over 12 months). Croydon approves 74% of office-to-home conversions, typically in 92 days.",
+   "why": "If built, about 40 new residents. It sits in an area that is changing (Momentum 71/100, unchanged over 12 months). Croydon approves 74% of office-to-home conversions, typically in 88 days.",
    "next": "Check the council record for the applicant and whether prior approval was granted.",
    "description": "Prior approval for the change of use of the existing building falling within Use Class E to 16 self-contained residential flats, with other ancillary…",
    "lat": 51.384,
@@ -450,38 +482,6 @@
    "description": "Demolition of the existing building on the Parsifal Road elevation and the existing Glass House, and erection of a replacement building on the Parsifal Road…",
    "lat": 51.55503,
    "lon": -0.19334
-  },
-  {
-   "borough": "Hillingdon",
-   "site": "Unit 1, Caxton Trading Estate",
-   "ref": "50369/APP/2026/2474",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 2245,
-   "status": "Pending",
-   "valid": "2026-11-09",
-   "summary": "2,245 m² of commercial space proposed.",
-   "why": "2,245 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 57/100, +10 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Refurbishment and subdivision of the existing industrial/warehouse building (Use Classes B2/B8) to provide five self-contained industrial/warehouse units…",
-   "lat": 51.50786,
-   "lon": -0.42475
-  },
-  {
-   "borough": "Lambeth",
-   "site": "Wiltshire Road",
-   "ref": "26/01682/FUL",
-   "kind": "major",
-   "homes": 31,
-   "commercial_m2": 2517,
-   "status": "Pending",
-   "valid": "2026-11-06",
-   "summary": "31 new homes and 2,517 m² of commercial space proposed.",
-   "why": "If built, about 80 new residents. 2,517 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, unchanged over 12 months).",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Reconsultation. Demolition of the building and erection of a part 5/part 6-storey building to provide mixed-use development comprising 30 residential units…",
-   "lat": 51.46483,
-   "lon": -0.11131
   }
  ]
 }
