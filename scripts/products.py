@@ -782,8 +782,8 @@ def index_page(pages_mod, kind):
     else:
         title, path, h1 = "London Construction Activity Index", "/activity-index/", "Where London is building right now."
         lead = ("One score per borough for how much building is happening now: new homes given an energy certificate in the last year and the trend, "
-                "homes approved in the last year, and street licences for scaffolding, hoarding, cranes and site compounds in the last three months, "
-                "all per 1,000 residents.")
+                "and homes approved in the last year, all per 1,000 residents. Street licences for scaffolding, hoarding and cranes are shown for "
+                "each borough too, but not scored, because only about half of London’s boroughs record them.")
         use = "For investors, contractors and suppliers: where activity is rising before it shows up in completions."
     fmt = {"planning_speed": lambda v: f"{v:.2f}× London", "build_speed": lambda v: f"{v:.2f}× London",
            "majors_on_time": lambda v: f"{round(v * 100)}%", "housing_approval": lambda v: f"{round(v * 100)}%",
@@ -796,6 +796,10 @@ def index_page(pages_mod, kind):
         mv = "" if ch is None else (f'<span style="color:#3DDC97">▲{r["score"] - ch}</span>' if r["score"] > ch else f'<span style="color:#FF8A7A">▼{ch - r["score"]}</span>' if r["score"] < ch else '<span style="color:#9fb0c8">=</span>')
         bars = "".join(f'<div class="ixc"><span>{H.escape(labels[k])}</span><i><b style="width:{c["pct"]}%"></b></i><em>{H.escape(fmt[k](c["value"]))}</em></div>'
                        for k, c in r["components"].items())
+        if kind == "activity":
+            st = r.get("street")
+            bars += ('<div class="ixc"><span>Street licences for building work, last 3 months (not scored)</span><i></i><em>'
+                     + (f'{st["total"]:,}' if st else "not recorded") + '</em></div>')
         cf = {"H": "High", "M": "Medium", "L": "Low"}[r["cf"]]
         rows += (f'<details class="ixr"><summary><span class="rk">{r["rank"]}</span><span class="nm">{H.escape(r["name"])}</span>'
                  f'<span class="bar"><b style="width:{r["score"]}%"></b></span><span class="sc">{r["score"]}</span><span class="mv">{mv}</span></summary>'
@@ -808,7 +812,7 @@ def index_page(pages_mod, kind):
 <div class="eyebrow">{title} · updated weekly · {H.escape(d["generated"])}</div><h1>{h1}</h1><p class="ap-lead">{lead}</p><p class="pd-note">{use}</p></div></section>
 <section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
 <div class="ixh"><span>#</span><span>Borough</span><span></span><span>Score</span><span>Week</span></div>{rows}
-<p class="pd-note" style="margin-top:14px">Scores run from 0 to 100 and compare London boroughs with each other: 50 is the London middle, not a pass mark. Tap a borough to see each measure, its value and how it ranks. A measure with no data for a borough is left out and the others re-weighted.</p></div></div></section>
+<p class="pd-note" style="margin-top:14px">Scores run from 0 to 100 and compare London boroughs with each other: 50 is the London middle, not a pass mark. Tap a borough to see each measure, its value and how it ranks. A measure with no data for a borough is left out and the others re-weighted. The City of London isn’t ranked: with about 9,000 residents, per-resident figures don’t compare.</p></div></div></section>
 <section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Method</div>
 <ul class="ixw">{weights}</ul>
 <p style="color:#c9d3e3;line-height:1.6">Each measure is turned into a percentile rank across boroughs (higher is better for {"delivery" if kind == "delivery" else "activity"}), then combined with the weights above. Every Monday the scores are rebuilt from the latest official files and the previous week’s scores are kept, so changes can be tracked over time.</p>

@@ -4,19 +4,20 @@
    Components (each scored 0-100 as a percentile rank across boroughs, higher = better for delivery):
      planning_speed   time from valid application to decision vs London, same-size schemes (timeline.json)  15%
      majors_on_time   share of major applications decided on time, last 2 years (MHCLG PS2, official.json)     15%
-     housing_approval share of major housing applications approved, last 2 years (MHCLG PS2)                10%
+     housing_approval share of all major applications approved, last 2 years (MHCLG PS2; the housing-only
+                      count is too small in some boroughs to rank on)                                         10%
      start_rate       share of approved schemes started within 3 years (timeline.json)                        20%
      build_speed      time from start to completion vs London, same-size schemes (timeline.json)            15%
      hdt              Housing Delivery Test measurement (MHCLG)                                                15%
      net_additions    net additional homes per 1,000 residents, average of the last 3 years (MHCLG LT122)    10%
 2. London Construction Activity Index: how much building is happening now.
-     new_homes        new homes given an energy certificate in the last 4 quarters, per 1,000 residents       35%
-     new_homes_trend  change on the 4 quarters before                                                          15%
-     approvals        homes approved in the last 4 quarters, per 1,000 residents (pipeline.json)              25%
-     street_licences  scaffolding, hoarding, crane and compound licences, last 3 months, per 1,000 residents 25%
-                      (DfT Street Manager; boroughs that don't record them there have no value)
+     new_homes        new homes given an energy certificate in the last 4 quarters, per 1,000 residents       45%
+     new_homes_trend  change on the 4 quarters before                                                          20%
+     approvals        homes approved in the last 4 quarters, per 1,000 residents (pipeline.json)              35%
+     (street licences from DfT Street Manager are shown for context, not scored: reporting is patchy)
 A component a borough has no data for is left out and the weights are re-scaled; the confidence shows how many
-were used. Scores are relative to other London boroughs, not absolute. Writes data/indexes.json and appends a
+were used. Scores are relative to other London boroughs, not absolute. The City of London is left out (too few residents
+for per-resident measures). Writes data/indexes.json and appends a
 weekly line to data/indexes-history.json (never overwritten). Run by pages.write_all() and the weekly jobs.
 """
 import json, datetime as dt, pathlib, re
@@ -33,8 +34,10 @@ LADS = {"E09000001": "City of London", "E09000002": "Barking and Dagenham", "E09
         "E09000032": "Wandsworth", "E09000033": "Westminster"}
 DELIVERY = {"planning_speed": 0.15, "majors_on_time": 0.15, "housing_approval": 0.10, "start_rate": 0.20, "build_speed": 0.15,
             "hdt": 0.15, "net_additions": 0.10}
-ACTIVITY = {"new_homes": 0.35, "new_homes_trend": 0.15, "approvals": 0.25, "street_licences": 0.25}
-LABELS = {"planning_speed": "Planning decision speed", "majors_on_time": "Major decisions on time", "housing_approval": "Major housing approval rate",
+ACTIVITY = {"new_homes": 0.45, "new_homes_trend": 0.20, "approvals": 0.35}
+# Street licences (scaffolding, hoarding, cranes, compounds) are shown but not scored: only about half of the
+# boroughs record them in Street Manager, and some record only cranes, so ranking on them would rank reporting.
+LABELS = {"planning_speed": "Planning decision speed", "majors_on_time": "Major decisions on time", "housing_approval": "Major applications approved",
           "start_rate": "Schemes started within 3 years", "build_speed": "Build speed", "hdt": "Housing Delivery Test",
           "net_additions": "Net new homes per 1,000 residents", "new_homes": "New homes certified per 1,000 residents",
           "new_homes_trend": "Change in new homes certified", "approvals": "Homes approved per 1,000 residents",
@@ -116,8 +119,10 @@ def main():
     T, O, B = by_code(tl.get("boroughs")), by_code(off.get("boroughs")), (bor.get("boroughs") or {})
     P, S = by_code(pipe.get("boroughs")), by_code(sw.get("boroughs"))
     pop = {c: (B.get(c) or {}).get("pop_now") for c in LADS}
-    dlv, act = {}, {}
+    dlv, act, extra = {}, {}, {}
     for c in LADS:
+        if c == "E09000001":  # City of London: about 9,000 residents, so per-resident measures don't compare
+            continue
         t, o, p, s, n = T.get(c) or {}, O.get(c) or {}, P.get(c) or {}, S.get(c), pop.get(c)
         r = {}
         for comp, st in (("planning_speed", "planning"), ("build_speed", "build")):
@@ -129,9 +134,8 @@ def main():
         am = o.get("all_majors_2y") or {}
         if am.get("decided", 0) >= 10 and am.get("in_time") is not None:
             r["majors_on_time"] = am["in_time"]
-        mh = o.get("major_dwellings_2y") or {}
-        if mh.get("decided", 0) >= 8 and mh.get("approval") is not None:
-            r["housing_approval"] = mh["approval"]
+        if am.get("decided", 0) >= 10 and am.get("approval") is not None:
+            r["housing_approval"] = am["approval"]
         if (o.get("hdt") or {}).get("measurement") is not None:
             r["hdt"] = o["hdt"]["measurement"]
         na = o.get("net_additions") or []
@@ -147,10 +151,13 @@ def main():
         ap = (p.get("approved") or [])
         if n and len(ap) >= 4:
             a["approvals"] = round(sum(ap[-4:]) / n * 1000, 2)
-        if n and s and s.get("total", 0) >= 5:
-            a["street_licences"] = round(s["total"] / n * 1000, 3)
         act[c] = a
+        if s and s.get("total"):
+            extra.setdefault(c, {})["street"] = s
     delivery, activity = score(dlv, DELIVERY), score(act, ACTIVITY)
+    for r in activity:
+        if r["code"] in extra:
+            r["street"] = extra[r["code"]]["street"]
     out = {"generated": today, "labels": LABELS,
            "delivery": {"weights": DELIVERY, "lower_better": sorted(LOWER_BETTER), "boroughs": delivery,
                         "sources": ["GLA Planning London Datahub (London Development Database)", "MHCLG planning statistics PS2",

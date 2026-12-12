@@ -1051,7 +1051,7 @@ def london_page(pub, hist=None):
                        "dateModified": pub["generated"], "spatialCoverage": "Greater London", "isAccessibleForFree": True}]
     body += ('<section style="padding-top:0"><div class="wrap"><div class="eyebrow">More London indexes</div><h2>Two more ways to read London, by borough.</h2>'
              '<div class="mix" style="margin-top:14px"><a href="/delivery-index/"><b>London Delivery Index</b><span>Which boroughs turn planning into finished homes: speed, start rates, build times, the Housing Delivery Test.</span></a>'
-             '<a href="/activity-index/"><b>Construction Activity Index</b><span>Where London is building right now: new homes certified, approvals and street licences for scaffolding and cranes.</span></a></div></div></section>'
+             '<a href="/activity-index/"><b>Construction Activity Index</b><span>Where London is building right now: new homes certified, the trend, and homes approved, per resident.</span></a></div></div></section>'
              '<style>.mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.mix a{display:grid;gap:6px;padding:18px;border:1px solid #24365a;border-radius:14px;background:#101e35;text-decoration:none}.mix a:hover{border-color:var(--accent)}.mix b{color:#fff}.mix span{color:#c9d3e3;font-size:14px}</style>')
     return page("London Momentum Index: which neighbourhoods are changing fastest | Terrayne",
                 f"This week’s London Momentum Index: {tracked} regeneration neighbourhoods scored 0–100 from planning filings, station use, population and sale prices. Top 10 free, updated every Monday.",

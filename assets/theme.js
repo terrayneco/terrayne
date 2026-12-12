@@ -60,3 +60,12 @@ document.documentElement.setAttribute("data-sec",s);})();
     if (a && a.closest && a.closest("nav .dd")) a.blur();
   }, { passive: true });
 })();
+
+/* Scrolling over an open dropdown never moves the page behind it (works in Safari too, where scroll chaining
+   ignores overscroll-behavior on older versions): at the top or bottom of the menu, the wheel is swallowed. */
+document.addEventListener("wheel", function (ev) {
+  var m = ev.target && ev.target.closest && ev.target.closest("nav .ddm");
+  if (!m || document.querySelector("nav.open")) return;
+  var up = ev.deltaY < 0, atTop = m.scrollTop <= 0, atEnd = m.scrollTop + m.clientHeight >= m.scrollHeight - 1;
+  if ((up && atTop) || (!up && atEnd)) ev.preventDefault();
+}, { passive: false });
