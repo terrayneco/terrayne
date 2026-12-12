@@ -12,7 +12,7 @@ the layers, counts, sources and the build date. assets/site.js reads these files
 
 Run by .github/workflows/sitedata.yml (weekly). Needs geopandas, shapely, pyproj.
 """
-import io, json, math, sys, time, zipfile, urllib.request, urllib.parse, datetime as dt, pathlib
+import io, json, math, re, sys, time, zipfile, urllib.request, urllib.parse, datetime as dt, pathlib
 
 import geopandas as gpd
 from shapely.geometry import shape, box
@@ -38,7 +38,17 @@ PD = {
     "aq": ("air-quality-management-area", "Air quality management area", "poly", 0.0001),
     "lb": ("listed-building", "Listed building", "point", 0),
     "bf": ("brownfield-land", "Brownfield land register site", "point", 0),
+    "mol": ("metropolitan-open-land", "Metropolitan Open Land", "poly", 0.00004),
+    "pv": ("protected-view", "Protected view", "poly", 0.00004),
+    "lgs": ("local-green-space", "Local green space", "poly", 0.00003),
+    "sssi": ("site-of-special-scientific-interest", "Site of Special Scientific Interest", "poly", 0.00004),
+    "lnr": ("local-nature-reserve", "Local nature reserve", "poly", 0.00004),
+    "aw": ("ancient-woodland", "Ancient woodland", "poly", 0.00004),
+    "har": ("heritage-at-risk", "Heritage at risk", "point", 0),
 }
+LVMF = "https://data.london.gov.uk/download/2r4o4/34bd1965-6fca-4a37-898a-5ff08c9b586f/Protected_Vistas_ExtensionCLIPPED_region.zip"
+LAEI_NO2 = "https://data.london.gov.uk/download/e758q/f9f70e47-5683-4430-86e2-ffa2a50b31b1/LAEI2019-Concentrations-Data-CSV.zip"
+STREET = "https://opendata.manage-roadworks.service.gov.uk/activity/{y}/{m:02d}.zip"
 GLA = {
     "oa": ("https://data.london.gov.uk/download/2jxjl/ee968643-f5c4-49ff-84d4-ddb68fd46fa5/Opportunity_Areas.gpkg", "Opportunity Area"),
     "hz": ("https://data.london.gov.uk/download/24yxz/3239c52f-0c34-41a3-bf18-1408ee53010f/Housing_Zones.gpkg", "Housing Zone"),
@@ -190,6 +200,8 @@ def main():
                 x, y = tile_xy(c.y, c.x)
                 if key == "lb":
                     item = [round(c.y, 5), round(c.x, 5), (p.get("listed-building-grade") or "").replace("Grade ", ""), name]
+                elif key == "har":
+                    item = [round(c.y, 5), round(c.x, 5), name]
                 else:
                     item = [round(c.y, 5), round(c.x, 5), name, p.get("hectares") or "", p.get("maximum-net-dwellings") or "",
                             p.get("planning-permission-status") or ""]
@@ -298,6 +310,88 @@ def main():
     except Exception as e:  # noqa: BLE001
         errors.append(f"SHLAA: {type(e).__name__} {e}")
         print(f"SHLAA: FAILED {type(e).__name__} {e}", file=sys.stderr)
+
+    # 6. LVMF protected vistas (extended background, GLA)
+    try:
+        path = OUT.parent / ".lvmf.zip"
+        path.write_bytes(fetch(LVMF))
+        g = gpd.read_file(f"zip://{path}")
+        path.unlink()
+        try:
+            g = g.to_crs(4326)
+        except Exception:  # noqa: BLE001
+            g = g.set_crs(27700, allow_override=True).to_crs(4326)
+        namecol = next((c for c in g.columns if c.lower() in ("name", "view", "view_name", "vista", "title", "descriptio")), None)
+        for _, r in g.iterrows():
+            if r.geometry is not None:
+                add_poly("lv", "LVMF protected vista", r.geometry, str(r[namecol])[:90] if namecol else "London View Management Framework vista", None, 0.00005)
+        meta["lv"] = {"label": "LVMF protected vista", "count": int(len(g)), "source": "GLA London View Management Framework"}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"LVMF: {type(e).__name__} {e}")
+        print(f"LVMF: FAILED {type(e).__name__} {e}", file=sys.stderr)
+
+    # 7. NO2 concentrations (LAEI 2019, 2025 projection, 20 m grid averaged to 200 m)
+    try:
+        import pandas as pd
+        path = OUT.parent / ".laei.zip"
+        path.write_bytes(fetch(LAEI_NO2, timeout=900))
+        z = zipfile.ZipFile(path)
+        name = next(n for n in z.namelist() if "2025" in n and n.endswith("_NO2.csv"))
+        df = pd.read_csv(z.open(name), usecols=["x", "y", "conc"])
+        path.unlink()
+        df["cx"], df["cy"] = (df["x"] // 200) * 200 + 100, (df["y"] // 200) * 200 + 100
+        agg = df.groupby(["cx", "cy"])["conc"].mean().reset_index()
+        n = 0
+        for cx, cy, v in agg.itertuples(index=False):
+            lon, lat = tr.transform(float(cx), float(cy))
+            if not (W < lon < E and S < lat < N):
+                continue
+            x, y = tile_xy(lat, lon)
+            tiles.setdefault(f"{x}_{y}", {}).setdefault("no2", []).append([round(lat, 4), round(lon, 4), round(float(v), 1)])
+            n += 1
+        meta["no2"] = {"label": "NO2 (annual mean, µg/m³, 2025 projection)", "count": n, "source": "GLA London Atmospheric Emissions Inventory 2019"}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"NO2: {type(e).__name__} {e}")
+        print(f"NO2: FAILED {type(e).__name__} {e}", file=sys.stderr)
+
+    # 8. Street works activities (DfT Street Manager open data): scaffolding, hoarding, cranes, compounds, skips, last 3 months
+    try:
+        kinds = {"scaffolding": "s", "hoarding": "h", "crane_mobile_platform": "c", "compound": "k", "skips": "p"}
+        seen, n = set(), 0
+        today = dt.date.today()
+        for back in range(1, 4):
+            mth = (today.replace(day=1) - dt.timedelta(days=28 * back)).replace(day=1)
+            try:
+                raw = fetch(STREET.format(y=mth.year, m=mth.month), timeout=600)
+            except Exception as e:  # noqa: BLE001
+                print(f"street works {mth}: {e}", file=sys.stderr)
+                continue
+            z = zipfile.ZipFile(io.BytesIO(raw))
+            for nm in z.namelist():
+                try:
+                    j = json.loads(z.read(nm))
+                except Exception:  # noqa: BLE001
+                    continue
+                od = j.get("object_data") or {}
+                kd = kinds.get(od.get("activity_type"))
+                ref = od.get("activity_reference_number")
+                if not kd or j.get("event_type") != "ACTIVITY_CREATED" or ref in seen or od.get("cancelled") == "Yes":
+                    continue
+                m_ = re.search(r"\(([\d.]+) ([\d.]+)", od.get("activity_coordinates") or "")
+                if not m_:
+                    continue
+                lon, lat = tr.transform(float(m_.group(1)), float(m_.group(2)))
+                if not (W < lon < E and S < lat < N):
+                    continue
+                seen.add(ref)
+                x, y = tile_xy(lat, lon)
+                put(x, y, "pt", "sw", [round(lat, 5), round(lon, 5), kd, (od.get("start_date") or "")[:10]])
+                n += 1
+        meta["sw"] = {"label": "Street works activities (scaffolding, hoarding, cranes, compounds, skips)", "count": n,
+                      "source": "DfT Street Manager open data", "months": 3}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"Street works: {type(e).__name__} {e}")
+        print(f"Street works: FAILED {type(e).__name__} {e}", file=sys.stderr)
 
     # 5. Schools (DfE Get Information About Schools, open establishments in London)
     try:

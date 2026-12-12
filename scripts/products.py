@@ -631,6 +631,25 @@ fetch("/data/pipeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.j
 })();</script>"""
 
 
+def insolvency_section():
+    """Property and construction company insolvency notices from The Gazette (data/insolvency.json, scripts/gazette.py)."""
+    import json, pathlib, html as H
+    p = pathlib.Path(__file__).resolve().parent.parent / "data" / "insolvency.json"
+    if not p.exists():
+        return ""
+    d = json.loads(p.read_text())
+    fl = d.get("developers_flagged") or []
+    flag = ("<p class=\"pd-note\" style=\"color:#FF8A7A\">" + str(len(fl)) + " of the developers listed below appear in these notices: " +
+            ", ".join(H.escape(f["company"].title()) for f in fl[:8]) + ".</p>") if fl else ""
+    li = "".join(f'<li><b>{H.escape(r["name"].title())}</b><span>{H.escape(r["notices"][0]["type"])} · {H.escape(r["notices"][0]["date"])}'
+                 f'{(" · <a href=\"" + H.escape(r["notices"][0]["url"]) + "\" target=\"_blank\" rel=\"noopener\">notice</a>") if r["notices"][0].get("url") else ""}</span></li>'
+                 for r in (d.get("recent") or [])[:15])
+    return f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Property and construction insolvencies</h2>
+<p class="pd-note">{d.get("count", 0):,} property, construction and development companies in UK insolvency notices in the last {d.get("days", 120)} days (The Gazette, the official public record; updated weekly, {d.get("generated", "")}). Names are matched by keyword, so some may be unrelated businesses.</p>{flag}
+<ul class="apl" style="list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px">{li}</ul>
+<style>.apl li{{display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line);padding-bottom:10px}}.apl li span{{color:#9fb0c8;font-size:13.5px}}.apl li a{{color:var(--accent)}}</style></div></section>'''
+
+
 def developers_section():
     """Static block from data/developers.json (scripts/companies.py): companies behind London planning appeals,
     with Companies House status and registered charges. Public records only."""
@@ -686,7 +705,7 @@ def signals_tool(pages_mod):
 <section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">The last eight quarters are provisional: boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later and single quarters jump around. Comparisons use settled years only. Developers at appeal and their lenders are listed below.</p></div></section>'''
     return page("Signals: London housing pipeline, homes approved, started and completed | Terrayne",
                 "Free: quarterly London pipeline of homes approved, started and completed, by borough, from borough records. Data, not advice.",
-                "/signals/", CSS + LIVE_CSS + body + affordable_section() + developers_section() + SIG_JS)
+                "/signals/", CSS + LIVE_CSS + body + affordable_section() + developers_section() + insolvency_section() + SIG_JS)
 
 
 def track_record(pages_mod, tline, live):
