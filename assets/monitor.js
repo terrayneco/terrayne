@@ -35,7 +35,7 @@
     var cost = (+x.loan || 0) * (+x.rate || 0) / 100 / 12;
     return { grade: "ABCD"[gi], m50: Math.round(P / 30.44), m90: Math.round(P90 / 30.44), cost: cost, slip: cost * (P90 - P) / 30.44 };
   }
-  var GC = { A: "#3ddc97", B: "#d8c9a3", C: "#f5b544", D: "#ff8a7a" };
+  var GC = { A: "#3ddc97", B: "#CFC6EC", C: "#BDB0F0", D: "#ff8a7a" };
   function csvParse(t) {
     t = t.replace(/^\ufeff/, "");
     var first = t.split(/\r?\n/)[0] || "", D = first.indexOf(",") < 0 && first.indexOf(";") >= 0 ? ";" : first.indexOf(",") < 0 && first.indexOf("\t") >= 0 ? "\t" : ",";

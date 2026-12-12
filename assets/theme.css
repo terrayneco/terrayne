@@ -10,11 +10,11 @@
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:100 800;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2")}
 
 html[data-sec]{--bg:#0b1628;--panel:#101e35;--panel2:#14243f;--line:#24365a;--line2:#1e2c46;--text:#ffffff;--body:#c9d3e3;--mute:#9fb0c8;
-  --accent:#f5b544;--on-accent:#1d1404;--gold:#f5b544;--on-gold:#1d1404;--up:#3ddc97;--down:#ff8a7a;
+  --accent:#BDB0F0;--on-accent:#2A1A4D;--gold:#BDB0F0;--on-gold:#2A1A4D;--up:#3ddc97;--down:#ff8a7a;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:"Inter","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
-html[data-sec] body{--bg:#0b1628;--panel:#101e35;--panel2:#14243f;--line:#24365a;--text:#ffffff;--mute:#9fb0c8;--accent:#f5b544;--on-accent:#1d1404;
+html[data-sec] body{--bg:#0b1628;--panel:#101e35;--panel2:#14243f;--line:#24365a;--text:#ffffff;--mute:#9fb0c8;--accent:#BDB0F0;--on-accent:#2A1A4D;
   background:#0b1628;color:#c9d3e3;font-family:var(--sans);font-feature-settings:"cv11","ss01"}
-html[data-sec] ::selection{background:rgba(245,181,68,.32);color:#fff}
+html[data-sec] ::selection{background:rgba(189,176,240,.32);color:#fff}
 
 /* Headlines in serif, white */
 html[data-sec] :is(h1,h2,h3,.ash2){font-family:var(--serif);font-weight:600;letter-spacing:-.012em;color:#fff}
@@ -30,12 +30,12 @@ html[data-sec] table{font-variant-numeric:tabular-nums}
 
 /* Buttons: amber is the one accent */
 html[data-sec] .btn:not(.ghost):not(.danger){background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-html[data-sec] .btn:not(.ghost):not(.danger):hover{background:#ffc65e}
+html[data-sec] .btn:not(.ghost):not(.danger):hover{background:#CFC5F6}
 html[data-sec] .btn.ghost{border-color:var(--line);color:#fff}
 html[data-sec] .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
 html[data-sec] a.btn[href*="plan=pro"]:not(.ghost),html[data-sec] a.btn[href*="plan=enterprise"]:not(.ghost){background:var(--accent);color:var(--on-accent)}
 html[data-sec] a.btn.ghost[href*="plan=pro"],html[data-sec] a.btn.ghost[href*="plan=enterprise"]{border-color:var(--accent);color:var(--accent)}
-html[data-sec] :is(input,select,textarea):focus{border-color:var(--accent)!important;outline:none;box-shadow:0 0 0 3px rgba(245,181,68,.16)}
+html[data-sec] :is(input,select,textarea):focus{border-color:var(--accent)!important;outline:none;box-shadow:0 0 0 3px rgba(189,176,240,.16)}
 html[data-sec] a:focus-visible,html[data-sec] button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Panels and cards: ledger hairlines */
@@ -47,7 +47,7 @@ html[data-sec] .dn{color:var(--down)}
 
 /* A faint radar sweep in the top corner (static; slow turn only where motion is welcome) */
 html[data-sec] body::before{content:"";position:fixed;top:-260px;right:-260px;width:720px;height:720px;border-radius:50%;pointer-events:none;z-index:-1;opacity:.55;
-  background:conic-gradient(from 210deg,rgba(245,181,68,.10),rgba(245,181,68,0) 70deg,rgba(245,181,68,0) 360deg),
+  background:conic-gradient(from 210deg,rgba(189,176,240,.10),rgba(189,176,240,0) 70deg,rgba(189,176,240,0) 360deg),
   repeating-radial-gradient(circle,rgba(159,176,200,.07) 0 1px,transparent 1px 90px)}
 @media (prefers-reduced-motion:no-preference){html[data-sec="data"] body::before{animation:tyRadar 18s linear infinite}}
 @keyframes tyRadar{to{transform:rotate(360deg)}}
@@ -69,7 +69,7 @@ h1.ash2{font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.02em;ma
 .st-chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:6px;border:1px solid}
 .st-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .st-live{color:#3ddc97;border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.08)}
-.st-beta{color:#f5b544;border-color:rgba(245,181,68,.4);background:rgba(245,181,68,.08)}
+.st-beta{color:#BDB0F0;border-color:rgba(189,176,240,.4);background:rgba(189,176,240,.08)}
 .st-build{color:#9fb0c8;border-color:#24365a;background:rgba(159,176,200,.06)}
 
 /* ---------- Top bar, Midnight Ledger style ---------- */
@@ -83,11 +83,11 @@ html[data-sec] body>nav::after{display:none!important}
   html[data-sec] nav ul#menu>li>a.act{color:#fff!important;background:none!important;box-shadow:inset 0 -2px 0 var(--accent)!important;border-radius:0!important}
   html[data-sec] .nsign{font-family:var(--sans);font-size:14px!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important}
   html[data-sec] .ncta{font-family:var(--sans);background:var(--accent)!important;color:#0b1628!important;border:0!important;border-radius:8px!important;padding:10px 16px!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important}
-  html[data-sec] .ncta:hover{background:#ffc65e!important}
+  html[data-sec] .ncta:hover{background:#CFC5F6!important}
 }
 html[data-sec] .ddm{background:#101e35!important;border:1px solid #24365a!important;border-radius:12px!important}
 html[data-sec] .ddm a small{color:var(--mute)!important}
-html[data-sec] .ddm a:hover{background:rgba(245,181,68,.06)!important}
+html[data-sec] .ddm a:hover{background:rgba(189,176,240,.06)!important}
 
 /* Buttons and cards: ledger geometry */
 html[data-sec] .btn{border-radius:8px!important;font-family:var(--sans);font-weight:600;letter-spacing:0}
@@ -103,7 +103,7 @@ html[data-sec] .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:2p
 .tytk .tk-t>span{padding-right:28px}
 .tytk:hover .tk-t{animation-play-state:paused}
 .tytk i{font-style:normal;color:#3b5486;margin:0 12px}
-.tytk .tk-h{color:var(--accent,#f5b544);font-weight:600;letter-spacing:.06em}
+.tytk .tk-h{color:var(--accent,#BDB0F0);font-weight:600;letter-spacing:.06em}
 .tytk .tk-u{color:#3ddc97}.tytk .tk-d{color:#ff8a7a}.tytk .tk-f{color:#9fb0c8}
 @keyframes tyTick{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tytk{overflow-x:auto}.tytk .tk-t{animation:none}.tytk .tk-t>span+span{display:none}}
@@ -112,7 +112,7 @@ nav.open .tytk{display:none}
 /* Forms: inputs, dropdowns and buttons line up at one height; tidy dropdown with an amber chevron */
 html[data-sec] :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:46px;box-sizing:border-box;border-radius:10px}
 html[data-sec] select:not([multiple]){-webkit-appearance:none;appearance:none;padding-right:38px!important;cursor:pointer;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23f5b544' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23BDB0F0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
   background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 8px!important}
 html[data-sec] select:not([multiple]):hover{border-color:#3b5486}
 html[data-sec] select option{background:#101e35;color:#fff}
@@ -133,7 +133,7 @@ html[data-sec] body>.wrap{max-width:1440px!important;padding-left:clamp(20px,3vw
 @media(min-width:861px){html[data-sec] .layout{grid-template-columns:240px minmax(0,1fr)!important;gap:clamp(32px,4vw,64px)!important}}
 html[data-sec] .grid{gap:20px}
 html[data-sec] .card{padding:clamp(22px,2vw,30px)}
-html[data-sec] input[type=checkbox],html[data-sec] input[type=radio]{accent-color:#f5b544}
+html[data-sec] input[type=checkbox],html[data-sec] input[type=radio]{accent-color:#BDB0F0}
 
 /* Controls (Dec 2026): one shape everywhere. Squared 8px corners like the buttons, never iOS-style pills.
    Segmented controls (walk distance, billing, filters) use a 10px frame with 7px segments. */
@@ -146,13 +146,13 @@ html[data-sec] .ckrad button small,html[data-sec] .bill button small{font-family
 html[data-sec] .ty-lang{border-radius:8px!important;font-family:Inter,system-ui,sans-serif!important}
 html[data-sec] button.tab{border-radius:14px!important}
 /* Selected segments and filters: amber tint like the walk-distance control, not a white pill */
-html[data-sec] .bill button[aria-checked="true"],html[data-sec] .fp.on{background:rgba(245,181,68,.14)!important;color:#fff!important;border-color:rgba(245,181,68,.45)!important;box-shadow:inset 0 0 0 1px rgba(245,181,68,.35)}
+html[data-sec] .bill button[aria-checked="true"],html[data-sec] .fp.on{background:rgba(189,176,240,.14)!important;color:#fff!important;border-color:rgba(189,176,240,.45)!important;box-shadow:inset 0 0 0 1px rgba(189,176,240,.35)}
 html[data-sec] .fp.on span,html[data-sec] .fp.on b{color:var(--accent)!important}
 /* Tools menu groups + desktop Start free (Dec 2026) */
 nav .ddm li.ddh{list-style:none;pointer-events:none;padding:10px 14px 4px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9FB0C8}
 nav .ddm li.ddh~li.ddh{border-top:1px solid #1e2c46;margin-top:6px;padding-top:12px}
 nav a.nfree{display:none!important}
-@media (min-width:1280px){nav a.nfree{display:inline-flex!important;align-items:center;font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:600;color:#fff!important;border:1px solid #24365A;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;letter-spacing:0;text-transform:none;line-height:1}nav a.nfree:hover{border-color:#F5B544}}
+@media (min-width:1280px){nav a.nfree{display:inline-flex!important;align-items:center;font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:600;color:#fff!important;border:1px solid #24365A;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;letter-spacing:0;text-transform:none;line-height:1}nav a.nfree:hover{border-color:#BDB0F0}}
 /* Logo size: smaller on tablets and phones (Dec 2026) */
 @media (max-width:1000px){nav .brand .logo,nav a.brand img.logo{height:34px!important}}
 @media (max-width:640px){nav .brand .logo,nav a.brand img.logo{height:32px!important}}
@@ -163,10 +163,10 @@ nav a.nfree{display:none!important}
   html[data-sec] nav .nr .nsign,html[data-sec] nav .nr a.nfree,html[data-sec] nav .nr .ncta{height:38px!important;box-sizing:border-box!important;align-items:center!important;white-space:nowrap!important;padding:0 14px!important;border-radius:8px!important;font-family:Inter,system-ui,sans-serif!important;font-size:14px!important;font-weight:600!important;line-height:1!important;letter-spacing:0!important;text-transform:none!important}
   html[data-sec] nav .nr .ty-lang,html[data-sec] nav .nr a.nfree{border:1px solid #2F4670!important;background-color:transparent!important;color:#fff!important;box-shadow:none!important}
   html[data-sec] nav .nr .nsign,html[data-sec] nav .nr .ncta{display:inline-flex!important}
-  html[data-sec] nav .nr .ty-lang:hover,html[data-sec] nav .nr a.nfree:hover{border-color:#F5B544!important}
+  html[data-sec] nav .nr .ty-lang:hover,html[data-sec] nav .nr a.nfree:hover{border-color:#BDB0F0!important}
   html[data-sec] nav .nr .nsign{border:1px solid transparent!important;color:#C9D3E3!important;margin:0!important}
   html[data-sec] nav .nr .nsign:hover{color:#fff!important}
-  html[data-sec] nav .nr .ncta{border:1px solid #F5B544!important}
+  html[data-sec] nav .nr .ncta{border:1px solid #BDB0F0!important}
   html[data-sec] nav .nr .ty-lw{margin:0 0 0 12px!important}
 }
 

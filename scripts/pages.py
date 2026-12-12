@@ -158,11 +158,11 @@ EXTRA_CSS = """<style>
 .sgh{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:16px 0 2px}.sgh:first-of-type{margin-top:8px}.sgh span{letter-spacing:0;text-transform:none;color:var(--mute);margin-left:6px}
 .score{display:flex;align-items:baseline;gap:6px;margin:4px 0 10px}.score b{font-size:clamp(64px,9vw,92px);line-height:.95;letter-spacing:-.04em}.score span{color:var(--mute);font-size:18px}
 .apt{display:inline-block;font-size:12.5px;letter-spacing:0;text-transform:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin:0 6px 8px 0;color:#c9d3e3}
-.apt.hi{background:rgba(245,181,68,.16);border-color:rgba(245,181,68,.45);color:#cfe6ff}
+.apt.hi{background:rgba(189,176,240,.16);border-color:rgba(189,176,240,.45);color:#cfe6ff}
 .apt.up{color:#3ddc97}.apt.down{color:#ff8a7a}
 .muted{color:var(--mute)}.small{font-size:13px;line-height:1.55}
 .sg{display:grid;grid-template-columns:minmax(0,1fr) 54px 78px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(28,43,77,.7);font-size:14.5px}
-.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#f5b544,#3ddc97);border-radius:9px}
+.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#BDB0F0,#3ddc97);border-radius:9px}
 .sg .sgv{text-align:right;font-variant-numeric:tabular-nums}.sg .sgt{text-align:right;font-size:12.5px;color:var(--mute)}.sg .sgt.up{color:#3ddc97}.sg .sgt.down{color:#ff8a7a}
 .lst{list-style:none;margin:0;padding:0}.lst li{padding:14px 0;border-bottom:1px solid rgba(28,43,77,.7)}.lst li:last-child{border-bottom:0}
 .lst b{display:block;font-size:15.5px;margin-bottom:3px}.lst p{margin:6px 0 0;color:#c9d3e3;font-size:14.5px;line-height:1.55}
@@ -189,7 +189,7 @@ EXTRA_CSS = """<style>
 .sgx{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(28,43,77,.7)}.sgx:last-of-type{border-bottom:0}.sgx b{display:block;font-size:15px}.sgx span{display:block;color:var(--mute);font-size:13.5px;line-height:1.5;margin-top:3px}.sgx em{font-style:normal;font-weight:700;font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums}
 .vlist{list-style:none;padding:0;margin:10px 0 0}.vlist li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px;color:#c9d3e3}.vlist i{width:10px;height:10px;border-radius:50%;flex:none}.vlist b{width:74px;color:#fff;font-variant-numeric:tabular-nums}
 .bth{font-size:clamp(18px,2.2vw,22px);margin:8px 0 6px;line-height:1.3}
-.btb{display:grid;grid-template-columns:110px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:6px 0}.btb span{color:#c9d3e3}.btb i{height:8px;background:#16264a;border-radius:9px;overflow:hidden}.btb u{display:block;height:100%;background:linear-gradient(90deg,#f5b544,#3ddc97);border-radius:9px}.btb b{text-align:right;font-variant-numeric:tabular-nums}
+.btb{display:grid;grid-template-columns:110px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:6px 0}.btb span{color:#c9d3e3}.btb i{height:8px;background:#16264a;border-radius:9px;overflow:hidden}.btb u{display:block;height:100%;background:linear-gradient(90deg,#BDB0F0,#3ddc97);border-radius:9px}.btb b{text-align:right;font-variant-numeric:tabular-nums}
 .ix-plans{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(30,64,120,.45),rgba(13,24,48,.8))}
 .ixmap{padding:8px;position:relative;overflow:hidden}
 .stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.stp .apc em{display:block;font-style:normal;font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-size:12px;margin-bottom:8px}
@@ -197,14 +197,14 @@ EXTRA_CSS = """<style>
 .bpg .stp{grid-template-columns:1fr 1fr}.bpg .stp .apc:last-child:nth-child(odd){grid-column:1/-1}
 .wx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wx .apc:nth-child(3){grid-column:1/-1}.wx em{display:block;font-style:normal;font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-size:12px;margin-bottom:8px}
 .wx p{margin:0 0 10px;color:#c9d3e3;line-height:1.6;font-size:14.5px}.wx ul{margin:0 0 10px;padding-left:18px;color:#c9d3e3;font-size:14px;line-height:1.55}.wx ul a{color:var(--accent)}.wx .apc>a{color:var(--accent);font-size:13.5px}
-.wxt tr.me td{background:rgba(245,181,68,.08)}
+.wxt tr.me td{background:rgba(189,176,240,.08)}
 .wxend{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;margin-top:14px;background:linear-gradient(135deg,rgba(30,64,120,.45),rgba(13,24,48,.8));border-color:#2f4677}.wxend p{margin:6px 0 0;color:#e3ebf7;line-height:1.6;max-width:680px}.wxt tr.me td:first-child b{color:var(--accent)}.rpg .stp{grid-template-columns:1fr}.dpg{align-items:start}
 .tk{list-style:none;padding:0;margin:10px 0 0}.tk li{position:relative;padding:7px 0 7px 26px;color:#c9d3e3;font-size:14.5px;line-height:1.5;border-bottom:1px solid rgba(28,43,77,.6)}.tk li:last-child{border-bottom:0}
 .tk li:before{content:"";position:absolute;left:2px;top:13px;width:12px;height:7px;border-left:2px solid #3ddc97;border-bottom:2px solid #3ddc97;transform:rotate(-45deg)}
 .mail{background:#0a1529;border:1px solid #24365a;border-radius:20px;padding:18px;font-size:14px;color:#c9d3e3}.mail .mh{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
 .mail .me{letter-spacing:.18em;text-transform:uppercase;font-size:11px;color:var(--accent);margin:0}.mail h3{margin:6px 0 8px;font-size:20px;color:#fff}.mail .hl2{margin:0 0 12px;line-height:1.55}
 .mail .mc{background:#101e35;border:1px solid #24365a;border-radius:14px;padding:14px 16px;margin:0 0 10px}.mail .ma{font-size:12px;color:var(--mute)}.mail h4{margin:4px 0 6px;font-size:15.5px;color:#fff}
-.mail p{margin:6px 0;line-height:1.55}.mail .dim{color:var(--mute);font-size:13px}.mail ul{margin:6px 0 0;padding-left:18px}.mail li{margin:0 0 10px;line-height:1.5}.mail li span{color:var(--mute)}.mail a{color:#f5b544}
+.mail p{margin:6px 0;line-height:1.55}.mail .dim{color:var(--mute);font-size:13px}.mail ul{margin:6px 0 0;padding-left:18px}.mail li{margin:0 0 10px;line-height:1.5}.mail li span{color:var(--mute)}.mail a{color:#BDB0F0}
 .mail .mt{font-weight:700;color:#fff;margin:14px 0 8px}.mail .foot{font-size:11.5px;color:#9fb0c8;margin:10px 0 0}
 .wk{margin:16px 0 4px;border-color:#2f4677;background:linear-gradient(135deg,rgba(30,64,120,.35),rgba(13,24,48,.75))}.wk p{margin:8px 0 0;font-size:clamp(15.5px,1.8vw,17.5px);line-height:1.65;color:#e3ebf7}
 .lb td.tr{padding-right:0}.spk{display:block}
@@ -217,10 +217,10 @@ EXTRA_CSS = """<style>
 .cite{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.cite code{display:block;margin-top:10px;font-size:13px;color:var(--accent);background:#081227;border:1px solid var(--line);border-radius:10px;padding:9px 12px;white-space:normal}
 .ixh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:10px 12px 14px}.ixh small{color:var(--mute);letter-spacing:.14em;text-transform:uppercase;font-size:11px}.ixh h3{margin:4px 0 0;font-size:18px}
 .leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--mute);align-items:center}.leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-.lg-grad{display:inline-flex;align-items:center;gap:8px}.lg-grad b{display:inline-block;width:110px;height:8px;border-radius:9px;background:linear-gradient(90deg,rgb(22,36,64),rgb(42,62,102) 38%,rgb(92,112,148) 58%,rgb(150,158,168) 72%,rgb(216,190,140) 85%,rgb(245,181,68))}.lg-grad em{font-style:normal}
+.lg-grad{display:inline-flex;align-items:center;gap:8px}.lg-grad b{display:inline-block;width:110px;height:8px;border-radius:9px;background:linear-gradient(90deg,rgb(22,36,64),rgb(42,62,102) 38%,rgb(92,112,148) 58%,rgb(150,158,168) 72%,rgb(207,198,236) 85%,rgb(189,176,240))}.lg-grad em{font-style:normal}
 .ixwrap{position:relative;border-radius:14px;overflow:hidden}.maphint{font-size:13px;color:var(--mute);margin:12px 12px 4px}
 .hm rect.ht{cursor:pointer;transition:stroke .15s}.hm rect.ht:hover,.hm rect.ht.on{stroke:#fff;stroke-width:2.5}.hm .mk{cursor:pointer}.hm .mk:hover text{text-decoration:underline}
-#ixtip{position:absolute;z-index:5;min-width:190px;max-width:240px;background:rgba(10,20,38,.97);border:1px solid rgba(245,181,68,.25);border-radius:14px;padding:12px 14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.8);font-size:13px}
+#ixtip{position:absolute;z-index:5;min-width:190px;max-width:240px;background:rgba(10,20,38,.97);border:1px solid rgba(189,176,240,.25);border-radius:14px;padding:12px 14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.8);font-size:13px}
 #ixtip .tt-h{font-weight:600;color:#fff;display:flex;align-items:center;gap:8px}#ixtip .tt-h i{width:9px;height:9px;border-radius:50%}
 #ixtip .tt-p{color:var(--mute);margin:3px 0 8px}#ixtip .tt-s{color:#c9d3e3;margin-bottom:10px}#ixtip .tt-s a{color:var(--accent);text-decoration:underline}
 #ixtip .tt-b{width:100%;background:#fff;color:#0d1a2f;border:0;border-radius:99px;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
@@ -483,7 +483,7 @@ def area_page(meta, a, rank, pub, cm, feed):
     return page(title, desc, f"/london/{slug}/", body, faq_ld(qs))
 
 
-VCOL = {"Changing fast": "#f5b544", "Changing": "#3ddc97", "Steady": "#8fa3c4", "Quiet": "#6b7fa3"}
+VCOL = {"Changing fast": "#BDB0F0", "Changing": "#3ddc97", "Steady": "#8fa3c4", "Quiet": "#6b7fa3"}
 SIGNAL_INFO = {
     "act": ("Significant planning applications", "How many sizeable applications (new homes, conversions, commercial space) were filed nearby in 12 months."),
     "pipe": ("Net new homes proposed", "Homes proposed minus homes lost, in applications that are still live."),
@@ -504,8 +504,8 @@ def thames():
         return []
 
 
-HSTOPS = [(20, (22, 36, 64)), (45, (42, 62, 102)), (58, (92, 112, 148)), (67, (150, 158, 168)), (75, (216, 190, 140)), (85, (245, 181, 68))]
-BANDS = [(80, "Changing fast", "#F5B544"), (65, "Changing", "#D8C9A3"), (50, "Steady", "#8FA3C4"), (0, "Quiet", "#6B7FA3")]   # same as the homepage band()
+HSTOPS = [(20, (22, 36, 64)), (45, (42, 62, 102)), (58, (92, 112, 148)), (67, (150, 158, 168)), (75, (207, 198, 236)), (85, (189, 176, 240))]
+BANDS = [(80, "Changing fast", "#BDB0F0"), (65, "Changing", "#CFC6EC"), (50, "Steady", "#8FA3C4"), (0, "Quiet", "#6B7FA3")]   # same as the homepage band()
 REGIONS = [(-0.33, 51.6, "NORTH WEST"), (0.0, 51.6, "NORTH EAST"), (-0.35, 51.43, "RIVER THAMES"), (0.02, 51.39, "SOUTH EAST")]   # same as the homepage map
 
 
@@ -622,7 +622,7 @@ def heat_js():
     near = json.dumps([[m[1], m[3], m[4]] for m in AREAS], ensure_ascii=False)
     return ("""<script>/* Same popup as the homepage map: band, place, exact score with Pro, and a postcode check */
 (function(){var svg=document.getElementById("ixmapsvg"),tip=document.getElementById("ixtip");if(!svg||!tip)return;
-var A=""" + near + """,B=[["Changing fast","#f5b544"],["Changing","#3ddc97"],["Steady","#8fa3c4"],["Quiet","#6b7fa3"]],sel=null,hv=null;
+var A=""" + near + """,B=[["Changing fast","#BDB0F0"],["Changing","#3ddc97"],["Steady","#8fa3c4"],["Quiet","#6b7fa3"]],sel=null,hv=null;
 function near(lat,lon){var b=null,bd=1e9;A.forEach(function(a){var d=Math.hypot((a[1]-lat)*111,(a[2]-lon)*69);if(d<bd){bd=d;b=a}});return b&&bd<3.2?b[0]:null}
 function centre(k){var a=k.split("/"),x=+a[1]+.5,y=+a[2]+.5,n=8192;return{lon:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}}
 function pc(c){return fetch("https://api.postcodes.io/postcodes?lon="+c.lon+"&lat="+c.lat+"&radius=2000&limit=1").then(function(x){return x.json()}).then(function(j){return j.result&&j.result[0]})}
@@ -866,16 +866,16 @@ def stocks_board(pub, hist):
     data = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f"""<div class="sb" id="sb" role="list"></div>
 <style>
-.sb{{border:1px solid #24365A;border-radius:14px;background:#101E35;overflow:hidden;max-width:620px}}.tvw{{display:inline-flex;gap:4px;padding:4px;border:1px solid #24365A;border-radius:12px;margin:4px 0 16px}}.tvw button{{background:none;border:0;color:#9FB0C8;font:600 13.5px Inter,system-ui,sans-serif;padding:7px 14px;border-radius:8px!important;cursor:pointer}}.tvw button[aria-pressed="true"]{{background:rgba(245,181,68,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(245,181,68,.4)}}
+.sb{{border:1px solid #24365A;border-radius:14px;background:#101E35;overflow:hidden;max-width:620px}}.tvw{{display:inline-flex;gap:4px;padding:4px;border:1px solid #24365A;border-radius:12px;margin:4px 0 16px}}.tvw button{{background:none;border:0;color:#9FB0C8;font:600 13.5px Inter,system-ui,sans-serif;padding:7px 14px;border-radius:8px!important;cursor:pointer}}.tvw button[aria-pressed="true"]{{background:rgba(189,176,240,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(189,176,240,.4)}}
 .sb-r{{display:grid;grid-template-columns:minmax(0,1fr) 84px 68px;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #1E2C46;cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit;border-left:0;border-right:0;border-bottom:0;border-radius:0!important}}
 .sb-r:first-child{{border-top:0}}.sb-r:hover{{background:rgba(255,255,255,.025)}}
 .sb-n b{{display:block;color:#fff;font-size:14.5px;font-weight:600}}.sb-n span{{display:block;color:#9FB0C8;font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .sb-p{{justify-self:end;min-width:64px;text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;font-size:13px;padding:5px 8px;border-radius:6px!important;border-radius:8px;color:#0B1628;border:0;cursor:pointer}}
-.sb-p.pu{{background:#3DDC97}}.sb-p.pd{{background:#FF8A7A}}.sb-p.pf{{background:#8FA3C4}}.sb-p.ps{{background:#F5B544}}.sb .sb-p{{color:#0B1628!important}}
+.sb-p.pu{{background:#3DDC97}}.sb-p.pd{{background:#FF8A7A}}.sb-p.pf{{background:#8FA3C4}}.sb-p.ps{{background:#BDB0F0}}.sb .sb-p{{color:#0B1628!important}}
 .sb-d{{padding:2px 16px 14px;border-top:1px solid #1E2C46;background:#0E1A2F}}
 .sb-d .sb-k{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}}
 .sb-k div{{border:1px solid #24365A;border-radius:10px;padding:10px 12px}}.sb-k small{{display:block;color:#9FB0C8;font-size:11.5px}}.sb-k b{{font-family:"JetBrains Mono",ui-monospace,monospace;color:#fff;font-size:15px}}
-.sb-d a{{color:#F5B544}}
+.sb-d a{{color:#BDB0F0}}
 @media(max-width:560px){{.sb-r{{grid-template-columns:minmax(0,1fr) 70px 62px;gap:10px;padding:10px 14px}}.sb-d .sb-k{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
 </style>
 <script>(function(){{var D={data},M=0,O=-1,box=document.getElementById("sb");if(!box)return;
@@ -1045,7 +1045,7 @@ def london_page(pub, hist=None):
 <section class="ap-s"><div class="wrap">
 <h2>Reading a score</h2><p class="ap-sub">Every area gets a score, a verdict, a direction of travel and a data confidence rating.</p>
 <div class="apg3">
-<div class="apc"><div class="eyebrow">Verdict</div><ul class="vlist"><li><i style="background:#f5b544"></i><b>80–100</b> Changing fast</li><li><i style="background:#3ddc97"></i><b>65–79</b> Changing</li><li><i style="background:#8fa3c4"></i><b>50–64</b> Steady</li><li><i style="background:#6b7fa3"></i><b>Under 50</b> Quiet</li></ul></div>
+<div class="apc"><div class="eyebrow">Verdict</div><ul class="vlist"><li><i style="background:#BDB0F0"></i><b>80–100</b> Changing fast</li><li><i style="background:#3ddc97"></i><b>65–79</b> Changing</li><li><i style="background:#8fa3c4"></i><b>50–64</b> Steady</li><li><i style="background:#6b7fa3"></i><b>Under 50</b> Quiet</li></ul></div>
 <div class="apc"><div class="eyebrow">Direction of travel</div><p class="small muted" style="margin:8px 0 0">Each signal is marked <span style="color:#3ddc97">↑ rising</span>, → stable or <span style="color:#ff8a7a">↓ falling</span> over 12 months, and every score shows its change over 30 days and 12 months, so you can tell an area that’s speeding up from one that has peaked.</p></div>
 <div class="apc"><div class="eyebrow">Data confidence</div><p class="small muted" style="margin:8px 0 0">High, Medium or Low, depending on gaps in the evidence: no nearby stations, or too few applications, sales or census areas. A Low score rests on less evidence, so check it more carefully. <a href="/methodology.html#confidence" style="color:var(--accent)">How it’s rated</a>.</p></div>
 <div class="apc"><div class="eyebrow">Price headroom</div><p class="small muted" style="margin:8px 0 0">Not part of the score: how local prices compare with the rest of London. 80 means cheaper than 80% of London. Pair it with momentum to find areas that are changing but where prices are still comparatively low.</p></div>
