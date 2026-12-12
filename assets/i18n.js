@@ -147,21 +147,28 @@
       ".ty-sel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none;border:0}.ty-sel option{color:#0d1a2f;background:#fff}" +
       "html:not([lang=en]) nav #menu a,html:not([lang=en]) nav #menu button{letter-spacing:.06em}" +
       ".ty-lw:hover .ty-lang{border-color:rgba(255,255,255,.6);background-color:rgba(255,255,255,.06)}.ty-lw:focus-within .ty-lang{outline:2px solid #f5b544;outline-offset:2px}" +
-      "nav .nr .ty-lw{margin-right:12px;margin-left:18px}#ty-lang-w{position:fixed;right:16px;bottom:16px;z-index:60}#ty-lang-w .ty-lw .ty-lang{background-color:#0b1630;box-shadow:0 8px 24px -10px rgba(0,0,0,.6)}" +
+      ".ty-brandw{display:flex;align-items:center;gap:18px;justify-self:start;min-width:0}.ty-brandw .ty-lw{margin:0}nav .nr .ty-lw{margin-right:12px;margin-left:18px}#ty-lang-w{position:fixed;right:16px;bottom:16px;z-index:60}#ty-lang-w .ty-lw .ty-lang{background-color:#0b1630;box-shadow:0 8px 24px -10px rgba(0,0,0,.6)}" +
       "#ty-lang-note{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:61;background:#0b1630;color:#dbe6f7;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:9px 16px;font:500 13px/1.3 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}#ty-lang-note.on{opacity:1;transform:translate(-50%,0)}" +
       "body.ty-rtl main,body.ty-rtl section .wrap>p,body.ty-rtl section .wrap>h2,body.ty-rtl .card,body.ty-rtl .apc,body.ty-rtl .page,body.ty-rtl .fq,body.ty-rtl details{direction:rtl;text-align:right}" +
-      "@media(max-width:640px){nav .nr .ty-lw{margin-right:8px;margin-left:0}nav .nr .ty-lw .ty-lang{padding:8px 11px 8px 31px;background-position:10px center,right -30px center;font-size:12.5px}}";
+      "@media(max-width:640px){.ty-brandw{gap:10px}.ty-brandw .ty-lw .ty-lang{padding:7px 10px 7px 29px;background-position:9px center,right -30px center;font-size:12.5px}nav .nr .ty-lw{margin-right:8px;margin-left:0}nav .nr .ty-lw .ty-lang{padding:8px 11px 8px 31px;background-position:10px center,right -30px center;font-size:12.5px}}";
     document.head.appendChild(st);
   }
   function mount() {
     css();
-    var host = document.querySelector("[data-lang-picker]") || document.querySelector("nav .nr") || document.querySelector(".top .tr") || document.querySelector(".bar .r");
+    // Main site nav: the menu sits just right of the logo (wrapped together so the nav grid keeps its three columns).
+    var brand = !document.querySelector("[data-lang-picker]") && document.querySelector("nav .brand");
+    if (brand && !document.querySelector(".ty-brandw")) {
+      var bw = document.createElement("div"); bw.className = "ty-brandw";
+      brand.parentNode.insertBefore(bw, brand); bw.appendChild(brand);
+    }
+    var host = document.querySelector("[data-lang-picker]") || document.querySelector(".ty-brandw") || document.querySelector("nav .nr") || document.querySelector(".top .tr") || document.querySelector(".bar .r");
     if (!document.body.hasAttribute("data-lang-own")) {  // pages with their own bar (report.html) place tyI18n.picker() themselves
       var s = picker(), w = document.createElement("div"); w.id = "ty-lang-w";
       // The main nav is full between tablet and laptop widths, so there the menu floats bottom-right instead.
       var tight = host && host.matches && host.matches("nav .nr") && window.matchMedia ? window.matchMedia("(min-width:641px) and (max-width:1240px)") : null;
       var place = function () {
-        if (host && !(tight && tight.matches)) { host.insertBefore(s, host.firstChild); if (w.parentNode) w.remove(); }
+        if (host && host.classList && host.classList.contains("ty-brandw")) { host.appendChild(s); if (w.parentNode) w.remove(); }
+        else if (host && !(tight && tight.matches)) { host.insertBefore(s, host.firstChild); if (w.parentNode) w.remove(); }
         else { w.appendChild(s); if (!w.parentNode) document.body.appendChild(w); }
       };
       place();
