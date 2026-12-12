@@ -10,3 +10,4 @@ echo "timeline:  $(call create-report-checkout '{"postcode":"CR0 1LF","kind":"ti
 echo "plan:      $(call create-checkout '{"plan":"pro","interval":"month"}')"
 echo "portal:    $(call customer-portal '{}')"
 echo "verify:    $(call verify-report '{"session_id":"cs_test_none"}')"
+echo "tl-report: $(call timeline-report '{"postcode":"CR0 1LF","borough":"Croydon","homes":120}')"
