@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "probe (default)"
+        description: "probe (default), checkout (payments health check)"
         default: probe
 
 permissions:
@@ -19,6 +19,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Payments health check
+        if: ${{ inputs.mode == 'checkout' }}
+        run: bash scripts/checkout_check.sh
       - name: Libraries
         if: ${{ inputs.mode == 'probe2' }}
         run: pip install --quiet pandas openpyxl odfpy

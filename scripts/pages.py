@@ -274,6 +274,20 @@ def page(title, desc, path, body, jsonld=None, image="/assets/og.png"):
             f'<script src="/assets/track.js"></script><script src="/assets/brief.js"></script><script src="/assets/i18n.js"></script><script src="/assets/motion.js"></script>\n{CF_BEACON}\n</body>\n</html>\n')
 
 
+LEGAL_CSS = """<style>.legal{max-width:760px;margin:0 auto;padding:40px 20px 80px;color:#c9d3e3;line-height:1.65}
+.legal h1{color:#fff;font-size:34px;letter-spacing:-.02em;margin:10px 0 6px}.legal h2{color:#fff;font-size:19px;margin:32px 0 8px}
+.legal a{color:var(--accent)}.legal .n{color:#9fb0c8;font-size:14px}.legal li{margin:6px 0}</style>"""
+
+
+def legal_pages():
+    """terms.html and privacy.html: the text lives in content/<name>.part (edit it there); this adds the site menu and footer."""
+    for n, title, desc in (("terms", "Terms of service · Terrayne", "Terrayne terms of service: plans, payments, reports, acceptable use and data licences."),
+                           ("privacy", "Privacy policy · Terrayne", "How Terrayne collects, uses and protects personal data.")):
+        src = ROOT / "content" / f"{n}.part"
+        if src.exists():
+            (ROOT / f"{n}.html").write_text(page(title, desc, f"/{n}.html", LEGAL_CSS + '<div class="legal">' + src.read_text() + "</div>"))
+
+
 def faq_html(qs):
     return '<div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{a}</p></details>" for q, a in qs) + "</div>"
 
@@ -1572,6 +1586,7 @@ def write_all():
     except Exception as ex:
         print("share images skipped:", ex)
     (ROOT / "class-ma" / "index.html").write_text(classma_page(cm))
+    legal_pages()
     import sys as _sys
     _sys.path.insert(0, str(ROOT / "scripts"))
     import products  # product pages and /solutions/
