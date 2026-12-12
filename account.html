@@ -30,7 +30,7 @@ h3{font-size:16px;margin:0 0 6px}
 .sub{color:var(--mute);margin:0 0 28px;max-width:640px}
 .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
-.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}#bl-plans{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}#o-quick .qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px}#o-quick .qa a{display:grid;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:#fff;font-weight:600;font-size:14px;transition:border-color .2s}#o-quick .qa a:hover{border-color:var(--accent)}#o-quick .qa a small{color:var(--mute);font-weight:400;font-size:12.5px}#o-quick .qa a.lk{opacity:.55}.gl{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid currentColor;font:700 15px "JetBrains Mono",monospace;margin-right:10px}.gA{color:#3ddc97}.gB{color:#8fa3c4}.gC{color:#f5b544}.gD{color:#ff8a7a}@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}#bl-plans{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:11px 20px;font:inherit;font-weight:600;font-size:14px;background:#fff;color:#0d1a2f;cursor:pointer;text-decoration:none}
 .btn:hover{text-decoration:none;filter:brightness(.94)}
 .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.2)}
@@ -160,7 +160,9 @@ svg.spark{display:block}
 
 <div id="p-overview" class="pane">
 <div class="eyebrow">Overview</div><h1 id="hello">Welcome</h1><p class="sub" id="o-sub"></p>
-<div class="grid g3" id="o-stats"></div>
+<div class="grid g4" id="o-stats"></div>
+<div class="card" id="o-quick" style="margin-top:16px"></div>
+<div class="card" id="o-sites" style="margin-top:16px"></div>
 <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Your watchlist</h3><div id="o-watch"></div></div><div class="card"><h3>This week’s Monday Brief</h3><div id="o-brief"></div></div></div>
 </div>
 
@@ -323,6 +325,15 @@ function briefHeadline(B){var ds=B.map(function(b){return b.data}).filter(functi
  return ((n||dec.length)?(n?pl(n,"new significant filing")+(homes?" ("+pl(homes,"home")+")":""):"No new significant filings")+(dec.length?" and "+pl(dec.length,"decision")+" ("+ok+" approved)":"")+".":"A quiet week: no new significant filings or decisions.")+(mv&&mv.move?" Biggest mover: "+esc(mv.name)+", "+(mv.move>0?"up ":"down ")+Math.abs(mv.move)+" pts.":"")}
 async function loadBriefs(){if(!briefsOK()||S.briefs)return;var r=await sb.from("briefs").select("week,area,title,body,data").order("week",{ascending:false}).limit(1000);S.briefs=r.data||[]}
 function paid(){return S.plan!=="free"}
+async function ovSites(){var box=$("o-sites");if(!box)return;var P=[],AL=[];
+ try{P=(await sb.from("saved_places").select("*").order("created_at",{ascending:true})).data||[];var ids=P.map(function(x){return x.id});AL=ids.length?((await sb.from("alerts").select("place_id,week,items").in("place_id",ids).order("week",{ascending:false}).limit(60)).data||[]):[]}catch(e){}
+ var ch=P.filter(function(x){return x.grade&&x.grade_prev&&x.grade!==x.grade_prev}),lent=P.reduce(function(t,x){return t+(+x.loan||0)},0);
+ if($("o-nsites")){$("o-nsites").innerHTML=P.length+'<em> site'+(P.length===1?"":"s")+'</em>';$("o-nsites2").textContent=ch.length?ch.length+" grade change"+(ch.length===1?"":"s"):(lent?"£"+(lent>=1e6?(lent/1e6).toFixed(1)+"m":Math.round(lent/1e3)+"k")+" lent":"")}
+ if(!P.length){box.innerHTML='<h3 style="margin:0 0 6px">Your sites</h3><p class="note" style="margin:0">Save a site to get planning alerts near it'+(S.plan==="enterprise"?', or upload your loan book to see every scheme’s grade, finish date and delay cost':'')+'. <a href="#places">Add a site</a></p>';return}
+ var last={};AL.forEach(function(a){if(!last[a.place_id])last[a.place_id]=a});
+ var rows=P.slice(0,6).map(function(x){var g=x.grade||"",a=last[x.id],n=a&&a.items?a.items.length:0,mv=x.grade_prev&&x.grade_prev!==g?' <span class="note">'+(g>x.grade_prev?'▼ from ':'▲ from ')+esc(x.grade_prev)+'</span>':'';
+  return '<div class="row"><span style="display:flex;align-items:center">'+(g?'<span class="gl g'+esc(g)+'">'+esc(g)+'</span>':'')+'<span><b>'+esc(x.label||x.postcode)+'</b>'+mv+'<br><span class="note">'+esc(x.postcode)+(x.homes?' · '+x.homes+' homes':'')+'</span></span></span><span class="note" style="text-align:right">'+(n?'<b style="color:#fff">'+n+' new nearby</b><br>'+fmtDate(a.week):'No new filings nearby')+'</span></div>'}).join("");
+ box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Your sites</h3><a class="note" href="#places">'+(S.plan==="enterprise"?"Open Monitor":"All saved places")+' →</a></div>'+rows+(P.length>6?'<p class="note">+ '+(P.length-6)+' more</p>':'');}
 function briefsOK(){return S.plan==="pro"||S.plan==="enterprise"}
 function lock(what){return '<div class="card lock"><span class="pill">Pro</span><h2 style="margin-top:12px">'+what+'</h2><p>Pro (£29 a month) unlocks all tracked neighbourhoods with history and trends, unlimited postcode checks, comparisons, the Monday Brief and every past brief, and 10 saved places with new filings nearby in your brief.</p><a class="btn" href="#billing">See plans</a></div>'}
 
@@ -346,7 +357,13 @@ overview:function(){
  $("hello").textContent=first?"Welcome back, "+first:"Welcome back";
  $("o-sub").textContent=d&&d.generated?"Momentum Index updated "+fmtDate(d.generated)+".":"";
  var pl={free:"Free",investor:"Investor (older plan)",pro:"Pro",enterprise:"Team"}[S.plan];
- $("o-stats").innerHTML='<div class="card"><div class="note">Plan</div><div class="score">'+pl+'</div></div><div class="card"><div class="note">Watchlist</div><div class="score">'+S.watch.length+'<em> neighbourhoods</em></div></div><div class="card"><div class="note">Briefs</div><div class="score">'+(paid()?(S.briefs?uniqWeeks().length:"—"):"Sample")+'<em> '+(paid()?"weeks":"")+'</em></div></div>';
+ var team=S.plan==="enterprise",renew=pr.current_period_end&&paid()?(pr.cancel_at_period_end?"Ends ":"Renews ")+fmtDate(pr.current_period_end):(paid()?"":"No card needed");
+ $("o-stats").innerHTML='<div class="card"><div class="note">Plan</div><div class="score">'+pl+'</div><div class="note" style="margin-top:4px">'+esc(renew)+'</div></div><div class="card"><div class="note">Saved sites</div><div class="score" id="o-nsites">–</div><div class="note" style="margin-top:4px" id="o-nsites2"></div></div><div class="card"><div class="note">Watchlist</div><div class="score">'+S.watch.length+'<em> neighbourhoods</em></div></div><div class="card"><div class="note">Briefs</div><div class="score">'+(paid()?(S.briefs?uniqWeeks().length:"—"):"Sample")+'<em> '+(paid()?"weeks":"")+'</em></div></div>';
+ var qa=[["/#check","Check a postcode","Schemes, constraints, local facts",1],["/timeline/","Timeline calculator","Finish date, worst case, delay cost",1],["#places","Add a site",team?"Or upload your loan book":"Get alerts near it",1],
+  ["/postcode-report/","Postcode Report","£12 PDF"+(paid()?"":", no subscription"),1],["report.html?type=appraisal","Planning Appraisal",team?"Included in Team":"£99, or included in Team",1],["#ask","Ask TERRAYNE / AI",team?"Questions in plain English":"Team",team],
+  ["/delivery-index/","Borough indexes","Delivery and construction activity",1],["/live/","Approval odds","This week’s pending schemes",1]];
+ $("o-quick").innerHTML='<h3 style="margin:0">Quick actions</h3><div class="qa">'+qa.map(function(q){return '<a href="'+q[0]+'"'+(q[3]?'':' class="lk"')+'>'+esc(q[1])+'<small>'+esc(q[2])+'</small></a>'}).join("")+'</div>';
+ ovSites();
  var A=(d&&d.areas)||[];
  $("o-watch").innerHTML=!paid()?'<p class="note">The watchlist is part of Pro. <a href="#billing">Upgrade</a></p>':S.watch.length?S.watch.map(function(n){var a=A.find(function(x){return x.n===n});return '<div class="row"><span>'+esc(a?a.f:n)+'</span><span>'+(a?'<b>'+a.s+'</b>/100 '+chg(a.c):'')+'</span></div>'}).join(""):'<p class="note">You’re not following any neighbourhoods yet. <a href="#watchlist">Add some</a>.</p>';
  if(!paid()){$("o-brief").innerHTML='<p class="note">See a sample on the <a href="./monday-brief/">home page</a>, or <a href="#billing">upgrade</a> to receive yours every Monday.</p>';return}

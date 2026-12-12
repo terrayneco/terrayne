@@ -351,6 +351,7 @@ resource=usage      your calls today and your daily limit</div>
         _ix.main()
     except Exception as _e:  # noqa: BLE001
         print("indexes skipped:", _e)
+    out["/sources/"] = sources_page(pages_mod)
     for _k, _u in (("delivery", "/delivery-index/"), ("activity", "/activity-index/")):
         _h = index_page(pages_mod, _k)
         if _h:
@@ -819,7 +820,7 @@ def index_page(pages_mod, kind):
 <section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Method</div>
 <ul class="ixw">{weights}</ul>
 <p style="color:#c9d3e3;line-height:1.6">Each measure is turned into a percentile rank across boroughs (higher is better for {"delivery" if kind == "delivery" else "activity"}), then combined with the weights above. Every Monday the scores are rebuilt from the latest official files and the previous week’s scores are kept, so changes can be tracked over time.</p>
-<p class="pd-note">Sources: {sources}. Contains public sector information licensed under the Open Government Licence v3.0. Information, not advice.</p>
+<p class="pd-note">Sources: {sources} (<a href="/sources/">all data sources</a>). Contains public sector information licensed under the Open Government Licence v3.0. Information, not advice.</p>
 <p class="pd-note">Cite as: <span translate="no">{H.escape(cite)}</span></p><p style="margin-top:10px">{other}</p></div></div></section>
 <style>.ixh,.ixr summary{{display:grid;grid-template-columns:34px minmax(0,1.3fr) minmax(0,1.6fr) 44px 40px;gap:12px;align-items:center}}
 .ixh{{color:#9fb0c8;font-size:12px;padding:0 0 8px;border-bottom:1px solid var(--line)}}
@@ -833,3 +834,73 @@ def index_page(pages_mod, kind):
 .ixw{{list-style:none;padding:0;margin:10px 0 14px;display:grid;gap:6px;color:#c9d3e3}}.ixw b{{display:inline-block;width:48px;font-family:"JetBrains Mono",monospace;color:var(--accent)}}
 @media(max-width:640px){{.ixh,.ixr summary{{grid-template-columns:26px minmax(0,1fr) 40px 34px}}.ixh span:nth-child(3),.ixr .bar{{display:none}}.ixd{{padding-left:0}}.ixc{{grid-template-columns:minmax(0,1fr) 90px}}.ixc i{{display:none}}}}</style>'''
     return page(f"{title}: London boroughs ranked | Terrayne", f"{title}: every London borough scored weekly from official data. {use}", path, CSS + LIVE_CSS + body)
+
+
+# (source, what we take from it, where it's used [(label, url)], how often we refresh it, data file whose date we show or None)
+SOURCES = [
+    ("GLA Planning London Datahub", "Every planning application in London: filings, decisions, starts and completions",
+     [("Momentum Index", "/london/"), ("Planning tracker", "/planning.html"), ("Class MA", "/class-ma/"), ("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Signals", "/signals/"), ("Delivery Index", "/delivery-index/"), ("Monday Brief", "/monday-brief/")],
+     "Every morning (feed), every Monday (scores)", "feed.json"),
+    ("MHCLG planning statistics (PS1, PS2, P152)", "Major decisions made on time, approval rates, decisions overturned at appeal",
+     [("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Delivery Index", "/delivery-index/")], "Quarterly, checked every Monday", "official.json"),
+    ("MHCLG Housing Delivery Test", "Homes delivered against need, by borough", [("Timeline", "/timeline/"), ("Delivery Index", "/delivery-index/")], "Yearly, checked every Monday", "official.json"),
+    ("MHCLG Live Table 122", "Net additional homes per year", [("Signals", "/signals/"), ("Delivery Index", "/delivery-index/")], "Yearly, checked every Monday", "official.json"),
+    ("Energy Performance Certificates (MHCLG)", "New homes certified each quarter; commercial energy ratings by postcode sector",
+     [("Signals", "/signals/"), ("Construction Activity Index", "/activity-index/"), ("Postcode check", "/#check")], "Quarterly (new homes), weekly (commercial)", "epc.json"),
+    ("Building Safety Regulator", "Gateway 2 approval times for tall buildings", [("Timeline", "/timeline/")], "Each BSR release", None),
+    ("HM Land Registry", "Resale and new-build sale prices; UK House Price Index", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Monthly sales, checked weekly", "newbuild.json"),
+    ("TfL and Office of Rail and Road", "Station entries and exits; public transport access (PTAL)", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Yearly", None),
+    ("Office for National Statistics and Nomis", "Small-area population, Census 2021 tenure", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Yearly", None),
+    ("GLA population projections", "Residents per borough, for per-person measures", [("Delivery Index", "/delivery-index/"), ("Construction Activity Index", "/activity-index/")], "Each GLA release", "borough.json"),
+    ("planning.data.gov.uk (MHCLG)", "Conservation areas, Article 4, listed buildings, flood zones, green belt, tree preservation, nature sites, brownfield land",
+     [("Postcode check", "/#check"), ("Postcode Report", "/postcode-report/")], "Every Sunday", None),
+    ("Greater London Authority (London Datastore)", "Opportunity Areas, Housing Zones, CAZ, industrial land, 2026 housing land sites, protected views, air quality, affordable housing",
+     [("Postcode check", "/#check"), ("Signals", "/signals/")], "Every Sunday", "affordable.json"),
+    ("Planning Inspectorate", "Planning appeals and their outcomes", [("Approval odds", "/live/"), ("Postcode check", "/#check")], "Every Sunday", "appeals.json"),
+    ("London councils’ committee papers", "Planning committee dates for pending schemes", [("Approval odds", "/live/")], "Tuesday, Thursday and Saturday", "committee.json"),
+    ("Valuation Office Agency", "Offices, shops and industrial units, now and ten years ago", [("Postcode check", "/#check")], "Every Sunday", None),
+    ("English Indices of Deprivation 2025", "Deprivation, crime and living environment by small area", [("Postcode check", "/#check")], "Fixed release", None),
+    ("Department for Transport, Street Manager", "Street licences for scaffolding, hoarding, cranes and site compounds", [("Construction Activity Index", "/activity-index/"), ("Postcode check", "/#check")], "Every Sunday", "streetworks.json"),
+    ("Companies House", "New businesses by postcode sector; developer company status and charges", [("Signals", "/signals/"), ("Postcode check", "/#check")], "Every Sunday", "business.json"),
+    ("The Gazette", "Insolvency notices for property and construction companies", [("Signals", "/signals/")], "Every Sunday", "insolvency.json"),
+    ("Find a Tender and Contracts Finder", "Council development and regeneration opportunities", [("For developers", "/developers/")], "Every Sunday", "tenders.json"),
+    ("UK Power Networks", "Spare electricity network capacity near a site", [("Postcode check", "/#check")], "Every Sunday", "grid.json"),
+    ("MHCLG, DESNZ and Bank of England", "Land values, empty homes, waiting lists, heat network zones, Bank Rate", [("Postcode check", "/#check")], "Every Sunday", "borough.json"),
+    ("Department for Education", "Schools near a site", [("Postcode check", "/#check")], "Every Sunday", None),
+]
+
+
+def sources_page(pages_mod):
+    """/sources/: one table of every data source, what we take from it, where it appears and how fresh it is."""
+    import json, pathlib, html as H
+    root = pathlib.Path(__file__).resolve().parent.parent
+    def when(f):
+        if not f:
+            return ""
+        try:
+            d = json.loads((root / "data" / f).read_text())
+            g = d.get("generated") if isinstance(d, dict) else None
+            if not g:
+                return ""
+            import datetime as _d
+            return "Last refreshed " + _d.date.fromisoformat(g[:10]).strftime("%-d %b %Y")
+        except Exception:  # noqa: BLE001
+            return ""
+    rows = "".join(
+        f'<tr><td><b>{H.escape(s)}</b></td><td>{H.escape(w)}</td><td>{" · ".join(f"<a href=\"{u}\">{H.escape(l)}</a>" for l, u in used)}</td>'
+        f'<td>{H.escape(up)}<span class="src-d">{when(f)}</span></td></tr>' for s, w, used, up, f in SOURCES)
+    body = f'''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Data sources</div><div class="eyebrow">Data sources</div>
+<h1>Where every number comes from.</h1><p class="ap-lead">Terrayne is built only from official and public data. This page lists every source, what we take from it, where it appears on the site, and how often we refresh it. How each score and index is calculated is on <a href="/methodology.html">the method page</a> and on each index’s own page.</p></div></section>
+<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc" style="overflow-x:auto">
+<table class="srct"><thead><tr><th>Source</th><th>What we use</th><th>Where it appears</th><th>How often</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="pd-note" style="margin-top:14px">Contains public sector information licensed under the Open Government Licence v3.0. Contains OS data © Crown copyright and database right; Royal Mail data © Royal Mail copyright and database right; National Statistics data © Crown copyright and database right; HM Land Registry data © Crown copyright and database right. Powered by TfL Open Data. Each source can be incomplete, delayed or later corrected; every page shows when its data was last updated. Information, not advice.</p>
+<p style="margin-top:12px"><a href="/methodology.html">How the scores work →</a> &nbsp; <a href="/track-record/">How accurate the forecasts are →</a></p></div></div></section>
+<style>.srct{{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}}.srct th{{text-align:left;color:#9fb0c8;font-weight:500;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}}
+.srct td{{padding:12px 10px;border-bottom:1px solid #1e2c46;vertical-align:top;color:#c9d3e3}}.srct td b{{color:#fff}}.srct a{{color:var(--accent)}}.src-d{{display:block;color:#9fb0c8;font-size:12.5px;margin-top:3px}}
+@media(max-width:640px){{.srct{{min-width:0}}.srct thead{{display:none}}.srct tr{{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid #1e2c46}}.srct td{{padding:0;border:0}}}}</style>'''
+    return page_wrap(pages_mod, "Data sources: where every Terrayne number comes from | Terrayne",
+                     "Every official and public data source behind Terrayne, what we take from it, where it appears and how often it is refreshed.", "/sources/", body)
+
+
+def page_wrap(pages_mod, title, desc, path, body):
+    return pages_mod.page(title, desc, path, CSS + body)

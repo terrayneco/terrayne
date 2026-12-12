@@ -246,7 +246,7 @@ b.onclick=function(e){e.stopPropagation();var o=dd.classList.toggle("open");b.se
 document.addEventListener("click",function(){dd.classList.remove("open");b.setAttribute("aria-expanded",false)})})();</script>"""
 
 
-FOOTER_LINKS = [('/timeline/', 'Timeline'), ('/live/', 'Approval odds'), ('/london/', 'Momentum Index'), ('/delivery-index/', 'Delivery Index'), ('/activity-index/', 'Activity Index'), ('/monday-brief/', 'Monday Brief'), ('/postcode-report/', 'Postcode Report'), ('/planning.html', 'Planning tracker'), ('/#pricing', 'Pricing'), ('/track-record/', 'Track record'), ('/methodology.html', 'Method'), ('/about.html', 'About'), ('mailto:hello@terrayne.co', 'Contact'), ('/terms.html', 'Terms'), ('/privacy.html', 'Privacy')]
+FOOTER_LINKS = [('/timeline/', 'Timeline'), ('/live/', 'Approval odds'), ('/london/', 'Momentum Index'), ('/delivery-index/', 'Delivery Index'), ('/activity-index/', 'Activity Index'), ('/monday-brief/', 'Monday Brief'), ('/postcode-report/', 'Postcode Report'), ('/planning.html', 'Planning tracker'), ('/#pricing', 'Pricing'), ('/track-record/', 'Track record'), ('/methodology.html', 'Method'), ('/sources/', 'Data sources'), ('/about.html', 'About'), ('mailto:hello@terrayne.co', 'Contact'), ('/terms.html', 'Terms'), ('/privacy.html', 'Privacy')]
 
 
 def footer():
@@ -1622,7 +1622,7 @@ def write_all():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(html_)
     lastmod = pub["generated"]
-    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/timeline/", "/live/", "/signals/", "/track-record/", "/delivery-index/", "/activity-index/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
+    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/timeline/", "/live/", "/signals/", "/track-record/", "/delivery-index/", "/activity-index/", "/sources/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /admin.html\nDisallow: /account.html\nDisallow: /unsubscribe.html\n\n"
