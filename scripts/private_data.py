@@ -101,6 +101,20 @@ def upload_file(path, name, folder="timeline"):
     return True
 
 
+def download_file(name, folder="timeline"):
+    """Fetch one private file (e.g. the Timeline forecast log) from the private bucket. Returns bytes, or None if absent/failed."""
+    sb, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not sb or not key:
+        return None
+    try:
+        req = urllib.request.Request(f"{sb}/storage/v1/object/{BUCKET}/{folder}/{name}", headers={"Authorization": f"Bearer {key}", "apikey": key})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read()
+    except Exception as e:  # noqa: BLE001
+        print(f"Private download of {name} failed ({type(e).__name__}: {e}).")
+        return None
+
+
 def download(city="london"):
     """Fetch the full tile scores from the private bucket into .cache/private (for the daily feed refresh). True if done."""
     sb, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")

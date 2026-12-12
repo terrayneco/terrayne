@@ -287,6 +287,70 @@ def backtest(schemes):
     return bt, {"p50_factor": f, "spread_factor": k}
 
 
+def forecast_log(schemes, model, cal, today):
+    """Permanent forecast history (never overwritten): for every approved London scheme of 10+ homes without a recorded
+    completion, log the expected and worst-case completion dates we would publish today, keep the first forecast and
+    each revision, and record the actual completion when boroughs report it. The log is private (scheme-level); a
+    public summary goes into timeline.json "forward" and /track-record/."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import private_data
+    priv = ROOT / ".cache" / "private"
+    raw = private_data.download_file("timeline-forecast-log.json") if hasattr(private_data, "download_file") else None
+    if raw is None and (priv / "timeline-forecast-log.json").exists():
+        raw = (priv / "timeline-forecast-log.json").read_bytes()
+    log = json.loads(raw) if raw else {}
+    f, k = cal.get("p50_factor", 1) or 1, cal.get("spread_factor", 1) or 1
+
+    def stage(lpa, bd, st):
+        b = ((model.get("boroughs") or {}).get(lpa) or {}).get("bands", {}).get(bd, {}).get(st)
+        g = b if b and b.get("n", 0) >= 8 else (model.get("bands") or {}).get(bd, {}).get(st)
+        if not g or g.get("p50") is None:
+            return None
+        return g["p50"] * f, f * (g["p50"] + k * ((g.get("p90") or g["p50"]) - g["p50"]))
+
+    wk = today.isoformat()
+    for s in schemes:
+        if not (s.get("approved") and s.get("decision")):
+            continue
+        key = f'{s["lpa"]}|{s["ref"]}'
+        e = log.get(key)
+        if s.get("complete"):
+            if e and "actual" not in e:
+                e["actual"] = s["complete"]
+            continue
+        dec = dt.date.fromisoformat(s["decision"])
+        if (today - dec).days > 6 * 365:
+            continue
+        pre, bld = stage(s["lpa"], s["band"], "prestart"), stage(s["lpa"], s["band"], "build")
+        if not bld or (not s.get("start") and not pre):
+            continue
+        if s.get("start"):
+            base, p50, var = dt.date.fromisoformat(s["start"]), bld[0], (bld[1] - bld[0]) ** 2
+        else:
+            base, p50, var = dec, pre[0] + bld[0], (pre[1] - pre[0]) ** 2 + (bld[1] - bld[0]) ** 2
+        exp = (base + dt.timedelta(days=round(p50))).isoformat()
+        worst = (base + dt.timedelta(days=round(p50 + var ** 0.5))).isoformat()
+        fc = [wk, exp, worst, "started" if s.get("start") else "approved"]
+        if not e:
+            log[key] = {"homes": s["homes"], "lpa": s["lpa"], "decision": s["decision"], "first": fc, "last": fc, "revisions": []}
+        elif e["last"][1:3] != fc[1:3]:
+            e["revisions"] = (e.get("revisions") or [])[-11:] + [e["last"]]
+            e["last"] = fc
+    (priv / "timeline-forecast-log.json").write_text(json.dumps(log, separators=(",", ":")))
+    if hasattr(private_data, "upload_file"):
+        try:
+            private_data.upload_file(priv / "timeline-forecast-log.json", "timeline-forecast-log.json")
+        except Exception as ex:  # noqa: BLE001
+            print("forecast log upload failed:", ex, file=sys.stderr)
+    done = [e for e in log.values() if e.get("actual") and e["first"][0] < e["actual"]]
+    out = {"since": min((e["first"][0] for e in log.values()), default=wk), "logged": len(log), "completed": len(done)}
+    if done:
+        errs = sorted(abs((dt.date.fromisoformat(e["actual"]) - dt.date.fromisoformat(e["first"][1])).days) / 30.44 for e in done)
+        out.update({"within_worst": round(sum(1 for e in done if e["actual"] <= e["first"][2]) / len(done), 3),
+                    "median_abs_error_months": round(errs[len(errs) // 2], 1)})
+    return out
+
+
 def main():
     today = dt.date.today()
     raw = fetch()
@@ -299,6 +363,10 @@ def main():
                     "15 years are treated as recording errors.", **model}
     (ROOT / "data").mkdir(exist_ok=True)
     out["backtest"], out["calibration"] = backtest(schemes)
+    try:
+        out["forward"] = forecast_log(schemes, model, out["calibration"] or {}, today)
+    except Exception as e:  # noqa: BLE001
+        print("forecast log failed:", e, file=sys.stderr)
     (ROOT / "data" / "timeline.json").write_text(json.dumps(out, separators=(",", ":")))
     pipe = pipeline(schemes, today)
     (ROOT / "data" / "pipeline.json").write_text(json.dumps({"generated": today.isoformat(), "source": out["source"], "units": "net new homes in schemes of 10+",

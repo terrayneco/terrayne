@@ -713,6 +713,11 @@ def track_record(pages_mod, tline, live):
     and live.json["test"]; weak results are shown as they are."""
     e, page = pages_mod.e, pages_mod.page
     bt = (tline or {}).get("backtest") or {}
+    fw = (tline or {}).get("forward") or {}
+    fwd = ((f"Forward record: since {e(fw.get('since', ''))} we have logged the expected and worst-case finish of {fw.get('logged', 0):,} approved London schemes "
+            "that hadn’t yet completed, and we never overwrite a forecast: each revision is kept beside the original. ")
+           + (f"{fw['completed']} have since completed; {round(fw['within_worst'] * 100)}% finished within our original worst case, with a typical error of {fw['median_abs_error_months']} months."
+              if fw.get("completed") else "None has completed yet, so the first real results will appear here as boroughs record completions.")) if fw.get("logged") else ""
     lt = (live or {}).get("test") or {}
     pc = lambda v: f"{round(v * 100)}%" if v is not None else "–"
     body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Track record</div><div class="eyebrow">Track record</div>
@@ -721,6 +726,7 @@ def track_record(pages_mod, tline, live):
     body += f'''<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc"><div class="eyebrow">Timeline · how long schemes take</div>
 <h2 style="margin:6px 0 10px">Predicting decision to completion</h2>
 <p style="color:#c9d3e3;line-height:1.6">We predicted London schemes of 10+ homes decided in {e(bt.get("test_decided", "2018"))} that later recorded a completion, using only schemes decided before {e((bt.get("trained_before") or "2016")[:4])}. The raw estimates were too optimistic: London schemes now take longer than they used to. So we calibrated them on schemes decided in 2016–17, carrying the lengthening trend forward a year, and checked the calibrated estimates on the {e(bt.get("test_decided", "2018"))} schemes they had never seen. The calculator, reports and Monitor use the calibrated version.</p>
+<p style="color:#c9d3e3;line-height:1.6">{fwd}</p>
 <table class="cal" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:12px"><tr><th></th><th>Before calibration</th><th>Calibrated (what we use)</th><th>Aim</th></tr>
 <tr><td style="font-family:var(--sans)">Finished within our worst case</td><td>{pc(bef.get("within_worst"))}</td><td>{pc(aft.get("within_worst"))}</td><td>about 90%</td></tr>
 <tr><td style="font-family:var(--sans)">Finished by our typical estimate</td><td>{pc(bef.get("within_p50"))}</td><td>{pc(aft.get("within_p50"))}</td><td>about 50%</td></tr>
