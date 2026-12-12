@@ -2,7 +2,7 @@
    Reads data/site/<x>_<y>.json (built weekly by scripts/sitedata.py from planning.data.gov.uk, the London Datastore and TfL).
    tySite.get(lat, lon) -> facts; tySite.html(facts) -> panel HTML; tySite.render(el, lat, lon) appends the panel to el. */
 (function () {
-  var Z = 13, cache = {}, idx = null, grid, epc, bor, biz, base = (document.querySelector('script[src*="assets/site.js"]') || {}).src || "";
+  var Z = 13, cache = {}, idx = null, grid, epc, bor, biz, nbs, base = (document.querySelector('script[src*="assets/site.js"]') || {}).src || "";
   base = base ? base.replace(/assets\/site\.js.*$/, "") : "/";
   function tile(lat, lon) { var n = Math.pow(2, Z), r = lat * Math.PI / 180; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; }
   function J(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -57,17 +57,19 @@
       if (epc === undefined) epc = await J(base + "data/epc.json");
       if (bor === undefined) bor = await J(base + "data/borough.json");
       if (biz === undefined) biz = await J(base + "data/business.json");
+      if (nbs === undefined) nbs = await J(base + "data/newbuild.json");
       var sec = String(p.postcode || "").toUpperCase().slice(0, -2).trim(), e = epc && epc.sectors && epc.sectors[sec];
       if (!a && !e && !(bor && bor.boroughs && bor.boroughs[lad])) return null;
-      var bz = biz && biz.sectors && biz.sectors[sec];
+      var bz = biz && biz.sectors && biz.sectors[sec], nb = nbs && nbs.sectors && nbs.sectors[sec];
       return Object.assign({ name: p.lsoa21 || p.lsoa || "", code: ls, epc: e ? Object.assign({ sector: sec }, e) : null, epcLondon: epc && epc.london,
         biz: bz ? { sector: sec, live: bz[0], n12: bz[1], p12: bz[2] } : null, bizLondon: biz && biz.london,
+        nb: nb ? { sector: sec, n12: nb[0], med: nb[1], p12: nb[2], medp: nb[3], rn: nb[4], rmed: nb[5], window: nbs.window } : null,
         bor: bor && bor.boroughs && bor.boroughs[lad] ? Object.assign({ code: lad }, bor.boroughs[lad]) : null, borLondon: bor && bor.london }, a || {});
     } catch (e) { return null; }
   }
   function dec(v) { return v == null ? "–" : v + '<em>' + (v <= 2 ? "among the most deprived 20% in England" : v <= 4 ? "more deprived than average" : v <= 6 ? "around the middle" : v <= 8 ? "less deprived than average" : "among the least deprived 20%") + '</em>'; }
   function areaHtml(a, o) {
-    if (!a || (a.imd == null && a.own == null && a.off == null && !a.epc && !a.biz)) return "";
+    if (!a || (a.imd == null && a.own == null && a.off == null && !a.epc && !a.biz && !a.nb)) return "";
     var light = o && o.light, h = light ? '<div class="tysite light"><h2>The neighbourhood</h2><small style="color:#5a6475;font-size:11px;letter-spacing:.08em">SMALL AREA ' + esc(a.name) + '</small>'
       : '<div class="panel tysite" style="margin-top:18px"><small class="mono" style="color:#9fb0c8;font-size:11px">THE NEIGHBOURHOOD · SMALL AREA ' + esc(a.name).toUpperCase() + '</small>';
     h += '<div class="tys-g">';
@@ -81,6 +83,11 @@
       h += '<div class="tys-k' + (ll != null && lo >= ll + 5 ? ' on' : '') + '"><span>Commercial energy ratings (postcode sector ' + esc(a.epc.sector) + ')</span><b>' + lo + '% rated E or below<em>' + a.epc.n + ' commercial buildings certified in the last 5 years, ' + a.epc.fg + ' rated F or G' + (ll != null ? '; London ' + ll + '% E or below' : '') + '</em></b><i>F and G can’t be newly let and E is at risk as standards tighten, so these buildings are often refurbished, sold or converted.</i></div>'; }
     if (a.biz && a.biz.live >= 10) { var gr = a.biz.p12 ? Math.round((a.biz.n12 - a.biz.p12) / a.biz.p12 * 100) : null;
       h += '<div class="tys-k"><span>New businesses (postcode sector ' + esc(a.biz.sector) + ')</span><b>' + a.biz.n12 + ' companies registered in the last year<em>' + (gr != null ? (gr > 0 ? '+' : '') + gr + '% on the year before · ' : '') + a.biz.live.toLocaleString("en-GB") + ' live companies here</em></b><i>Companies House; formation-agent addresses left out.</i></div>'; }
+    if (a.nb && (a.nb.n12 || a.nb.p12)) { var gbp = function (v) { return v == null ? "–" : "£" + (v >= 1e6 ? (v / 1e6).toFixed(2) + "m" : Math.round(v / 1000) + "k"); },
+        prem = a.nb.med && a.nb.rmed && a.nb.n12 >= 5 && a.nb.rn >= 10 ? Math.round((a.nb.med - a.nb.rmed) / a.nb.rmed * 100) : null;
+      h += '<div class="tys-k"><span>New-build home sales (postcode sector ' + esc(a.nb.sector) + ')</span><b>' + a.nb.n12 + ' sold in the latest year' + (a.nb.n12 ? ', median ' + gbp(a.nb.med) : '')
+        + '<em>' + a.nb.p12 + ' the year before' + (a.nb.p12 ? ' (median ' + gbp(a.nb.medp) + ')' : '') + (prem != null ? ' · ' + (prem > 0 ? '+' : '') + prem + '% vs resales here (' + gbp(a.nb.rmed) + ')' : '') + '</em></b>'
+        + '<i>HM Land Registry, standard sales ' + esc(a.nb.window || '') + '. Sales are recorded a few weeks to months after completion.</i></div>'; }
     h += '</div><p class="note" style="margin-top:10px;font-size:12px">For the small census area (about 1,500 people) around this point. Sources: English Indices of Deprivation 2025 (MHCLG), Census 2021 (ONS via Nomis), VOA business rates property counts, commercial EPCs (MHCLG), Companies House. Information, not advice.</p></div>';
     return h;
   }
