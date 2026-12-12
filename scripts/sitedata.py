@@ -435,11 +435,11 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     size = 0
     for k, v in tiles.items():
-        s = json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+        s = json.dumps(v, ensure_ascii=False, separators=(",", ":"), default=str)
         size += len(s)
         (OUT / f"{k}.json").write_text(s)
     (OUT / "index.json").write_text(json.dumps({"generated": today, "zoom": Z, "tiles": sorted(tiles), "layers": meta,
-                                                "errors": errors}, ensure_ascii=False, separators=(",", ":")))
+                                                "errors": errors}, ensure_ascii=False, separators=(",", ":"), default=str))
     print(json.dumps({"tiles": len(tiles), "mb": round(size / 1e6, 1), "layers": {k: v["count"] for k, v in meta.items()},
                       "errors": errors}, indent=1))
 
