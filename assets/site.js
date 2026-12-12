@@ -137,7 +137,7 @@
       : '<div class="panel tysite" style="margin-top:18px"><small class="mono" style="color:#9fb0c8;font-size:11px">SITE CONSTRAINTS AND DESIGNATIONS · AT THIS POINT</small>';
     h += '<div class="tys-g">';
     h += '<div class="tys-k"><span>Public transport access (PTAL)</span><b>' + (f.ptal ? esc(f.ptal) + ' <em>' + (PTAL[f.ptal] || "") + '</em>' : '–') + '</b></div>';
-    var on = ROWS.filter(function (r) { return f.inside[r[0]]; }), off = ROWS.filter(function (r) { return !f.inside[r[0]]; });
+    var on = ROWS.filter(function (r) { return f.inside[r[0]]; }), off = ROWS.filter(function (r) { var L = (f.layers || {})[r[0]]; return !f.inside[r[0]] && L && L.count > 0; });
     on.forEach(function (r) {
       var names = f.inside[r[0]].map(function (o) { return r[0] === "caz" ? "" : tc(o.n); }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 2).join(", ");
       h += '<div class="tys-k on"><span>' + esc(r[1]) + '</span><b>Yes' + (names && names !== r[1] ? ' <em>' + esc(names) + '</em>' : '') + '</b><i>' + esc(r[2]) + '</i></div>';
@@ -162,7 +162,7 @@
     }
     if (f.sh.length) { var tot = f.sh.reduce(function (a, o) { return a + (+o.homes || 0); }, 0); h += '<div class="tys-k"><span>London Plan housing sites (SHLAA)</span><b>' + f.sh.length + ' within 800 m' + (tot ? ' <em>about ' + tot.toLocaleString("en-GB") + ' homes of capacity; nearest ' + (f.sh[0].n && !isRef(f.sh[0].n) ? esc(tc(f.sh[0].n)) + ', ' : '') + Math.round(f.sh[0].d) + ' m</em>' : '') + '</b></div>'; }
     h += '</div>';
-    if (off.length) h += '<p class="tys-no">Not in: ' + off.map(function (r) { return esc(r[1].toLowerCase()); }).join(", ") + '.</p>';
+    if (off.length) h += '<p class="tys-no">Not in: ' + off.map(function (r) { return esc(r[1].replace(/^(?!LVMF)\w/, function (c) { return c.toLowerCase(); })); }).join(", ") + '.</p>';
     h += '<p class="note" style="margin-top:10px;font-size:12px">From council and government records on planning.data.gov.uk, GLA London Plan maps, the GLA 2026 housing land availability assessment and TfL PTAL (2015 grid), DfE school records, UK Power Networks, Historic England, Natural England, GLA air quality and DfT Street Manager, updated weekly (' + esc(f.generated || "") + '). Some councils’ records are incomplete, so check the council’s own map before relying on this. Information, not advice.</p></div>';
     return h;
   }
