@@ -41,6 +41,9 @@ jobs:
       - name: Probe batch 3 sources
         if: ${{ inputs.mode == 'probe6' }}
         run: python3 scripts/sources_probe6.py
+      - name: Probe batch 3 details
+        if: ${{ inputs.mode == 'probe7' }}
+        run: python3 scripts/sources_probe7.py
       - name: Probe council meetings
         if: ${{ inputs.mode == 'probe3' }}
         run: python3 scripts/sources_probe3.py
