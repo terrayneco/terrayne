@@ -2,7 +2,7 @@ name: Council committees
 
 on:
   schedule:
-    - cron: "10 3 * * 6"   # every Saturday: planning committee agendas and officer recommendations
+    - cron: "10 3 * * 2,4,6"   # Tue, Thu, Sat: planning committee agendas (councils publish about a week ahead)
   workflow_dispatch:
 
 permissions:
