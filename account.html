@@ -95,7 +95,8 @@ svg.spark{display:block}
 .hide{display:none!important}
 .note{font-size:12px;color:var(--mute)}
 @media(max-width:860px){.layout{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow-x:auto;gap:4px}.side a{white-space:nowrap}.g2,.g3{grid-template-columns:1fr}.wrap{padding:28px 16px 64px}.top .in{padding:0 16px}}
-@media(max-width:440px){.top .tr{gap:10px}.top .in>a img{height:30px;width:auto}.back{font-size:12px}}
+.top .tl{display:flex;align-items:center;gap:18px;min-width:0}.top .tlang{display:inline-flex}
+@media(max-width:440px){.top .tl{gap:10px}.top .tr{gap:10px}.top .tl>a img,.top .in>a img{height:30px;width:auto}.back{font-size:12px}}
 
 /* Phones: tidy top bar, and the section menu as a clear grid instead of a hidden sideways scroller */
 .bk-s{display:none}
@@ -115,7 +116,7 @@ svg.spark{display:block}
 <script>/* password rule, matches Supabase Auth settings */function pwBad(p){return p.length<10||!/[A-Za-z]/.test(p)||!/[0-9]/.test(p)}var PWMSG="Use at least 10 characters, with both letters and numbers.";</script><link rel="stylesheet" href="/assets/theme.css?v=861514fb"><script src="/assets/theme.js?v=c09d5c17"></script>
 </head>
 <body>
-<div class="top"><div class="in"><a href="./"><img src="assets/logo-white.svg" alt="Terrayne"></a><div class="tr"><a class="back" href="./">&larr; <span class="bk-l">Back to website</span><span class="bk-s">Website</span></a><div class="who" id="who"></div></div></div></div>
+<div class="top"><div class="in"><div class="tl"><a href="./"><img src="assets/logo-white.svg" alt="Terrayne"></a><span class="tlang" data-lang-picker></span></div><div class="tr"><a class="back" href="./">&larr; <span class="bk-l">Back to website</span><span class="bk-s">Website</span></a><div class="who" id="who"></div></div></div></div>
 <main class="wrap">
 
 <section id="v-off" class="auth hide">
