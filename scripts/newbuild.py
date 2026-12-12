@@ -1,6 +1,6 @@
 """New-build home sales in London by postcode sector, from HM Land Registry Price Paid Data (open, no key).
 
-For each postcode sector (e.g. "CR0 1"): new-build sales and median price in the latest 12 months of recorded sales,
+For each postcode sector (e.g. "CR0 1"): new-build sales and median price in the 12 months ending six months before the latest recorded sale (recent new-build sales are registered late),
 the same for the 12 months before, and the median resale price nearby for the new-build premium. Standard
 sales only (category A). Writes data/newbuild.json, shown in the neighbourhood panel (assets/site.js). Run weekly
 by sitedata.yml. Land Registry records sales a few weeks to months after completion, so recent months are thin.
@@ -9,6 +9,7 @@ import csv, json, sys, statistics, datetime as dt, pathlib, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache"
+LAG = 183  # days
 BASE = "http://prod.publicdata.landregistry.gov.uk.s3-website-eu-west-1.amazonaws.com"
 
 
@@ -28,7 +29,7 @@ def fetch(y):
 
 def main():
     today = dt.date.today()
-    early = today - dt.timedelta(days=800)
+    early = today - dt.timedelta(days=1000)
     rows, latest = [], dt.date(1900, 1, 1)
     for y in sorted({early.year, early.year + 1, today.year}):
         try:
@@ -47,10 +48,13 @@ def main():
             rows.append((pc[:-2].strip(), int(r[1]), d, r[5] == "Y"))
     if not rows:
         raise SystemExit("no sales read")
-    cut1, cut0 = latest - dt.timedelta(days=365), latest - dt.timedelta(days=730)
+    # New-build sales reach the register months after completion (first registrations are slow), so the latest
+    # months are badly incomplete. Use the 12 months ending LAG days before the latest recorded sale.
+    end = latest - dt.timedelta(days=LAG)
+    cut1, cut0 = end - dt.timedelta(days=365), end - dt.timedelta(days=730)
     acc = {}
     for sec, pr, d, nb in rows:
-        if d <= cut0:
+        if d <= cut0 or d > end:
             continue
         a = acc.setdefault(sec, ([], [], []))
         if nb:
@@ -67,7 +71,7 @@ def main():
             out[sec] = [len(n1), med(n1), len(n0), med(n0), len(re1), med(re1)]
     london = {"n12": len(ln[0]), "med12": med(ln[0]), "p12": len(ln[1]), "medp": med(ln[1]), "resale_med": med(ln[2])}
     (ROOT / "data" / "newbuild.json").write_text(json.dumps({"generated": today.isoformat(), "latest_sale": latest.isoformat(),
-        "window": f"{(cut1 + dt.timedelta(days=1)).isoformat()} to {latest.isoformat()}", "source": "HM Land Registry Price Paid Data",
+        "window": f"{(cut1 + dt.timedelta(days=1)).isoformat()} to {end.isoformat()}", "source": "HM Land Registry Price Paid Data",
         "london": london, "sectors": out}, separators=(",", ":")))
     print(json.dumps({"sectors": len(out), "latest": latest.isoformat(), "london": london}))
 
