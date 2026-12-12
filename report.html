@@ -233,7 +233,7 @@ async function run(){var pc=TerrayneReport.normPC(Q.get("pc")),r=parseInt(Q.get(
  if(type==="appraisal")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+(Q.get("session")?"&session="+encodeURIComponent(Q.get("session")):"")+'">Postcode Report</a>';
  if(plan==="enterprise"&&type!=="memo")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'&type=memo">IC memo</a>';
  if(type==="memo")act+='<a class="btn ghost" href="?pc='+encodeURIComponent(d.pc)+'&r='+r+'">Postcode Report</a>';
- act+='<a class="btn ghost" href="account.html">Account</a>';$("actions").innerHTML=act;
+ act+='<a class="btn ghost" href="account.html">Dashboard</a>';$("actions").innerHTML=act;
  if($("pdf"))$("pdf").onclick=function(){var pg=$("out").querySelectorAll(".page"),el=pg[pg.length-1];window.tyPDF?tyPDF(el,(type==="memo"?"Terrayne IC memo ":type==="appraisal"?"Terrayne Planning Appraisal ":"Terrayne Postcode Report ")+d.pc+(window.tyI18n&&tyI18n.lang!=="en"?" ("+tyI18n.lang+")":"")+".pdf",this):window.print()};
  if($("buy"))$("buy").onclick=function(){buy(d.pc,r)};
  if(window.tyI18n)$("actions").insertBefore(tyI18n.picker(),$("actions").firstChild);

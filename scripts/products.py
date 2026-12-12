@@ -116,7 +116,7 @@ FAQS = {
     ],
     "/products/monitor/": [
         ("Who is Monitor for?", "Development lenders, funds and developers who need to keep an eye on many sites. It’s part of Team (£99 a month), and of a Terrayne licence for lenders."),
-        ("How do I add sites?", "Save places one by one, or upload a CSV of up to 500 sites with homes, stage, tall building, loan and rate (there’s a template in your account). Each site gets a grade, expected finish, worst case and delay cost."),
+        ("How do I add sites?", "Save places one by one, or upload a CSV of up to 500 sites with homes, stage, tall building, loan and rate (there’s a template in your Dashboard). Each site gets a grade, expected finish, worst case and delay cost."),
         ("Who can see my loan details?", "Only you and the colleagues on your Team. Loan details are never shown publicly or shared."),
         ("How often does it update?", "Grades and timelines refresh with the weekly data, with any grade change flagged and dated. Same-day alerts for big filings and decisions near your sites run every afternoon from Tuesday to Friday."),
     ],

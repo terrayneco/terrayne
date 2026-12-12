@@ -867,7 +867,7 @@ async function wlSync(){var b=document.getElementById("wlb");if(!b||b.__w)return
   var w=await wlLoad();
   if(!w){try{localStorage.setItem("terrayne-watch",JSON.stringify({n:n,f:f,t:Date.now()}))}catch(e){}location.href="account.html"+(window.__tyUID?"#billing":"");return}
   b.disabled=true;var on=w.indexOf(n)>=0,sb=window.__tySB,r=on?await sb.from("watchlist").delete().eq("user_id",window.__tyUID).eq("area",n):await sb.from("watchlist").insert({user_id:window.__tyUID,area:n});b.disabled=false;
-  if(r.error){note.textContent=/up to 10/.test(r.error.message||"")?"Pro watchlists hold up to 10 neighbourhoods. Remove one in your account, or move to Team.":"Couldn’t update your watchlist. Please try again.";return}
+  if(r.error){note.textContent=/up to 10/.test(r.error.message||"")?"Pro watchlists hold up to 10 neighbourhoods. Remove one in your Dashboard, or move to Team.":"Couldn’t update your watchlist. Please try again.";return}
   WLS=on?w.filter(function(x){return x!==n}):w.concat(n);b.textContent=on?"+ Add to watchlist":"✓ On your watchlist";b.classList.toggle("on",!on);
   note.innerHTML=on?"":'Added. It’ll be in your Monday Brief. <a href="account.html#watchlist" style="color:var(--accent)">Your watchlist</a>'}}
 document.addEventListener("DOMContentLoaded",function(){var dt=document.getElementById("detail");if(dt){new MutationObserver(function(){wlSync()}).observe(dt,{childList:true});wlSync()}});

@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   const org = me.profile.company ? ` at ${esc(me.profile.company)}` : "";
   const link = existing ? `${SITE}/account.html` : `${SITE}/account.html?signup&email=${encodeURIComponent(email)}`;
   const action = existing
-    ? "Sign in to Terrayne and accept the invitation at the top of your account page."
+    ? "Sign in to Terrayne and accept the invitation at the top of your Dashboard."
     : `Create your free account with <b>${esc(email)}</b> and you’ll join the team straight away.`;
   const html = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;color:#0a1223">
 <div style="background:#060d1a;border-radius:14px;padding:18px 0;text-align:center;margin:0 0 20px"><img src="https://terrayne.co/assets/email-logo.png" width="210" height="70" alt="Terrayne" style="display:inline-block;border:0;color:#ffffff;font-size:18px"></div>
