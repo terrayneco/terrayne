@@ -38,6 +38,9 @@ jobs:
           EPC_TOKEN: ${{ secrets.EPC_TOKEN }}
           EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
         run: python3 scripts/sources_probe5.py
+      - name: Probe batch 3 sources
+        if: ${{ inputs.mode == 'probe6' }}
+        run: python3 scripts/sources_probe6.py
       - name: Probe council meetings
         if: ${{ inputs.mode == 'probe3' }}
         run: python3 scripts/sources_probe3.py
