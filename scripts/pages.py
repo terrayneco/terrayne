@@ -279,6 +279,23 @@ LEGAL_CSS = """<style>.legal{max-width:760px;margin:0 auto;padding:40px 20px 80p
 .legal a{color:var(--accent)}.legal .n{color:#9fb0c8;font-size:14px}.legal li{margin:6px 0}</style>"""
 
 
+def refresh_snapshots():
+    """Keep the Momentum snapshot built into compare.html in step with data/momentum.json, so a slow
+    connection never shows last month's scores while the live file loads. Same markers publish.py --html uses."""
+    pub_p = ROOT / "data" / "momentum.json"
+    if not pub_p.exists():
+        return
+    snap = "var MI=" + json.dumps(json.loads(pub_p.read_text()), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";"
+    # index.html is synced from the Mac, so the scheduled jobs leave it alone (a changed copy here would clash with
+    # the Mac sync); refresh its snapshot by hand with publish.py --html, or copy compare's.
+    for f in (ROOT / "compare.html",):
+        if f.exists():
+            t = f.read_text()
+            n = re.sub(r"/\*MI\*/.*?/\*/MI\*/", lambda m: "/*MI*/" + snap + "/*/MI*/", t, count=1, flags=re.S)
+            if n != t:
+                f.write_text(n)
+
+
 def legal_pages():
     """terms.html and privacy.html: the text lives in content/<name>.part (edit it there); this adds the site menu and footer."""
     for n, title, desc in (("terms", "Terms of service · Terrayne", "Terrayne terms of service: plans, payments, reports, acceptable use and data licences."),
@@ -1587,6 +1604,7 @@ def write_all():
         print("share images skipped:", ex)
     (ROOT / "class-ma" / "index.html").write_text(classma_page(cm))
     legal_pages()
+    refresh_snapshots()
     import sys as _sys
     _sys.path.insert(0, str(ROOT / "scripts"))
     import products  # product pages and /solutions/
