@@ -300,7 +300,8 @@ $("a-forgot").onclick=async function(e){e.preventDefault();var em=$("a-email").v
  var r=await sb.auth.resetPasswordForEmail(em,Object.assign({redirectTo:location.origin+location.pathname},capOpt()));capReset();msg("a-msg",r.error?r.error.message:"Password reset link sent.",!r.error)};
 $("r-form").onsubmit=async function(e){e.preventDefault();if(pwBad($("r-pass").value)){msg("r-msg",PWMSG);return}var r=await sb.auth.updateUser({password:$("r-pass").value});
  if(r.error)msg("r-msg",r.error.message);else{msg("r-msg","Password saved.",true);setTimeout(function(){boot()},800)}};
-async function signOut(){try{var r=await sb.auth.signOut();if(r&&r.error)await sb.auth.signOut({scope:"local"})}catch(e){try{await sb.auth.signOut({scope:"local"})}catch(_){}}
+var LEAVING=false;
+async function signOut(){LEAVING=true;document.body.style.transition="opacity .15s";document.body.style.opacity="0";try{var r=await sb.auth.signOut();if(r&&r.error)await sb.auth.signOut({scope:"local"})}catch(e){try{await sb.auth.signOut({scope:"local"})}catch(_){}}
  try{Object.keys(localStorage).filter(function(k){return /^sb-.+-auth-token/.test(k)}).forEach(function(k){localStorage.removeItem(k)})}catch(_){}
  location.href="./?signedout=1"}
 $("signout2").onclick=signOut;
@@ -308,7 +309,7 @@ $("signout2").onclick=signOut;
 sb.auth.onAuthStateChange(function(ev,session){
  if(ev==="PASSWORD_RECOVERY"){show("v-reset");return}
  if(ev==="SIGNED_IN"&&!S.user)boot();
- if(ev==="SIGNED_OUT"){S.user=null;show("v-auth");$("who").innerHTML=""}
+ if(ev==="SIGNED_OUT"){S.user=null;if(LEAVING)return;show("v-auth");$("who").innerHTML=""}
 });
 
 /* ---------- data ---------- */
