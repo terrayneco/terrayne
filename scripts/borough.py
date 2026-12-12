@@ -85,21 +85,30 @@ def main():
     def vacants():
         url = next(a["url"] for a in attachments("/government/statistical-data-sets/live-tables-on-dwelling-stock-including-vacants") if "615" in a["url"])
         x = pd.ExcelFile(io.BytesIO(fetch(url)), engine="odf")
-        for sheet, key in (("all", "vacant"), ("long", "vacant_long")):
-            sh = next((s for s in x.sheet_names if sheet in s.lower()), None)
-            if not sh:
+        print("vacants sheets:", x.sheet_names, file=sys.stderr)
+        yr = lambda v: (re.match(r"^(20[0-3]\d)\b", str(v).strip()) or [None, None])[1]
+        done = set()
+        for sh in x.sheet_names:
+            low = sh.lower()
+            key = "vacant_long" if "long" in low else "vacant" if ("all" in low or "total" in low or sh == x.sheet_names[0]) else None
+            if not key or key in done:
                 continue
             df = pd.read_excel(x, sh, header=None)
-            yr = lambda v: (re.fullmatch(r"(20[0-3]\d)(\.0)?", str(v).strip()) or [None, None])[1]
-            hdr = next(i for i in range(30) if sum(1 for v in df.iloc[i] if yr(v)) >= 5)
-            years = [(i, yr(v)) for i, v in enumerate(df.iloc[hdr]) if yr(v)]
+            best = max(range(min(60, len(df))), key=lambda i: sum(1 for v in df.iloc[i] if yr(v)))
+            years = [(i, yr(v)) for i, v in enumerate(df.iloc[best]) if yr(v)]
+            if len(years) < 5:
+                continue
             last_i, last_y = years[-1]
-            for _, r in df.iloc[hdr + 1:].iterrows():
-                c = next((str(v).strip() for v in r.tolist()[:4] if str(v).strip() in LADS), None)
-                if c and num(r.iloc[last_i]) is not None:
+            n = 0
+            for _, r in df.iloc[best + 1:].iterrows():
+                c = next((str(v).strip() for v in r.tolist()[:6] if str(v).strip() in LADS), None)
+                if c and num(r.iloc[last_i]) is not None and num(r.iloc[last_i]) == num(r.iloc[last_i]):
                     B[c][key] = int(num(r.iloc[last_i]))
                     B[c]["vacant_year"] = last_y
-        print("vacants sheets:", x.sheet_names, file=sys.stderr)
+                    n += 1
+            if n:
+                done.add(key)
+            print(f"vacants {sh}: {key} {n} boroughs, year {last_y}", file=sys.stderr)
     part("Vacant homes", vacants)
 
     def waiting():
