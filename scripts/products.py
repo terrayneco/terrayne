@@ -1,3 +1,4 @@
+import re
 """Product pages (/products/<slug>/) and the Solutions page (/solutions/), built by pages.py every Monday.
 
 Seven products on one engine. Each page says honestly what is live today and what is still being built
@@ -547,7 +548,7 @@ function offl(b){var R=O&&O.boroughs&&O.boroughs[b];if(!R)return"";var m=R.major
  return t.length?'<p class="ref" style="margin-top:6px">Official record, '+E(b)+': '+E(t.join(" · "))+'</p>':""}
 function draw(){var b=$("lb").value,q=$("lq").value.toLowerCase(),rows=L.schemes.filter(function(r){return(!b||r.lpa===b)&&(!q||(r.site+" "+r.ref+" "+r.desc+" "+(r.pc||"")).toLowerCase().indexOf(q)>=0)});
  $("ll").innerHTML=rows.length?rows.map(function(r){var p=r.odds,mv=r.move?(r.move>0?' <span style="color:#3ddc97">▲'+Math.round(r.move*100)+'</span>':' <span style="color:#ff8a7a">▼'+Math.round(-r.move*100)+'</span>'):"";
-  return '<div class="lv-r"><div><h3>'+E(r.site||"Site")+'</h3><p><span class="ref">'+E(r.lpa)+' · '+E(r.ref)+'</span> · '+r.homes.toLocaleString("en-GB")+' homes'+(r.tall?' · tall building':'')+(r.cm?' · <a href="'+E(r.cm.page)+'" target="_blank" rel="noopener" style="color:var(--accent)">planning committee '+E(new Date(r.cm.date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))+'</a>':'')+' · '+E(r.type)+' application · valid '+E(r.valid||"")+'</p><p>'+E(r.desc)+'</p>'+(r.why&&r.why.length?'<ul class="lv-why">'+r.why.map(function(w){return "<li>"+E(w)+"</li>"}).join("")+'</ul>':'')+offl(r.lpa)+'</div>'+
+  return '<div class="lv-r"><div><h3>'+E(r.site||"Site")+'</h3><p><span class="ref">'+E(r.lpa)+' · '+E(r.ref)+'</span> · '+r.homes.toLocaleString("en-GB")+' homes'+(r.tall?' · tall building':'')+(r.cm&&/^https?:\/\//i.test(r.cm.page||"")?' · <a href="'+E(r.cm.page)+'" target="_blank" rel="noopener" style="color:var(--accent)">planning committee '+E(new Date(r.cm.date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))+'</a>':'')+' · '+E(r.type)+' application · valid '+E(r.valid||"")+'</p><p>'+E(r.desc)+'</p>'+(r.why&&r.why.length?'<ul class="lv-why">'+r.why.map(function(w){return "<li>"+E(w)+"</li>"}).join("")+'</ul>':'')+offl(r.lpa)+'</div>'+
    '<div class="lv-o"><b style="color:'+col(p)+'">'+Math.round(p*100)+'%</b>'+mv+'<div class="tr"><i style="width:'+Math.round(p*100)+'%;background:'+col(p)+'"></i></div><small>approval odds</small></div></div>'}).join(""):'<p class="pd-note">No pending schemes match.</p>'}
 fetch("/data/official.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){O=d;if(L)draw()}).catch(function(){});
 fetch("/data/live.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.schemes){$("ll").innerHTML='<p class="pd-note">The odds are being calculated. Please check back shortly.</p>';return}L=d;
@@ -653,7 +654,7 @@ def insolvency_section():
     flag = ("<p class=\"pd-note\" style=\"color:#FF8A7A\">" + str(len(fl)) + " of the developers listed below appear in these notices: " +
             ", ".join(H.escape(f["company"].title()) for f in fl[:8]) + ".</p>") if fl else ""
     li = "".join(f'<li><b>{H.escape(r["name"].title())}</b><span>{H.escape(r["notices"][0]["type"])} · {H.escape(r["notices"][0]["date"])}'
-                 f'{(" · <a href=\"" + H.escape(r["notices"][0]["url"]) + "\" target=\"_blank\" rel=\"noopener\">notice</a>") if r["notices"][0].get("url") else ""}</span></li>'
+                 f'{(" · <a href=\"" + H.escape(r["notices"][0]["url"]) + "\" target=\"_blank\" rel=\"noopener\">notice</a>") if re.match(r"https?://", str(r["notices"][0].get("url") or ""), re.I) else ""}</span></li>'
                  for r in (d.get("recent") or [])[:15])
     return f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Property and construction insolvencies</h2>
 <p class="pd-note">{d.get("count", 0):,} property, construction and development companies in UK insolvency notices in the last {d.get("days", 120)} days (The Gazette, the official public record; updated weekly, {d.get("generated", "")}). Names are matched by keyword, so some may be unrelated businesses.</p>{flag}

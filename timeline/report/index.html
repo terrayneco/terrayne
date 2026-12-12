@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta name="theme-color" content="#0b1628">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://cloudflareinsights.com https://api.postcodes.io https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://cloudflareinsights.com https://api.postcodes.io https://wpkfxynevyaxmiikzgsb.supabase.co wss://wpkfxynevyaxmiikzgsb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}}</script>
 <title>Terrayne Timeline Report</title>
 <link rel="stylesheet" href="/assets/fonts.css">
 <link rel="icon" href="/assets/logo.jpg">
@@ -36,7 +38,7 @@ ul.why{margin:0;padding-left:18px}ul.why li{margin:4px 0}
 @media print{.bar{display:none}.page{box-shadow:none;margin:0}}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}@media(max-width:640px){.tw table{min-width:620px}}@media print{.tw{overflow:visible}.tw table{min-width:0}}@media print{h2{break-after:avoid;page-break-after:avoid}tr,li,.kpi,.ai,.lw{break-inside:avoid;page-break-inside:avoid}}h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em}.n,td.n,.kpi b,.clock b{font-variant-numeric:tabular-nums}</style>
 <script src="/assets/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="/assets/vendor/supabase/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="/assets/pdf.js"></script>
 </head><body>
 <div class="bar noprint"><a href="/"><img src="/assets/logo-white.svg" alt="Terrayne"></a><div class="r"><a class="btn ghost" href="/timeline/">Timeline calculator</a><button class="btn" id="pdf" disabled>Download PDF</button></div></div>

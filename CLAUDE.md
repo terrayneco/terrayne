@@ -102,6 +102,10 @@ When giving Charlie the Mac copy command, pin it to the pushed commit (`https://
 - Sign-up country: account.html `origin()` sends the device time zone, site language and browser locale as user metadata (`signup_tz`, `signup_lang`, `signup_locale`) on sign-up and magic-link sign-up; admin-stats `where()` maps the time zone to a country (`_shared/tzcountry.ts`, generated from the tz database). admin.html shows it as the Users table's Country column, a country filter, CSV columns and the "Where accounts are created" card. No IP lookup.
 - Neighbourhoods are listed in `AREAS` in the script; add or move one there.
 
+## Security (Dec 2026)
+- Supabase JS is self-hosted (`assets/vendor/supabase/`, v2.45.4, loaded with SRI); no third-party script CDN. Every page's CSP allows scripts only from 'self' + Cloudflare analytics (+ Turnstile on account), and connects only to our own Supabase project host (never `*.supabase.co`). Links built from outside data (tenders, Gazette, committee pages, borough documents) must pass an http(s) check (pages.py `web()`).
+- No secrets in the repo or its history (checked Dec 2026). Edge Functions: CORS locked to SITE; RLS on every table; Stripe webhook signature verified. `/.well-known/security.txt` gives the contact.
+
 ## Don't
 - Don't delete or rename `CNAME` — it connects the site to terrayne.co.
 - Don't create other branches; push to `main`.

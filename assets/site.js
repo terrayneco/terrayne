@@ -107,8 +107,8 @@
     var h = light ? '<div class="tysite light"><h2>The borough: ' + esc(b.name) + '</h2>' : '<div class="panel tysite" style="margin-top:18px"><small class="mono" style="color:#9fb0c8;font-size:11px">THE BOROUGH · ' + esc(b.name).toUpperCase() + '</small>';
     h += '<div class="tys-g">' + k.map(function (r) { return '<div class="tys-k"><span>' + r[0] + '</span><b>' + r[1] + (r[2] ? '<em>' + r[2] + '</em>' : '') + '</b></div>'; }).join("") + '</div>';
     var links = [];
-    if (b.heat_zone_map) links.push('<a href="' + esc(b.heat_zone_map) + '" target="_blank" rel="noopener" style="color:var(--accent)">Heat network zone map</a> (new buildings in a zone may have to connect)');
-    if (b.ifs) links.push('<a href="' + esc(b.ifs) + '" target="_blank" rel="noopener" style="color:var(--accent)">Infrastructure funding statement</a> (CIL and section 106 collected and spent)');
+    if (b.heat_zone_map) links.push('<a href="' + esc(/^https?:\/\//i.test(b.heat_zone_map || '') ? b.heat_zone_map : '#') + '" target="_blank" rel="noopener" style="color:var(--accent)">Heat network zone map</a> (new buildings in a zone may have to connect)');
+    if (b.ifs) links.push('<a href="' + esc(/^https?:\/\//i.test(b.ifs || '') ? b.ifs : '#') + '" target="_blank" rel="noopener" style="color:var(--accent)">Infrastructure funding statement</a> (CIL and section 106 collected and spent)');
     if (links.length) h += '<p class="tys-no">' + links.join(' · ') + '</p>';
     h += '<p class="note" style="margin-top:10px;font-size:12px">Sources: HM Land Registry UK House Price Index, MHCLG land value estimates, vacant dwellings and housing statistics, GLA 2024 housing-led projections, Bank of England, DESNZ, planning.data.gov.uk. Information, not advice.</p></div>';
     return h;

@@ -257,6 +257,11 @@ def footer():
             '<rect x="96" y="45" width="20" height="98" fill="currentColor"/></svg></a></span></div></footer>')
 
 
+def web(u):
+    """True only for http(s) links, so data from outside feeds can never become a javascript: or data: link."""
+    return isinstance(u, str) and re.match(r"https?://", u.strip(), re.I) is not None
+
+
 def page(title, desc, path, body, jsonld=None, image="/assets/og.png"):
     head, nav, nav_js = shell()
     # light up the menu item for the section this page belongs to
@@ -1284,7 +1289,7 @@ def tenders_section():
         return ""
     li = "".join(f'<li><b>{e(t["title"])}</b><span>{e(t["buyer"])} · published {e(t["published"])}'
                  f'{(" · closes " + e(t["deadline"])) if t.get("deadline") else ""}{(" · £" + format(int(t["value"]), ",")) if t.get("value") else ""}'
-                 f'{(" · <a href=\"" + e(t["url"]) + "\" target=\"_blank\" rel=\"noopener\">notice</a>") if t.get("url") else ""}</span>'
+                 f'{(" · <a href=\"" + e(t["url"]) + "\" target=\"_blank\" rel=\"noopener\">notice</a>") if web(t.get("url")) else ""}</span>'
                  f'{("<em>" + e(t["summary"]) + "</em>") if t.get("summary") else ""}</li>' for t in items)
     return f"""<section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Council housing and development opportunities</h2>
 <p class="muted">London boroughs, the GLA and housing bodies advertising for development partners, joint ventures, land sales, and contractors to build new homes, from Find a Tender and Contracts Finder (updated weekly).</p>
