@@ -1117,7 +1117,7 @@ def classma_page(cm):
            "It counts approvals and “prior approval not required” decisions against refusals over the last 24 months, and is only shown where at least 5 applications were decided. "
            "Some boroughs record Class MA under other application types, so their counts may look low."),
           ("How up to date is it?",
-           "Councils add applications to the GLA’s Planning London Datahub every day. Terrayne collects and processes them early every Monday, and everything is updated by 7am UK time."),
+           "Councils add applications to the GLA’s Planning London Datahub every day. The planning feed and Class MA tracker refresh every morning from Tuesday to Sunday; the Momentum Index scores and the Monday Brief are rebuilt every Monday, ready by 7am UK time."),
           ("What do I get free, and what’s in Pro?",
            "The borough table and the latest filings are free, with no account. Pro (£29 a month) adds the Monday Brief, including new filings near the sites you save, the full "
            "planning feed with “why it matters”, unlimited postcode checks and PDF reports. Team (£99 a month) covers up to 5 people and adds same-day email alerts when a big scheme near your saved places is filed, approved or refused, plus Ask TERRAYNE / AI and unlimited Planning Appraisals.")]

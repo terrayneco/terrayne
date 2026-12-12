@@ -204,7 +204,7 @@ def build(pages_mod, pub, cm, feed, tline=None):
                 "The independent benchmark for London development timelines, built from what thousands of past schemes actually took: London boroughs record each scheme’s decision, start-on-site and completion dates in the GLA Planning London Datahub. For your site you get a likely finish, a worst case and the cost of every month of slippage. The calculator is free; the A4 Timeline Report with comparable schemes is £249, and included in Team. Lenders: a licence from £6,000 a year.",
                 '<a class="btn" href="/timeline/" data-ev="timeline_open">Open the Timeline calculator</a>' + ask("Terrayne lender benchmark", "Join the free lender benchmark", True))
     body += '''<section class="ap-s" style="padding-top:8px"><div class="wrap pd-two">
-<div class="apc"><div class="eyebrow">What a Timeline report will show</div><ul class="pd-list">
+<div class="apc"><div class="eyebrow">What a Timeline Report will show</div><ul class="pd-list">
 <li><b>Expected finish (P50)</b> and <b>worst case (P90)</b>, in months from today</li>
 <li><b>Each stage</b>: planning decision, pre-start conditions, Building Safety Regulator Gateway 2 for tall buildings, construction, completion</li>
 <li><b>Delay cost per month</b> in £, from your loan, rate and costs</li>
