@@ -44,6 +44,9 @@ jobs:
       - name: Probe batch 3 details
         if: ${{ inputs.mode == 'probe7' }}
         run: python3 scripts/sources_probe7.py
+      - name: Probe batch 3 records
+        if: ${{ inputs.mode == 'probe8' }}
+        run: pip install --quiet pandas openpyxl odfpy && python3 scripts/sources_probe8.py
       - name: Probe council meetings
         if: ${{ inputs.mode == 'probe3' }}
         run: python3 scripts/sources_probe3.py
