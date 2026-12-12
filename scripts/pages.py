@@ -1049,6 +1049,10 @@ def london_page(pub, hist=None):
                        "description": f"Weekly 0–100 scores for how fast London neighbourhoods are changing, from planning filings, station use, population and resale prices. Top {len(top)} published free.",
                        "url": SITE + "/london/", "creator": {"@type": "Organization", "name": "Terrayne", "url": SITE},
                        "dateModified": pub["generated"], "spatialCoverage": "Greater London", "isAccessibleForFree": True}]
+    body += ('<section style="padding-top:0"><div class="wrap"><div class="eyebrow">More London indexes</div><h2>Two more ways to read London, by borough.</h2>'
+             '<div class="mix" style="margin-top:14px"><a href="/delivery-index/"><b>London Delivery Index</b><span>Which boroughs turn planning into finished homes: speed, start rates, build times, the Housing Delivery Test.</span></a>'
+             '<a href="/activity-index/"><b>Construction Activity Index</b><span>Where London is building right now: new homes certified, approvals and street licences for scaffolding and cranes.</span></a></div></div></section>'
+             '<style>.mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.mix a{display:grid;gap:6px;padding:18px;border:1px solid #24365a;border-radius:14px;background:#101e35;text-decoration:none}.mix a:hover{border-color:var(--accent)}.mix b{color:#fff}.mix span{color:#c9d3e3;font-size:14px}</style>')
     return page("London Momentum Index: which neighbourhoods are changing fastest | Terrayne",
                 f"This week’s London Momentum Index: {tracked} regeneration neighbourhoods scored 0–100 from planning filings, station use, population and sale prices. Top 10 free, updated every Monday.",
                 "/london/", body, ld)
@@ -1579,7 +1583,7 @@ def write_all():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(html_)
     lastmod = pub["generated"]
-    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/timeline/", "/live/", "/signals/", "/track-record/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
+    urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/timeline/", "/live/", "/signals/", "/track-record/", "/delivery-index/", "/activity-index/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /admin.html\nDisallow: /account.html\nDisallow: /unsubscribe.html\n\n"

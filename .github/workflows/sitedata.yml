@@ -73,6 +73,9 @@ jobs:
       - name: New businesses by postcode sector (Companies House bulk)
         continue-on-error: true
         run: python3 scripts/business.py
+      - name: Building-work street licences by borough (DfT Street Manager)
+        continue-on-error: true
+        run: python3 scripts/streetworks.py
       - name: Electricity network capacity (UK Power Networks)
         continue-on-error: true
         env:
@@ -82,5 +85,5 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          for f in data/site data/area data/appeals.json data/appeals-refs.json data/grid.json data/developers.json data/tenders.json data/affordable.json data/epc.json data/insolvency.json data/borough.json data/business.json; do [ -e "$f" ] && git add "$f"; done; true
+          for f in data/site data/area data/appeals.json data/appeals-refs.json data/grid.json data/developers.json data/tenders.json data/affordable.json data/epc.json data/insolvency.json data/borough.json data/business.json data/streetworks.json; do [ -e "$f" ] && git add "$f"; done; true
           git diff --cached --quiet || (git commit -m "Site constraints refresh" && git pull --rebase && git push)

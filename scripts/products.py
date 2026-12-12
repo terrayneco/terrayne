@@ -343,6 +343,17 @@ resource=usage      your calls today and your daily limit</div>
     import json as _j, pathlib as _pl
     _lv = _pl.Path(__file__).resolve().parent.parent / "data" / "live.json"
     out["/track-record/"] = track_record(pages_mod, tline, _j.loads(_lv.read_text()) if _lv.exists() else None)
+    try:
+        import sys as _s
+        _s.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+        import indexes as _ix
+        _ix.main()
+    except Exception as _e:  # noqa: BLE001
+        print("indexes skipped:", _e)
+    for _k, _u in (("delivery", "/delivery-index/"), ("activity", "/activity-index/")):
+        _h = index_page(pages_mod, _k)
+        if _h:
+            out[_u] = _h
     return out
 
 
@@ -745,3 +756,73 @@ def track_record(pages_mod, tline, live):
     return page("Track record: how Terrayne’s forecasts performed | Terrayne",
                 "How Terrayne’s Timeline and approval-odds forecasts performed on London planning data they never saw, published openly.",
                 "/track-record/", CSS + LIVE_CSS + body)
+
+
+def index_page(pages_mod, kind):
+    """/delivery-index/ and /activity-index/: borough indexes from data/indexes.json (scripts/indexes.py)."""
+    import json, pathlib, html as H
+    page = pages_mod.page
+    root = pathlib.Path(__file__).resolve().parent.parent
+    p = root / "data" / "indexes.json"
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text())
+    ix, labels = d[kind], d["labels"]
+    hist_p = root / "data" / "indexes-history.json"
+    hist = json.loads(hist_p.read_text()) if hist_p.exists() else []
+    import datetime as _dt
+    _g = _dt.date.fromisoformat(d["generated"])
+    prev = next((h[kind] for h in reversed(hist) if (_g - _dt.date.fromisoformat(h["date"])).days >= 6), {})
+    if kind == "delivery":
+        title, path, h1 = "London Delivery Index", "/delivery-index/", "Which London boroughs turn planning into finished homes."
+        lead = ("One score per borough for how reliably planning becomes completed homes: decision speed, decisions on time, approval rates, "
+                "how many approved schemes actually start, build speed, the government’s Housing Delivery Test and net new homes. "
+                "Speeds compare schemes of the same size, so boroughs with many large towers aren’t penalised for building them.")
+        use = "For lenders and developers: where schemes are likeliest to start and finish on time, and where to allow more time."
+    else:
+        title, path, h1 = "London Construction Activity Index", "/activity-index/", "Where London is building right now."
+        lead = ("One score per borough for how much building is happening now: new homes given an energy certificate in the last year and the trend, "
+                "homes approved in the last year, and street licences for scaffolding, hoarding, cranes and site compounds in the last three months, "
+                "all per 1,000 residents.")
+        use = "For investors, contractors and suppliers: where activity is rising before it shows up in completions."
+    fmt = {"planning_speed": lambda v: f"{v:.2f}× London", "build_speed": lambda v: f"{v:.2f}× London",
+           "majors_on_time": lambda v: f"{round(v * 100)}%", "housing_approval": lambda v: f"{round(v * 100)}%",
+           "start_rate": lambda v: f"{round(v * 100)}%", "hdt": lambda v: f"{round(v * 100)}%",
+           "net_additions": lambda v: f"{v:.1f}", "new_homes": lambda v: f"{v:.1f}", "new_homes_trend": lambda v: f"{'+' if v > 0 else ''}{round(v * 100)}%",
+           "approvals": lambda v: f"{v:.1f}", "street_licences": lambda v: f"{v:.2f}"}
+    rows = ""
+    for r in ix["boroughs"]:
+        ch = prev.get(r["code"])
+        mv = "" if ch is None else (f'<span style="color:#3DDC97">▲{r["score"] - ch}</span>' if r["score"] > ch else f'<span style="color:#FF8A7A">▼{ch - r["score"]}</span>' if r["score"] < ch else '<span style="color:#9fb0c8">=</span>')
+        bars = "".join(f'<div class="ixc"><span>{H.escape(labels[k])}</span><i><b style="width:{c["pct"]}%"></b></i><em>{H.escape(fmt[k](c["value"]))}</em></div>'
+                       for k, c in r["components"].items())
+        cf = {"H": "High", "M": "Medium", "L": "Low"}[r["cf"]]
+        rows += (f'<details class="ixr"><summary><span class="rk">{r["rank"]}</span><span class="nm">{H.escape(r["name"])}</span>'
+                 f'<span class="bar"><b style="width:{r["score"]}%"></b></span><span class="sc">{r["score"]}</span><span class="mv">{mv}</span></summary>'
+                 f'<div class="ixd">{bars}<p class="pd-note">Data confidence: {cf} ({r["used"]} of {r["of"]} measures available).</p></div></details>')
+    weights = "".join(f'<li><b>{round(w * 100)}%</b> {H.escape(labels[k])}</li>' for k, w in ix["weights"].items())
+    sources = "; ".join(H.escape(s) for s in ix["sources"])
+    other = ('<a href="/activity-index/">London Construction Activity Index →</a>' if kind == "delivery" else '<a href="/delivery-index/">London Delivery Index →</a>')
+    cite = f"Terrayne {title}, {d['generated']}. https://terrayne.co{path}"
+    body = f'''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/london/">Index</a> › {title}</div>
+<div class="eyebrow">{title} · updated weekly · {H.escape(d["generated"])}</div><h1>{h1}</h1><p class="ap-lead">{lead}</p><p class="pd-note">{use}</p></div></section>
+<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
+<div class="ixh"><span>#</span><span>Borough</span><span></span><span>Score</span><span>Week</span></div>{rows}
+<p class="pd-note" style="margin-top:14px">Scores run from 0 to 100 and compare London boroughs with each other: 50 is the London middle, not a pass mark. Tap a borough to see each measure, its value and how it ranks. A measure with no data for a borough is left out and the others re-weighted.</p></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">Method</div>
+<ul class="ixw">{weights}</ul>
+<p style="color:#c9d3e3;line-height:1.6">Each measure is turned into a percentile rank across boroughs (higher is better for {"delivery" if kind == "delivery" else "activity"}), then combined with the weights above. Every Monday the scores are rebuilt from the latest official files and the previous week’s scores are kept, so changes can be tracked over time.</p>
+<p class="pd-note">Sources: {sources}. Contains public sector information licensed under the Open Government Licence v3.0. Information, not advice.</p>
+<p class="pd-note">Cite as: <span translate="no">{H.escape(cite)}</span></p><p style="margin-top:10px">{other}</p></div></div></section>
+<style>.ixh,.ixr summary{{display:grid;grid-template-columns:34px minmax(0,1.3fr) minmax(0,1.6fr) 44px 40px;gap:12px;align-items:center}}
+.ixh{{color:#9fb0c8;font-size:12px;padding:0 0 8px;border-bottom:1px solid var(--line)}}
+.ixr{{border-bottom:1px solid #1e2c46}}.ixr summary{{cursor:pointer;list-style:none;padding:11px 0}}.ixr summary::-webkit-details-marker{{display:none}}
+.ixr .rk{{font-family:var(--mono,"JetBrains Mono",monospace);color:#9fb0c8}}.ixr .nm{{color:#fff;font-weight:600}}
+.ixr .bar{{height:8px;background:#1e2c46;border-radius:6px;overflow:hidden}}.ixr .bar b{{display:block;height:100%;background:var(--accent)}}
+.ixr .sc{{font:600 16px "JetBrains Mono",monospace;color:#fff;text-align:right}}.ixr .mv{{font:12px "JetBrains Mono",monospace;text-align:right}}
+.ixd{{padding:4px 0 14px 46px;display:grid;gap:8px}}.ixc{{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 110px;gap:12px;align-items:center;font-size:13.5px}}
+.ixc span{{color:#c9d3e3}}.ixc i{{height:6px;background:#1e2c46;border-radius:4px;overflow:hidden}}.ixc i b{{display:block;height:100%;background:#8FA3C4}}
+.ixc em{{font-style:normal;font-family:"JetBrains Mono",monospace;color:#fff;text-align:right}}
+.ixw{{list-style:none;padding:0;margin:10px 0 14px;display:grid;gap:6px;color:#c9d3e3}}.ixw b{{display:inline-block;width:48px;font-family:"JetBrains Mono",monospace;color:var(--accent)}}
+@media(max-width:640px){{.ixh,.ixr summary{{grid-template-columns:26px minmax(0,1fr) 40px 34px}}.ixh span:nth-child(3),.ixr .bar{{display:none}}.ixd{{padding-left:0}}.ixc{{grid-template-columns:minmax(0,1fr) 90px}}.ixc i{{display:none}}}}</style>'''
+    return page(f"{title}: London boroughs ranked | Terrayne", f"{title}: every London borough scored weekly from official data. {use}", path, CSS + LIVE_CSS + body)

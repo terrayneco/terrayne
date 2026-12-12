@@ -62,7 +62,7 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/ london/ class-ma/ developers/ monday-brief/ postcode-report/ planning-appraisal/ sitemap.xml robots.txt assets/og-class-ma.png assets/class-ma-chart.png
+          git add data/ london/ class-ma/ developers/ monday-brief/ postcode-report/ planning-appraisal/ delivery-index/ activity-index/ sitemap.xml robots.txt assets/og-class-ma.png assets/class-ma-chart.png
           if git diff --cached --quiet; then
             echo "No data changes."
           else

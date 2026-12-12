@@ -37,7 +37,7 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/pts data/classma.json data/feed.json data/history.json london/ class-ma/ developers/ monday-brief/ postcode-report/ planning-appraisal/ products/ solutions/ timeline/ live/ signals/ track-record/ sitemap.xml robots.txt assets/og-class-ma.png assets/class-ma-chart.png
+          git add data/pts data/indexes.json data/indexes-history.json data/classma.json data/feed.json data/history.json london/ class-ma/ developers/ monday-brief/ postcode-report/ planning-appraisal/ products/ solutions/ timeline/ live/ signals/ track-record/ delivery-index/ activity-index/ sitemap.xml robots.txt assets/og-class-ma.png assets/class-ma-chart.png
           git add -u '*.html'
           if git diff --cached --quiet; then
             echo "No changes today."
