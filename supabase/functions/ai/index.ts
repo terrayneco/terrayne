@@ -28,7 +28,7 @@ const SITE_PER_IP = Number(Deno.env.get("AI_SITE_PER_IP") ?? 4000);    // new st
 const SITE_PER_DAY = Number(Deno.env.get("AI_SITE_PER_DAY") ?? 30000); // new strings across all visitors per day
 const KIND: Record<string, string> = { ma: "office-to-home (Class MA)", major: "major scheme", res: "new homes", com: "commercial space" };
 
-const RULES = `You are Terrayne's analyst. Terrayne is London property intelligence: planning applications from the GLA Planning London Datahub plus the Terrayne Momentum Index (planning, station use, population and resale-price signals, 0-100).
+const RULES = `You are Terrayne's analyst. Terrayne is London property intelligence: planning applications from the GLA Planning London Datahub plus the Terrayne Momentum Index (planning, station use, population and resale-price signals, 0-100), mapped planning designations (planning.data.gov.uk, GLA), the borough's official planning statistics (MHCLG), Planning Inspectorate appeals, Terrayne Timeline delivery times and the Terrayne London Delivery and Construction Activity Indexes.
 Rules:
 - Use ONLY the facts provided. Never invent schemes, numbers, policies, prices or heights. If something is not in the facts, say it is not in Terrayne's data.
 - When you mention a scheme, cite its council reference in square brackets, e.g. [24/01234/FUL].
@@ -95,6 +95,64 @@ async function allRows(): Promise<Row[]> {
 const line = (r: Row, d?: number) =>
   `[${r[7]}] ${r[9] || "Site"}, ${r[8]} | ${KIND[r[4]] ?? r[4]} | ${r[2] > 0 ? r[2] + " homes" : r[2] < 0 ? r[2] + " homes (net loss)" : "no new homes"}${r[3] ? ", " + r[3] + " m² commercial" : ""} | ${r[5]} | filed ${r[6]}${d != null ? ` | ${Math.round(d * 1000)} m away` : ""} | ${String(r[10] || "").slice(0, 220)}`;
 
+
+/* ---------- site, borough and delivery facts (same files the site's own panels use) ---------- */
+const norm = (s: string) => String(s || "").toLowerCase().replace(/&/g, "and").replace(/^(london borough of|royal borough of|city of)\s+/, "").replace(/\s+/g, " ").trim();
+const pick = (o: any, name: string) => { if (!o) return null; const n = norm(name); if (Array.isArray(o)) return o.find((x: any) => norm(x.name ?? x.borough) === n) ?? null; const k = Object.keys(o).find((x) => norm(x) === n); return k ? o[k] : null; };
+const LAYER: Record<string, string> = {
+  ca: "conservation area (extra design scrutiny; demolition needs consent)", a4: "Article 4 direction (some permitted development rights removed, often office-to-home)",
+  fz: "flood risk zone (flood risk assessment and sequential test usually needed)", gb: "green belt (new building refused except in very special circumstances)",
+  mol: "Metropolitan Open Land (protected like green belt)", pv: "protected view (taller buildings must not harm it)", lv: "LVMF protected vista (tall buildings tested against it)",
+  lgs: "local green space", sssi: "Site of Special Scientific Interest", lnr: "local nature reserve", aw: "ancient woodland",
+  sil: "Strategic Industrial Land (protected for industry; homes usually refused)", caz: "Central Activities Zone (offices and central uses protected)",
+  oa: "London Plan Opportunity Area (priority for growth and density)", hz: "Housing Zone", tpz: "tree preservation zone", sm: "scheduled monument", pg: "registered park or garden", aq: "Air Quality Management Area",
+};
+const metres = (a: number, b: number, c: number, d: number) => km(a, b, c, d) * 1000;
+function inRing(x: number, y: number, r: number[][]) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; }
+const inPoly = (x: number, y: number, rs: number[][][]) => inRing(x, y, rs[0]) && !rs.slice(1).some((h) => inRing(x, y, h));
+const days = (v: number | undefined, f: number) => v == null ? "n/a" : `${Math.round(v * f / 30.44)} months`;
+
+async function contextFacts(lat: number, lon: number, district: string): Promise<string[]> {
+  const out: string[] = [];
+  // Site constraints at the postcode point, and what is close by.
+  const [tx, ty] = tileOf(lat, lon);
+  const S = await site<any>(`data/site/${tx}_${ty}.json`, 21600);
+  if (S) {
+    const inside = Object.keys(S.poly ?? {}).filter((k) => (S.poly[k] ?? []).some((o: any) => (o.g ?? []).some((rs: number[][][]) => inPoly(lon, lat, rs))));
+    out.push(inside.length ? `Planning designations at the postcode point: ${inside.map((k) => LAYER[k] ?? k).join("; ")}.` : "Planning designations at the postcode point: none of the mapped designations (conservation area, Article 4, flood zone, green belt, SIL, protected views and others) apply.");
+    let ptal: string | null = null, best = 150;
+    (S.ptal ?? []).forEach((p: any[]) => { const d = metres(lat, lon, p[0], p[1]); if (d < best) { best = d; ptal = p[2]; } });
+    if (ptal) out.push(`Public transport access level (PTAL): ${ptal} (0 worst to 6b best).`);
+    const pt = S.pt ?? {};
+    const lb = (pt.lb ?? []).filter((p: any[]) => metres(lat, lon, p[0], p[1]) <= 50);
+    if (lb.length) out.push(`Listed buildings within 50 m: ${lb.length} (grades ${[...new Set(lb.map((p: any[]) => p[2]))].join(", ")}).`);
+    const sh = (pt.sh ?? []).filter((p: any[]) => metres(lat, lon, p[0], p[1]) <= 800);
+    if (sh.length) out.push(`London Plan housing sites (SHLAA) within 800 m: ${sh.length}, about ${sh.reduce((a: number, p: any[]) => a + (+p[3] || 0), 0)} homes of capacity.`);
+    const bf = (pt.bf ?? []).filter((p: any[]) => metres(lat, lon, p[0], p[1]) <= 800);
+    if (bf.length) out.push(`Brownfield register sites within 800 m: ${bf.length}.`);
+  }
+  // The borough's official planning record (MHCLG statistics), appeals and Delivery Index.
+  const [O, A, IX, TL] = await Promise.all([site<any>("data/official.json", 21600), site<any>("data/appeals.json", 21600), site<any>("data/indexes.json", 21600), site<any>("data/timeline.json", 21600)]);
+  const ob = pick(O?.boroughs, district);
+  if (ob) {
+    const md = ob.major_dwellings_2y, am = ob.all_majors_2y, hd = ob.hdt, ap = ob.appeals_overturned_2y;
+    out.push(`${district} official planning record (MHCLG, ${O.ps2_period ?? "latest"}): ` + [
+      md?.decided ? `major housing applications approved ${Math.round(md.approval * 100)}% of ${md.decided} decided in 2 years` : "",
+      am?.in_time != null ? `major decisions on time ${Math.round(am.in_time * 100)}%` : "",
+      ap?.pct != null ? `${ap.pct.toFixed(1)}% of major decisions overturned at appeal` : "",
+      hd?.measurement != null ? `Housing Delivery Test ${hd.year}: ${Math.round(hd.measurement * 100)}% of need delivered, consequence: ${hd.consequence || "none"}${/presumption/i.test(hd.consequence || "") ? " (the presumption in favour of sustainable development applies, so housing schemes are harder to refuse)" : ""}` : "",
+    ].filter(Boolean).join("; ") + ".");
+  }
+  const ab = pick(A?.boroughs, district);
+  if (ab) out.push(`Planning appeals in ${district} (Planning Inspectorate, ${A.window ?? "recent years"}): ${ab.appeals} appeals, ${Math.round((ab.allowed ?? 0) * 100)}% allowed (London ${Math.round((A.london?.allowed ?? 0) * 100)}%)${ab.major_housing ? `; major housing appeals ${ab.major_housing}, ${ab.major_allowed != null ? Math.round(ab.major_allowed * 100) + "% allowed" : "rate n/a"}` : ""}.`);
+  const di = pick(IX?.delivery?.boroughs, district), ai = pick(IX?.activity?.boroughs, district);
+  if (di) out.push(`Terrayne London Delivery Index (how reliably the borough turns planning into finished homes, 0-100): ${di.score}, rank ${di.rank} of ${IX.delivery.boroughs.length}.`);
+  if (ai) out.push(`Terrayne London Construction Activity Index: ${ai.score}, rank ${ai.rank} of ${IX.activity.boroughs.length}.`);
+  const tb = pick(TL?.boroughs, district), f = TL?.calibration?.p50_factor ?? 1;
+  if (tb) out.push(`Typical times for London schemes of 10+ homes in ${district} (Terrayne Timeline, calibrated): planning ${days(tb.planning?.p50, f)}, approval to start ${days(tb.prestart?.p50, f)}, build ${days(tb.build?.p50, f)}; ${tb.start_rate_3y != null ? Math.round(tb.start_rate_3y * 100) + "% of approved schemes started within 3 years" : ""} (London ${TL.london?.start_rate_3y != null ? Math.round(TL.london.start_rate_3y * 100) + "%" : "n/a"}).`);
+  return out;
+}
+
 /* Everything the AI may say about a postcode, as plain text facts. */
 async function facts(pc: string, R: number) {
   const g = await geo(pc);
@@ -115,6 +173,7 @@ async function facts(pc: string, R: number) {
     `Postcode ${g.postcode}, ${[g.ward, g.district].filter(Boolean).join(", ")}. Catchment radius ${Math.round(R * 1000)} m. Data updated ${T?.generated ?? "recently"}.`,
     ts ? `Momentum score for the surrounding area: ${ts.s}/100${ts.c12 != null ? `, ${ts.c12 > 0 ? "up" : ts.c12 < 0 ? "down" : "unchanged"} ${Math.abs(ts.c12)} points over 12 months` : ""}. Price headroom ${ts.hd ?? "n/a"}/100 (cheaper than that % of London). Data confidence ${ts.cf?.[0] ?? "n/a"}. Signals: ${sigs}.` : "No Momentum score for this exact area (too little activity).",
     `Within the catchment (last 24 months, live or approved): ${live.length} significant schemes, ${homes} net new homes proposed, ${approvedHomes} of them approved or started, ${com} m² new commercial space. ${refused.length} refused.`,
+    ...(await contextFacts(g.lat, g.lon, g.district || "")),
     bm ? `${bm.borough} office-to-home (Class MA): ${bm.approval_rate != null ? Math.round(bm.approval_rate * 100) + "% of decided applications approved" : "too few decisions to give a rate"} (London ${CM?.london?.approval_rate != null ? Math.round(CM.london.approval_rate * 100) : "n/a"}%), median ${bm.median_days ?? "n/a"} days to decide, ${bm.filed_12m} filed in 12 months, ${bm.pending} pending.` : "",
     "Schemes nearby (largest first):", ...live.slice(0, 40).map((o) => line(o.r, o.d)),
     refused.length ? "Refused nearby:" : "", ...refused.slice(0, 15).map((o) => line(o.r, o.d)),
@@ -192,20 +251,22 @@ async function verdict(pc: string, R: number) {
   const f = await facts(pc, R);
   if ("error" in f) return f;
   const T = await fullTiles();
-  return { text: await cached(`verdict:${pc}:${R}:${T?.generated}`, () => claude(RULES,
-    `${f.txt}\n\nWrite "Terrayne's read" for the top of this Postcode Report: 3 or 4 sentences, under 110 words, no heading, no bullet points. Say what kind of change is happening around this postcode, how big the pipeline is and how much is approved, the single most important scheme (with its reference), and the one thing a buyer, investor or developer should check next. End with nothing else.`, MODEL, 400)) };
+  return { text: await cached(`verdict2:${pc}:${R}:${T?.generated}`, () => claude(RULES,
+    `${f.txt}\n\nWrite "Terrayne's read" for the top of this Postcode Report: 3 or 4 sentences, under 110 words, no heading, no bullet points. Say what kind of change is happening around this postcode, how big the pipeline is and how much is approved, the single most important scheme (with its reference), and the one thing a buyer, investor or developer should check next (a planning designation at the postcode, if any, is often that thing). End with nothing else.`, MODEL, 400)) };
 }
 async function appraisal(pc: string, R: number) {
   const f = await facts(pc, R);
   if ("error" in f) return f;
   const T = await fullTiles();
-  const out = await cached(`appraisal:${pc}:${R}:${T?.generated}`, async () => {
+  const out = await cached(`appraisal2:${pc}:${R}:${T?.generated}`, async () => {
     const raw = await claude(RULES, `${f.txt}
 
 Write a Planning Appraisal of this site's catchment for a developer or planning consultant deciding whether to pursue a scheme here.
 Return ONLY a JSON object with these keys (strings unless stated; cite references in square brackets):
 "verdict": one of "Supportive", "Mixed", "Challenging", "Too little evidence" for residential-led development here, judged only from these decisions;
-"summary": 3-4 sentences;
+"summary": 3-4 sentences, taking account of the site's planning designations and the borough's official record;
+"constraints": 2-3 sentences on the planning designations at the postcode and what they mean for a scheme (say plainly if none apply), plus PTAL if given;
+"borough_record": 2-3 sentences on the borough's official planning record, appeals, Housing Delivery Test position and Delivery Index, and typical timescales;
 "precedents": array of up to 5 objects {"ref","what","why_it_matters"} for the most relevant approved or pending schemes;
 "refusals": array of up to 4 objects {"ref","what","lesson"} (empty if none; the reason for refusal is NOT in the data, so the lesson must only describe what was refused, e.g. its scale or use);
 "scale": 2-3 sentences on the largest and densest schemes nearby (homes, commercial floorspace) as a guide to what has been proposed or approved; do not state heights, which are not in the data;

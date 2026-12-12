@@ -198,6 +198,8 @@ function renderAppraisal(a){var h='';
  if(a.verdict)h+='<p style="margin:0 0 10px"><span class="pill '+(VCL[a.verdict]||"")+'">'+esc(a.verdict)+'</span> <span class="note">for residential-led development, judged from nearby decisions</span></p>';
  if(a.summary)h+='<p>'+aiText(a.summary)+'</p>';
  var sec=function(t,b){return b?'<h2>'+t+'</h2>'+b:''};
+ h+=sec("Site constraints",a.constraints?'<p>'+aiText(a.constraints)+'</p>':'');
+ h+=sec("The borough’s planning record",a.borough_record?'<p>'+aiText(a.borough_record)+'</p>':'');
  h+=sec("Precedents",li2(a.precedents,function(x){return '<li><span class="ref">'+esc(x.ref)+'</span> '+aiText(x.what)+(x.why_it_matters?' <span class="note">'+aiText(x.why_it_matters)+'</span>':'')+'</li>'}));
  h+=sec("Refused nearby",li2(a.refusals,function(x){return '<li><span class="ref">'+esc(x.ref)+'</span> '+aiText(x.what)+(x.lesson?' <span class="note">'+aiText(x.lesson)+'</span>':'')+'</li>'}));
  h+=sec("Scale of what’s proposed",a.scale?'<p>'+aiText(a.scale)+'</p>':'');
