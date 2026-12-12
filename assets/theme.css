@@ -180,3 +180,5 @@ nav a.nfree{display:none!important}
 @media (max-width:640px){
   main li a, main span > a, main td a, main .ref{padding-block:6px}
 }
+/* Signed in (theme.js adds html.ty-in): no Sign in or Start free in the top bar */
+html.ty-in[data-sec] nav .nr .nsign,html.ty-in[data-sec] nav .nr a.nfree,html.ty-in nav .nsign,html.ty-in nav a.nfree{display:none!important}
