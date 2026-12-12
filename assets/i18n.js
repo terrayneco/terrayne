@@ -150,7 +150,7 @@
       ".ty-brandw{display:flex;align-items:center;gap:18px;justify-self:start;min-width:0}.ty-brandw .ty-lw{margin:0}nav .nr .ty-lw{margin-right:12px;margin-left:18px}#ty-lang-w{position:fixed;right:16px;bottom:16px;z-index:60}#ty-lang-w .ty-lw .ty-lang{background-color:#0b1630;box-shadow:0 8px 24px -10px rgba(0,0,0,.6)}" +
       "#ty-lang-note{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:61;background:#0b1630;color:#dbe6f7;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:9px 16px;font:500 13px/1.3 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}#ty-lang-note.on{opacity:1;transform:translate(-50%,0)}" +
       "body.ty-rtl main,body.ty-rtl section .wrap>p,body.ty-rtl section .wrap>h2,body.ty-rtl .card,body.ty-rtl .apc,body.ty-rtl .page,body.ty-rtl .fq,body.ty-rtl details{direction:rtl;text-align:right}" +
-      "@media(max-width:640px){.ty-brandw{gap:10px}.ty-brandw .ty-lw .ty-lang{padding:7px 10px 7px 29px;background-position:9px center,right -30px center;font-size:12.5px}nav .nr .ty-lw{margin-right:8px;margin-left:0}nav .nr .ty-lw .ty-lang{padding:8px 11px 8px 31px;background-position:10px center,right -30px center;font-size:12.5px}}";
+      "@media(max-width:640px){.ty-brandw{gap:10px}.ty-brandw .ty-lw .ty-lang{padding:7px 10px 7px 29px;background-position:9px center,right -30px center;font-size:12.5px}nav .nr .ty-lw{margin-right:8px;margin-left:0}nav .nr .ty-lw .ty-lang{padding:8px 11px 8px 31px;background-position:10px center,right -30px center;font-size:12.5px}nav .nr .ty-lw-r{margin:0 10px 0 0!important;display:inline-flex!important;align-self:center}nav .nr .ty-lw-r .ty-lang{height:auto!important;padding:8px 11px 8px 31px!important;font-size:12.5px!important}}";
     document.head.appendChild(st);
   }
   function mount() {
@@ -166,12 +166,17 @@
       var s = picker(), w = document.createElement("div"); w.id = "ty-lang-w";
       // The main nav is full between tablet and laptop widths, so there the menu floats bottom-right instead.
       var tight = host && host.matches && host.matches("nav .nr") && window.matchMedia ? window.matchMedia("(min-width:641px) and (max-width:1240px)") : null;
+      // On phones the menu sits on the right, next to the menu button.
+      var phone = window.matchMedia ? window.matchMedia("(max-width:640px)") : null, nr = document.querySelector("nav .nr");
       var place = function () {
+        if (phone && phone.matches && nr && host && host.classList && host.classList.contains("ty-brandw")) { nr.insertBefore(s, nr.querySelector(".burger") || null); s.classList.add("ty-lw-r"); if (w.parentNode) w.remove(); return; }
+        s.classList.remove("ty-lw-r");
         if (host && host.classList && host.classList.contains("ty-brandw")) { host.appendChild(s); if (w.parentNode) w.remove(); }
         else if (host && !(tight && tight.matches)) { host.insertBefore(s, host.firstChild); if (w.parentNode) w.remove(); }
         else { w.appendChild(s); if (!w.parentNode) document.body.appendChild(w); }
       };
       place();
+      if (phone && nr) (phone.addEventListener ? phone.addEventListener("change", place) : phone.addListener(place));
       if (tight) (tight.addEventListener ? tight.addEventListener("change", place) : tight.addListener(place));
     }
     applyDir(); watch();

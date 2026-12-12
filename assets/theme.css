@@ -106,6 +106,7 @@ html[data-sec] .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:2p
 .tytk .tk-h{color:var(--accent,#BDB0F0);font-weight:600;letter-spacing:.06em}
 .tytk .tk-u{color:#3ddc97}.tytk .tk-d{color:#ff8a7a}.tytk .tk-f{color:#9fb0c8}
 @keyframes tyTick{to{transform:translateX(-50%)}}
+@media (max-width:640px){.tytk{font-size:11px}.tytk .tk-t{padding:8px 0}.tytk i{margin:0 10px}.tytk .tk-t>span{padding-right:24px}}
 @media (prefers-reduced-motion:reduce){.tytk{overflow-x:auto}.tytk .tk-t{animation:none}.tytk .tk-t>span+span{display:none}}
 nav.open .tytk{display:none}
 
