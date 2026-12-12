@@ -70,11 +70,11 @@ document.addEventListener("wheel", function (ev) {
   if ((up && atTop) || (!up && atEnd)) ev.preventDefault();
 }, { passive: false });
 
-/* Signed in? Hide "Sign in" and "Start free" and turn "Book a demo" into "My account", on every page. */
+/* Signed in? Hide "Sign in" and "Start free" and turn "Book a demo" into "Dashboard", on every page. */
 (function(){try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.+-auth-token$/.test(x)})[0];if(!k)return;
 var t=JSON.parse(localStorage.getItem(k)||"null");if(!t||!t.user)return;
 document.documentElement.classList.add("ty-in");
-var go=function(){document.querySelectorAll("nav .ncta").forEach(function(a){a.textContent="My account";a.href="/account.html";a.removeAttribute("data-ev")});
-var m=document.querySelectorAll("#menu li.mcta");if(m[0]){var a=m[0].querySelector("a");if(a){a.textContent="My account";a.href="/account.html"}}if(m[1])m[1].style.display="none"};
+var go=function(){document.querySelectorAll("nav .ncta").forEach(function(a){a.textContent="Dashboard";a.href="/account.html";a.removeAttribute("data-ev")});
+var m=document.querySelectorAll("#menu li.mcta");if(m[0]){var a=m[0].querySelector("a");if(a){a.textContent="Dashboard";a.href="/account.html"}}if(m[1])m[1].style.display="none"};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
 }catch(e){}})();
