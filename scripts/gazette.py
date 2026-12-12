@@ -36,8 +36,8 @@ def fetch(u):
 def main():
     start = (dt.date.today() - dt.timedelta(days=DAYS)).isoformat()
     out, page = {}, 1
-    while page <= 150:
-        q = urllib.parse.urlencode({"categorycode": "G205000000", "start-publish-date": start, "results-page-size": 100, "results-page": page})
+    while page <= 400:
+        q = urllib.parse.urlencode({"start-publish-date": start, "results-page-size": 100, "results-page": page})
         d = fetch("https://www.thegazette.co.uk/insolvency/notice/data.json?" + q)
         es = (d or {}).get("entry") or []
         if isinstance(es, dict):

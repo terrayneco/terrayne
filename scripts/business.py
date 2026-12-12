@@ -38,7 +38,10 @@ def main():
         rd = csv.reader(io.TextIOWrapper(fh, encoding="utf-8", errors="replace"))
         head = [h.strip() for h in next(rd)]
         ipc, ist, iinc, ia1 = head.index("RegAddress.PostCode"), head.index("CompanyStatus"), head.index("IncorporationDate"), head.index("RegAddress.AddressLine1")
+        top = max(ipc, ist, iinc, ia1)
         for r in rd:
+            if len(r) <= top:
+                continue
             pc = r[ipc].strip().upper()
             if not LONDON.match(pc) or " " not in pc or r[ist] != "Active":
                 continue

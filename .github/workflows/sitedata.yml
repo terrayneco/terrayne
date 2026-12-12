@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "all (default) or area"
+        description: "all (default), area, or quick (Gazette, borough facts, new businesses, grid only)"
         default: all
 
 permissions:
@@ -28,36 +28,40 @@ jobs:
       - name: Libraries
         run: pip install --quiet geopandas pyogrio shapely pyproj pandas odfpy openpyxl
       - name: Build site data
-        if: ${{ inputs.only != 'area' }}
+        if: ${{ inputs.only != 'area' && inputs.only != 'quick' }}
         env:
           PROJ_NETWORK: "ON"
         run: python3 scripts/sitedata.py
       - name: Planning appeals
-        if: ${{ inputs.only != 'area' }}
+        if: ${{ inputs.only != 'area' && inputs.only != 'quick' }}
         continue-on-error: true
         run: python3 scripts/appeals.py
       - name: Neighbourhood facts (deprivation, tenure, business property)
+        if: ${{ inputs.only != 'quick' }}
         continue-on-error: true
         env:
           NOMIS_UID: ${{ secrets.NOMIS_UID }}
           UKPN_API_KEY: ${{ secrets.UKPN_API_KEY }}
         run: python3 scripts/areadata.py
       - name: Developer companies (Companies House)
-        if: ${{ inputs.only != 'area' }}
+        if: ${{ inputs.only != 'area' && inputs.only != 'quick' }}
         continue-on-error: true
         env:
           CH_API_KEY: ${{ secrets.CH_API_KEY }}
         run: python3 scripts/companies.py
       - name: Commercial energy ratings (EPC)
+        if: ${{ inputs.only != 'quick' }}
         continue-on-error: true
         env:
           EPC_API_KEY: ${{ secrets.EPC_API_KEY }}
           EPC_TOKEN: ${{ secrets.EPC_TOKEN }}
         run: python3 scripts/epc.py
       - name: GLA affordable housing starts and completions
+        if: ${{ inputs.only != 'quick' }}
         continue-on-error: true
         run: python3 scripts/affordable.py
       - name: Council development opportunities (Find a Tender, Contracts Finder)
+        if: ${{ inputs.only != 'quick' }}
         continue-on-error: true
         run: python3 scripts/tenders.py
       - name: Insolvency notices (The Gazette)
@@ -67,7 +71,6 @@ jobs:
         continue-on-error: true
         run: python3 scripts/borough.py
       - name: New businesses by postcode sector (Companies House bulk)
-        if: ${{ inputs.only != 'area' }}
         continue-on-error: true
         run: python3 scripts/business.py
       - name: Electricity network capacity (UK Power Networks)

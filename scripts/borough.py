@@ -90,8 +90,9 @@ def main():
             if not sh:
                 continue
             df = pd.read_excel(x, sh, header=None)
-            hdr = next(i for i in range(20) if any(re.fullmatch(r"20\d\d", str(v).strip()[:4] or "") for v in df.iloc[i]))
-            years = [(i, str(v)[:4]) for i, v in enumerate(df.iloc[hdr]) if re.fullmatch(r"20\d\d", str(v).strip()[:4])]
+            yr = lambda v: (re.fullmatch(r"(20[0-3]\d)(\.0)?", str(v).strip()) or [None, None])[1]
+            hdr = next(i for i in range(30) if sum(1 for v in df.iloc[i] if yr(v)) >= 5)
+            years = [(i, yr(v)) for i, v in enumerate(df.iloc[hdr]) if yr(v)]
             last_i, last_y = years[-1]
             for _, r in df.iloc[hdr + 1:].iterrows():
                 c = next((str(v).strip() for v in r.tolist()[:4] if str(v).strip() in LADS), None)
@@ -145,11 +146,15 @@ def main():
         for code, g in df.sort_values("Date").groupby("AreaCode"):
             r = g.iloc[-1]
             new = g.dropna(subset=["NewPrice"]).iloc[-1] if g["NewPrice"].notna().any() else None
-            d = {"price": int(r["AveragePrice"]), "price_12m": num(r["12m%Change"]), "price_month": r["Date"].strftime("%Y-%m"),
-                 "sales": int(r["SalesVolume"]) if num(r["SalesVolume"]) else None}
+            g = g.dropna(subset=["AveragePrice"])
+            if not len(g):
+                continue
+            r = g.iloc[-1]
+            iv = lambda v: int(v) if num(v) is not None and num(v) == num(v) else None
+            d = {"price": iv(r["AveragePrice"]), "price_12m": num(r["12m%Change"]) if num(r["12m%Change"]) == num(r["12m%Change"]) else None,
+                 "price_month": r["Date"].strftime("%Y-%m"), "sales": iv(r["SalesVolume"])}
             if new is not None:
-                d.update({"new_price": int(new["NewPrice"]), "new_sales": int(new["NewSalesVolume"]) if num(new["NewSalesVolume"]) else None,
-                          "new_month": new["Date"].strftime("%Y-%m")})
+                d.update({"new_price": iv(new["NewPrice"]), "new_sales": iv(new["NewSalesVolume"]), "new_month": new["Date"].strftime("%Y-%m")})
             (B[code] if code in B else london).update(d)
     part("House prices", hpi)
 
