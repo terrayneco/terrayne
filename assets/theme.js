@@ -43,3 +43,20 @@ document.documentElement.setAttribute("data-sec",s);})();
   function go(){Promise.all([get("/data/momentum.json"),get("/data/classma.json")]).then(function(r){build(r[0],r[1])})}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
 })();
+
+/* Close an open Products/Tools dropdown when the page itself scrolls (scrolling inside the menu is left alone). */
+(function () {
+  var y = window.scrollY;
+  window.addEventListener("scroll", function () {
+    if (Math.abs(window.scrollY - y) < 24) return;
+    y = window.scrollY;
+    var nav = document.querySelector("nav");
+    if (!nav || nav.classList.contains("open")) return;  // phone menu: leave it to its own toggle
+    document.querySelectorAll("nav .dd.open").forEach(function (d) {
+      d.classList.remove("open");
+      var b = d.querySelector("button"); if (b) b.setAttribute("aria-expanded", "false");
+    });
+    var a = document.activeElement;
+    if (a && a.closest && a.closest("nav .dd")) a.blur();
+  }, { passive: true });
+})();

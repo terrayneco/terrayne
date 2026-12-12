@@ -169,3 +169,8 @@ nav a.nfree{display:none!important}
   html[data-sec] nav .nr .ncta{border:1px solid #F5B544!important}
   html[data-sec] nav .nr .ty-lw{margin:0 0 0 12px!important}
 }
+
+/* Dropdown menus (Products, Tools): never taller than the screen; scrolling inside one doesn't move the page */
+@media (min-width:641px){
+  nav:not(.open) .ddm{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#24365a transparent}
+}
