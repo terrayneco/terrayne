@@ -4,6 +4,14 @@
 import { cors, json, stripe, SITE } from "../_shared/common.ts";
 
 Deno.serve(async (req) => {
+  try { return await handle(req); } catch (e) {
+    // Stripe errors (e.g. a price ID from test mode, or a product ID instead of a price ID) come back as a clear message
+    console.error("checkout failed", e);
+    return json({ error: "Checkout couldn’t start: " + String((e as Error)?.message || e).slice(0, 200) }, 502);
+  }
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const body = await req.json().catch(() => ({}));
   const { postcode, radius, kind } = body;
@@ -37,4 +45,4 @@ Deno.serve(async (req) => {
     cancel_url: `${SITE}/report.html?${q}`,
   });
   return json({ url: s.url });
-});
+}
