@@ -182,7 +182,7 @@ function chart(R,qs){var W=900,Hh=230,pl=48,pb=30,pt=12,n=qs.length,mx=1;R.byq.f
  var lo=Math.max(0,R.qi-4),hi=Math.min(n-1,R.qi+4);g+='<rect x="'+(pl+lo*bw)+'" y="'+pt+'" width="'+((hi-lo+1)*bw)+'" height="'+(Hh-pt-pb)+'" fill="rgba(245,181,68,.07)"/>';
  R.byq.forEach(function(v,i){var x=pl+i*bw+bw*.18,w=bw*.64,h0=(Hh-pt-pb)*v[0]/mx,h1=(Hh-pt-pb)*v[1]/mx,yb=Hh-pb;
   g+='<rect x="'+x+'" y="'+(yb-h0)+'" width="'+w+'" height="'+h0+'" fill="#F5B544"><title>'+qs[i]+': '+Math.round(v[0])+' under construction</title></rect><rect x="'+x+'" y="'+(yb-h0-h1)+'" width="'+w+'" height="'+h1+'" fill="#8FA3C4"><title>'+qs[i]+': '+Math.round(v[1])+' approved, weighted by start rate</title></rect>';
-  if(i%4===0)g+='<text x="'+(x+w/2)+'" y="'+(Hh-10)+'" text-anchor="middle" fill="#9fb0c8" font-size="11" font-family="JetBrains Mono,monospace">'+qs[i].slice(0,4)+'</text>'});
+  if(/Q1$/.test(qs[i]))g+='<text x="'+(pl+i*bw)+'" y="'+(Hh-10)+'" text-anchor="start" fill="#9fb0c8" font-size="11" font-family="JetBrains Mono,monospace">'+qs[i].slice(0,4)+'</text>'});
  g+='<line x1="'+(pl+R.qi*bw+bw/2)+'" x2="'+(pl+R.qi*bw+bw/2)+'" y1="'+pt+'" y2="'+(Hh-pb)+'" stroke="#fff" stroke-dasharray="3 3"/><text x="'+(pl+R.qi*bw+bw/2+4)+'" y="'+(pt+11)+'" fill="#fff" font-size="11">your finish</text>';
  return '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:auto" role="img" aria-label="Competing for-sale homes finishing within 1.5 km, by quarter">'+g+'</svg>'}
 async function run(ev){if(ev)ev.preventDefault();var o=$("xo");o.innerHTML='<p class="pd-note">Working it out…</p>';
@@ -194,6 +194,7 @@ async function run(ev){if(ev)ev.preventDefault();var o=$("xo");o.innerHTML='<p c
  var share=R.sold>=10?Math.round(own/R.sold*100):null,prem=R.nb&&R.rs?Math.round((R.nb/R.rs-1)*100):null;
  var why=[];if(R.ratio!=null){why.push("About "+Math.round(R.comp).toLocaleString("en-GB")+" for-sale homes are forecast to finish within 1.5 km in the year either side of "+fin.toLocaleDateString("en-GB",{month:"short",year:"numeric"})+" ("+Math.round(R.started).toLocaleString("en-GB")+" of them already under construction).");
   why.push("The area records about "+Math.round(R.sold).toLocaleString("en-GB")+" new-build sales a year (HM Land Registry, standard sales). That puts the pressure "+(R.band==="low"?"below":R.band==="moderate"?"around":"above")+" the London middle for schemes like this.");
+  if(fin-Date.now()>3*365*864e5)why.push("Your finish is more than three years away: schemes not yet approved aren’t counted, so competing supply that far out is understated.");
   if(share!=null)why.push("Your "+own.toLocaleString("en-GB")+" for-sale homes (estimated from "+homes+" in total) would be about "+share+"% of a year’s local new-build sales on their own.");}
  else why.push("Too few new-build sales are recorded within 1.5 km to read exit pressure here.");
  o.innerHTML='<div class="apc"><div class="eyebrow">'+E(g.pc)+' · '+bl(g.lpa)+' · finish '+fin.toLocaleDateString("en-GB",{month:"short",year:"numeric"})+(fv?"":" (Terrayne Timeline estimate)")+'</div>'+
@@ -246,7 +247,7 @@ def exit_tool(pages_mod, CSS):
 <li><b>Pressure</b> is the first over the second, for the year either side of your finish, compared with the same measure across London’s pipeline: low (below the middle), moderate, high (top quarter), very high (top tenth).</li></ul></div>
 <div class="apc"><div class="eyebrow">Limits, honestly</div><ul class="pd-list">
 <li>Land Registry records new-build sales months after completion and leaves out bulk and build-to-rent sales, so absorption is understated everywhere. Read the bands, not the raw ratio.</li>
-<li>Finish dates are forecasts; boroughs record starts and completions late.</li>
+<li>Finish dates are forecasts; boroughs record starts and completions late. Only schemes already approved are counted, so pressure more than about three years out is understated.</li>
 <li>It doesn’t yet know reservation rates, prices achieved or incentives. It is information, not advice, and not a valuation.</li></ul></div></div></section>'''
     return pages_mod.page("Exit Intelligence (beta): competing new homes when your London scheme finishes | Terrayne",
                           "How many for-sale homes will finish near your London scheme around the same time, against how many new homes the area sells. Free beta, with a published test.",

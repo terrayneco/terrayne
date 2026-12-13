@@ -626,7 +626,7 @@ var ST={"6m":"Expires within 6 months","12m":"Expires in 6–12 months","24m":"E
 var SG={quiet:"No applications since approval",readying:"Being readied",replanning:"Being re-planned",claimed:"Start claimed",unknown:"Not checked"};
 function bl(n){return window.tyBoroughLink?tyBoroughLink(n,E):E(n)}
 function gs(q){return "https://www.google.com/search?q="+encodeURIComponent(q)}
-function row(x){var left=x.months_left<0?'<span class="ss-pill exp">expired '+Math.abs(Math.round(x.months_left))+' mo ago</span>':'<span class="ss-pill">'+Math.round(x.months_left)+' mo left</span>';
+function row(x){var dl=Math.round((new Date(x.expiry)-Date.now())/864e5),left=dl<0?'<span class="ss-pill exp">expired '+(dl>-45?(-dl)+' days':Math.round(-dl/30.44)+' mo')+' ago</span>':'<span class="ss-pill'+(dl<=183?' high':'')+'">'+(dl<45?dl+' days':Math.round(dl/30.44)+' mo')+' left</span>';
  var acts=(x.activity||[]).map(function(a){return '<li>'+E(a.date)+' · '+E(a.label)+' · ref '+E(a.ref)+(a.text?'<br><span style="color:#9fb0c8">'+E(a.text)+'</span>':'')+'</li>'}).join("");
  return '<details class="xd"><summary class="xs"><b>'+E(x.site||x.ref)+'</b><span><span class="ss-pill '+E(x.priority)+'">'+E(x.priority)+' priority</span>'+left+bl(x.lpa)+' · '+Number(x.homes).toLocaleString("en-GB")+' homes · '+E(SG[x.signal]||x.signal)+'</span></summary>'+
   '<div class="xb"><ul class="ss-act">'+(x.reasons||[]).map(function(r){return "<li>"+E(r)+"</li>"}).join("")+'</ul>'+
