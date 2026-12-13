@@ -48,7 +48,7 @@ SS_CSS = """<style>
 .ew-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:#0d1a2f}
 .ew-card b{color:#fff}.ew-card small{display:block;color:#9fb0c8;margin-top:3px}
 .ew-l{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-right:8px}
-.ew-act{color:#FF8A7A}.ew-watch{color:#F5B544}.ew-info{color:#8FA3C4}.ew-good{color:#3DDC97}
+#ro .apc a:not(.btn),#xo .apc a:not(.btn){color:var(--accent)}.ew-act{color:#FF8A7A}.ew-watch{color:#F5B544}.ew-info{color:#8FA3C4}.ew-good{color:#3DDC97}
 </style>"""
 
 
