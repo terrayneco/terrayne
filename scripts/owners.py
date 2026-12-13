@@ -20,7 +20,7 @@ matching is by address, so every owner is "likely", with its title number and ho
 (HM Land Registry, £7 a title) is the legal word. Title boundaries with title numbers are in the paid National Polygon
 Service, which Terrayne doesn't use. Standard library only, apart from the shared helpers.
 """
-import csv, io, json, math, os, re, sys, time, zipfile, pathlib, datetime as dt, urllib.request
+import csv, io, json, math, os, re, sys, time, zipfile, pathlib, datetime as dt, urllib.request, urllib.error
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -74,9 +74,14 @@ def api(path):
     key = os.environ.get("LR_API_KEY", "")
     if not key:
         raise SystemExit("LR_API_KEY is not set (GitHub secret).")
-    req = urllib.request.Request(f"{API}{path}", headers={"Authorization": key, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read())
+    req = urllib.request.Request(f"{API}{path}", headers={"Authorization": key, "Accept": "application/json",
+                                                          "User-Agent": "Terrayne/1.0 (+https://terrayne.co; hello@terrayne.co)"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        body = e.read()[:400].decode("utf-8", "replace")
+        raise SystemExit(f"Land Registry API {path}: HTTP {e.code}: {body}")
 
 
 def full_file(ds):
@@ -92,7 +97,7 @@ def full_file(ds):
         return p, name
     url = api(f"/datasets/{ds}/{name}")["result"]["download_url"]  # signed, valid for 10 seconds: start at once
     tmp = p.with_suffix(".part")
-    with urllib.request.urlopen(url, timeout=600) as r, open(tmp, "wb") as f:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Terrayne/1.0 (+https://terrayne.co)"}), timeout=600) as r, open(tmp, "wb") as f:
         while True:
             b = r.read(1 << 20)
             if not b:
