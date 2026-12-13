@@ -278,6 +278,7 @@ def early_warning_section():
 <li><b>Readiness</b>: every condition discharge, reserved matters application and change that names the permission, and whether pre-start conditions look cleared.</li>
 <li><b>The site</b>: every application on or next to it: conditions discharged (good), amendments, reserved matters, a lawful-start certificate, a new scheme; committee dates and appeals.</li>
 <li><b>The programme</b>: Terrayne’s expected and worst-case finish against your finish date, and grade moves.</li>
+<li><b>The land owner</b>: the company that owns the site, where HM Land Registry’s data confirms it, its standing at Companies House, and whether it’s your borrower.</li>
 <li><b>The borrower</b> (with its company number): status, overdue accounts or confirmation statement, insolvency, new or satisfied charges, director resignations, Gazette notices.</li>
 <li><b>The exit</b> (beta): competing for-sale homes finishing nearby around the same time, with the largest schemes named.</li></ul></div>
 <div class="apc"><div class="eyebrow">How it reads</div>
