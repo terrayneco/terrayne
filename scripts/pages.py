@@ -162,7 +162,7 @@ EXTRA_CSS = """<style>
 .apt.up{color:#3ddc97}.apt.down{color:#ff8a7a}
 .muted{color:var(--mute)}.small{font-size:13px;line-height:1.55}
 .sg{display:grid;grid-template-columns:minmax(0,1fr) 54px 78px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(28,43,77,.7);font-size:14.5px}
-.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#F5B544,#3ddc97);border-radius:9px}
+.sgd{border-bottom:1px solid rgba(28,43,77,.7)}.sgd:last-child{border-bottom:0}.sgd>summary.sg{list-style:none;cursor:pointer;border-bottom:0}.sgd>summary.sg::-webkit-details-marker{display:none}.sgd>summary.sg:hover>span:first-child{color:#fff}.sgq{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:8px;border:1px solid #24365a;border-radius:50%;font:600 10px/1 Inter,sans-serif;color:#9fb0c8;text-decoration:none;vertical-align:1px}.sgd[open] .sgq{border-color:var(--accent);color:var(--accent)}.sgx{margin:2px 0 12px!important;font-size:13.5px;line-height:1.6;color:#c9d3e3;background:#0d1a2f;border:1px solid #1e2c46;border-radius:10px;padding:10px 14px!important}.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#F5B544,#3ddc97);border-radius:9px}
 .sg .sgv{text-align:right;font-variant-numeric:tabular-nums}.sg .sgt{text-align:right;font-size:12.5px;color:var(--mute)}.sg .sgt.up{color:#3ddc97}.sg .sgt.down{color:#ff8a7a}
 .lst{list-style:none;margin:0;padding:0}.lst li{padding:14px 0;border-bottom:1px solid rgba(28,43,77,.7)}.lst li:last-child{border-bottom:0}
 .lst b{display:block;font-size:15.5px;margin-bottom:3px}.lst p{margin:6px 0 0;color:#c9d3e3;font-size:14.5px;line-height:1.55}
@@ -370,6 +370,30 @@ def other_links(current):
         f'<a href="/london/{a[5]}/"><b>{e(a[1])}</b><span>{e(a[2])}</span></a>' for a in sorted(AREAS, key=lambda a: a[1]) if a[0] != current) + "</div>"
 
 
+SIG_HELP = [
+    ("How many significant planning applications were filed nearby in the last 12 months.", "More applications usually means more change on the way, though applications aren’t approvals."),
+    ("How many net new homes those applications propose.", "A big pipeline means a lot of new housing could arrive, if it’s approved and built."),
+    ("How many homes are proposed by converting offices into homes (Class MA).", "A strong sign that offices are giving way to housing."),
+    ("How much net new commercial floorspace (offices, shops, industrial) is proposed.", "Shows whether new workplaces and shops are coming, not just homes."),
+    ("The change in people using the nearby stations (TfL and Office of Rail and Road counts).", "More travellers usually follow new homes, jobs and transport links."),
+    ("The change in the number of people living here (ONS estimates).", "A growing population brings demand for homes, shops and services."),
+    ("The change in the typical resale price (HM Land Registry sales).", "Shows whether prices are already moving. It measures what happened, not a forecast."),
+]
+
+
+def sig_text(i, x, k, full):
+    what, why = SIG_HELP[i] if i < len(SIG_HELP) else ("", "")
+    try:
+        xv = int(round(float(x)))
+        rank = (f"{e(full)} scores {xv}: among the very highest in London." if xv >= 99 else
+                f"{e(full)} scores {xv}: among the lowest in London." if xv <= 1 else
+                f"{e(full)} scores {xv}: higher than about {xv}% of same-sized areas across London.")
+    except (TypeError, ValueError):
+        rank = ""
+    trend = {"u": "It’s higher than a year ago.", "d": "It’s lower than a year ago.", "f": "It’s about the same as a year ago."}.get(k, "")
+    return " ".join(x_ for x_ in [e(what), rank, trend, e(why)] if x_)
+
+
 def area_page(meta, a, rank, pub, cm, feed):
     short, full, borough, lat, lon, slug = meta
     names = boroughs_of(borough)
@@ -387,9 +411,10 @@ def area_page(meta, a, rank, pub, cm, feed):
         labels = pub["labels"]
         def sgrow(i, x):
             k = tr[i] if i < len(tr) else ""
-            return (f'<div class="sg"><span>{e(labels[i])}</span><span class="sgv">{x}</span>'
+            return (f'<details class="sgd"><summary class="sg"><span>{e(labels[i])}<u class="sgq" aria-hidden="true">?</u></span><span class="sgv">{x}</span>'
                     f'<span class="sgt {TREND.get(k, ("", "", ""))[2]}">{TREND.get(k, ("", "", ""))[1]} {TREND.get(k, ("—", "", ""))[0]}</span>'
-                    f'<div class="sgb"><i style="width:{max(2, min(100, x or 0))}%"></i></div></div>')
+                    f'<div class="sgb"><i style="width:{max(2, min(100, x or 0))}%"></i></div></summary>'
+                    f'<p class="sgx">{sig_text(i, x, k, full)}</p></details>')
         xs = a.get("x", [])
         sig = ('<div class="sgh">What’s coming <span>planning filings, last 12 months</span></div>' + "".join(sgrow(i, x) for i, x in enumerate(xs[:4]))
                + '<div class="sgh">What’s already changing <span>official statistics</span></div>' + "".join(sgrow(i + 4, x) for i, x in enumerate(xs[4:])))
@@ -423,7 +448,7 @@ def area_page(meta, a, rank, pub, cm, feed):
 <p class="small muted" style="margin:10px 0 0">A score from 0 to 100 for how fast an area is changing compared with the rest of London, from seven signals. It measures activity, not where prices will go. Price headroom {a.get('hd', '—')}/100: cheaper than {a.get('hd', '—')}% of London. <a href="/methodology.html" style="color:var(--accent)">How the score works</a>.</p>
 {cta}</div>
 <div class="apc"><div class="eyebrow" style="margin-bottom:4px">The seven signals</div>{sig}
-<p class="small muted" style="margin:10px 0 0">Arrows show the direction over the last 12 months. Applications aren’t approvals: <a href="/methodology.html#signals" style="color:var(--accent)">what each signal tells you</a>.</p></div>
+<p class="small muted" style="margin:10px 0 0">Tap any signal to see what it measures. Arrows show the direction over the last 12 months. Applications aren’t approvals: <a href="/methodology.html#signals" style="color:var(--accent)">how the signals work</a>.</p></div>
 </div></div></section>
 <section class="ap-s" style="padding-top:10px"><div class="wrap">
 <h2>The numbers</h2><p class="ap-sub">Each figure is for the area within about {radius} km of the centre, next to the median for every same-sized area of London.</p>

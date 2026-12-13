@@ -91,3 +91,9 @@ n.style.cssText="position:fixed;left:50%;top:84px;transform:translateX(-50%);z-i
 document.body.appendChild(n);setTimeout(function(){n.style.opacity="0"},2600);setTimeout(function(){n.remove()},3100)};
 try{history.replaceState(null,"",location.pathname+location.search.replace(/[?&]signedout=1/,"").replace(/^&/,"?")+location.hash)}catch(e){}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show);else show();})();
+/* A clear back button above the "Terrayne › …" trail: goes one level up (e.g. Wembley Park → Momentum Index). */
+(function(){function go(){document.querySelectorAll(".crumb").forEach(function(c){if(c.previousElementSibling&&c.previousElementSibling.classList.contains("tyback"))return;
+ var a=c.querySelectorAll("a");if(!a.length)return;var p=a[a.length-1],t=p.textContent.trim();
+ var b=document.createElement("a");b.className="tyback";b.href=p.getAttribute("href");b.textContent="← "+(t==="Terrayne"?"Home":"Back to "+t);
+ c.parentNode.insertBefore(b,c)})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
