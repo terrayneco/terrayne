@@ -479,7 +479,7 @@ html.mapopen{overflow:hidden}
 <script src="assets/config.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://terrayne.co/#org","name":"Terrayne","url":"https://terrayne.co/","logo":"https://terrayne.co/assets/icon-192.png","description":"London property intelligence: planning applications, station use, population and sale prices for developers, site finders and planning consultants.","email":"hello@terrayne.co","areaServed":"London","sameAs":["https://www.linkedin.com/company/terrayne"]},{"@type":"WebSite","@id":"https://terrayne.co/#site","name":"Terrayne","url":"https://terrayne.co/","publisher":{"@id":"https://terrayne.co/#org"}}]}</script>
 <script>function _h(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}</script>
-<script src="/assets/mapzoom.js?v=ee5860ff"></script><script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=7cd867ce"><script src="/assets/theme.js?v=ffc9b94e"></script>
+<script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=7cd867ce"><script src="/assets/theme.js?v=ffc9b94e"></script>
 <style>
 /* Midnight Ledger homepage (Dec 2026) */
 .lh{position:relative;overflow:hidden;padding:clamp(40px,8vh,84px) 0 clamp(32px,6vh,56px)}
@@ -593,7 +593,7 @@ html.mapopen{overflow:hidden}
 <div class="tabs" id="tabs"></div>
 <div class="dash" id="signals">
 <div class="panel mapp"><div class="ph"><div><small class="mono">Live map</small><h3 id="maph">Greater London: tracked neighbourhoods</h3></div><div class="leg"><span class="lg-grad"><em>Quieter</em><b></b><em>Changing fastest</em></span><span><i style="background:#F5B544"></i>80+ Changing fast</span><span><i style="background:#D8C9A3"></i>65–79 Changing</span><span><i style="background:#8fa3c4"></i>50–64 Steady</span><span><i style="background:#6b7fa3"></i>Under 50 Quiet</span></div></div>
-<div class="mapwrap"><svg id="map" viewBox="0 0 640 440"></svg><div id="maptip" hidden></div><div class="mapctl"><button type="button" id="mapzin" aria-label="Zoom in">+</button><button type="button" id="mapzout" aria-label="Zoom out">−</button></div><button type="button" class="mapexp" id="mapexp" aria-expanded="false">⤢ Expand</button></div><p class="maphint">Every square is about 3 km across, coloured by its band: brighter means changing faster. Hover or tap one to explore. <span class="mhpro">Exact scores and signal breakdowns are <a href="#pricing">Pro</a>; a free postcode check shows them for 3 postcodes a month.</span></p><div id="mapx"></div></div>
+<div class="mapwrap"><svg id="map" viewBox="0 0 640 440"></svg><div id="maptip" hidden></div></div><p class="maphint">Every square is about 3 km across, coloured by its band: brighter means changing faster. Hover or tap one to explore. <span class="mhpro">Exact scores and signal breakdowns are <a href="#pricing">Pro</a>; a free postcode check shows them for 3 postcodes a month.</span></p><div id="mapx"></div></div>
 <div class="panel" id="detail"></div>
 </div>
 <p class="note" id="minote" style="margin-top:18px"></p>
@@ -695,7 +695,7 @@ function render(){if(!D.length)return;
  (PJ().river?'<path d="M'+TH.map(function(q){return px(q[0]).toFixed(1)+' '+py(q[1]).toFixed(1)}).join("L")+'" fill="none" stroke="#1d3358" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':'')+
  '<g fill="#9fb0c8" font-size="9" letter-spacing="2.5" font-family="ui-monospace,Menlo,monospace">'+PJ().regions.map(function(r){return '<text x="'+px(r[0])+'" y="'+py(r[1])+'">'+r[2]+'</text>'}).join("")+'</g>';
  ALL.forEach(function(a){if(a===d)return;var x=px(a.lon),y=py(a.lat),j=D.indexOf(a);
-  m+='<g class="mk"'+(j>=0?' onclick="pick('+j+')"':'')+'><title>'+a.f+': '+a.s+'/100</title><circle cx="'+x+'" cy="'+y+'" r="'+(j>=0?7:5)+'" fill="#0d1a2f" stroke="'+col(a.s)+'" stroke-width="2"/><text x="'+(x+10)+'" y="'+(y+4)+'" font-size="10" font-weight="700" fill="'+col(a.s)+'">'+a.s+'</text></g>'});
+  m+='<g class="mk"'+(j>=0?' onclick="pick('+j+')"':'')+'><title>'+a.f+': '+a.s+'/100</title><circle cx="'+x+'" cy="'+y+'" r="16" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="'+(j>=0?7:5)+'" fill="#0d1a2f" stroke="'+col(a.s)+'" stroke-width="2"/><text x="'+(x+10)+'" y="'+(y+4)+'" font-size="10" font-weight="700" fill="'+col(a.s)+'">'+a.s+'</text></g>'});
  var x=px(d.lon),y=py(d.lat),w=d.n.length*6.6+44,lx=x+w+16>636?x-14-w:x+14;
  m+='<g class="mk"><circle cx="'+x+'" cy="'+y+'" r="'+(MI.radius_km*PJ().ky/111.2)+'" fill="#F5B544" opacity=".14" stroke="#F5B544" stroke-opacity=".5" stroke-dasharray="3 4"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="#0d1a2f" stroke="'+col(d.s)+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+col(d.s)+'"/><rect x="'+lx+'" y="'+(y-12)+'" width="'+w+'" height="24" rx="8" fill="#fff" stroke="#24365a"/><text x="'+(lx+10)+'" y="'+(y+4)+'" font-size="11" fill="#0d1a2f">'+_h(d.n)+'</text><text x="'+(lx+w-10)+'" y="'+(y+4)+'" font-size="11" font-weight="700" text-anchor="end" fill="#0d1a2f">'+d.s+'</text></g>';
  document.getElementById("map").innerHTML=m;
@@ -796,11 +796,10 @@ tip.addEventListener("mouseenter",function(){clearTimeout(hv)});
 svg.addEventListener("click",function(e){var r=e.target.closest&&e.target.closest("rect.ht");if(r){e.stopPropagation();show(r,e)}else if(!(e.target.closest&&e.target.closest("g.mk")))hide()});
 svg.addEventListener("mouseleave",function(e){if(matchMedia("(hover:hover)").matches&&!(e.relatedTarget&&tip.contains(e.relatedTarget)))setTimeout(function(){if(!tip.matches(":hover"))hide()},250)});
 document.addEventListener("click",function(e){if(!tip.hidden&&!tip.contains(e.target)&&!svg.contains(e.target))hide()});
-/* zoom and pan: assets/mapzoom.js (pinch, drag, double-tap, trackpad, buttons) */
-var mz=window.tyMapZoom?tyMapZoom(svg,{wrap:svg.parentNode,onChange:hide,controls:false,zin:document.getElementById("mapzin"),zout:document.getElementById("mapzout"),isFull:function(){return wrap.classList.contains("full")}}):null;
-/* expand */
-var ex=document.getElementById("mapexp");function toggle(on){wrap.classList.toggle("full",on);document.documentElement.classList.toggle("mapopen",on);ex.setAttribute("aria-expanded",on);ex.textContent=on?"✕ Close":"⤢ Expand";if(!on&&mz)mz.reset(false);if(mz)mz.refresh();hide()}
-ex.onclick=function(){toggle(!wrap.classList.contains("full"))};document.addEventListener("keydown",function(e){if(e.key==="Escape"&&wrap.classList.contains("full"))toggle(false)});
+/* no zoom: the map stays still, so taps are reliable on every device */
+svg.style.touchAction="manipulation";
+svg.addEventListener("mouseover",function(e){if(e.target.closest&&e.target.closest("g.mk")){clearTimeout(hv);hide()}});
+function toggle(){}
 })();
 
 /* phones: shorten long text in the Index, with "Read more" */

@@ -231,7 +231,7 @@ EXTRA_CSS = """<style>
  .ap-t.stack tr{padding:12px 0;border-bottom:1px solid var(--line)}.ap-t.stack td{border:0;padding:2px 0;text-align:left}
  .ap-t.stack td[data-l]{display:inline-block!important;width:auto!important;font-family:inherit;letter-spacing:0;text-transform:none;margin:4px 14px 0 0;font-size:13px}.ap-t.stack td[data-l]:before{content:attr(data-l)": ";color:var(--mute)}
  .sg{grid-template-columns:minmax(0,1fr) 44px 70px;font-size:14px}
- .hm .lk text{display:none}.hm text{font-size:30px}.hm .mk circle{r:11px}
+ .hm .lk text{display:none}.hm text{font-size:30px}.hm .mk circle:not(.hit){r:11px}
  .lb td.rk{display:none!important}.lb .rkm{display:inline}.lb td[data-l="Score"]{display:block!important;margin:6px 0 2px!important}.lb td[data-l="Score"]:before{content:none!important}.scb{max-width:260px}}
 </style>"""
 
@@ -617,11 +617,11 @@ def london_map(pub):
         if m[0] in by:
             a = by[m[0]]
             c = band_of(a["s"])[2]
-            out.append(f'<a href="/london/{m[5]}/" class="mk"><title>{e(m[1])}: {a["s"]}/100</title><circle cx="{cx:.1f}" cy="{cy:.1f}" r="9" fill="#0d1a2f" stroke="{c}" stroke-width="3"/>'
+            out.append(f'<a href="/london/{m[5]}/" class="mk"><title>{e(m[1])}: {a["s"]}/100</title><circle class="hit" cx="{cx:.1f}" cy="{cy:.1f}" r="20" fill="transparent"/><circle cx="{cx:.1f}" cy="{cy:.1f}" r="9" fill="#0d1a2f" stroke="{c}" stroke-width="3"/>'
                        f'<text x="{cx + dx:.1f}" y="{cy + dy:.1f}" text-anchor="{anc}" font-size="15" font-weight="700" fill="#fff" paint-order="stroke" stroke="#060f22" stroke-width="4" stroke-linejoin="round">'
                        f'{e(m[0])} <tspan fill="{c}">{a["s"]}</tspan></text></a>')
         else:
-            out.append(f'<a href="/london/{m[5]}/" class="mk lk"><title>{e(m[1])}: score included with Pro</title><circle cx="{cx:.1f}" cy="{cy:.1f}" r="6.5" fill="#0d1a2f" stroke="#9fb0c8" stroke-width="2" stroke-dasharray="3 2"/>'
+            out.append(f'<a href="/london/{m[5]}/" class="mk lk"><title>{e(m[1])}: score included with Pro</title><circle class="hit" cx="{cx:.1f}" cy="{cy:.1f}" r="18" fill="transparent"/><circle cx="{cx:.1f}" cy="{cy:.1f}" r="6.5" fill="#0d1a2f" stroke="#9fb0c8" stroke-width="2" stroke-dasharray="3 2"/>'
                        f'<text x="{cx + dx:.1f}" y="{cy + dy:.1f}" text-anchor="{anc}" font-size="13" fill="#c9d3e3" paint-order="stroke" stroke="#060f22" stroke-width="4" stroke-linejoin="round">{e(m[0])}</text></a>')
     out.append("</svg>")
     return "".join(out)
@@ -664,11 +664,11 @@ function hide(){tip.hidden=true;if(sel)sel.classList.remove("on");sel=null}
 function hoverOK(){return matchMedia("(hover:hover)").matches}
 svg.addEventListener("mouseover",function(e){var r=e.target.closest&&e.target.closest("rect.ht");if(!r||!hoverOK()||r===sel)return;clearTimeout(hv);if(tip.hidden){show(r);return}hv=setTimeout(function(){if(!tip.matches(":hover"))show(r)},350)});
 svg.addEventListener("mouseout",function(e){if(e.target.closest&&e.target.closest("rect.ht"))clearTimeout(hv)});
+svg.addEventListener("mouseover",function(e){if(e.target.closest&&e.target.closest(".mk")){clearTimeout(hv);hide()}});svg.style.touchAction="manipulation";
 tip.addEventListener("mouseenter",function(){clearTimeout(hv)});
 svg.addEventListener("click",function(e){var r=e.target.closest&&e.target.closest("rect.ht");if(r){e.stopPropagation();show(r)}else if(!(e.target.closest&&e.target.closest(".mk")))hide()});
 svg.addEventListener("mouseleave",function(e){if(hoverOK()&&!(e.relatedTarget&&tip.contains(e.relatedTarget)))setTimeout(function(){if(!tip.matches(":hover"))hide()},250)});
 document.addEventListener("click",function(e){if(!tip.hidden&&!tip.contains(e.target)&&!svg.contains(e.target))hide()});
-if(window.tyMapZoom)tyMapZoom(svg,{wrap:svg.parentNode,onChange:hide,expand:true});
 })();</script>""")
 
 
@@ -1036,8 +1036,8 @@ def london_page(pub, hist=None):
 <div class="ap-cta"><a class="btn" href="/#check">Score any London postcode</a><a class="btn ghost" href="/compare.html">Open the interactive map</a></div>
 </div></section>
 <section class="ap-s" id="board"><div class="wrap">
-<h2>This week’s top 10</h2><p class="ap-sub">The board shows each area’s trend at a glance: tap the coloured box to switch between the six-week change, the 12-month change and the score, and tap a row for its chart. The full table adds the verdict, data confidence, homes proposed and price headroom, and opens each area’s signals and largest schemes.</p>
-<div class="tvw" role="group" aria-label="View"><button type="button" data-v="b" aria-pressed="true">Board</button><button type="button" data-v="t" aria-pressed="false">Full table</button></div>
+<h2>This week’s top 10</h2><p class="ap-sub">Two ways to read the same top 10. <b>Trends</b> shows which way each area is moving, with a six-week line: tap the coloured box to switch between the six-week change, the 12-month change and the score. <b>Full details</b> adds the verdict, data confidence, homes proposed and price headroom; tap a row for its signals and largest schemes.</p>
+<div class="tvw" role="group" aria-label="View"><button type="button" data-v="b" aria-pressed="true">Trends</button><button type="button" data-v="t" aria-pressed="false">Full details</button></div>
 <div id="v-b">{stocks_board(pub, hist)}</div>
 <div id="v-t" hidden>{board}</div>
 <p class="small muted" style="margin-top:10px">Momentum measures how fast an area is changing, not where prices will go. Information, not investment advice. Updated every Monday.</p>
@@ -1055,7 +1055,7 @@ def london_page(pub, hist=None):
 <p class="maphint">Every square is about 3 km across, coloured by its Momentum score: brighter means changing faster. Hover or tap one to explore.</p></div>
 {heat_summary()}
 <p class="small muted" style="margin:12px 0 0">Want the score for a specific street? <a href="/#check" style="color:var(--accent)">Check any London postcode</a> for its square’s score and every significant scheme within walking distance, or <a href="/compare.html" style="color:var(--accent)">open the interactive map</a> to zoom in.</p>
-<script src="/assets/mapzoom.js"></script>{heat_js()}
+{heat_js()}
 <h2 style="margin-top:44px">Also tracked</h2><p class="ap-sub">These neighbourhoods are outside this week’s top 10. Their scores, the signals behind them and their trends are included with Pro, and each page shows new planning filings nearby.</p>
 <div class="alist">{locked}</div>
 <div class="ap-cta"><a class="btn" href="/account.html?signup&amp;plan=pro">See every score with Pro</a></div>
