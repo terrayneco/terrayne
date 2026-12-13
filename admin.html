@@ -3,7 +3,7 @@
 <head><meta name="theme-color" content="#0b1628">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.postcodes.io https://wpkfxynevyaxmiikzgsb.supabase.co wss://wpkfxynevyaxmiikzgsb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://api.postcodes.io https://wpkfxynevyaxmiikzgsb.supabase.co wss://wpkfxynevyaxmiikzgsb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}}</script>
 <title>Admin · Terrayne</title>
@@ -67,7 +67,7 @@ td b{color:#fff;font-weight:500}
 <div class="grid k6" id="kpis"></div>
 
 <div class="grid g2 sec">
-<div class="card"><h2>Revenue by month (paid invoices)</h2><div class="chart" id="c-rev"></div></div>
+<div class="card"><h2>Revenue by month (subscriptions + one-off reports)</h2><div class="chart" id="c-rev"></div></div>
 <div class="card"><h2>New accounts per week</h2><div class="chart" id="c-sign"></div></div>
 </div>
 
@@ -77,13 +77,23 @@ td b{color:#fff;font-weight:500}
 <div class="card"><h2>Data &amp; briefs</h2><div id="datah"></div><div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><button class="btn" id="hist">Download full history</button><p class="note" id="histn" style="margin:8px 0 0">Every weekly snapshot and brief in one file. Save it to iCloud once a month as a backup.</p></div></div>
 </div>
 
+<div class="card sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Demo requests and leads <span class="note" id="demon"></span></h2><button class="btn" id="demo-csv">Export CSV</button></div><p class="note" style="margin:6px 0 12px">From the “Book a demo” form (terrayne.co/demo/). Reply from your own inbox.</p><div class="tw" id="demos"></div></div>
+
+<div class="grid g2 sec">
+<div class="card"><h2>One-off sales <span class="note">(12 months)</span></h2><div id="oneoff"></div></div>
+<div class="card"><h2>How paying users use it <span class="note">(30 days)</span></h2><div id="usage"></div></div>
+<div class="card" style="grid-column:1/-1"><h2>Recent one-off purchases</h2><div class="tw" id="onepay"></div></div>
+</div>
+
+<div class="card sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Data health</h2><span class="note" id="dhn"></span></div><p class="note" style="margin:6px 0 12px">Each data file on the site and the date it was last rebuilt, plus the last run of each scheduled job. Green is on schedule, amber is late, red needs a look.</p><div class="grid g2"><div class="tw" id="dfiles"></div><div class="tw" id="druns"></div></div></div>
+
 <div class="grid g2 sec">
 <div class="card"><h2>Most-watched neighbourhoods</h2><div id="areas"></div></div>
 <div class="card"><h2>Where accounts are created</h2><div id="ctry"></div></div>
 <div class="card" style="grid-column:1/-1"><h2>Recent payments</h2><div class="tw" id="pays"></div></div>
 </div>
 
-<div class="card sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Founding-access requests <span class="note" id="reqn"></span></h2><button class="btn" id="req-csv">Export CSV</button></div><div class="tw" id="reqs" style="margin-top:12px"></div></div>
+<div class="card sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Other access requests <span class="note" id="reqn"></span></h2><button class="btn" id="req-csv">Export CSV</button></div><div class="tw" id="reqs" style="margin-top:12px"></div></div>
 
 <div class="card sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Growth funnel <span class="note">(last 7 and 30 days)</span></h2><button class="btn" id="bs-csv">Export sign-ups CSV</button></div>
 <p class="note" style="margin:6px 0 14px">Anonymous counts of what visitors do. Page views and visitors are in Cloudflare Web Analytics.</p><div id="growth"><p class="note">Loading…</p></div></div>
@@ -134,10 +144,10 @@ function render(){
  $("asof").textContent="Live data · updated "+new Date(D.generated_at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
  if(D.billing&&D.billing.error)say("Stripe: "+esc(D.billing.error));
  var paying=b?b.active:((u.by_plan.investor||0)+(u.by_plan.pro||0)+(u.by_plan.enterprise||0)-u.comp);
- var K=[["MRR",b?money(b.mrr):"—",b?"ARR "+money(b.arr):"Stripe not connected"],["Paying customers",n(paying),b?"ARPU "+money(b.arpu)+"/mo":""],["Revenue, 30 days",b?money(b.revenue_30d):"—",b?money(b.revenue_12m)+" in 12 months":""],
+ var K=[["MRR",b?money(b.mrr):"—",b?"ARR "+money(b.arr):"Stripe not connected"],["Paying customers",n(paying),b?"ARPU "+money(b.arpu)+"/mo":""],["Revenue, 30 days",b?money(b.revenue_30d+(b.one_off_30d||0)):"—",b?money(b.revenue_12m+(b.one_off_12m||0))+" in 12 months · "+money(b.one_off_30d||0)+" one-off":""],
   ["Total accounts",n(u.total),n(u.confirmed)+" confirmed email"],["New accounts, 30 days",n(u.new_30d),n(u.new_7d)+" in the last 7 days"],["Churn, 30 days",b?pct(b.churn_rate_30d):"—",b?n(b.churned_30d)+" cancelled":""]];
  $("kpis").innerHTML=K.map(function(k){return '<div class="card kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>'}).join("");
- $("c-rev").dataset.label="Revenue by month";bars($("c-rev"),months(b&&b.by_month),function(v,ax){return ax&&v>=1000?money(v/1000)+"k":money(v)});
+ $("c-rev").dataset.label="Revenue by month";bars($("c-rev"),months(b&&(function(){var m={};[b.by_month||{},b.one_off_by_month||{}].forEach(function(o){for(var k in o)m[k]=(m[k]||0)+o[k]});return m})()),function(v,ax){return ax&&v>=1000?money(v/1000)+"k":money(v)});
  $("c-sign").dataset.label="New accounts per week";bars($("c-sign"),weeks(u.signups_by_week),function(v){return n(Math.round(v))});
  var tot=u.total||1,P=[["Free",u.by_plan.free||0],["Investor (older)",u.by_plan.investor||0],["Pro",u.by_plan.pro||0],["Team",u.by_plan.enterprise||0]];
  $("plans").innerHTML=P.map(function(p){return '<div style="margin-bottom:12px"><div class="row" style="border:0;padding:0"><span class="n">'+p[0]+'</span><span class="v">'+n(p[1])+' <span class="note">'+Math.round(p[1]/tot*100)+'%</span></span></div><div class="bar"><i style="width:'+(p[1]/tot*100)+'%"></i></div></div>'}).join("")+'<p class="note" style="margin:4px 0 0">'+n(u.comp)+' complimentary · '+n(u.team_members)+' Team members</p>';
@@ -149,11 +159,10 @@ function render(){
  var mx=e.top_areas.length?e.top_areas[0][1]:1;
  $("areas").innerHTML=e.top_areas.length?e.top_areas.map(function(a){return '<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span class="n">'+esc(a[0])+'</span><span class="v">'+n(a[1])+'</span></div><div class="bar"><i style="width:'+(a[1]/mx*100)+'%"></i></div></div>'}).join(""):'<p class="note">No watchlists yet.</p>';
  $("pays").innerHTML=b&&b.recent.length?'<table><thead><tr><th>Date</th><th>Customer</th><th class="num">Amount</th><th></th></tr></thead><tbody>'+b.recent.map(function(p){return '<tr><td>'+day(p.date)+'</td><td>'+esc(p.email||"")+'</td><td class="num"><b>'+money(p.amount,2)+'</b></td><td>'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Invoice</a>':"")+'</td></tr>'}).join("")+'</tbody></table>':'<p class="note">No payments yet.</p>';
- $("reqn").textContent="("+n(D.requests.length)+")";
- $("reqs").innerHTML=D.requests.length?'<table><thead><tr><th>Received</th><th>Name</th><th>Email</th><th>Company</th><th>Interested in</th></tr></thead><tbody>'+D.requests.map(function(r){return '<tr><td>'+day(r.created_at)+'</td><td><b>'+esc(r.name)+'</b></td><td><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></td><td>'+esc(r.company)+'</td><td>'+esc(r.interest)+'</td></tr>'}).join("")+'</tbody></table>':'<p class="note">No requests yet.</p>';
+  var RQ=D.requests.filter(function(r){return !/^Demo/.test(r.interest||"")});$("reqs").innerHTML=RQ.length?'<table><thead><tr><th>Received</th><th>Name</th><th>Email</th><th>Company</th><th>Interested in</th></tr></thead><tbody>'+RQ.map(function(r){return '<tr><td>'+day(r.created_at)+'</td><td><b>'+esc(r.name)+'</b></td><td><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></td><td>'+esc(r.company)+'</td><td>'+esc(r.interest)+'</td></tr>'}).join("")+'</tbody></table>':'<p class="note">No requests yet.</p>';
  var cs=countries(),cv=$("cf").value;$("cf").innerHTML='<option value="">All countries</option>'+cs.map(function(c){return '<option value="'+esc(c[0])+'">'+esc(cname(c[0]))+' ('+n(c[1])+')</option>'}).join("");$("cf").value=cv;
  $("ctry").innerHTML=cs.length?cs.slice(0,10).map(function(c){return '<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span class="n">'+esc(cname(c[0]))+'</span><span class="v">'+n(c[1])+'</span></div><div class="bar"><i style="width:'+(c[1]/cs[0][1]*100)+'%"></i></div></div>'}).join("")+'<p class="note" style="margin:4px 0 0">From the device time zone at sign-up. Accounts made before 8 Dec 2026 show “—”.</p>':'<p class="note">No countries yet. New sign-ups from now on are counted.</p>';
- users();
+ users();renderNew();
 }
 var RN;try{RN=new Intl.DisplayNames(["en"],{type:"region"})}catch(e){}
 var LN;try{LN=new Intl.DisplayNames(["en"],{type:"language"})}catch(e){}
@@ -161,12 +170,45 @@ function lname(l){try{return LN?LN.of(l):l}catch(e){return l}}
 function cname(c){try{return c&&RN?RN.of(c):c||""}catch(e){return c||""}}
 function ctry(p){if(!p.country)return '<span class="note">—</span>';var l=p.signup_lang&&p.signup_lang!=="en"?' <span class="note">· site in '+esc(lname(p.signup_lang))+'</span>':'';return esc(cname(p.country))+l}
 function countries(){var c={};D.people.forEach(function(p){if(p.country)c[p.country]=(c[p.country]||0)+1});return Object.keys(c).sort(function(a,b){return c[b]-c[a]}).map(function(k){return [k,c[k]]})}
+function isDemo(r){return /^Demo/.test(r.interest||"")}
+function renderNew(){
+ var b=D.billing&&!D.billing.error?D.billing:null,U=D.usage||{};
+ var dm=D.requests.filter(isDemo),oth=D.requests.filter(function(r){return !isDemo(r)});
+ $("demon").textContent="("+n(dm.length)+")";
+ $("demos").innerHTML=dm.length?'<table><thead><tr><th>Received</th><th>Name</th><th>Email</th><th>Firm</th><th>Type · what they want</th></tr></thead><tbody>'+dm.map(function(r){var t=String(r.interest||"").replace(/^Demo\s*·\s*/,"");return '<tr><td>'+day(r.created_at)+'<div class="note">'+ago(r.created_at)+'</div></td><td><b>'+esc(r.name)+'</b></td><td><a href="mailto:'+esc(r.email)+'?subject=Terrayne%20demo">'+esc(r.email)+'</a></td><td>'+esc(r.company)+'</td><td style="max-width:420px;white-space:normal">'+esc(t)+'</td></tr>'}).join("")+'</tbody></table>':'<p class="note">No demo requests yet.</p>';
+ $("reqn").textContent="("+n(oth.length)+")";
+ $("oneoff").innerHTML=b&&b.one_off?(b.one_off.length?kv(b.one_off.map(function(o){return ['<b>'+esc(o.name)+'</b>',n(o.count)+' sold · '+money(o.revenue)+'<div class="note">'+n(o.count_30d)+' in 30 days · '+money(o.revenue_30d)+'</div>']}))+'<p class="note" style="margin:10px 0 0">Total '+money(b.one_off_12m)+' in 12 months. Team members get reports free, so they don’t show here.</p>':'<p class="note">No one-off reports sold yet.</p>'):'<p class="note">Deploy the updated admin-stats function to see this (see the Mac command).</p>';
+ $("onepay").innerHTML=b&&b.one_off_recent&&b.one_off_recent.length?'<table><thead><tr><th>Date</th><th>Product</th><th>Postcode</th><th>Customer</th><th class="num">Amount</th></tr></thead><tbody>'+b.one_off_recent.map(function(p){return '<tr><td>'+day(p.date)+'</td><td>'+esc(p.kind)+'</td><td class="mono">'+esc(p.postcode)+'</td><td>'+esc(p.email)+'</td><td class="num"><b>'+money(p.amount,2)+'</b></td></tr>'}).join("")+'</tbody></table>':'<p class="note">None yet.</p>';
+ if(!D.usage){$("usage").innerHTML='<p class="note">Deploy the updated admin-stats function to see this.</p>'}else{
+  var tops=function(t,L){return L&&L.length?'<p class="note" style="margin:10px 0 4px">'+t+'</p>'+kv(L.slice(0,5).map(function(x){return [esc(x.email||"(deleted)"),n(x.n)]})):""};
+  var gr=Object.keys(U.grades||{}).sort().map(function(g){return g+" "+n(U.grades[g])}).join(" · ");
+  $("usage").innerHTML=kv([["Saved places",n(U.places)+' <span class="note">by '+n(U.place_owners)+' accounts</span>'],["Monitor loan book",n(U.loan_book_rows)+' deals <span class="note">by '+n(U.loan_book_owners)+' · '+money(U.loan_total)+' of loans</span>'],["Grades",gr||"—"],["Grade changes flagged",n(U.grade_changes)],["API keys active",n(U.api_keys_active)],["API calls",n(U.api_calls_30d)],["TERRAYNE / AI uses",n(U.ai_30d)+(U.ai_by_mode&&Object.keys(U.ai_by_mode).length?' <span class="note">'+Object.keys(U.ai_by_mode).map(function(k){return esc(k)+" "+n(U.ai_by_mode[k])}).join(" · ")+'</span>':'')],["Free full postcode checks (records)",n(U.free_score_checks)]])
+   +tops("Most saved places",U.top_places)+tops("Most API calls",U.top_api)+tops("Most AI use",U.top_ai)
+   +(U.ok&&(!U.ok.places||!U.ok.api||!U.ok.ai)?'<p class="note">Some tables aren’t set up yet ('+[!U.ok.places?"Monitor":"",!U.ok.api?"API":"",!U.ok.ai?"AI":""].filter(Boolean).join(", ")+'): run that SQL file from supabase/.</p>':'');
+ }
+}
+/* data health: public data files + last scheduled run of each job (public repo, GitHub API) */
+var FILES=[["feed.json","Planning feed",1.5],["classma.json","Class MA tracker",1.5],["momentum.json","Momentum Index",8],["tiles.json","Map tiles",8],["timeline.json","Timeline",8],["official.json","Official statistics",8],["indexes.json","Borough indexes",8],["live.json","Odds",8],["appeals.json","Appeals",8],["borough.json","Borough data",8],["newbuild.json","New-build sales",8],["epc.json","Energy certificates",8],["business.json","Companies by area",8],["insolvency.json","Insolvencies",8],["developers.json","Developers at appeal",8],["tenders.json","Tenders",8],["affordable.json","Affordable homes",8],["streetworks.json","Street works",8],["grid.json","Grid capacity",8],["committee.json","Committee agendas",4],["pipeline.json","London pipeline",8]];
+var JOBS=[["daily.yml","Daily planning data",1.5],["momentum.yml","Weekly Index + Monday Brief",8],["timeline.yml","Timeline + official stats",8],["live.yml","Odds",8],["sitedata.yml","Site data",8],["committee.yml","Committees",4],["alerts.yml","Same-day alerts",4]];
+function pill(age,lim){return age==null?'<span class="pill warn">?</span>':age<=lim?'<span class="pill good">✓</span>':age<=lim*2?'<span class="pill warn">late</span>':'<span class="pill bad">stale</span>'}
+async function health(){
+ var bad=0,rows=await Promise.all(FILES.map(async function(f){try{var r=await fetch("/data/"+f[0],{cache:"no-cache"}),d=r.ok?await r.json():null,g=d&&d.generated,a=g?(Date.now()-new Date(g))/864e5:null;if(a==null||a>f[2])bad++;return '<tr><td>'+esc(f[1])+'<div class="note mono">'+esc(f[0])+'</div></td><td>'+(g?day(g):"—")+'</td><td>'+pill(a,f[2])+'</td></tr>'}catch(e){bad++;return '<tr><td>'+esc(f[1])+'</td><td>—</td><td><span class="pill bad">missing</span></td></tr>'}}));
+ $("dfiles").innerHTML='<table><thead><tr><th>Data</th><th>Rebuilt</th><th></th></tr></thead><tbody>'+rows.join("")+'</tbody></table>';
+ var jr=await Promise.all(JOBS.map(async function(j){try{var r=await fetch("https://api.github.com/repos/terrayneco/terrayne/actions/workflows/"+j[0]+"/runs?per_page=5&exclude_pull_requests=true",{headers:{Accept:"application/vnd.github+json"}}),d=r.ok?await r.json():null;
+  var R=(d&&d.workflow_runs||[]).filter(function(x){return x.event==="schedule"})[0]||(d&&d.workflow_runs||[])[0];if(!R)return '<tr><td>'+esc(j[1])+'</td><td>—</td><td><span class="pill warn">no runs</span></td></tr>';
+  var a=(Date.now()-new Date(R.created_at))/864e5,ok=R.conclusion==="success",run=R.status!=="completed";if(!ok&&!run)bad++;
+  return '<tr><td>'+esc(j[1])+'<div class="note">'+esc(R.event==="schedule"?"scheduled":"run by hand")+'</div></td><td>'+day(R.created_at)+'<div class="note">'+ago(R.created_at)+'</div></td><td>'+(run?'<span class="pill">running</span>':ok?pill(a,j[2]):'<a class="pill bad" href="'+esc(R.html_url)+'" target="_blank" rel="noopener">failed →</a>')+'</td></tr>'}catch(e){return '<tr><td>'+esc(j[1])+'</td><td>—</td><td><span class="pill warn">can’t check</span></td></tr>'}}));
+ $("druns").innerHTML='<table><thead><tr><th>Scheduled job</th><th>Last run</th><th></th></tr></thead><tbody>'+jr.join("")+'</tbody></table>';
+ $("dhn").innerHTML=bad?'<span class="pill warn">'+n(bad)+' to check</span>':'<span class="pill good">All on schedule</span>';
+}
+$("demo-csv").onclick=function(){dl("terrayne-demo-requests.csv",[["received","name","email","firm","details"]].concat(D.requests.filter(isDemo).map(function(r){return [r.created_at,r.name,r.email,r.company,r.interest]})))};
+
 function users(){
  var q=$("q").value.trim().toLowerCase(),pf=$("pf").value,cf=$("cf").value;
  var L=D.people.filter(function(p){return (!pf||(pf==="sharing"?p.sharing:p.effective_plan===pf))&&(!cf||p.country===cf)&&(!q||[p.email,p.full_name,p.company].join(" ").toLowerCase().indexOf(q)>=0)});
  var lab={free:"Free",investor:"Investor (older)",pro:"Pro",enterprise:"Team"};
  var sh=D.people.filter(function(p){return p.sharing}).length;
- $("users").innerHTML=(D.sessions_ok===false?'<p class="note">Device tracking is off: run the admin_session_stats SQL from SETUP.md.</p>':sh?'<p class="note"><span class="pill warn">'+n(sh)+' account'+(sh>1?'s':'')+' used on 4+ devices or networks this week</span> Choose “Possible sharing” above to see them. Mobile data and travel can cause this too, so check before acting.</p>':'')+'<table><thead><tr><th>User</th><th>Company</th><th>Plan</th><th>Status</th><th>Renews / ends</th><th class="num">Watchlist</th><th>Joined</th><th title="Where the account was created, from the device time zone at sign-up">Country</th><th>Last seen</th><th class="num" title="Different browsers/devices and internet connections used in the last 7 days">Devices · networks (7d)</th><th>Comp</th></tr></thead><tbody>'+
+ $("users").innerHTML=(D.sessions_ok===false?'<p class="note">Device tracking is off: run the admin_session_stats SQL from SETUP.md.</p>':sh?'<p class="note"><span class="pill warn">'+n(sh)+' account'+(sh>1?'s':'')+' used on 4+ devices or networks this week</span> Choose “Possible sharing” above to see them. Mobile data and travel can cause this too, so check before acting.</p>':'')+'<table><thead><tr><th>User</th><th>Company</th><th>Plan</th><th>Status</th><th>Renews / ends</th><th class="num">Watchlist</th><th class="num" title="Saved places · Monitor deals · API calls (30d) · AI uses (30d)">Places · deals · API · AI</th><th>Joined</th><th title="Where the account was created, from the device time zone at sign-up">Country</th><th>Last seen</th><th class="num" title="Different browsers/devices and internet connections used in the last 7 days">Devices · networks (7d)</th><th>Comp</th></tr></thead><tbody>'+
   L.slice(0,500).map(function(p){var st=p.status==="comp"?'<span class="pill good">Comp</span>':p.status==="past_due"?'<span class="pill bad">Overdue</span>':p.cancel_at_period_end?'<span class="pill warn">Cancelling</span>':p.status==="active"?'<span class="pill good">Active</span>':p.team_owner?'<span class="pill">Team member</span>':'<span class="pill">'+esc(p.status)+'</span>';
    var stripePaid=["active","trialing","past_due"].indexOf(p.status)>=0;
    return '<tr><td><b>'+esc(p.full_name||"—")+'</b>'+(p.is_admin?' <span class="pill">admin</span>':'')+'<div class="note">'+esc(p.email)+(p.confirmed?'':' · unconfirmed')+'</div></td><td>'+esc(p.company)+'<div class="note">'+esc(p.job_title)+'</div></td><td><span class="pill '+p.effective_plan+'">'+lab[p.effective_plan]+'</span>'+(p.billing_interval&&stripePaid?'<div class="note">'+esc(p.billing_interval)+'ly</div>':'')+'</td><td>'+st+'</td><td>'+(stripePaid?day(p.current_period_end):"—")+'</td><td class="num">'+n(p.watchlist)+'</td><td>'+day(p.created_at)+'</td><td>'+ctry(p)+'</td><td>'+ago(p.last_sign_in_at)+'</td><td class="num">'+(p.sharing?'<span class="pill warn">'+n(p.devices_7d||0)+' · '+n(p.ips_7d||0)+'</span>':n(p.devices_7d||0)+' · '+n(p.ips_7d||0))+'</td><td>'+(stripePaid||p.team_owner?'<span class="note">—</span>':'<select data-u="'+esc(p.id)+'"><option value="">Change…</option><option value="free">Free</option><option value="investor">Comp Investor</option><option value="pro">Comp Pro</option><option value="enterprise">Comp Team</option></select>')+'</td></tr>'}).join("")+'</tbody></table>'+(L.length>500?'<p class="note">Showing 500 of '+n(L.length)+'. Use search or export.</p>':'');
@@ -174,7 +216,7 @@ function users(){
   var r=await sb.functions.invoke("admin-stats",{body:{action:"comp",user_id:s.dataset.u,plan:s.value}});if(r.error||(r.data&&r.data.error)){say((r.data&&r.data.error)||"Couldn’t change plan.");s.value="";return}load()}});
 }
 $("q").oninput=users;$("pf").onchange=users;$("cf").onchange=users;
-$("u-csv").onclick=function(){dl("terrayne-users.csv",[["email","name","company","job_title","plan","status","interval","renews_or_ends","cancelling","watchlist","joined","last_sign_in","brief_email","devices_7d","networks_7d","country","signup_time_zone","signup_site_language"]].concat(D.people.map(function(p){return [p.email,p.full_name,p.company,p.job_title,p.effective_plan,p.status,p.billing_interval,p.current_period_end,p.cancel_at_period_end,p.watchlist,p.created_at,p.last_sign_in_at,p.brief_email,p.devices_7d,p.ips_7d,cname(p.country),p.signup_tz,p.signup_lang]})))};
+$("u-csv").onclick=function(){dl("terrayne-users.csv",[["email","name","company","job_title","plan","status","interval","renews_or_ends","cancelling","watchlist","joined","last_sign_in","brief_email","devices_7d","networks_7d","saved_places","monitor_deals","api_calls_30d","ai_uses_30d","country","signup_time_zone","signup_site_language"]].concat(D.people.map(function(p){return [p.email,p.full_name,p.company,p.job_title,p.effective_plan,p.status,p.billing_interval,p.current_period_end,p.cancel_at_period_end,p.watchlist,p.created_at,p.last_sign_in_at,p.brief_email,p.devices_7d,p.ips_7d,p.places||0,p.loan_rows||0,p.api_30d||0,p.ai_30d||0,cname(p.country),p.signup_tz,p.signup_lang]})))};
 $("req-csv").onclick=function(){dl("terrayne-access-requests.csv",[["received","name","email","company","interest"]].concat(D.requests.map(function(r){return [r.created_at,r.name,r.email,r.company,r.interest]})))};
 $("refresh").onclick=load;
 function histNote(){var l=null;try{l=localStorage.getItem("terrayne-history-dl")}catch(e){}
@@ -212,7 +254,7 @@ async function load(){
  $("who").textContent=s.data.session.user.email;
  var r=await sb.functions.invoke("admin-stats",{body:{}});
  if(r.error||!r.data||r.data.error){$("asof").textContent="";$("app").classList.add("hide");say(r.data&&r.data.error?esc(r.data.error):"This page is for Terrayne admins. If that’s you, mark your profile as admin (see SETUP.md).");return}
- D=r.data;say();$("app").classList.remove("hide");render();growth();
+ D=r.data;say();$("app").classList.remove("hide");render();growth();health();
 }
 load();
 })();

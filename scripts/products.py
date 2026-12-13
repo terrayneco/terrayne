@@ -338,6 +338,7 @@ resource=usage      your calls today and your daily limit</div>
     out["/solutions/"] = page("Solutions: Terrayne for lenders, developers, investors and agents | Terrayne",
                               "Terrayne for development lenders, developers and planning consultants, funds, agents and retailers: one engine on official London data.",
                               "/solutions/", CSS + body)
+    out["/demo/"] = page("Book a demo | Terrayne", "Book a 20-minute Terrayne demo on your own London sites or loan book.", "/demo/", CSS + DEMO_BODY)
     out["/timeline/"] = timeline_tool(pages_mod)
     out["/live/"] = live_tool(pages_mod)
     out["/signals/"] = signals_tool(pages_mod)
@@ -577,6 +578,73 @@ fetch("/data/live.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json(
 })();</script>"""
 
 
+def _xrow(title, sub, body):
+    """One tap-to-open row (styles .xd/.xs/.xb in theme.css)."""
+    return (f'<details class="xd"><summary class="xs"><b>{title}</b><span>{sub}</span></summary>'
+            f'<div class="xb">{body}</div></details>')
+
+
+def _xdl(pairs):
+    return '<dl class="xdl">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in pairs if v not in (None, "", "–")) + "</dl>"
+
+
+def _bl(name):
+    import html as H
+    try:
+        import boroughs
+        u = boroughs.url(name)
+    except Exception:
+        u = None
+    return f'<a class="blk" href="{u}">{H.escape(name)}</a>' if u else H.escape(name)
+
+
+def _gsearch(q):
+    import urllib.parse
+    return "https://www.google.com/search?q=" + urllib.parse.quote(q)
+
+
+DEMO_BODY = """<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Book a demo</div>
+<span class="eyebrow">Book a demo</span><h1>See Terrayne on your own sites.</h1>
+<p class="ap-lead">A 20-minute call, on your schemes or loan book, with Charlie Trigg, Terrayne’s co-founder. Tell us a little about what you do and we’ll reply within one working day with times.</p></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="dm-g">
+<form class="apc dm-f" id="dmf" novalidate>
+<label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
+<label>Work email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+<label>Firm<input name="company" autocomplete="organization" maxlength="150"></label>
+<label>What best describes you?<select name="role"><option>Lender or credit fund</option><option>Developer</option><option>Investor</option><option>Planning or property consultant</option><option>Agent</option><option>Council or public body</option><option>Other</option></select></label>
+<label>What would you like to see? <small>(optional)</small><textarea name="msg" rows="4" maxlength="1500" placeholder="For example: how long our Croydon scheme should take, or how Monitor works with our loan book"></textarea></label>
+<label class="dm-hp" aria-hidden="true">Leave this empty<input name="web" tabindex="-1" autocomplete="off"></label>
+<button class="btn" type="submit" id="dmb">Request a demo</button>
+<p class="pd-note" id="dmm" role="status"></p>
+<p class="pd-note">We use your details only to arrange the demo. <a href="/privacy.html">Privacy</a>. Prefer email? <a href="mailto:charlie@terrayne.co?subject=Terrayne%20demo">charlie@terrayne.co</a></p>
+</form>
+<div class="apc"><div class="eyebrow">In the call</div><ul class="dm-l">
+<li><b>Your sites, timed.</b> Expected and worst-case finish for each scheme, from what thousands of London schemes actually took.</li>
+<li><b>Grades and Monitor.</b> Upload a loan book as a CSV and see grades, delay cost and alerts on every site.</li>
+<li><b>Approval odds and the planning record.</b> Pending schemes near you, with odds, committee dates and appeals.</li>
+<li><b>Data and licences.</b> The API, team access and lender licences, if they fit.</li></ul>
+<p class="pd-note">Prefer to look first? <a href="/timeline/">Try the free timeline calculator</a> or <a href="/solutions/">see the solutions</a>.</p></div>
+</div></div></section>
+<style>.dm-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}@media(max-width:820px){.dm-g{grid-template-columns:1fr}}
+.dm-f{display:grid;gap:14px}.dm-f label{display:grid;gap:6px;font-size:14px;color:#c9d3e3}.dm-f small{color:#9fb0c8}
+.dm-f input,.dm-f select,.dm-f textarea{background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:11px 12px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
+.dm-f input:focus,.dm-f select:focus,.dm-f textarea:focus{outline:2px solid var(--accent);outline-offset:1px}.dm-f .btn{justify-self:start}
+.dm-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.dm-l{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:12px;color:#c9d3e3;font-size:14.5px;line-height:1.5}.dm-l b{color:#fff}.dm-g .pd-note a{color:var(--accent)}</style>
+<script src="/assets/config.js"></script>
+<script>(function(){var f=document.getElementById("dmf"),m=document.getElementById("dmm"),b=document.getElementById("dmb"),C=window.TERRAYNE||{};
+f.addEventListener("submit",async function(e){e.preventDefault();var v=function(k){return (f.elements[k].value||"").trim()};
+ if(v("web")){m.textContent="Thanks, we’ll be in touch.";return}
+ if(!v("name")||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email"))){m.textContent="Please add your name and a valid email.";return}
+ b.disabled=true;b.textContent="Sending…";m.textContent="";
+ try{var r=await fetch(C.supabaseUrl+"/rest/v1/access_requests",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey,Prefer:"return=minimal"},
+   body:JSON.stringify({name:v("name"),email:v("email"),company:v("company"),interest:("Demo · "+v("role")+(v("msg")?" · "+v("msg"):"")).slice(0,1990)})});
+  if(!r.ok)throw new Error(await r.text());
+  if(window.tyTrack)tyTrack("demo_request",v("role"));
+  f.innerHTML='<div class="eyebrow">Request received</div><h2 style="margin:6px 0 8px">Thanks, '+v("name").split(" ")[0].replace(/[<>&"]/g,"")+'.</h2><p style="color:#c9d3e3;line-height:1.6;margin:0">We’ll reply to your email within one working day with a few times for the call.</p>'}
+ catch(err){b.disabled=false;b.textContent="Request a demo";m.innerHTML='That didn’t send. Please email <a href="mailto:charlie@terrayne.co?subject=Terrayne%20demo">charlie@terrayne.co</a> instead.'}});})();</script>"""
+
+
 def appeals_section():
     """Static block from data/appeals.json (scripts/appeals.py): London planning appeals, built with the page."""
     import json, pathlib, html as H
@@ -586,18 +654,31 @@ def appeals_section():
     a = json.loads(p.read_text())
     L, b = a.get("london") or {}, a.get("boroughs") or {}
     pc = lambda v: "–" if v is None else f"{round(v * 100)}%"
-    rows = "".join(f'<tr><td>{H.escape(k)}</td><td>{v["appeals"]:,}</td><td>{pc(v["allowed"])}</td><td>{v["major_housing"]}</td><td>{pc(v["major_allowed"])}</td></tr>'
+    rows = "".join(f'<tr><td>{_bl(k)}</td><td>{v["appeals"]:,}</td><td>{pc(v["allowed"])}</td><td>{v["major_housing"]}</td><td>{pc(v["major_allowed"])}</td></tr>'
                    for k, v in sorted(b.items(), key=lambda kv: -kv[1]["appeals"]) if v["appeals"] >= 10)
-    rec = "".join(f'<li><b>{H.escape(r["site"][:90])}</b><span>{H.escape(r["borough"])} · {r["homes"]:,} homes · '
-                  f'<em style="font-style:normal;color:{"#3DDC97" if r["allowed"] else "#FF8A7A"}">{H.escape(r["decision"])}</em> · {r["date"]}'
-                  f'{(" · ref " + H.escape(r["ref"])) if r["ref"] else ""}</span></li>' for r in (a.get("recent_major") or [])[:10])
+    def _ap(r):
+        col = "#3DDC97" if r["allowed"] else "#FF8A7A"
+        bs = b.get(r["borough"]) or {}
+        rec_b = (f'{r["borough"]} has had {bs["appeals"]:,} planning appeals decided in this period; {pc(bs.get("allowed"))} were allowed'
+                 + (f', and {pc(bs.get("major_allowed"))} of those on schemes of 10+ homes.' if bs.get("major_housing") else ".")) if bs.get("appeals") else ""
+        what = ("The inspector overturned the council’s refusal, so the scheme has permission." if r["allowed"]
+                else "The inspector agreed with the council, so the refusal stands.")
+        body = (f'<p>{what}</p>' + _xdl([("Decision", f'<em style="font-style:normal;color:{col}">{H.escape(r["decision"])}</em>, {r["date"]}'),
+                                        ("Homes", f'{r["homes"]:,}'), ("Borough", _bl(r["borough"])),
+                                        ("How it was heard", H.escape(r.get("procedure") or "")),
+                                        ("Appellant", H.escape((r.get("appellant") or "").title())),
+                                        ("Council ref", f'<span class="mono">{H.escape(r["ref"])}</span>' if r.get("ref") else ""),
+                                        ("Inspectorate case", f'<span class="mono">{H.escape(str(r["case"]))}</span>' if r.get("case") else "")])
+                + (f'<p class="xn">{H.escape(rec_b)}</p>' if rec_b else "")
+                + f'<p><a href="{_gsearch("planning appeal " + str(r.get("case") or r.get("ref") or r["site"]))}" target="_blank" rel="noopener">Search for the appeal decision →</a></p>')
+        return _xrow(H.escape(r["site"][:90]), f'{H.escape(r["borough"])} · {r["homes"]:,} homes · <em style="font-style:normal;color:{col}">{H.escape(r["decision"])}</em> · {r["date"]}', body)
+    rec = "".join(_ap(r) for r in (a.get("recent_major") or [])[:10])
     return f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Planning appeals in London</h2>
 <p class="pd-note">From the Planning Inspectorate’s casework database, {a.get("window", "last 3 years")}, updated weekly ({a.get("generated", "")}). When a council refuses, the developer can appeal. These figures show how often that works.</p>
 <div class="lv-k" style="margin-top:12px"><div><b>{L.get("appeals", 0):,}</b><span>planning appeals decided in London</span></div><div><b>{pc(L.get("allowed"))}</b><span>allowed</span></div>
 <div><b>{L.get("major_housing", 0)}</b><span>on schemes of 10+ homes</span></div><div><b>{pc(L.get("major_allowed"))}</b><span>of those allowed</span></div></div>
 <div class="apc" style="margin-top:14px;overflow-x:auto"><table class="cal" style="width:100%"><tr><th>Borough</th><th>Appeals</th><th>Allowed</th><th>10+ homes</th><th>Allowed</th></tr>{rows}</table></div>
-<div class="apc" style="margin-top:14px"><div class="eyebrow">Latest appeal decisions on schemes of 10+ homes</div><ul class="apl" style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px">{rec}</ul></div>
-<style>.apl li{{display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line);padding-bottom:10px}}.apl li span{{color:#9fb0c8;font-size:13.5px}}</style>
+<div class="apc" style="margin-top:14px"><div class="eyebrow">Latest appeal decisions on schemes of 10+ homes · tap one for detail</div><div class="xl">{rec}</div></div>
 </div></section>'''
 
 
@@ -665,13 +746,22 @@ def insolvency_section():
     fl = d.get("developers_flagged") or []
     flag = ("<p class=\"pd-note\" style=\"color:#FF8A7A\">" + str(len(fl)) + " of the developers listed below appear in these notices: " +
             ", ".join(H.escape(f["company"].title()) for f in fl[:8]) + ".</p>") if fl else ""
-    li = "".join(f'<li><b>{H.escape(r["name"].title())}</b><span>{H.escape(r["notices"][0]["type"])} · {H.escape(r["notices"][0]["date"])}'
-                 f'{(" · <a href=\"" + H.escape(r["notices"][0]["url"]) + "\" target=\"_blank\" rel=\"noopener\">notice</a>") if re.match(r"https?://", str(r["notices"][0].get("url") or ""), re.I) else ""}</span></li>'
-                 for r in (d.get("recent") or [])[:15])
+    fln = {f["company"].upper() for f in fl}
+    def _in(r):
+        ns = r.get("notices") or []
+        nl = "".join(f'<li>{H.escape(n["date"])} · {H.escape(n["type"])}'
+                     + (f' · <a href="{H.escape(n["url"])}" target="_blank" rel="noopener">read the notice →</a>' if re.match(r"https?://", str(n.get("url") or ""), re.I) else "")
+                     + "</li>" for n in ns)
+        dev = r["name"].upper() in fln
+        body = ((f'<p class="xn" style="color:#FF8A7A">This company also appears among the developers at appeal below.</p>' if dev else "")
+                + f'<p>All notices in the last {d.get("days", 120)} days:</p><ul class="xul">{nl}</ul>'
+                + f'<p><a href="https://find-and-update.company-information.service.gov.uk/search/companies?q={__import__("urllib.parse").parse.quote(r["name"])}" target="_blank" rel="noopener">Look it up on Companies House →</a></p>')
+        n0 = ns[0] if ns else {"type": "", "date": ""}
+        return _xrow(H.escape(r["name"].title()), f'{H.escape(n0["type"])} · {H.escape(n0["date"])}' + (f' · {len(ns)} notices' if len(ns) > 1 else "") + (' · <em style="font-style:normal;color:#FF8A7A">developer</em>' if dev else ""), body)
+    li = "".join(_in(r) for r in (d.get("recent") or [])[:15])
     return f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Property and construction insolvencies</h2>
 <p class="pd-note">{d.get("count", 0):,} property, construction and development companies in UK insolvency notices in the last {d.get("days", 120)} days (The Gazette, the official public record; updated weekly, {d.get("generated", "")}). Names are matched by keyword, so some may be unrelated businesses.</p>{flag}
-<ul class="apl" style="list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px">{li}</ul>
-<style>.apl li{{display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line);padding-bottom:10px}}.apl li span{{color:#9fb0c8;font-size:13.5px}}.apl li a{{color:var(--accent)}}</style></div></section>'''
+<div class="xl" style="margin-top:12px">{li}</div></div></section>'''
 
 
 def developers_section():
@@ -683,14 +773,22 @@ def developers_section():
         return ""
     d = json.loads(p.read_text())
     cs = sorted(d.get("companies", []), key=lambda c: -c["homes"])[:40]
-    rows = "".join(
-        f'<tr><td><a href="https://find-and-update.company-information.service.gov.uk/company/{H.escape(c["number"])}" target="_blank" rel="noopener" style="color:var(--accent)">{H.escape(c["name"].title())}</a>'
-        f'<br><small style="color:#9fb0c8">{H.escape(", ".join(c["boroughs"][:3]))}</small></td><td>{c["appeals"]}</td><td>{c["allowed"]}</td><td>{c["homes"]:,}</td>'
-        f'<td>{c["outstanding"]} of {c["charges"]}</td><td>{H.escape(c["lender"].title()) if c["lender"] else "–"}{("<br><small style=\"color:#9fb0c8\">" + c["latest_charge"] + "</small>") if c["latest_charge"] else ""}</td>'
-        f'<td>{H.escape(c["status"])}</td></tr>' for c in cs)
+    def _dv(c):
+        ch = f'{c["outstanding"]} outstanding of {c["charges"]}' if c["charges"] else "none registered"
+        body = _xdl([("Companies House status", H.escape(c["status"]) + (f' (since {H.escape(c["since"])})' if c.get("since") else "")),
+                     ("Boroughs appealed in", ", ".join(_bl(x) for x in c["boroughs"])),
+                     ("Appeals", f'{c["appeals"]} decided, {c["allowed"]} allowed'), ("Homes appealed", f'{c["homes"]:,}'),
+                     ("Last appeal", H.escape(c.get("last_appeal") or "")),
+                     ("Registered charges", ch),
+                     ("Latest charge holder", H.escape(c["lender"].title()) + (f' ({H.escape(c["latest_charge"])})' if c.get("latest_charge") else "") if c.get("lender") else "")]) \
+            + '<p class="xn">An outstanding charge is usually a loan secured on land or on the company.</p>' \
+            + f'<p><a href="https://find-and-update.company-information.service.gov.uk/company/{H.escape(c["number"])}" target="_blank" rel="noopener">Open on Companies House →</a></p>'
+        sub = f'{c["homes"]:,} homes appealed · {c["appeals"]} appeal{"s" if c["appeals"] != 1 else ""}, {c["allowed"]} allowed · ' + (f'{c["outstanding"]} charges outstanding' if c["outstanding"] else "no outstanding charges")
+        return _xrow(H.escape(c["name"].title()), sub, body)
+    rows = "".join(_dv(c) for c in cs)
     return f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Developers at appeal, and who lends to them</h2>
 <p class="pd-note">Companies that appealed against London planning decisions on schemes of 5+ homes (Planning Inspectorate casework), matched to Companies House, with their registered charges: outstanding charges are usually loans secured on land or the company. Public records, updated weekly ({d.get("generated", "")}). Data, not investment advice.</p>
-<div class="apc" style="overflow-x:auto;margin-top:12px"><table class="cal" style="width:100%;min-width:720px"><tr><th>Company</th><th>Appeals</th><th>Allowed</th><th>Homes appealed</th><th>Charges outstanding</th><th>Latest charge holder</th><th>Status</th></tr>{rows}</table></div></div></section>'''
+<div class="apc xl" style="margin-top:12px">{rows}</div></div></section>'''
 
 
 def affordable_section():
@@ -705,7 +803,7 @@ def affordable_section():
         return ""
     last = ys[-1]
     b = d["boroughs"][last]
-    rows = "".join(f'<tr><td>{H.escape(k)}</td><td>{v["starts"]:,}</td><td>{v["social_starts"]:,}</td><td>{v["completions"]:,}</td></tr>'
+    rows = "".join(f'<tr><td>{_bl(k)}</td><td>{v["starts"]:,}</td><td>{v["social_starts"]:,}</td><td>{v["completions"]:,}</td></tr>'
                    for k, v in sorted(b.items(), key=lambda kv: -kv[1]["starts"]))
     trend = "".join(f'<div><b>{d["london"][y]["starts"]:,}</b><span>affordable starts {H.escape(y)}</span></div>' for y in ys[-4:])
     return f'''<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Affordable homes started with GLA funding</h2>

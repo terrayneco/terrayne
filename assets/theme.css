@@ -186,3 +186,15 @@ html.ty-in[data-sec] nav .nr .nsign,html.ty-in[data-sec] nav .nr a.nfree,html.ty
 .tyback{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:7px 13px;border:1px solid #24365a;border-radius:99px;background:#101e35;color:#fff!important;font-size:13.5px;font-weight:500;text-decoration:none!important}.tyback:hover{border-color:var(--accent);color:var(--accent)!important}.tyback+.crumb{margin-top:0}
 /* Borough names that link to their borough page */
 a.blk{color:inherit!important;text-decoration:underline;text-decoration-color:rgba(245,181,68,.55);text-underline-offset:3px}a.blk:hover{color:var(--accent)!important}
+
+/* tap-to-open rows (appeals, insolvencies, developers, tenders) */
+.xl{display:grid}.xd{border-bottom:1px solid var(--line)}.xd:last-child{border-bottom:0}
+.xs{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:12px 34px 12px 0;position:relative}
+.xs::-webkit-details-marker{display:none}.xs b{color:#fff;font-weight:600;font-size:15px}.xs span{color:#9fb0c8;font-size:13.5px}
+.xs:hover b{color:var(--accent)}
+.xs::after{content:"";position:absolute;right:8px;top:20px;width:7px;height:7px;border-right:1.6px solid #9fb0c8;border-bottom:1.6px solid #9fb0c8;transform:rotate(45deg);transition:transform .2s}
+.xd[open]>.xs::after{transform:translateY(4px) rotate(-135deg);border-color:var(--accent)}
+.xb{padding:0 0 14px;color:#c9d3e3;font-size:14px;line-height:1.55}.xb p{margin:6px 0}.xb a{color:var(--accent)}
+.xdl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:10px 0;font-size:13.5px}.xdl dt{color:#9fb0c8}.xdl dd{margin:0;color:#fff}
+.xn{color:#9fb0c8!important;font-size:13px}.xul{margin:4px 0 8px;padding-left:18px}
+@media(max-width:560px){.xdl{grid-template-columns:1fr;gap:2px}.xdl dd{margin-bottom:6px}}

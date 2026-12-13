@@ -98,6 +98,13 @@ When giving Charlie the Mac copy command, pin it to the pushed commit (`https://
 - Every borough name links to its page: Python uses `boroughs.url/link` (pages.py `_blink`/`_blabel`), page JS uses theme.js `tyBorough(name)` / `tyBoroughLink(name, esc)` (same name rules as `boroughs.key`; keep them in step). Link style `a.blk` in theme.css.
 - Scheme rows open with a down arrow: planning.html feed (`tr.fr` + hidden `tr.fx` detail row) and the /live/ Odds list (`details.lv-d`).
 
+- Tap-to-open rows (`details.xd` > `summary.xs` + `.xb`, `.xdl` key/value list; styles in theme.css): appeals on /live/, insolvencies and developers on /signals/, tenders on /developers/ (products.py `_xrow`/`_xdl`).
+- Book a demo: every "Book a demo" / walkthrough button goes to `/demo/` (products.py `DEMO_BODY`), a form that inserts into `access_requests` with interest "Demo · <role> · <message>" (anon insert, rate-limited by the existing trigger). admin.html lists them under "Demo requests and leads"; other requests stay under "Other access requests".
+
+## Admin (Dec 2026)
+- admin-stats adds `billing.one_off*` (Stripe Checkout payment sessions by metadata.kind: report / appraisal / timeline; included in the revenue chart and 30-day KPI) and `usage` (saved places, Monitor deals and loan total, grades, API keys/calls, TERRAYNE / AI uses by mode, free score checks, top users); `people[]` gets places, loan_rows, api_30d, ai_30d. Redeploy admin-stats after changing it.
+- admin.html "Data health": fetches each public data file's `generated` date against its cadence (FILES) and the last run of each workflow from the public GitHub API (JOBS; CSP allows api.github.com).
+
 ## Cities
 - London: full index (planning + official stats). Manchester (beta): `scripts/city.py` builds data/manchester/ from brownfield registers (scored on hectares), Land Registry new-build sales, ORR rail, ONS population, LR resale prices. Greater Manchester has no open planning-applications feed.
 - `scripts/signals.py` has a CITIES config; `signals.configure(city)` switches every loader. Add a city there + in `CITY_AREAS` (city.py) + `CITYCFG`/`CK_CITIES` in the page JS.

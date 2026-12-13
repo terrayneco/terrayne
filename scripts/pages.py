@@ -1243,7 +1243,7 @@ def classma_page(cm):
 <p class="ap-sub" style="margin:0 auto 6px">Pro is £29 a month, or £290 a year. Team is £99 a month for up to 5 people. Cancel any time.</p>
 <p class="ap-sub" style="margin:0 auto 6px">Work at a planning consultancy or developer? We’re taking on a small number of London firms as founding partners, with a guided setup and a say in what we build next.</p>
 <div class="ap-cta" style="justify-content:center"><a class="btn" href="/account.html?signup&amp;plan=pro">Get Pro</a><a class="btn ghost" href="/account.html?signup">Start free</a>
-<a class="btn ghost" href="mailto:charlie@terrayne.co?subject=Terrayne%20walkthrough" data-ev="demo_click">Book a 15-minute walkthrough</a></div></div>
+<a class="btn ghost" href="/demo/" data-ev="demo_click">Book a 15-minute walkthrough</a></div></div>
 </div></section>
 <section class="ap-s"><div class="wrap"><h2>Questions</h2>{faq_html(qs)}
 <p class="small muted" style="margin-top:22px">Source: GLA Planning London Datahub. Contains public sector information licensed under the Open Government Licence v3.0. Statuses can change, so check the council record by reference. Not legal or planning advice.</p></div></section>"""
@@ -1332,18 +1332,26 @@ def tenders_section():
         if k in seen or re.search(r"system|software|platform", t["title"], re.I):
             continue
         seen.add(k)
-        items.append({**t, "summary": (t["summary"][:240].rsplit(" ", 1)[0] + "…") if len(t.get("summary") or "") > 240 else t.get("summary")})
+        items.append({**t, "full": t.get("summary"), "summary": (t["summary"][:240].rsplit(" ", 1)[0] + "…") if len(t.get("summary") or "") > 240 else t.get("summary")})
     items = items[:12]
     if not items:
         return ""
-    li = "".join(f'<li><b>{e(t["title"])}</b><span>{e(t["buyer"])} · published {e(t["published"])}'
-                 f'{(" · closes " + e(t["deadline"])) if t.get("deadline") else ""}{(" · £" + format(int(t["value"]), ",")) if t.get("value") else ""}'
-                 f'{(" · <a href=\"" + e(t["url"]) + "\" target=\"_blank\" rel=\"noopener\">notice</a>") if web(t.get("url")) else ""}</span>'
-                 f'{("<em>" + e(t["summary"]) + "</em>") if t.get("summary") else ""}</li>' for t in items)
+    def _td(t):
+        full = (t.get("full") or t.get("summary") or "").strip()
+        if full and full[-1] not in ".!?)…":
+            full += "…"
+        dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in [("Buyer", e(t["buyer"])), ("Published", e(t["published"])),
+                     ("Closes", e(t.get("deadline") or "")), ("Value", ("£" + format(int(t["value"]), ",")) if t.get("value") else ""),
+                     ("Source", e(t.get("source") or ""))] if v)
+        body = (f"<p>{e(full)}</p>" if full else "") + f'<dl class="xdl">{dl}</dl>' + \
+            (f'<p><a href="{e(t["url"])}" target="_blank" rel="noopener">Read the full notice →</a></p>' if web(t.get("url")) else "")
+        sub = e(t["buyer"]) + (f' · closes {e(t["deadline"])}' if t.get("deadline") else f' · published {e(t["published"])}') + \
+            ((" · £" + format(int(t["value"]), ",")) if t.get("value") else "")
+        return f'<details class="xd"><summary class="xs"><b>{e(t["title"])}</b><span>{sub}</span></summary><div class="xb">{body}</div></details>'
+    li = "".join(_td(t) for t in items)
     return f"""<section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Council housing and development opportunities</h2>
 <p class="muted">London boroughs, the GLA and housing bodies advertising for development partners, joint ventures, land sales, and contractors to build new homes, from Find a Tender and Contracts Finder (updated weekly).</p>
-<ul class="tnd" style="list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px">{li}</ul>
-<style>.tnd li{{display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--line);padding-bottom:12px}}.tnd li span{{color:#9fb0c8;font-size:13.5px}}.tnd li a{{color:var(--accent)}}.tnd li em{{font-style:normal;color:#c9d3e3;font-size:14px}}</style>
+<div class="xl" style="margin-top:14px">{li}</div>
 </div></section>"""
 
 
