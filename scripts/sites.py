@@ -297,6 +297,67 @@ def rsum(rd):
                                "time_limit", "reserved", "amend", "s106", "gateway2", "last")} if rd else None
 
 
+# ---------- Supply Outlook: London's new homes, forecast by quarter ----------
+def _district(pc):
+    pc = (pc or "").upper().strip()
+    m = re.match(r"^([A-Z]{1,2}\d[A-Z\d]?)\s*\d[A-Z]{2}$", pc)
+    return m.group(1) if m else None
+
+
+def supply_outlook(pipe, recs, stage, rate, today, qs):
+    """Forecast completions by quarter for London, each borough (public) and each postcode district (private):
+    for sale, build-to-rent and affordable, split into schemes already under construction (counted in full) and
+    approved schemes not yet started (counted at the borough's 3-year start rate). Plus a back-test: forecast from four
+    years ago, using only what was recorded before then, against what boroughs have since recorded as completed."""
+    def blank():
+        return [[0, 0, 0, 0, 0, 0] for _ in qs]
+    lon, bor, dis = blank(), {}, {}
+    for p in pipe:
+        k = qkey(p["exp"])
+        if k not in qs:
+            continue
+        i, w = qs.index(k), (1 if p["state"] == "started" else p["w"])
+        off = 0 if p["state"] == "started" else 1
+        for arr in (lon, bor.setdefault(p["lpa"], blank()), dis.setdefault(_district(p["postcode"]) or "?", blank())):
+            arr[i][0 + off] += p["sale"] * w; arr[i][2 + off] += p["rent"] * w; arr[i][4 + off] += p["aff"] * w
+    rnd = lambda a: [[round(x) for x in q] for q in a]  # noqa: E731
+    # back-test
+    test = None
+    try:
+        C = today - dt.timedelta(days=4 * 365)
+        end = today - dt.timedelta(days=365)
+        pred, act, pb, ab = 0.0, 0, {}, {}
+        n = 0
+        for r in recs:
+            if r["decision"] >= C.isoformat() or (r["complete"] and r["complete"] < C.isoformat()):
+                continue
+            r2 = dict(r, start=r["start"] if (r["start"] and r["start"] < C.isoformat()) else None, superseded=False, lapsed=False)
+            fc = forecast(r2, stage, rate, C)
+            if not fc or fc["overdue"]:
+                continue
+            n += 1
+            w = 1 if fc["state"] == "started" else fc["w"]
+            if C.isoformat() <= fc["exp"] < end.isoformat():
+                pred += r["homes"] * w; pb[r["lpa"]] = pb.get(r["lpa"], 0) + r["homes"] * w
+            if r["complete"] and C.isoformat() <= r["complete"] < end.isoformat():
+                act += r["homes"]; ab[r["lpa"]] = ab.get(r["lpa"], 0) + r["homes"]
+        errs = sorted(abs(pb.get(b, 0) - ab[b]) / ab[b] for b in ab if ab[b] >= 300)
+        test = {"from": C.isoformat(), "to": end.isoformat(), "schemes": n, "forecast": round(pred), "recorded": act,
+                "london_error_pct": round((pred - act) / act * 100, 1) if act else None,
+                "borough_median_error_pct": round(errs[len(errs) // 2] * 100, 1) if errs else None, "boroughs_tested": len(errs),
+                "note": "Forecast made as at the start date from the records before it, against completions boroughs have since recorded "
+                        "for the same schemes. Boroughs record completions late, so the recorded figure is a floor."}
+    except Exception as e:  # noqa: BLE001
+        print("supply test skipped:", e, file=sys.stderr)
+    public = {"generated": today.isoformat(), "quarters": qs, "fields": ["sale started", "sale approved (weighted)", "rent started", "rent approved (weighted)",
+              "affordable started", "affordable approved (weighted)"], "london": rnd(lon), "boroughs": {b: rnd(v) for b, v in bor.items()},
+              "test": test, "schemes": len(pipe),
+              "notes": "Terrayne Timeline forecasts for every approved or started London scheme of 10+ homes. Schemes under construction count in "
+                       "full; approved schemes count at their borough's 3-year start rate. Tenure from the borough's unit records (estimated "
+                       "from the affordable share where missing). Homes in schemes not yet approved are not included, so later quarters understate supply."}
+    return {"public": public, "districts": {k: rnd(v) for k, v in dis.items() if k != "?"}, "test": test}
+
+
 # ---------- Planning Precedent: what was approved or refused nearby, and why ----------
 THEMES = [
     ("height", "Height, scale and massing", r"height|tall|storey|scale|massing|bulk|overbearing|townscape|skyline|dominant"),
@@ -632,14 +693,16 @@ def main():
             remaining = max(0, r["units"] - r["done_units"])
             frac = remaining / r["units"]
             sale, rent, est = round(r["sale"] * frac), round(r["rent"] * frac), False
+            affh = max(0, round((r["units"] - r["sale"] - r["rent"]) * frac))
         else:
             aff = (r["affordable_pct"] or 35) / 100
             sale, rent, est = round(r["homes"] * (1 - aff) * (sale_share / (1 - 0.35) if sale_share else 0.75)), 0, True
             sale = min(sale, r["homes"])
-        if sale <= 0 and rent <= 0:
+            affh = max(0, r["homes"] - sale)
+        if sale <= 0 and rent <= 0 and affh <= 0:
             continue
         p = {"ref": r["ref"], "lpa": r["lpa"], "site": r["site"], "postcode": r["postcode"], "lat": r["lat"], "lon": r["lon"],
-             "homes": r["homes"], "sale": sale, "rent": rent, "est": est, "intended_finish": r["intended_finish"], **fc}
+             "homes": r["homes"], "sale": sale, "rent": rent, "aff": affh, "est": est, "intended_finish": r["intended_finish"], **fc}
         pipe.append(p)
         qk = qkey(fc["exp"])
         if qk not in qs:
@@ -652,6 +715,9 @@ def main():
         else:
             v[1] = round(v[1] + sale * fc["w"], 1)
         v[2] += rent
+
+    supply = supply_outlook(pipe, recs, stage, rate, today, qs[:20])
+    print("supply:", json.dumps(supply.get("test") or {})[:400], file=sys.stderr)
 
     # sector centroids for the absorption side (OS Code-Point Open via signals.py) + new-build sales (newbuild.json)
     sectors = {}
@@ -757,6 +823,8 @@ def main():
     for x in stalled[:8]:
         print(" ", x["priority"], x["stage"], x["lpa"], x["ref"], x["homes"], x["site"][:40], "|", x["signal_label"], "|", [a["k"] for a in x["activity"]])
     if dry:
+        print("supply london next 8 quarters:", [sum(q) for q in supply["public"]["london"][:8]], "test:", supply["test"])
+        return
         decs = decisions(dt.date(2016, 1, 1)); prec = precedent_summary(decs, today)
         print("precedent:", len(decs), {k: prec[k] for k in ("decided", "refused", "with_reasons", "appealed", "allowed")})
         print(json.dumps(prec["london"], indent=0)[:1500])
@@ -779,6 +847,9 @@ def main():
              "schemes.json": {"generated": today.isoformat(), "schemes": recs}}
     if decs:
         files["decisions.json"] = {"generated": today.isoformat(), "decisions": decs}
+    (ROOT / "data" / "supply.json").write_text(json.dumps(supply["public"], separators=(",", ":"), ensure_ascii=False))
+    files["supply.json"] = {"generated": today.isoformat(), "quarters": supply["public"]["quarters"], "districts": supply["districts"],
+                            "schemes": [{k: p[k] for k in ("ref", "lpa", "site", "postcode", "homes", "sale", "rent", "aff", "est", "exp", "worst", "w", "state", "intended_finish")} for p in pipe]}
     import private_data
     for name, body in files.items():
         (PRIV / f"sites-{name}").write_text(json.dumps(body, separators=(",", ":"), ensure_ascii=False))
