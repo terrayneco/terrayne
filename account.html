@@ -460,7 +460,7 @@ places:async function(){
   var row={owner:S.user.id,label:$("pl-lab").value.trim().slice(0,60),postcode:g.result.postcode,lat:g.result.latitude,lon:g.result.longitude,radius_m:ent?parseInt($("pl-r").value,10):800};
   var x=await sb.from("saved_places").insert(row);if(x.error){msg("pl-msg",x.error.message);return}P_places()};
  $("pl-body").querySelectorAll("[data-del]").forEach(function(b){b.onclick=async function(){if(!confirm("Remove this place and its alerts?"))return;await sb.from("saved_places").delete().eq("id",b.dataset.del);P_places()}});
- if(window.tyMonitor)tyMonitor(P,ent,{sb:sb,uid:S.user.id,reload:P_places});
+ if(window.tyMonitor)tyMonitor(P,ent||!!(S.profile&&S.profile.api_access),{sb:sb,uid:S.user.id,reload:P_places});
 },
 profile:function(){var p=S.profile;if(window.tyApiKeys)tyApiKeys({sb:sb});$("ent-form").classList.toggle("hide",!(S.plan==="enterprise"&&!p.team_owner));$("ent-brand").value=p.brand_name||"";$("ent-logo").value=p.brand_logo||"";$("ent-slack").value=p.slack_webhook||"";$("pf-name").value=p.full_name||"";$("pf-company").value=p.company||"";$("pf-title").value=p.job_title||"";$("pf-brief").checked=p.brief_email!==false;$("pf-instant-w").classList.toggle("hide",S.plan!=="enterprise");$("pf-instant").checked=p.instant_email!==false;var hasU=("brief_uses" in p)&&(S.plan==="pro"||S.plan==="enterprise");$("pf-uses-w").classList.toggle("hide",!hasU);document.querySelectorAll("input[name=pf-use]").forEach(function(c){c.checked=!p.brief_uses||p.brief_uses.indexOf(c.value)>-1});$("em-email").value=S.user.email||""},
 billing:function(){
@@ -578,6 +578,6 @@ boot();
 </script>
 <script src="assets/track.js?v=4cbe09a6"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed3ce7710a55414f8f881c84da8964aa"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="assets/i18n.js?v=df5b57a5"></script><script src="assets/motion.js?v=95268af7"></script><script src="assets/monitor.js?v=e804a76f"></script><script src="assets/apikeys.js?v=bdae74d7"></script>
+<script src="assets/i18n.js?v=df5b57a5"></script><script src="assets/motion.js?v=95268af7"></script><script src="assets/monitor.js?v=789ce25e"></script><script src="assets/apikeys.js?v=bdae74d7"></script>
 </body>
 </html>

@@ -437,11 +437,17 @@ def main():
             if sec:
                 a = acc.setdefault(sec, [0, 0, 0])
                 a[0] += la; a[1] += lo; a[2] += 1
-        nb = json.loads((ROOT / "data" / "newbuild.json").read_text())
-        for sec, (la, lo, n) in acc.items():
-            v = nb["sectors"].get(sec)
-            sectors[sec] = [round(la / n, 4), round(lo / n, 4)] + (v if v else [0, None, 0, None])
-        nb_window, nb_latest = nb.get("window"), nb.get("latest_sale")
+        es = ROOT / "data" / "exit-sales.json"
+        if es.exists():   # mature years from scripts/exit_test.py: [lat, lon, new-build sales/yr, nb median, resales/yr, resale median]
+            ed = json.loads(es.read_text())
+            sectors = {k: v for k, v in ed["sectors"].items()}
+            nb_window, nb_latest = ed.get("years"), ed.get("generated")
+        else:             # fallback: the latest (under-registered) 24 months from newbuild.json, per year
+            nb = json.loads((ROOT / "data" / "newbuild.json").read_text())
+            for sec, (la, lo, n) in acc.items():
+                v = nb["sectors"].get(sec)
+                sectors[sec] = [round(la / n, 4), round(lo / n, 4)] + ([round(v[0] / 2, 1), v[1], v[2], v[3]] if v else [0, None, 0, None])
+            nb_window, nb_latest = nb.get("window"), nb.get("latest_sale")
     except Exception as e:  # noqa: BLE001
         print("sector centroids skipped:", type(e).__name__, e, file=sys.stderr)
         nb_window = nb_latest = None
@@ -455,7 +461,7 @@ def main():
                 for i, v in c["q"].items():
                     if abs(int(i) - qi) <= 4:
                         comp += v[0] + v[1]
-        sold = sum(s[2] for s in sectors.values() if s[2] and km(lat, lon, s[0], s[1]) <= 1.5) / 2
+        sold = sum(s[2] for s in sectors.values() if s[2] and km(lat, lon, s[0], s[1]) <= 1.5)
         return comp, sold
     dist = []
     for p in pipe[:: max(1, len(pipe) // 600)]:
@@ -504,9 +510,10 @@ def main():
           "pipeline": {"schemes": len(pipe), "sale": sum(p["sale"] for p in pipe), "rent": sum(p["rent"] for p in pipe),
                        "started": sum(1 for p in pipe if p["state"] == "started")},
           "boroughs": {b["lpa"]: b.get("sale_2y", 0) for b in bor.values()},
+          "sales_basis": "per year",
           "notes": "For-sale homes from the borough’s unit tenures (market sale and discount market sale; build-to-rent and affordable "
                    "homes are counted separately or left out). Finish dates are Terrayne Timeline forecasts; schemes not yet started "
-                   "count at the borough’s 3-year start rate. New-build sales are HM Land Registry registrations, which run months late."}
+                   "count at the borough’s 3-year start rate. New-build sales are HM Land Registry standard sales per year over the latest mature years (recent months are under-registered)."}
     tpath = ROOT / "data" / "exit-test.json"
     if tpath.exists():
         ex["test"] = json.loads(tpath.read_text())

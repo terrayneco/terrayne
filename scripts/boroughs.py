@@ -104,6 +104,9 @@ def build(pages_mod, css=""):
     off, ix, tl = _load("official.json") or {}, _load("indexes.json") or {}, _load("timeline.json") or {}
     cm, ap, lv = _load("classma.json") or {}, _load("appeals.json") or {}, _load("live.json") or {}
     fd, bo = _load("feed.json") or {}, _load("borough.json") or {}
+    stl, exd = _load("stalled.json") or {}, _load("exit.json") or {}
+    STB = {key(b.get("lpa")): b for b in (stl.get("boroughs") or [])}
+    EXB = {key(k): v for k, v in (exd.get("boroughs") or {}).items()}
     O, T, C, A = _by(off.get("boroughs")), _by(tl.get("boroughs")), _by(cm.get("boroughs"), "borough"), _by(ap.get("boroughs"))
     DI = _by((ix.get("delivery") or {}).get("boroughs"), "name")
     AI = _by((ix.get("activity") or {}).get("boroughs"), "name")
@@ -219,6 +222,19 @@ def build(pages_mod, css=""):
             li = "".join(f'<li><b>{e(s.get("site") or "Site")}</b><span>{nf(s.get("homes"))} homes · {e(s.get("type", ""))} application · ref {e(s.get("ref", ""))}</span>'
                          f'<em style="color:{"#3DDC97" if s.get("odds", 0) >= .8 else "#F5B544" if s.get("odds", 0) >= .6 else "#FF8A7A"}">{round(s.get("odds", 0) * 100)}%</em></li>' for s in pend)
             sec.append(("Biggest schemes waiting for a decision", "With Terrayne’s approval odds (beta).", f'<ul class="sl">{li}</ul><p class="pd-note"><a href="/live/">All pending schemes and how the odds work →</a></p>'))
+        sb_ = STB.get(slug)
+        if sb_ and sb_.get("sites"):
+            free = [x for x in (stl.get("free") or []) if key(x.get("lpa")) == slug]
+            li = (f'<li><b>{nf(sb_["sites"])}</b> approved schemes of 10+ homes with no start recorded ({nf(sb_["homes"])} homes)</li>'
+                  f'<li><b>{nf(sb_["expiring12"])}</b> of them expire within 12 months</li>'
+                  f'<li><b>{nf(sb_["high"])}</b> high priority: expiring soon with nothing applied for since approval</li>'
+                  + "".join(f'<li><b>{e(x.get("site") or x.get("ref"))}</b>: {nf(x.get("homes"))} homes, expires {e(x.get("expiry"))}</li>' for x in free[:3]))
+            sec.append(("Stalled sites", "Permissions with no start recorded. No start recorded doesn’t always mean not started.",
+                        f'<ul class="bl">{li}</ul><p class="pd-note"><a href="/stalled-sites/">Every stalled site in London →</a></p>'))
+        if EXB.get(slug):
+            sec.append(("Homes for sale finishing soon", "From Terrayne Exit Intelligence (beta).",
+                        f'<ul class="bl"><li><b>{nf(EXB[slug])}</b> for-sale homes forecast to finish in the next two years (approved schemes weighted by the borough’s start rate)</li></ul>'
+                        f'<p class="pd-note"><a href="/exit/">Check exit pressure for a site →</a></p>'))
         fresh = [r for r in (fd.get("rows") or []) if key(r.get("borough")) == slug][:5]
         if fresh:
             li = "".join(f'<li><b>{e(r.get("site", "Site"))}</b><span>{e(r.get("summary", ""))} Filed {e(r.get("valid", ""))} · {e(r.get("status", ""))}</span></li>' for r in fresh)

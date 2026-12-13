@@ -174,7 +174,7 @@ function read(lat,lon,fin,own){var qs=X.quarters,k=qk(fin),qi=qs.indexOf(k);if(q
  X.cells.forEach(function(c){if(km(lat,lon,c.lat,c.lon)<=1.5){for(var i in c.q){var v=c.q[i];byq[+i][0]+=v[0];byq[+i][1]+=v[1];if(Math.abs(+i-qi)<=4){comp+=v[0]+v[1];started+=v[0]}}}});
  comp=Math.max(0,comp-own);var sold=0,nb=[],rs=[];
  for(var s in X.sectors){var v=X.sectors[s];if(v[2]&&km(lat,lon,v[0],v[1])<=1.5){sold+=v[2];if(v[3])nb.push(v[3]);if(v[5])rs.push(v[5])}}
- sold/=2;var med=function(a){a.sort(function(x,y){return x-y});return a.length?a[Math.floor(a.length/2)]:null};
+ if(X.sales_basis!=="per year")sold/=2;var med=function(a){a.sort(function(x,y){return x-y});return a.length?a[Math.floor(a.length/2)]:null};
  var b=X.bands||{},ratio=sold>=10?comp/sold:null,band=ratio==null?null:ratio<=b.p50?"low":ratio<=b.p75?"moderate":ratio<=b.p90?"high":"very high";
  return{qi:qi,comp:comp,started:started,sold:sold,ratio:ratio,band:band,byq:byq,nb:med(nb),rs:med(rs)}}
 function chart(R,qs){var W=900,Hh=230,pl=48,pb=30,pt=12,n=qs.length,mx=1;R.byq.forEach(function(v){mx=Math.max(mx,v[0]+v[1])});
@@ -242,7 +242,7 @@ def exit_tool(pages_mod, CSS):
 <section class="ap-s" style="padding-top:0"><div class="wrap pd-two">
 <div class="apc"><div class="eyebrow">How it works</div><ul class="pd-list">
 <li><b>Competing supply</b>: for-sale homes (market sale and discount market sale, from each scheme’s recorded unit tenures) in every London scheme of 10+ homes that is approved or under construction, with a Terrayne Timeline finish date. Approved schemes count at their borough’s 3-year start rate.</li>
-<li><b>Absorption</b>: new-build homes sold within 1.5 km, from HM Land Registry, per year.</li>
+<li><b>Absorption</b>: new-build homes sold within 1.5 km per year, from HM Land Registry, averaged over the latest three years it has largely filled in (recent months are under-registered).</li>
 <li><b>Pressure</b> is the first over the second, for the year either side of your finish, compared with the same measure across London’s pipeline: low (below the middle), moderate, high (top quarter), very high (top tenth).</li></ul></div>
 <div class="apc"><div class="eyebrow">Limits, honestly</div><ul class="pd-list">
 <li>Land Registry records new-build sales months after completion and leaves out bulk and build-to-rent sales, so absorption is understated everywhere. Read the bands, not the raw ratio.</li>

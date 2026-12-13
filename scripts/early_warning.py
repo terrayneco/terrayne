@@ -179,7 +179,7 @@ class Exit:
                     if abs(int(i) - qi) <= 4:
                         comp += v[0] + v[1]; started += v[0]
         comp = max(0.0, comp - own_sale)
-        sold = sum(s[2] for s in e["sectors"].values() if s[2] and S.km(lat, lon, s[0], s[1]) <= 1.5) / 2
+        sold = sum(s[2] for s in e["sectors"].values() if s[2] and S.km(lat, lon, s[0], s[1]) <= 1.5) / (1 if e.get("sales_basis") == "per year" else 2)
         b = e.get("bands") or {}
         ratio = comp / sold if sold >= 10 else None
         band = None if ratio is None else "low" if ratio <= (b.get("p50") or 1) else "moderate" if ratio <= (b.get("p75") or 2) else "high" if ratio <= (b.get("p90") or 3) else "very high"
@@ -326,7 +326,8 @@ def main():
     try:
         places = sb("GET", "/rest/v1/saved_places?select=id,owner,label,postcode,lat,lon,homes,stage,tall,loan,rate,borough,grade,grade_prev,grade_at,borrower,company_number,planning_ref,finish") or []
     except urllib.error.HTTPError as e:
-        sys.exit(f"saved_places columns missing (run supabase/2026-12-early-warning.sql): {e}")
+        print(f"Early Warning is waiting for its database update (run supabase/2026-12-early-warning.sql): {e}")
+        return
     plans, lic = {}, {p["id"]: p.get("api_access") for p in (sb("GET", "/rest/v1/profiles?select=id,api_access") or [])}
     keep = []
     for pl in places:
@@ -342,7 +343,8 @@ def main():
         return
     recs = (private("schemes.json") or {}).get("schemes", [])
     if not recs:
-        sys.exit("no site engine records in private storage (run the Timeline workflow, mode build or sites)")
+        print("No site engine records in private storage yet (run the Timeline workflow, mode build or sites).")
+        return
     by_ref = {}
     for r in recs:
         by_ref.setdefault(norm_ref(r["ref"]), []).append(r)

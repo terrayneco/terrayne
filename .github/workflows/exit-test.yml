@@ -26,5 +26,5 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          git add data/exit-test.json || true
+          git add data/exit-test.json data/exit-sales.json || true
           git diff --cached --quiet || (git commit -m "Exit Intelligence test refresh" && git pull --rebase && git push)

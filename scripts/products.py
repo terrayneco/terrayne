@@ -646,9 +646,9 @@ def lenders_page(pages_mod):
 
 <section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Where it fits in a loan</h2>
 <div class="pd-grid lnd lnd4">
-<div class="apc"><div class="eyebrow">1 · Screening</div><h3>Is the programme realistic?</h3><p>Run any site through Timeline: likely and worst-case finish by stage, against similar schemes in the same borough, with the cost of each month of delay on your loan. Free, in under a minute.</p><a href="/timeline/">Timeline calculator →</a></div>
+<div class="apc"><div class="eyebrow">1 · Screening</div><h3>Is the programme realistic, and will it sell?</h3><p>Run any site through Timeline: likely and worst-case finish by stage, against similar schemes in the same borough, with the cost of each month of delay on your loan. Then Exit (beta): the competing for-sale homes finishing nearby at the same time. Both free.</p><a href="/timeline/">Timeline calculator →</a> <a href="/exit/">Exit check →</a></div>
 <div class="apc"><div class="eyebrow">2 · Credit paper</div><h3>A grade and the evidence behind it</h3><p>A Terrayne Grade (A to D) for timeline risk, and a Timeline Report as an A4 PDF: the stage clock, the 10 nearest completed comparable schemes, the borough’s official planning record, constraints and appeals. £249, or included on Team and licences.</p><a href="/products/grades/">Grades →</a></div>
-<div class="apc"><div class="eyebrow">3 · Monitoring</div><h3>Your whole London book, watched</h3><p>Upload your loan book as a CSV. Monitor gives every site a grade, expected finish and delay cost, flags grade changes, and sends same-day alerts when something is filed, approved or refused nearby.</p><a href="/products/monitor/">Monitor →</a></div>
+<div class="apc"><div class="eyebrow">3 · Monitoring · Early Warning</div><h3>Your whole London book, checked every morning</h3><p>Upload your loan book as a CSV. Each site is matched to its own permission and checked daily: expiry with no start, applications on the site, your finish against ours, the borrower at Companies House and exit pressure. New warnings are emailed, with a portfolio PDF for committee.</p><a href="/products/early-warning/">Early Warning →</a></div>
 <div class="apc"><div class="eyebrow">4 · Portfolio and data</div><h3>Into your own systems</h3><p>API keys and a written data licence for internal use: timelines, grades, the Momentum Index and official statistics, refreshed every week.</p><a href="/products/api/">Index &amp; API →</a></div>
 </div></div></section>
 
@@ -680,7 +680,7 @@ def lenders_page(pages_mod):
 .lnd-b{{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:rgba(245,181,68,.45)!important;background:rgba(245,181,68,.06)!important}}.lnd-b>div:first-child{{flex:1 1 420px}}.lnd-b p{{color:#c9d3e3;margin:0}}</style>
 <p class="pd-note wrap" style="margin-top:0">Figures updated {gen}. Information, not advice.</p>'''
     return pages_mod.page("Terrayne for development lenders: London timeline risk, grades and monitoring | Terrayne",
-                          "How long will a London scheme really take, and what will delay cost? Timeline, Grades and Monitor for development lenders, from the boroughs’ own records.",
+                          "How long will a London scheme really take, what will delay cost, and will it sell? Timeline, Grades, Early Warning and Exit for development lenders, from the boroughs’ own records.",
                           "/lenders/", CSS + LIVE_CSS + body)
 
 
@@ -716,7 +716,7 @@ DEMO_BODY = """<section class="pd-h"><div class="wrap"><div class="crumb"><a hre
 <script>(function(){var f=document.getElementById("dmf"),m=document.getElementById("dmm"),b=document.getElementById("dmb"),C=window.TERRAYNE||{};
 f.addEventListener("submit",async function(e){e.preventDefault();var v=function(k){return (f.elements[k].value||"").trim()};
  if(v("web")){m.textContent="Thanks, we’ll be in touch.";return}
- if(!v("name")||!/^[^@\\s]+@[^@\\s]+\.[^@\\s]+$/.test(v("email"))){m.textContent="Please add your name and a valid email.";return}
+ if(!v("name")||!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(v("email"))){m.textContent="Please add your name and a valid email.";return}
  b.disabled=true;b.textContent="Sending…";m.textContent="";
  try{var r=await fetch(C.supabaseUrl+"/rest/v1/access_requests",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey,Prefer:"return=minimal"},
    body:JSON.stringify({name:v("name"),email:v("email"),company:v("company"),interest:("Demo · "+v("role")+(v("msg")?" · "+v("msg"):"")).slice(0,1990)})});
@@ -1028,7 +1028,7 @@ def index_page(pages_mod, kind):
 # (source, what we take from it, where it's used [(label, url)], how often we refresh it, data file whose date we show or None)
 SOURCES = [
     ("GLA Planning London Datahub", "Every planning application in London: filings, decisions, starts and completions",
-     [("Momentum Index", "/london/"), ("Planning tracker", "/planning.html"), ("Class MA", "/class-ma/"), ("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Signals", "/signals/"), ("Delivery Index", "/delivery-index/"), ("Monday Brief", "/monday-brief/")],
+     [("Momentum Index", "/london/"), ("Planning tracker", "/planning.html"), ("Class MA", "/class-ma/"), ("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Stalled Sites", "/stalled-sites/"), ("Exit", "/exit/"), ("Early Warning", "/products/early-warning/"), ("Signals", "/signals/"), ("Delivery Index", "/delivery-index/"), ("Monday Brief", "/monday-brief/")],
      "Every morning (feed), every Monday (scores)", "feed.json"),
     ("MHCLG planning statistics (PS1, PS2, P152)", "Major decisions made on time, approval rates, decisions overturned at appeal",
      [("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Delivery Index", "/delivery-index/")], "Quarterly, checked every Monday", "official.json"),
@@ -1037,7 +1037,7 @@ SOURCES = [
     ("Energy Performance Certificates (MHCLG)", "New homes certified each quarter; commercial energy ratings by postcode sector",
      [("Signals", "/signals/"), ("Construction Activity Index", "/activity-index/"), ("Postcode check", "/#check")], "Quarterly (new homes), weekly (commercial)", "epc.json"),
     ("Building Safety Regulator", "Gateway 2 approval times for tall buildings", [("Timeline", "/timeline/")], "Each BSR release", None),
-    ("HM Land Registry", "Resale and new-build sale prices; UK House Price Index", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Monthly sales, checked weekly", "newbuild.json"),
+    ("HM Land Registry", "Resale and new-build sale prices; UK House Price Index", [("Momentum Index", "/london/"), ("Postcode check", "/#check"), ("Exit", "/exit/")], "Monthly sales, checked weekly", "newbuild.json"),
     ("TfL and Office of Rail and Road", "Station entries and exits; public transport access (PTAL)", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Yearly", None),
     ("Office for National Statistics and Nomis", "Small-area population, Census 2021 tenure", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Yearly", None),
     ("GLA population projections", "Residents per borough, for per-person measures", [("Delivery Index", "/delivery-index/"), ("Construction Activity Index", "/activity-index/")], "Each GLA release", "borough.json"),
@@ -1050,8 +1050,8 @@ SOURCES = [
     ("Valuation Office Agency", "Offices, shops and industrial units, now and ten years ago", [("Postcode check", "/#check")], "Every Sunday", None),
     ("English Indices of Deprivation 2025", "Deprivation, crime and living environment by small area", [("Postcode check", "/#check")], "Fixed release", None),
     ("Department for Transport, Street Manager", "Street licences for scaffolding, hoarding, cranes and site compounds", [("Construction Activity Index", "/activity-index/"), ("Postcode check", "/#check")], "Every Sunday", "streetworks.json"),
-    ("Companies House", "New businesses by postcode sector; developer company status and charges", [("Signals", "/signals/"), ("Postcode check", "/#check")], "Every Sunday", "business.json"),
-    ("The Gazette", "Insolvency notices for property and construction companies", [("Signals", "/signals/")], "Every Sunday", "insolvency.json"),
+    ("Companies House", "New businesses by postcode sector; developer company status and charges; borrower checks for Early Warning", [("Signals", "/signals/"), ("Postcode check", "/#check"), ("Early Warning", "/products/early-warning/")], "Every Sunday", "business.json"),
+    ("The Gazette", "Insolvency notices for property and construction companies", [("Signals", "/signals/"), ("Early Warning", "/products/early-warning/")], "Every Sunday", "insolvency.json"),
     ("Find a Tender and Contracts Finder", "Council development and regeneration opportunities", [("For developers", "/developers/")], "Every Sunday", "tenders.json"),
     ("UK Power Networks", "Spare electricity network capacity near a site", [("Postcode check", "/#check")], "Every Sunday", "grid.json"),
     ("MHCLG, DESNZ and Bank of England", "Land values, empty homes, waiting lists, heat network zones, Bank Rate", [("Postcode check", "/#check")], "Every Sunday", "borough.json"),

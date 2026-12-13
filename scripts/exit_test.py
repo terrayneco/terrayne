@@ -107,6 +107,21 @@ def main():
             (nb if r[5] == "Y" else rs).setdefault((sec, int(r[2][:4])), []).append(int(r[1]))
         print(f"pp-{y} read", file=sys.stderr)
 
+    # Mature new-build sales per sector (the last three years Land Registry has largely filled in), written for the live
+    # Exit read: the recent 12 months are badly under-registered, so the live tool uses these instead.
+    mat = list(range(last_mature - 2, last_mature + 1))
+    med = lambda v: int(statistics.median(v)) if v else None  # noqa: E731
+    sales = {}
+    for sec in secs:
+        n = [p for y in mat for p in nb.get((sec, y), [])]
+        r = [p for y in mat for p in rs.get((sec, y), [])]
+        if n or r:
+            sales[sec] = [round(cent[sec][0], 4), round(cent[sec][1], 4), round(len(n) / len(mat), 1), med(n), round(len(r) / len(mat), 1), med(r)]
+    (ROOT / "data" / "exit-sales.json").write_text(json.dumps({"generated": dt.date.today().isoformat(), "years": f"{mat[0]}–{mat[-1]}",
+        "source": "HM Land Registry Price Paid Data (standard sales); OS Code-Point Open sector centroids",
+        "fields": ["lat", "lon", "new-build sales per year", "new-build median £", "resales per year", "resale median £"], "sectors": sales}, separators=(",", ":")))
+    print(f"exit-sales.json: {len(sales)} sectors, {mat[0]}–{mat[-1]}", file=sys.stderr)
+
     done = {}
     for s in schemes:
         try:
