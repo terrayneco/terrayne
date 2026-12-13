@@ -46,7 +46,7 @@ FIELDS = ["lpa_app_no", "lpa_name", "status", "valid_date", "decision_date", "ac
           UNITS + ".tenure", UNITS + ".change_type", UNITS + ".actual_commencement_date", UNITS + ".actual_completion_date",
           UNITS + ".superseded_by_lpa_app_no", "application_details.phasing_details", "application_details.ownership_status",
           "application_details.s106_agreement", "application_details.commencement_notice_received",
-          "application_details.building_details"]
+          "application_details.building_details", "decision_conditions"]
 DEAD = re.compile(r"refus|withdrawn|dismiss|not required|closed|invalid|under consideration|received|in progress|pending|unknown", re.I)
 SALE = {"market for sale", "discount market sale"}
 RENT = {"market for rent"}
@@ -180,6 +180,7 @@ def record(s, today):
     if lat is None or not (51.25 < lat < 51.72 and -0.55 < (lon or 0) < 0.35):
         lat = lon = None
     aff = num(get(s, RES + "affordable_percentage"))
+    cond = conditions(s.get("decision_conditions"))
     return {
         "ref": s.get("lpa_app_no"), "lpa": s.get("lpa_name"), "site": re.sub(r"\s*[\r\n]+\s*", ", ", (s.get("site_name") or s.get("street_name") or "").strip())[:120],
         "postcode": (s.get("postcode") or "").strip().upper()[:9], "lat": lat, "lon": lon, "homes": homes, "band": band(homes),
@@ -193,7 +194,107 @@ def record(s, today):
         "ownership": get(s, "application_details.ownership_status"), "s106": get(s, "application_details.s106_agreement"),
         "notice": get(s, "application_details.commencement_notice_received"), "storeys": storeys or None, "tall": storeys >= 7,
         "lapsed": status.lower() == "lapsed", "desc": re.sub(r"\s+", " ", s.get("description") or "")[:420],
+        "conditions": cond,
     }
+
+
+# ---------- Readiness: the paperwork between permission and a start ----------
+PRE = re.compile(r"prior to (the )?(commencement|start|implementation)|before (any )?(development|works?|demolition)( \w+)? (commences?|begins?|starts?|takes? place)|no (development|works?|demolition)( \w+){0,6} shall (take place|commence|begin|be (carried out|undertaken))( \w+){0,4} until", re.I)
+YEARS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10}
+
+
+def conditions(raw):
+    """The permission's own conditions, where the borough has recorded their text (about a quarter of schemes):
+    how many there are, how many must be met before work starts, and the time limit as written."""
+    if not raw:
+        return None
+    items = raw if isinstance(raw, list) else [raw]
+    out = []
+    for it in items:
+        t = str(it or "")
+        parts = re.split(r"(?=Condition\s*:?\s*\d+\s*[-–:])", t) if re.search(r"Condition\s*:?\s*\d+\s*[-–:]", t) else [t]
+        out += [p.strip() for p in parts if len(p.strip()) > 25 and not re.match(r"^\s*(reason|informative)", p.strip(), re.I)]
+    if not out:
+        return None
+    text = " ".join(out)
+    m = re.search(r"(begun|commenced|started)[^.]{0,80}?(expiration|end|expiry) of (\w+) years?", text, re.I) or re.search(r"within (\w+) years? (of|from) the date", text, re.I)
+    yrs = None
+    if m:
+        w = m.group(3) if m.re.groups >= 3 and m.lastindex >= 3 else m.group(1)
+        yrs = YEARS.get(w.lower()) or (int(w) if w.isdigit() else None)
+    return {"n": len(out), "pre": sum(1 for c in out if PRE.search(c)), "years": yrs, "partial": len(out) < 4}
+
+
+LINKED_TYPES = {"Approval of details reserved by a condition (discharge)": "discharge", "Approval of reserved matters": "reserved",
+                "Non-Material Amendment": "amend", "S73 Minor Material Amendment": "amend", "Removal/Variation of a condition": "amend"}
+CNUM = re.compile(r"conditions?\s*((?:(?:[A-Z]{1,3}\s?)?\d{1,3}[a-z]?(?:\s*\([a-z0-9]+\))?(?:\s*(?:,|and|&|to|-)\s*)?)+)", re.I)
+
+
+def linked(r):
+    """Applications that name this permission in their description: condition discharges, reserved matters and amendments."""
+    ref = r.get("ref") or ""
+    if len(ref) < 4:
+        return None
+    body = {"size": 100, "_source": ["lpa_app_no", "application_type_full", "description", "valid_date", "decision_date", "status"],
+            "query": {"bool": {"filter": [{"match_phrase": {"description": ref}}, {"match_phrase": {"lpa_name": r["lpa"]}}]}},
+            "sort": [{"valid_date": {"order": "desc"}}]}
+    try:
+        hits = q(body, tries=2).get("hits", {}).get("hits", [])
+    except Exception:  # noqa: BLE001
+        return None
+    out = []
+    for h in hits:
+        x = h["_source"]
+        if x.get("lpa_app_no") == ref:
+            continue
+        t = (x.get("application_type_full") or "").strip()
+        desc = re.sub(r"\s+", " ", x.get("description") or "")
+        k = LINKED_TYPES.get(t) or ("discharge" if re.search(r"discharge|pursuant to condition|details (reserved|pursuant)|submission of details", desc, re.I) else
+                                    "amend" if re.search(r"non[- ]material amendment|section 73|variation of condition|minor material", desc, re.I) else None)
+        if not k:
+            continue
+        st = (x.get("status") or "").lower()
+        state = "approved" if re.search(r"approv|grant|allow|discharg|complete", st) else "refused" if re.search(r"refus|dismiss", st) else \
+                "withdrawn" if "withdraw" in st else "pending"
+        nums = set()
+        if k == "discharge":
+            for m in CNUM.finditer(desc):
+                nums |= set(re.findall(r"(?:[A-Z]{1,3}\s?)?\d{1,3}[a-z]?", m.group(1)))
+        v = d(x.get("valid_date"))
+        out.append({"k": k, "ref": x.get("lpa_app_no"), "date": v and v.isoformat(), "state": state, "conds": sorted(nums)[:20], "text": desc[:200]})
+    return out
+
+
+def readiness(r, links):
+    """A plain read of how far a permission is from a lawful start, from its linked applications and its conditions."""
+    links = links or []
+    dis = [x for x in links if x["k"] == "discharge"]
+    ok = [x for x in dis if x["state"] == "approved"]
+    cited = set(c for x in dis for c in x["conds"])
+    cited_ok = set(c for x in ok for c in x["conds"])
+    cond = r.get("conditions") or {}
+    pre = cond.get("pre") if cond and not cond.get("partial") else None
+    if r.get("start") or r.get("complete"):
+        stage, label = "started", "Started: a start is recorded"
+    elif not dis:
+        stage, label = "none", "No conditions discharged yet"
+    elif pre and len(cited_ok) >= pre:
+        stage, label = "ready", "Pre-start conditions look cleared"
+    elif ok:
+        stage, label = "progress", "Clearing conditions"
+    else:
+        stage, label = "submitted", "Condition details submitted, none approved yet"
+    last = max((x["date"] for x in links if x["date"]), default=None)
+    return {"stage": stage, "label": label, "discharges": len(dis), "approved": len(ok), "refused": sum(1 for x in dis if x["state"] == "refused"),
+            "pending": sum(1 for x in dis if x["state"] == "pending"), "cited": len(cited), "cited_ok": len(cited_ok), "pre": pre,
+            "conditions": cond.get("n") if cond else None, "time_limit": cond.get("years") if cond else None,
+            "reserved": sum(1 for x in links if x["k"] == "reserved"), "amend": sum(1 for x in links if x["k"] == "amend"),
+            "s106": r.get("s106"), "gateway2": bool(r.get("tall")), "last": last, "items": links[:15]}
+
+
+def rsum(rd):
+    return {k: rd[k] for k in ("stage", "label", "discharges", "approved", "refused", "pending", "cited", "cited_ok", "pre", "conditions",
+                               "time_limit", "reserved", "amend", "s106", "gateway2", "last")} if rd else None
 
 
 # ---------- activity on site since approval ----------
@@ -309,6 +410,11 @@ def read(r, acts, today, rate):
     left = (exp - today).days / 30.44
     since = (today - dt.date.fromisoformat(r["decision"])).days / 30.44
     ks = {a["k"] for a in acts or []}
+    rd = r.get("readiness") or {}
+    if rd.get("discharges") or rd.get("reserved"):
+        ks.add("discharge")
+    if rd.get("amend"):
+        ks.add("amend")
     if left < 0:
         stage = "expired"
     elif left <= 6:
@@ -342,6 +448,11 @@ def read(r, acts, today, rate):
         reasons.append(f"In {r['lpa']}, {round(br * 100)}% of approved schemes of 10+ homes start within 3 years.")
     if r.get("ownership") in ("Public", "Mixed"):
         reasons.append("Recorded as on public or part-public land, so a disposal would usually go through the council or a public body.")
+    if rd.get("discharges"):
+        reasons.append(f"Paperwork: {rd['discharges']} application{'s' if rd['discharges'] != 1 else ''} to discharge conditions"
+                       + (f" ({rd['approved']} approved)" if rd["approved"] else "") + (f", latest {rd['last'][:7]}" if rd.get("last") else "") + ".")
+    elif rd:
+        reasons.append("Paperwork: no application to discharge conditions names this permission yet.")
     if r["type"].startswith("Outline"):
         reasons.append("Outline permission: reserved matters must be approved before a start, and time limits differ.")
     priority = "high" if (sig == "quiet" and stage in ("6m", "12m", "expired") and r["homes"] >= 20) else \
@@ -373,6 +484,15 @@ def main():
              and r["status"].lower() not in ("commenced", "completed", "superseded")]
     near = cands
     print(f"stalled candidates: {len(cands)}; scanning activity on each site", file=sys.stderr)
+    # Readiness: applications naming each live permission (approved since 2019, not completed)
+    live = [r for r in recs if not r["complete"] and r["decision"] >= "2019-01-01"]
+    t0 = time.time()
+    with ThreadPoolExecutor(8) as ex:
+        for r, l in zip(live, ex.map(linked, live)):
+            r["readiness"] = readiness(r, l) if l is not None else None
+    rs = [r["readiness"] for r in live if r.get("readiness")]
+    print(f"readiness: {len(live)} live permissions in {time.time() - t0:.0f}s; {sum(1 for x in rs if x['discharges'])} with condition discharges, "
+          f"{sum(1 for x in rs if x['stage'] == 'ready')} look cleared; conditions text on {sum(1 for r in live if r.get('conditions'))}", file=sys.stderr)
     acts = {}
     t0 = time.time()
     with ThreadPoolExecutor(8) as ex:
@@ -493,7 +613,7 @@ def main():
     def public_row(x):
         return {k: x[k] for k in ("ref", "lpa", "site", "postcode", "lat", "lon", "homes", "type", "decision", "expiry", "expiry_src",
                                   "months_left", "stage", "signal", "signal_label", "priority", "reasons", "ownership", "tall",
-                                  "affordable_pct", "intended_start")} | {"activity": x["activity"][:4]}
+                                  "affordable_pct", "intended_start")} | {"activity": x["activity"][:4], "readiness": rsum(x.get("readiness"))}
     free = [x for x in stalled if x["stage"] in ("6m", "12m") and x["priority"] in ("high", "medium") and x["homes"] >= 20][:10]
     pub = {"generated": today.isoformat(), "source": "GLA Planning London Datahub (London Development Database fields)",
            "totals": {"sites": len(stalled), "homes": sum(x["homes"] for x in stalled),
@@ -505,6 +625,12 @@ def main():
                     "superseded by a later permission, and not lapsed more than 12 months ago. No start recorded does not mean not "
                     "started: a lawful start can be small, and boroughs record starts late. Expiry is the borough’s recorded lapse "
                     "date where it has one, otherwise 3 years from the decision; the decision notice is the legal word."}
+    stg = {}
+    for r in live:
+        k = (r.get("readiness") or {}).get("stage")
+        if k:
+            stg[k] = stg.get(k, 0) + 1
+    pub["readiness"] = {"permissions": len(live), "stages": stg, "with_conditions_text": sum(1 for r in live if r.get("conditions"))}
     ex = {"generated": today.isoformat(), "quarters": qs, "cells": list(cells.values()), "sectors": sectors,
           "sale_share": round(sale_share, 3) if sale_share else None, "nb_window": nb_window, "nb_latest": nb_latest,
           "bands": {"p25": pc(dist, .25), "p50": pc(dist, .5), "p75": pc(dist, .75), "p90": pc(dist, .9), "n": len(dist)},
