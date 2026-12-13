@@ -1,0 +1,535 @@
+"""Terrayne site engine: one record of every London permission of 10+ homes, behind three products.
+
+  python3 scripts/sites.py [--dry-run]
+
+Source: GLA Planning London Datahub (the London Development Database fields every borough fills in): status, decision
+date, the permission's recorded lapse (expiry) date, recorded starts and completions (for the scheme and for each home),
+the developer's intended start and finish (phasing), unit tenures (market sale, market rent, affordable), ownership
+status (private / public / mixed), and applications made since on the same spot.
+
+Outputs
+  Stalled Sites   every approved scheme of 10+ homes with no recorded start, not superseded, whose permission
+                  has not lapsed more than 12 months ago, with its expiry, the activity on site since approval
+                  (conditions discharged, amendments, reserved matters, a lawful-start certificate, a fresh
+                  application) and a plain-English read.
+                    data/stalled.json                 public: counts by borough and stage, plus the free top 10
+                    private-data/sites/stalled.json   the full list (Pro and Team, via the `sites` Edge Function)
+  Exit (beta)     where London's for-sale homes are forecast to finish, by quarter, against how many new homes
+                  each area actually sells (HM Land Registry).
+                    data/exit.json                    public: ~1 km grid of forecast for-sale completions by quarter
+                                                      (aggregates only), postcode-sector new-build sales and the
+                                                      published test (data/exit-test.json, scripts/exit_test.py)
+                    private-data/sites/pipeline.json  scheme-level forecast (named competing schemes for paid users)
+  Early Warning   scripts/early_warning.py matches saved places to these records every day.
+                    private-data/sites/schemes.json   every record (approved since 2013), for matching
+
+Honesty rules, shown on every page: "no start recorded" never means "not started" (a lawful start can be small, and
+boroughs record starts late); expiry is the borough's recorded lapse date where it has one, otherwise 3 years from
+the decision, and the decision notice is the legal word; owners are not in this data.
+Standard library only. Run in GitHub Actions (the Datahub host isn't reachable from every network).
+"""
+import json, sys, os, re, math, time, pathlib, statistics, datetime as dt, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+API = "https://planningdata.london.gov.uk/api-guest/applications/_search"
+HEAD = {"Content-Type": "application/json", "X-API-AllowRequest": "be2rmRnt&"}
+RES = "application_details.residential_details."
+PROP, EXIST = RES + "total_no_proposed_residential_units", RES + "total_no_existing_residential_units"
+UNITS = RES + "residential_units"
+SKIP_TYPES = ["Removal/Variation of a condition", "Approval of reserved matters", "Non-Material Amendment", "S73 Minor Material Amendment",
+              "Approval of details reserved by a condition (discharge)", "Lawful development: Existing use", "Lawful development: Proposed use"]
+FIELDS = ["lpa_app_no", "lpa_name", "status", "valid_date", "decision_date", "actual_commencement_date", "actual_completion_date",
+          "lapsed_date", "application_type_full", "site_name", "street_name", "postcode", "centroid", "description",
+          PROP, EXIST, RES + "affordable_percentage", RES + "total_no_proposed_residential_affordable_units",
+          UNITS + ".tenure", UNITS + ".change_type", UNITS + ".actual_commencement_date", UNITS + ".actual_completion_date",
+          UNITS + ".superseded_by_lpa_app_no", "application_details.phasing_details", "application_details.ownership_status",
+          "application_details.s106_agreement", "application_details.commencement_notice_received",
+          "application_details.building_details"]
+DEAD = re.compile(r"refus|withdrawn|dismiss|not required|closed|invalid|under consideration|received|in progress|pending|unknown", re.I)
+SALE = {"market for sale", "discount market sale"}
+RENT = {"market for rent"}
+PRIV = ROOT / ".cache" / "private"
+
+
+def q(body, tries=4):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(API, json.dumps(body).encode(), HEAD), timeout=180) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001
+            if i == tries - 1:
+                raise
+            print("retry", type(e).__name__, e, file=sys.stderr); time.sleep(5 * (i + 1))
+
+
+def d(s):
+    if not s:
+        return None
+    s = str(s).strip()
+    for f in ("%d/%m/%Y", "%Y-%m-%d", "%m/%Y"):
+        try:
+            return dt.datetime.strptime(s[:10] if f != "%m/%Y" else s[:7], f).date()
+        except ValueError:
+            pass
+    return None
+
+
+def get(src, path):
+    cur = src
+    for k in path.split("."):
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(k)
+    return cur
+
+
+def num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def km(a, b, c, e):
+    r = math.pi / 180
+    x, y = (e - b) * r * math.cos((a + c) / 2 * r), (c - a) * r
+    return math.hypot(x, y) * 6371
+
+
+def band(n):
+    return "10-49" if n < 50 else "50-149" if n < 150 else "150-499" if n < 500 else "500+"
+
+
+def kind(t):
+    t = (t or "").lower()
+    if "prior approval" in t:
+        return "Prior approval (office-to-home)" if "office" in t else "Prior approval"
+    if "outline" in t:
+        return "Outline"
+    if "full" in t:
+        return "Full"
+    return t[:40].capitalize() or "Full"
+
+
+# ---------- fetch ----------
+def months(a, b):
+    y, m = a.year, a.month
+    while (y, m) <= (b.year, b.month):
+        s = dt.date(y, m, 1)
+        y2, m2 = (y + 1, 1) if m == 12 else (y, m + 1)
+        yield s, dt.date(y2, m2, 1) - dt.timedelta(days=1)
+        y, m = y2, m2
+
+
+def fetch(since):
+    f = lambda x: x.strftime("%d/%m/%Y")  # noqa: E731
+    rows = []
+    for a, b in months(since, dt.date.today()):
+        body = {"size": 2000, "_source": FIELDS, "query": {"bool": {
+            "filter": [{"range": {"decision_date": {"gte": f(a), "lte": f(b), "format": "dd/MM/yyyy"}}}, {"range": {PROP: {"gte": 10}}}],
+            "must_not": [{"terms": {"application_type_full.raw": SKIP_TYPES}}, {"match_phrase": {"description": "variation of condition"}},
+                         {"match_phrase": {"description": "section 73"}}]}}}
+        r = q(body)
+        hits = r.get("hits", {}).get("hits", [])
+        rows += [h["_source"] for h in hits]
+        print(f"{a:%Y-%m}: {len(hits)}", file=sys.stderr)
+    return rows
+
+
+def record(s, today):
+    """One clean record per permission, or None if it isn't an approval of 10+ net new homes."""
+    try:
+        homes = int(num(get(s, PROP)) or 0) - int(num(get(s, EXIST)) or 0)
+    except (TypeError, ValueError):
+        return None
+    status = (s.get("status") or "").strip()
+    if homes < 10 or (DEAD.search(status) and not re.search(r"appeal allowed|allowed", status, re.I)):
+        return None
+    dec = d(s.get("decision_date"))
+    if not dec or dec > today:
+        return None
+    units = get(s, UNITS) or []
+    gain = [u for u in units if isinstance(u, dict) and (u.get("change_type") or "Gain") == "Gain"]
+    ten = [(u.get("tenure") or "").strip().lower() for u in gain]
+    sale, rent = sum(t in SALE for t in ten), sum(t in RENT for t in ten)
+    known = sum(1 for t in ten if t)
+    ustart = [x for x in (d(u.get("actual_commencement_date")) for u in gain) if x]
+    udone = [x for x in (d(u.get("actual_completion_date")) for u in gain) if x]
+    sup = next((u.get("superseded_by_lpa_app_no") for u in gain if u.get("superseded_by_lpa_app_no")), None)
+    st, co = d(s.get("actual_commencement_date")), d(s.get("actual_completion_date"))
+    start = min([x for x in [st] + ustart if x and x >= dec - dt.timedelta(days=30)], default=None)
+    complete = co if (co and (not gain or len(udone) >= 0.9 * len(gain))) else (max(udone) if gain and len(udone) >= 0.9 * len(gain) else None)
+    ph = get(s, "application_details.phasing_details") or []
+    ist = [x for x in (d(p.get("intended_commencement_date")) for p in ph if isinstance(p, dict)) if x]
+    ifi = [x for x in (d(p.get("intended_completion_date")) for p in ph if isinstance(p, dict)) if x]
+    lap = d(s.get("lapsed_date"))
+    exp_src = "recorded" if lap and dec < lap < dec + dt.timedelta(days=11 * 365) else "estimated"
+    expiry = lap if exp_src == "recorded" else dt.date(dec.year + 3, dec.month, min(dec.day, 28))
+    storeys = 0
+    for bd in get(s, "application_details.building_details") or []:
+        try:
+            storeys = max(storeys, int(float(bd.get("no_storeys") or 0)))
+            if float(bd.get("max_height") or 0) >= 18:
+                storeys = max(storeys, 7)
+        except (TypeError, ValueError, AttributeError):
+            pass
+    c = s.get("centroid") or {}
+    lat, lon = num(c.get("lat")), num(c.get("lon"))
+    if lat is None or not (51.25 < lat < 51.72 and -0.55 < (lon or 0) < 0.35):
+        lat = lon = None
+    aff = num(get(s, RES + "affordable_percentage"))
+    return {
+        "ref": s.get("lpa_app_no"), "lpa": s.get("lpa_name"), "site": (s.get("site_name") or s.get("street_name") or "").strip()[:120],
+        "postcode": (s.get("postcode") or "").strip().upper()[:9], "lat": lat, "lon": lon, "homes": homes, "band": band(homes),
+        "type": kind(s.get("application_type_full")), "status": status, "decision": dec.isoformat(),
+        "valid": (d(s.get("valid_date")) or dec).isoformat(), "expiry": expiry.isoformat(), "expiry_src": exp_src,
+        "start": start and start.isoformat(), "complete": complete and complete.isoformat(),
+        "started_units": len(ustart), "done_units": len(udone), "units": len(gain),
+        "sale": sale, "rent": rent, "tenure_known": known, "affordable_pct": round(aff, 1) if aff is not None else None,
+        "intended_start": min(ist).isoformat() if ist else None, "intended_finish": max(ifi).isoformat() if ifi else None,
+        "superseded": bool(sup) or status.lower() == "superseded", "superseded_by": sup,
+        "ownership": get(s, "application_details.ownership_status"), "s106": get(s, "application_details.s106_agreement"),
+        "notice": get(s, "application_details.commencement_notice_received"), "storeys": storeys or None, "tall": storeys >= 7,
+        "lapsed": status.lower() == "lapsed", "desc": re.sub(r"\s+", " ", s.get("description") or "")[:420],
+    }
+
+
+# ---------- activity on site since approval ----------
+ACT = [  # (key, label, test on application type + description), first match wins
+    ("lawful", "Lawful start certificate applied for", re.compile(r"lawful development.*existing|certificate of lawful(ness)? (of )?existing|commence(ment|d)? .*(lawful|implemented)|implementation of (planning )?permission|material (start|operation)", re.I)),
+    ("discharge", "Conditions being discharged (getting ready to start)", re.compile(r"discharge|details (reserved|pursuant)|pursuant to condition|approval of details|condition\s*\d+.*(details|submission)", re.I)),
+    ("reserved", "Reserved matters submitted", re.compile(r"reserved matters", re.I)),
+    ("amend", "Changes to the permission applied for", re.compile(r"non[- ]material amendment|minor material amendment|section 73|s\.?73|variation of condition|removal of condition", re.I)),
+    ("new", "A new scheme applied for on the site", re.compile(r"erection|construction|redevelopment|demolition|change of use|prior approval|full planning|outline", re.I)),
+]
+
+
+def activity(r, since):
+    """Applications made since the decision within ~60 m of the site (not the permission itself)."""
+    if r["lat"] is None:
+        return []
+    body = {"size": 40, "_source": ["lpa_app_no", "application_type_full", "description", "valid_date", "status", "decision_date"],
+            "query": {"bool": {"filter": [{"geo_distance": {"distance": "60m", "centroid": {"lat": r["lat"], "lon": r["lon"]}}},
+                                          {"range": {"valid_date": {"gte": since.strftime("%d/%m/%Y"), "format": "dd/MM/yyyy"}}}]}},
+            "sort": [{"valid_date": {"order": "desc"}}]}
+    try:
+        hits = q(body, tries=2).get("hits", {}).get("hits", [])
+    except Exception:  # noqa: BLE001
+        return None
+    out = []
+    for h in hits:
+        s = h["_source"]
+        if s.get("lpa_app_no") == r["ref"]:
+            continue
+        text = f'{s.get("application_type_full") or ""} {s.get("description") or ""}'
+        v = d(s.get("valid_date"))
+        if not v:
+            continue
+        for k, lbl, rx in ACT:
+            if rx.search(text):
+                if k == "new" and not re.search(r"\d+\s*(no\.?\s*)?(residential|dwelling|flat|home|unit|apartment)|redevelopment|demolition", text, re.I):
+                    break  # small works (a shopfront, a sign) aren't a new scheme
+                out.append({"k": k, "label": lbl, "ref": s.get("lpa_app_no"), "date": v.isoformat(),
+                            "status": (s.get("status") or "")[:30], "text": re.sub(r"\s+", " ", s.get("description") or "")[:180]})
+                break
+    return out[:12]
+
+
+# ---------- the Timeline model, for forecast finishes ----------
+def model():
+    t = json.loads((ROOT / "data" / "timeline.json").read_text())
+    cal = t.get("calibration") or {}
+    f, k = cal.get("p50_factor", 1) or 1, cal.get("spread_factor", 1) or 1
+
+    def stage(lpa, bd, st):
+        b = ((t.get("boroughs") or {}).get(lpa) or {}).get("bands", {}).get(bd, {}).get(st)
+        g = b if b and (b.get("n") or 0) >= 8 else (t.get("bands") or {}).get(bd, {}).get(st)
+        if not g or g.get("p50") is None:
+            return None
+        return g["p50"] * f, f * (g["p50"] + k * ((g.get("p90") or g["p50"]) - g["p50"]))
+
+    def rate(lpa):
+        b = (t.get("boroughs") or {}).get(lpa) or {}
+        return b.get("start_rate_3y") if (b.get("start_rate_n") or 0) >= 20 else (t.get("london") or {}).get("start_rate_3y", 0.7)
+    return stage, rate, t
+
+
+def forecast(r, stage, rate, today):
+    """Expected (and worst-case) finish for a scheme not yet completed, and the weight it carries as competing supply
+    (1 if started; the borough's 3-year start rate if only approved, halved inside the last 6 months of the permission)."""
+    bld = stage(r["lpa"], r["band"], "build")
+    if not bld:
+        return None
+    exp_d = dt.date.fromisoformat(r["expiry"])
+    if r["start"]:
+        base, p50, var, w, state = dt.date.fromisoformat(r["start"]), bld[0], (bld[1] - bld[0]) ** 2, 1.0, "started"
+        if (today - base).days > 7 * 365:
+            return None  # almost certainly finished, just not recorded
+    else:
+        if exp_d < today or r["superseded"] or r["lapsed"]:
+            return None
+        pre = stage(r["lpa"], r["band"], "prestart")
+        if not pre:
+            return None
+        dec = dt.date.fromisoformat(r["decision"])
+        base = max(dec + dt.timedelta(days=round(pre[0])), today)
+        p50, var, state = bld[0], (bld[1] - bld[0]) ** 2 + (pre[1] - pre[0]) ** 2 * 0.5, "approved"
+        w = rate(r["lpa"]) or 0.7
+        if (exp_d - today).days < 183:
+            w *= 0.5
+    exp = base + dt.timedelta(days=round(p50))
+    worst = base + dt.timedelta(days=round(p50 + var ** 0.5))
+    overdue = exp < today
+    if overdue:
+        exp = today + dt.timedelta(days=120)
+    return {"exp": exp.isoformat(), "worst": max(worst, exp).isoformat(), "w": round(w, 3), "state": state, "overdue": overdue}
+
+
+def qkey(x):
+    x = dt.date.fromisoformat(x) if isinstance(x, str) else x
+    return f"{x.year}-Q{(x.month - 1) // 3 + 1}"
+
+
+def quarters(today, n=24):
+    y, qn = today.year, (today.month - 1) // 3 + 1
+    out = []
+    for _ in range(n):
+        out.append(f"{y}-Q{qn}")
+        qn += 1
+        if qn == 5:
+            y, qn = y + 1, 1
+    return out
+
+
+# ---------- Stalled Sites read ----------
+def read(r, acts, today, rate):
+    exp = dt.date.fromisoformat(r["expiry"])
+    left = (exp - today).days / 30.44
+    since = (today - dt.date.fromisoformat(r["decision"])).days / 30.44
+    ks = {a["k"] for a in acts or []}
+    if left < 0:
+        stage = "expired"
+    elif left <= 6:
+        stage = "6m"
+    elif left <= 12:
+        stage = "12m"
+    elif left <= 24:
+        stage = "24m"
+    else:
+        stage = "later"
+    if "lawful" in ks:
+        sig, label = "claimed", "Start claimed: a lawful-start certificate was applied for"
+    elif "discharge" in ks or "reserved" in ks:
+        sig, label = "readying", "Being readied: conditions or reserved matters submitted since approval"
+    elif "new" in ks or "amend" in ks:
+        sig, label = "replanning", "Being re-planned: a new or amended application since approval"
+    elif acts is None:
+        sig, label = "unknown", "Activity on site not checked this week"
+    else:
+        sig, label = "quiet", "No applications on the site since approval"
+    reasons = []
+    if stage == "expired":
+        reasons.append(f"The permission’s {'recorded' if r['expiry_src'] == 'recorded' else 'estimated'} expiry passed {abs(round(left))} months ago with no start recorded. It may have lapsed, or started without the borough recording it.")
+    else:
+        reasons.append(f"{round(left)} months left on the permission ({'the borough’s recorded lapse date' if r['expiry_src'] == 'recorded' else 'estimated as 3 years from the decision'}), approved {round(since)} months ago, with no start recorded.")
+    if r.get("intended_start") and r["intended_start"] < (today - dt.timedelta(days=183)).isoformat():
+        reasons.append(f"The developer’s own intended start ({r['intended_start'][:7]}) has passed.")
+    br = rate(r["lpa"])
+    if br:
+        reasons.append(f"In {r['lpa']}, {round(br * 100)}% of approved schemes of 10+ homes start within 3 years.")
+    if r.get("ownership") in ("Public", "Mixed"):
+        reasons.append("Recorded as on public or part-public land, so a disposal would usually go through the council or a public body.")
+    if r["type"].startswith("Outline"):
+        reasons.append("Outline permission: reserved matters must be approved before a start, and time limits differ.")
+    priority = "high" if (sig == "quiet" and stage in ("6m", "12m", "expired") and r["homes"] >= 20) else \
+               "medium" if (sig in ("quiet", "unknown") and stage in ("6m", "12m", "24m", "expired")) or (sig == "replanning" and stage != "later") else "low"
+    return {"stage": stage, "months_left": round(left, 1), "months_since": round(since, 1), "signal": sig, "signal_label": label,
+            "priority": priority, "reasons": reasons}
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    today = dt.date.today()
+    raw = fetch(dt.date(2013, 1, 1))
+    seen, recs = set(), []
+    for s in raw:
+        key = (s.get("lpa_name"), s.get("lpa_app_no"))
+        if key in seen:
+            continue
+        seen.add(key)
+        r = record(s, today)
+        if r:
+            recs.append(r)
+    print(f"records: {len(recs)} approved schemes of 10+ homes since 2013 (from {len(raw)} rows)", file=sys.stderr)
+    stage, rate, tl = model()
+
+    # Stalled: approved, nothing recorded as started or finished, not superseded, decided 9+ months ago, not lapsed > 12 months ago.
+    cands = [r for r in recs if not r["start"] and not r["complete"] and not r["superseded"] and not r["started_units"]
+             and (today - dt.date.fromisoformat(r["decision"])).days >= 274
+             and dt.date.fromisoformat(r["expiry"]) >= today - dt.timedelta(days=365)
+             and r["status"].lower() not in ("commenced", "completed", "superseded")]
+    near = cands
+    print(f"stalled candidates: {len(cands)}; scanning activity on each site", file=sys.stderr)
+    acts = {}
+    t0 = time.time()
+    with ThreadPoolExecutor(8) as ex:
+        for r, a in zip(near, ex.map(lambda r: activity(r, dt.date.fromisoformat(r["decision"])), near)):
+            acts[(r["lpa"], r["ref"])] = a
+    print(f"activity scan: {time.time() - t0:.0f}s, {sum(1 for v in acts.values() if v is None)} failed", file=sys.stderr)
+    stalled = []
+    for r in cands:
+        a = acts.get((r["lpa"], r["ref"]))
+        stalled.append(dict(r, **read(r, a, today, rate), activity=a or []))
+    order = {"high": 0, "medium": 1, "low": 2}
+    stalled.sort(key=lambda x: (order[x["priority"]], x["months_left"] if x["months_left"] >= 0 else 99 + abs(x["months_left"]), -x["homes"]))
+
+    # Exit: forward pipeline of for-sale homes (aggregated on a ~1 km grid) and new-build sales by postcode sector.
+    qs = quarters(today)
+    sale_share = None
+    known = [r for r in recs if r["tenure_known"] >= 0.8 * max(1, r["units"]) and r["units"]]
+    if known:
+        tot = sum(r["units"] for r in known)
+        sale_share = sum(r["sale"] for r in known) / tot if tot else None
+    pipe, cells = [], {}
+    for r in recs:
+        if r["complete"] or r["lat"] is None:
+            continue
+        fc = forecast(r, stage, rate, today)
+        if not fc:
+            continue
+        if r["tenure_known"] >= 0.8 * max(1, r["units"]) and r["units"]:
+            remaining = max(0, r["units"] - r["done_units"])
+            frac = remaining / r["units"]
+            sale, rent, est = round(r["sale"] * frac), round(r["rent"] * frac), False
+        else:
+            aff = (r["affordable_pct"] or 35) / 100
+            sale, rent, est = round(r["homes"] * (1 - aff) * (sale_share / (1 - 0.35) if sale_share else 0.75)), 0, True
+            sale = min(sale, r["homes"])
+        if sale <= 0 and rent <= 0:
+            continue
+        p = {"ref": r["ref"], "lpa": r["lpa"], "site": r["site"], "postcode": r["postcode"], "lat": r["lat"], "lon": r["lon"],
+             "homes": r["homes"], "sale": sale, "rent": rent, "est": est, "intended_finish": r["intended_finish"], **fc}
+        pipe.append(p)
+        qk = qkey(fc["exp"])
+        if qk not in qs:
+            continue
+        ck = f"{round(r['lat'] / 0.01)}_{round(r['lon'] / 0.015)}"
+        c = cells.setdefault(ck, {"lat": round(round(r["lat"] / 0.01) * 0.01, 3), "lon": round(round(r["lon"] / 0.015) * 0.015, 4), "q": {}})
+        v = c["q"].setdefault(qs.index(qk), [0, 0, 0])
+        if fc["state"] == "started":
+            v[0] += sale
+        else:
+            v[1] = round(v[1] + sale * fc["w"], 1)
+        v[2] += rent
+
+    # sector centroids for the absorption side (OS Code-Point Open via signals.py) + new-build sales (newbuild.json)
+    sectors = {}
+    try:
+        import signals
+        if hasattr(signals, "configure"):
+            signals.configure("london")
+        pts = signals.postcode_points()
+        acc = {}
+        for pc, (la, lo) in pts.items():
+            sec = (pc[:-3] + " " + pc[-3]) if len(pc) >= 5 else None
+            if sec:
+                a = acc.setdefault(sec, [0, 0, 0])
+                a[0] += la; a[1] += lo; a[2] += 1
+        nb = json.loads((ROOT / "data" / "newbuild.json").read_text())
+        for sec, (la, lo, n) in acc.items():
+            v = nb["sectors"].get(sec)
+            sectors[sec] = [round(la / n, 4), round(lo / n, 4)] + (v if v else [0, None, 0, None])
+        nb_window, nb_latest = nb.get("window"), nb.get("latest_sale")
+    except Exception as e:  # noqa: BLE001
+        print("sector centroids skipped:", type(e).__name__, e, file=sys.stderr)
+        nb_window = nb_latest = None
+
+    # London-wide distribution of the exit ratio (competing for-sale homes within 1.5 km over ±12 months, per year of
+    # local new-build sales) across this pipeline, for the bands. Same calculation the /exit/ page runs in the browser.
+    def ratio(lat, lon, qi):
+        comp = 0.0
+        for c in cells.values():
+            if km(lat, lon, c["lat"], c["lon"]) <= 1.5:
+                for i, v in c["q"].items():
+                    if abs(int(i) - qi) <= 4:
+                        comp += v[0] + v[1]
+        sold = sum(s[2] for s in sectors.values() if s[2] and km(lat, lon, s[0], s[1]) <= 1.5) / 2
+        return comp, sold
+    dist = []
+    for p in pipe[:: max(1, len(pipe) // 600)]:
+        qk = qkey(p["exp"])
+        if qk in qs and sectors:
+            comp, sold = ratio(p["lat"], p["lon"], qs.index(qk))
+            if sold >= 10:
+                dist.append(comp / sold)
+    dist.sort()
+    pc = lambda xs, f: round(xs[min(len(xs) - 1, int(f * len(xs)))], 2) if xs else None  # noqa: E731
+
+    # borough totals
+    bor = {}
+    for x in stalled:
+        b = bor.setdefault(x["lpa"], {"lpa": x["lpa"], "sites": 0, "homes": 0, "expiring12": 0, "high": 0})
+        b["sites"] += 1; b["homes"] += x["homes"]
+        b["expiring12"] += x["stage"] in ("6m", "12m"); b["high"] += x["priority"] == "high"
+    for p in pipe:
+        b = bor.setdefault(p["lpa"], {"lpa": p["lpa"], "sites": 0, "homes": 0, "expiring12": 0, "high": 0})
+        qk = qkey(p["exp"])
+        if qk in qs[:8]:
+            b["sale_2y"] = round(b.get("sale_2y", 0) + (p["sale"] * (1 if p["state"] == "started" else p["w"])))
+    stages = {k: {"sites": 0, "homes": 0} for k in ("6m", "12m", "24m", "later", "expired")}
+    sigs = {k: 0 for k in ("quiet", "readying", "replanning", "claimed", "unknown")}
+    for x in stalled:
+        stages[x["stage"]]["sites"] += 1; stages[x["stage"]]["homes"] += x["homes"]; sigs[x["signal"]] += 1
+
+    def public_row(x):
+        return {k: x[k] for k in ("ref", "lpa", "site", "postcode", "lat", "lon", "homes", "type", "decision", "expiry", "expiry_src",
+                                  "months_left", "stage", "signal", "signal_label", "priority", "reasons", "ownership", "tall",
+                                  "affordable_pct", "intended_start")} | {"activity": x["activity"][:4]}
+    free = [x for x in stalled if x["stage"] in ("6m", "12m") and x["priority"] in ("high", "medium") and x["homes"] >= 20][:10]
+    pub = {"generated": today.isoformat(), "source": "GLA Planning London Datahub (London Development Database fields)",
+           "totals": {"sites": len(stalled), "homes": sum(x["homes"] for x in stalled),
+                      "expiring12": sum(1 for x in stalled if x["stage"] in ("6m", "12m")),
+                      "expiring12_homes": sum(x["homes"] for x in stalled if x["stage"] in ("6m", "12m")),
+                      "high": sum(1 for x in stalled if x["priority"] == "high"), "checked": len(near)},
+           "stages": stages, "signals": sigs, "boroughs": sorted(bor.values(), key=lambda b: -b["homes"]), "free": [public_row(x) for x in free],
+           "notes": "Approved schemes of 10+ net new homes decided since 2013 with no start or completion recorded by the borough, not "
+                    "superseded by a later permission, and not lapsed more than 12 months ago. No start recorded does not mean not "
+                    "started: a lawful start can be small, and boroughs record starts late. Expiry is the borough’s recorded lapse "
+                    "date where it has one, otherwise 3 years from the decision; the decision notice is the legal word."}
+    ex = {"generated": today.isoformat(), "quarters": qs, "cells": list(cells.values()), "sectors": sectors,
+          "sale_share": round(sale_share, 3) if sale_share else None, "nb_window": nb_window, "nb_latest": nb_latest,
+          "bands": {"p25": pc(dist, .25), "p50": pc(dist, .5), "p75": pc(dist, .75), "p90": pc(dist, .9), "n": len(dist)},
+          "pipeline": {"schemes": len(pipe), "sale": sum(p["sale"] for p in pipe), "rent": sum(p["rent"] for p in pipe),
+                       "started": sum(1 for p in pipe if p["state"] == "started")},
+          "boroughs": {b["lpa"]: b.get("sale_2y", 0) for b in bor.values()},
+          "notes": "For-sale homes from the borough’s unit tenures (market sale and discount market sale; build-to-rent and affordable "
+                   "homes are counted separately or left out). Finish dates are Terrayne Timeline forecasts; schemes not yet started "
+                   "count at the borough’s 3-year start rate. New-build sales are HM Land Registry registrations, which run months late."}
+    tpath = ROOT / "data" / "exit-test.json"
+    if tpath.exists():
+        ex["test"] = json.loads(tpath.read_text())
+    print(json.dumps({"stalled": pub["totals"], "stages": stages, "signals": sigs, "pipeline": ex["pipeline"], "cells": len(cells),
+                      "sectors": len(sectors), "bands": ex["bands"], "sale_share": ex["sale_share"]}, indent=1))
+    for x in stalled[:8]:
+        print(" ", x["priority"], x["stage"], x["lpa"], x["ref"], x["homes"], x["site"][:40], "|", x["signal_label"], "|", [a["k"] for a in x["activity"]])
+    if dry:
+        return
+    (ROOT / "data" / "stalled.json").write_text(json.dumps(pub, separators=(",", ":"), ensure_ascii=False))
+    (ROOT / "data" / "exit.json").write_text(json.dumps(ex, separators=(",", ":"), ensure_ascii=False))
+    PRIV.mkdir(parents=True, exist_ok=True)
+    files = {"stalled.json": {"generated": today.isoformat(), "sites": stalled},
+             "pipeline.json": {"generated": today.isoformat(), "quarters": qs, "schemes": pipe},
+             "schemes.json": {"generated": today.isoformat(), "schemes": recs}}
+    import private_data
+    for name, body in files.items():
+        (PRIV / f"sites-{name}").write_text(json.dumps(body, separators=(",", ":"), ensure_ascii=False))
+        try:
+            private_data.upload_file(PRIV / f"sites-{name}", name, folder="sites")
+        except Exception as e:  # noqa: BLE001
+            print(f"private upload of {name} failed:", e, file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
