@@ -1,0 +1,343 @@
+"""Pages for the three products on the site engine (scripts/sites.py): Stalled Sites, Exit Intelligence (beta) and
+Early Warning. Built by products.build every time pages.py runs.
+
+  /stalled-sites/              free tool: counts, borough table, the free top 10; the full list for Pro/Team via the
+                               `sites` Edge Function (mode "stalled")
+  /exit/                       free beta tool: competing for-sale homes around your finish date, the published test
+  /products/stalled-sites/     product pages (status chips must stay honest)
+  /products/early-warning/
+  /products/exit/
+The Early Warning portfolio report is hand-written at /early-warning/report/ (light A4, tyPDF), not generated here.
+"""
+import json, pathlib, html as H
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+e = lambda s: H.escape(str(s if s is not None else ""), quote=True)  # noqa: E731
+
+
+def _load(name):
+    p = ROOT / "data" / name
+    try:
+        return json.loads(p.read_text()) if p.exists() else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+TOKEN_JS = r"""function tyTok(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){var v=JSON.parse(localStorage.getItem(k));if(v&&v.access_token&&(!v.expires_at||v.expires_at*1000>Date.now()))return v.access_token}}}catch(e){}return null}
+async function tySites(body){var C=window.TERRAYNE||{},t=tyTok();if(!t)return{ok:false,error:"signin"};try{var r=await fetch(C.supabaseUrl+"/functions/v1/sites",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+t},body:JSON.stringify(body)});return await r.json()}catch(e){return{ok:false,error:"offline"}}}"""
+
+SS_CSS = """<style>
+.ss-st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.ss-st div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ss-st b{display:block;font-family:var(--mono);font-size:24px;font-weight:500;color:#fff}.ss-st span{display:block;font-size:12.5px;color:#9fb0c8;margin-top:4px;line-height:1.45}
+.ss-st div.hot{border-color:rgba(245,181,68,.55)}
+@media(max-width:820px){.ss-st{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ss-pill{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:#c9d3e3;margin-right:6px;white-space:nowrap}
+.ss-pill.high{border-color:#F5B544;color:#F5B544}.ss-pill.medium{border-color:#8FA3C4;color:#c9d3e3}.ss-pill.exp{border-color:#FF8A7A;color:#FF8A7A}
+.ss-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.ss-bar select,.ss-bar input{background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:9px 11px;font:inherit;font-size:14px}
+.ss-lock{border:1px dashed rgba(245,181,68,.5);border-radius:14px;padding:22px;background:rgba(245,181,68,.05)}
+.ss-act{margin:6px 0 0;padding-left:18px}.ss-act li{margin:3px 0}
+.ex-band{display:inline-block;font-family:var(--mono);font-size:13px;border-radius:999px;padding:4px 12px;border:1px solid}
+.ex-low{color:#3DDC97;border-color:#3DDC97}.ex-moderate{color:#D8C9A3;border-color:#D8C9A3}.ex-high{color:#F5B544;border-color:#F5B544}.ex-veryhigh{color:#FF8A7A;border-color:#FF8A7A}
+.ex-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.ex-f label{display:grid;gap:6px;font-size:13px;color:#9fb0c8}.ex-f input,.ex-f select{background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:10px 12px;font:inherit;font-size:14px;width:100%;box-sizing:border-box}
+@media(max-width:820px){.ex-f{grid-template-columns:1fr 1fr}.ex-f .btn{grid-column:1/-1}}
+.ex-fifths{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;height:150px;margin-top:10px}
+.ex-fifths div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11.5px;color:#9fb0c8;text-align:center}
+.ex-fifths i{display:block;width:70%;border-radius:4px 4px 0 0;background:#8FA3C4}.ex-fifths i.neg{background:#FF8A7A}
+.ew-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:#0d1a2f}
+.ew-card b{color:#fff}.ew-card small{display:block;color:#9fb0c8;margin-top:3px}
+.ew-l{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-right:8px}
+.ew-act{color:#FF8A7A}.ew-watch{color:#F5B544}.ew-info{color:#8FA3C4}.ew-good{color:#3DDC97}
+</style>"""
+
+
+def _bl(name):
+    try:
+        import boroughs
+        u = boroughs.url(name)
+    except Exception:  # noqa: BLE001
+        u = None
+    return f'<a class="blk" href="{u}">{e(name)}</a>' if u else e(name)
+
+
+# ---------------------------------------------------------------------------------------------- Stalled Sites tool
+STALLED_JS = r"""<script src="/assets/config.js"></script><script>
+(function(){var $=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+""" + TOKEN_JS + r"""
+var ST={"6m":"Expires within 6 months","12m":"Expires in 6–12 months","24m":"Expires in 1–2 years","later":"Over 2 years left","expired":"Expired in the last year"};
+var SG={quiet:"No applications since approval",readying:"Being readied",replanning:"Being re-planned",claimed:"Start claimed",unknown:"Not checked"};
+function bl(n){return window.tyBoroughLink?tyBoroughLink(n,E):E(n)}
+function gs(q){return "https://www.google.com/search?q="+encodeURIComponent(q)}
+function row(x){var left=x.months_left<0?'<span class="ss-pill exp">expired '+Math.abs(Math.round(x.months_left))+' mo ago</span>':'<span class="ss-pill">'+Math.round(x.months_left)+' mo left</span>';
+ var acts=(x.activity||[]).map(function(a){return '<li>'+E(a.date)+' · '+E(a.label)+' · ref '+E(a.ref)+(a.text?'<br><span style="color:#9fb0c8">'+E(a.text)+'</span>':'')+'</li>'}).join("");
+ return '<details class="xd"><summary class="xs"><b>'+E(x.site||x.ref)+'</b><span><span class="ss-pill '+E(x.priority)+'">'+E(x.priority)+' priority</span>'+left+bl(x.lpa)+' · '+Number(x.homes).toLocaleString("en-GB")+' homes · '+E(SG[x.signal]||x.signal)+'</span></summary>'+
+  '<div class="xb"><ul class="ss-act">'+(x.reasons||[]).map(function(r){return "<li>"+E(r)+"</li>"}).join("")+'</ul>'+
+  '<dl class="xdl"><dt>Permission</dt><dd>'+E(x.type)+' · ref <span class="mono">'+E(x.ref)+'</span> · decided '+E(x.decision)+'</dd><dt>Expiry</dt><dd>'+E(x.expiry)+' ('+(x.expiry_src==="recorded"?"the borough’s recorded lapse date":"estimated: 3 years from the decision")+')</dd>'+
+  (x.postcode?'<dt>Postcode</dt><dd>'+E(x.postcode)+'</dd>':'')+(x.ownership?'<dt>Land</dt><dd>'+E(x.ownership)+' ownership (planning record)</dd>':'')+(x.affordable_pct!=null?'<dt>Affordable</dt><dd>'+E(x.affordable_pct)+'%</dd>':'')+(x.tall?'<dt>Height</dt><dd>Tall building (7+ storeys or 18 m+)</dd>':'')+
+  '<dt>Since approval</dt><dd>'+(acts?'<ul class="ss-act">'+acts+'</ul>':'No applications recorded on or next to the site')+'</dd></dl>'+
+  (x.desc?'<p style="color:#9fb0c8">'+E(x.desc)+'</p>':'')+
+  '<p><a href="'+gs(x.ref+" "+x.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="https://search-property-information.service.gov.uk/" target="_blank" rel="noopener">Find the owner: HM Land Registry title search →</a> · <a href="/timeline/">Time this scheme →</a></p></div></details>'}
+var FULL=null;
+function draw(){var L=FULL||[],b=$("fb").value,s=$("fs").value,g=$("fg").value,p=$("fp").value,h=+$("fh").value||0,q=$("fq").value.trim().toLowerCase();
+ var R=L.filter(function(x){return(!b||x.lpa===b)&&(!s||x.stage===s)&&(!g||x.signal===g)&&(!p||x.priority===p)&&x.homes>=h&&(!q||(x.site+" "+x.ref+" "+(x.postcode||"")).toLowerCase().indexOf(q)>=0)});
+ $("fn").textContent=R.length.toLocaleString("en-GB")+" of "+L.length.toLocaleString("en-GB")+" sites · "+R.reduce(function(a,x){return a+x.homes},0).toLocaleString("en-GB")+" homes";
+ $("fl").innerHTML=R.slice(0,300).map(row).join("")+(R.length>300?'<p class="pd-note">Showing the first 300. Narrow the filters or download the CSV for all of them.</p>':'')}
+function csv(){var L=FULL||[],cols=["priority","stage","months_left","lpa","ref","site","postcode","homes","type","decision","expiry","expiry_src","signal","ownership","affordable_pct","lat","lon"];
+ var t=[cols.join(",")].concat(L.map(function(x){return cols.map(function(c){var v=String(x[c]==null?"":x[c]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")})).join("\n");
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="terrayne-stalled-sites.csv";a.click();if(window.tyTrack)tyTrack("stalled_csv")}
+fetch("/data/stalled.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.totals)return;
+ $("ffree").innerHTML=(d.free||[]).map(row).join("")||'<p class="pd-note">No sites in this week’s free selection.</p>';
+ $("fgen").textContent="Updated "+d.generated+" from the GLA Planning London Datahub.";
+ tySites({mode:"stalled"}).then(function(r){if(r&&r.ok){FULL=r.sites;$("flock").style.display="none";$("ffull").style.display="";
+   var bs={};FULL.forEach(function(x){bs[x.lpa]=1});$("fb").innerHTML='<option value="">All boroughs</option>'+Object.keys(bs).sort().map(function(b){return "<option>"+E(b)+"</option>"}).join("");
+   ["fb","fs","fg","fp","fh"].forEach(function(i){$(i).onchange=draw});$("fq").oninput=draw;$("fcsv").onclick=csv;draw()}
+  else{$("flock").querySelector(".why").textContent=r&&r.error==="plan"?"Your plan doesn’t include the full list yet.":"Sign in on Pro or Team to see every site."}})}).catch(function(){});
+})();</script>"""
+
+
+def stalled_tool(pages_mod, CSS):
+    d = _load("stalled.json")
+    T = d.get("totals") or {}
+    st = d.get("stages") or {}
+    sg = d.get("signals") or {}
+    n = lambda k: f'{(st.get(k) or {}).get("sites", 0):,}'  # noqa: E731
+    hm = lambda k: f'{(st.get(k) or {}).get("homes", 0):,}'  # noqa: E731
+    rows = "".join(f'<tr><td>{_bl(b["lpa"])}</td><td class="n">{b["sites"]:,}</td><td class="n">{b["homes"]:,}</td><td class="n">{b["expiring12"]:,}</td><td class="n">{b["high"]:,}</td></tr>'
+                   for b in (d.get("boroughs") or []) if b.get("sites"))
+    body = f'''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/stalled-sites/">Stalled Sites</a> › This week</div>
+<span class="st-chip st-live">Live</span> <span class="eyebrow" style="margin-left:10px">Terrayne Stalled Sites</span>
+<h1>London sites with permission, and no start.</h1>
+<p class="ap-lead">Every approved London scheme of 10+ homes with no start recorded by the borough, ranked by how close its permission is to running out and whether anything has happened on the site since. Top 10 free; every site on Pro and Team.</p></div></section>
+<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="lv-k">
+<div><b>{T.get("sites", 0):,}</b><span>approved schemes with no start recorded</span></div>
+<div><b>{T.get("homes", 0):,}</b><span>homes in them</span></div>
+<div><b>{T.get("expiring12", 0):,}</b><span>expire within 12 months ({T.get("expiring12_homes", 0):,} homes)</span></div>
+<div><b>{T.get("high", 0):,}</b><span>high priority: expiring soon, nothing applied for since approval</span></div></div>
+<div class="ss-st" style="margin-top:12px">
+<div class="hot"><b>{n("6m")}</b><span>expire within 6 months · {hm("6m")} homes</span></div>
+<div class="hot"><b>{n("12m")}</b><span>in 6–12 months · {hm("12m")} homes</span></div>
+<div><b>{n("24m")}</b><span>in 1–2 years · {hm("24m")} homes</span></div>
+<div><b>{n("later")}</b><span>over 2 years left · {hm("later")} homes</span></div>
+<div><b>{n("expired")}</b><span>expired in the last year, no start recorded · {hm("expired")} homes</span></div></div>
+<p class="pd-note">Since approval: {sg.get("quiet", 0):,} have had no applications on the site, {sg.get("readying", 0):,} are being readied (conditions or reserved matters submitted), {sg.get("replanning", 0):,} are being re-planned, and {sg.get("claimed", 0):,} have had a lawful-start certificate applied for.</p></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">This week’s free 10</h2>
+<p class="pd-note" id="fgen">High and medium priority sites of 20+ homes whose permission expires within 12 months. Tap one for the evidence.</p>
+<div class="apc xl" id="ffree"><p class="pd-note">Loading…</p></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Every stalled site</h2>
+<div class="ss-lock" id="flock" style="margin-top:12px"><div class="eyebrow">Pro and Team</div><h3 style="margin:6px 0 6px">All {T.get("sites", 0):,} sites, filterable, with a CSV.</h3>
+<p class="why" style="color:#c9d3e3;margin:0 0 12px">Sign in on Pro or Team to see every site.</p>
+<div class="ap-cta"><a class="btn" href="/account.html?signup" data-ev="stalled_upgrade">Start free, then upgrade</a><a class="btn ghost" href="/account.html">Sign in</a><a class="btn ghost" href="/#pricing">See plans</a></div></div>
+<div id="ffull" style="display:none"><div class="ss-bar"><select id="fb" aria-label="Borough"></select>
+<select id="fs" aria-label="Expiry"><option value="">Any expiry</option><option value="6m">Within 6 months</option><option value="12m">6–12 months</option><option value="24m">1–2 years</option><option value="later">Over 2 years</option><option value="expired">Expired in the last year</option></select>
+<select id="fg" aria-label="Activity"><option value="">Any activity</option><option value="quiet">No applications since approval</option><option value="readying">Being readied</option><option value="replanning">Being re-planned</option><option value="claimed">Start claimed</option></select>
+<select id="fp" aria-label="Priority"><option value="">Any priority</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+<select id="fh" aria-label="Homes"><option value="0">Any size</option><option value="20">20+ homes</option><option value="50">50+ homes</option><option value="150">150+ homes</option><option value="500">500+ homes</option></select>
+<input id="fq" placeholder="Search site, ref or postcode" aria-label="Search"><button class="btn ghost" id="fcsv" type="button">Download CSV</button></div>
+<p class="pd-note" id="fn" style="margin-top:0"></p><div class="apc xl" id="fl"></div></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">By borough</h2>
+<div class="apc" style="margin-top:12px;overflow-x:auto"><table class="cal" style="width:100%"><tr><th>Borough</th><th>Sites</th><th>Homes</th><th>Expire within 12 months</th><th>High priority</th></tr>{rows}</table></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">How to read it</div><ul class="pd-list">
+<li><b>No start recorded is not the same as not started.</b> A lawful start can be a small piece of work, and boroughs record starts late. Check before you act.</li>
+<li><b>Expiry</b> is the borough’s recorded lapse date where it has one, otherwise 3 years from the decision. Councils can set a different time limit: the decision notice is the legal word.</li>
+<li><b>Priority</b>: high means the permission expires within 12 months (or did in the last year), nothing has been applied for on the site since approval, and it has 20+ homes. Medium covers other quiet or re-planned sites within 2 years.</li>
+<li><b>Owners</b> aren’t in the planning data. The Land Registry link finds the registered owner of a title (a small fee).</li></ul></div>
+<div class="apc"><div class="eyebrow">Where it comes from</div><ul class="pd-list">
+<li>Every London permission of 10+ net new homes decided since 2013, from the GLA Planning London Datahub (London Development Database fields boroughs fill in)</li>
+<li>Recorded starts and completions for each scheme and for each home</li>
+<li>Applications made within about 60 m of each site since its approval: conditions discharged, reserved matters, amendments, a lawful-start certificate, a new scheme</li>
+<li>Borough start rates from <a href="/timeline/">Terrayne Timeline</a>. Rebuilt every Monday.</li></ul></div></div></section>'''
+    return pages_mod.page("Stalled Sites: London permissions with no start, and when they expire | Terrayne",
+                          "Every approved London scheme of 10+ homes with no recorded start, ranked by how close its permission is to expiring and what has happened on the site since.",
+                          "/stalled-sites/", CSS + SS_CSS + body + STALLED_JS)
+
+
+# ---------------------------------------------------------------------------------------------- Exit tool (beta)
+EXIT_JS = r"""<script src="/assets/config.js"></script><script>
+(function(){var $=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+""" + TOKEN_JS + r"""
+var X=null,T=null;
+function km(a,b,c,d){var r=Math.PI/180;return Math.hypot((d-b)*r*Math.cos((a+c)/2*r),(c-a)*r)*6371}
+function qk(dd){return dd.getFullYear()+"-Q"+(Math.floor(dd.getMonth()/3)+1)}
+function money(v){return v?"£"+Math.round(v/1000).toLocaleString("en-GB")+"k":"–"}
+function cal(lpa,homes,st){if(!T)return null;var bd=homes<50?"10-49":homes<150?"50-149":homes<500?"150-499":"500+",c=T.calibration||{},f=c.p50_factor||1;
+ function g(s){var b=(((T.boroughs||{})[lpa]||{}).bands||{})[bd];b=b&&b[s]&&b[s].n>=8?b[s]:((T.bands||{})[bd]||{})[s];return b&&b.p50?b.p50*f:null}
+ var pre=g("prestart"),bld=g("build");if(!bld)return null;var days=st==="started"?bld/2:(pre||0)+bld;return new Date(Date.now()+days*864e5)}
+async function geo(q){q=q.trim();var pc=/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/.test(q);
+ var r=await fetch(pc?"https://api.postcodes.io/postcodes/"+encodeURIComponent(q):"https://api.postcodes.io/places?limit=1&q="+encodeURIComponent(q)).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+ if(!r||!r.result)return null;var x=pc?r.result:r.result[0];if(!x)return null;
+ if(!pc){var n=await fetch("https://api.postcodes.io/postcodes?lon="+x.longitude+"&lat="+x.latitude+"&limit=1").then(function(r){return r.json()}).catch(function(){return null});var y=n&&n.result&&n.result[0];return y?{lat:y.latitude,lon:y.longitude,lpa:y.admin_district,pc:y.postcode}:null}
+ return{lat:x.latitude,lon:x.longitude,lpa:x.admin_district,pc:x.postcode}}
+function read(lat,lon,fin,own){var qs=X.quarters,k=qk(fin),qi=qs.indexOf(k);if(qi<0)qi=k<qs[0]?0:qs.length-1;
+ var comp=0,started=0,byq=qs.map(function(){return[0,0]});
+ X.cells.forEach(function(c){if(km(lat,lon,c.lat,c.lon)<=1.5){for(var i in c.q){var v=c.q[i];byq[+i][0]+=v[0];byq[+i][1]+=v[1];if(Math.abs(+i-qi)<=4){comp+=v[0]+v[1];started+=v[0]}}}});
+ comp=Math.max(0,comp-own);var sold=0,nb=[],rs=[];
+ for(var s in X.sectors){var v=X.sectors[s];if(v[2]&&km(lat,lon,v[0],v[1])<=1.5){sold+=v[2];if(v[3])nb.push(v[3]);if(v[5])rs.push(v[5])}}
+ sold/=2;var med=function(a){a.sort(function(x,y){return x-y});return a.length?a[Math.floor(a.length/2)]:null};
+ var b=X.bands||{},ratio=sold>=10?comp/sold:null,band=ratio==null?null:ratio<=b.p50?"low":ratio<=b.p75?"moderate":ratio<=b.p90?"high":"very high";
+ return{qi:qi,comp:comp,started:started,sold:sold,ratio:ratio,band:band,byq:byq,nb:med(nb),rs:med(rs)}}
+function chart(R,qs){var W=900,Hh=230,pl=48,pb=30,pt=12,n=qs.length,mx=1;R.byq.forEach(function(v){mx=Math.max(mx,v[0]+v[1])});
+ var bw=(W-pl-8)/n,g="";for(var t=0;t<=3;t++){var v=mx*t/3,y=pt+(Hh-pt-pb)*(1-v/mx);g+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#1e2c46"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" fill="#9fb0c8" font-size="11" font-family="JetBrains Mono,monospace">'+Math.round(v).toLocaleString("en-GB")+'</text>'}
+ var lo=Math.max(0,R.qi-4),hi=Math.min(n-1,R.qi+4);g+='<rect x="'+(pl+lo*bw)+'" y="'+pt+'" width="'+((hi-lo+1)*bw)+'" height="'+(Hh-pt-pb)+'" fill="rgba(245,181,68,.07)"/>';
+ R.byq.forEach(function(v,i){var x=pl+i*bw+bw*.18,w=bw*.64,h0=(Hh-pt-pb)*v[0]/mx,h1=(Hh-pt-pb)*v[1]/mx,yb=Hh-pb;
+  g+='<rect x="'+x+'" y="'+(yb-h0)+'" width="'+w+'" height="'+h0+'" fill="#F5B544"><title>'+qs[i]+': '+Math.round(v[0])+' under construction</title></rect><rect x="'+x+'" y="'+(yb-h0-h1)+'" width="'+w+'" height="'+h1+'" fill="#8FA3C4"><title>'+qs[i]+': '+Math.round(v[1])+' approved, weighted by start rate</title></rect>';
+  if(i%4===0)g+='<text x="'+(x+w/2)+'" y="'+(Hh-10)+'" text-anchor="middle" fill="#9fb0c8" font-size="11" font-family="JetBrains Mono,monospace">'+qs[i].slice(0,4)+'</text>'});
+ g+='<line x1="'+(pl+R.qi*bw+bw/2)+'" x2="'+(pl+R.qi*bw+bw/2)+'" y1="'+pt+'" y2="'+(Hh-pb)+'" stroke="#fff" stroke-dasharray="3 3"/><text x="'+(pl+R.qi*bw+bw/2+4)+'" y="'+(pt+11)+'" fill="#fff" font-size="11">your finish</text>';
+ return '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:auto" role="img" aria-label="Competing for-sale homes finishing within 1.5 km, by quarter">'+g+'</svg>'}
+async function run(ev){if(ev)ev.preventDefault();var o=$("xo");o.innerHTML='<p class="pd-note">Working it out…</p>';
+ var g=await geo($("xq").value);if(!g){o.innerHTML='<p class="pd-note">Couldn’t find that place. Try a full London postcode.</p>';return}
+ var homes=+$("xh").value||50,st=$("xs").value,fv=$("xf").value,fin=fv?new Date(fv+"-15"):cal(g.lpa,homes,st);
+ if(!fin){o.innerHTML='<p class="pd-note">Add a finish month.</p>';return}
+ var own=Math.round(homes*(X.sale_share||.65)),R=read(g.lat,g.lon,fin,0),qs=X.quarters;
+ var cls={"low":"ex-low","moderate":"ex-moderate","high":"ex-high","very high":"ex-veryhigh"}[R.band]||"";
+ var share=R.sold>=10?Math.round(own/R.sold*100):null,prem=R.nb&&R.rs?Math.round((R.nb/R.rs-1)*100):null;
+ var why=[];if(R.ratio!=null){why.push("About "+Math.round(R.comp).toLocaleString("en-GB")+" for-sale homes are forecast to finish within 1.5 km in the year either side of "+fin.toLocaleDateString("en-GB",{month:"short",year:"numeric"})+" ("+Math.round(R.started).toLocaleString("en-GB")+" of them already under construction).");
+  why.push("The area records about "+Math.round(R.sold).toLocaleString("en-GB")+" new-build sales a year (HM Land Registry, standard sales). That puts the pressure "+(R.band==="low"?"below":R.band==="moderate"?"around":"above")+" the London middle for schemes like this.");
+  if(share!=null)why.push("Your "+own.toLocaleString("en-GB")+" for-sale homes (estimated from "+homes+" in total) would be about "+share+"% of a year’s local new-build sales on their own.");}
+ else why.push("Too few new-build sales are recorded within 1.5 km to read exit pressure here.");
+ o.innerHTML='<div class="apc"><div class="eyebrow">'+E(g.pc)+' · '+bl(g.lpa)+' · finish '+fin.toLocaleDateString("en-GB",{month:"short",year:"numeric"})+(fv?"":" (Terrayne Timeline estimate)")+'</div>'+
+  '<h3 style="margin:8px 0 10px">Exit pressure: '+(R.band?'<span class="ex-band '+cls+'">'+E(R.band)+'</span>':'not enough data')+' <span class="st-chip st-beta" style="vertical-align:middle">Beta</span></h3>'+
+  '<div class="lv-k"><div><b>'+Math.round(R.comp).toLocaleString("en-GB")+'</b><span>competing for-sale homes finishing within a year of yours, within 1.5 km</span></div><div><b>'+Math.round(R.started).toLocaleString("en-GB")+'</b><span>of them already under construction</span></div><div><b>'+Math.round(R.sold).toLocaleString("en-GB")+'</b><span>new-build sales recorded a year within 1.5 km</span></div><div><b>'+money(R.nb)+'</b><span>local new-build median'+(prem!=null?' · '+(prem>=0?"+":"")+prem+'% on resales':'')+'</span></div></div>'+
+  '<ul class="pd-list" style="margin-top:12px">'+why.map(function(w){return "<li>"+E(w)+"</li>"}).join("")+'</ul>'+
+  '<div style="margin-top:14px">'+chart(R,qs)+'</div><p class="pd-note">Amber: homes in schemes already under construction. Slate: approved schemes, counted at their borough’s 3-year start rate. Shaded: the year either side of your finish.</p>'+
+  '<div id="xn" style="margin-top:14px"></div></div>';
+ function bl(n){return window.tyBoroughLink?tyBoroughLink(n,E):E(n)}
+ if(window.tyTrack)tyTrack("exit_check",R.band||"none");
+ tySites({mode:"exit",lat:g.lat,lon:g.lon,finish:fin.toISOString().slice(0,10)}).then(function(r){var el=$("xn");if(!el)return;
+  if(r&&r.ok){el.innerHTML='<div class="eyebrow">The competing schemes</div>'+(r.named.length?'<div class="xl">'+r.named.map(function(p){return '<details class="xd"><summary class="xs"><b>'+E(p.site||p.ref)+'</b><span>'+E(p.lpa)+' · '+p.sale.toLocaleString("en-GB")+' for-sale homes'+(p.est?' (estimated)':'')+' · '+(p.state==="started"?"under construction":"approved, not started")+' · '+p.km+' km · expected '+E(p.exp.slice(0,7))+'</span></summary><div class="xb"><dl class="xdl"><dt>Reference</dt><dd class="mono">'+E(p.ref)+'</dd><dt>Expected finish</dt><dd>'+E(p.exp)+' (worst case '+E(p.worst)+')</dd>'+(p.intended_finish?'<dt>Developer’s intended finish</dt><dd>'+E(p.intended_finish)+'</dd>':'')+(p.rent?'<dt>Build to rent</dt><dd>'+p.rent+' homes (not counted as for-sale)</dd>':'')+'</dl></div></details>'}).join("")+'</div>':'<p class="pd-note">No large competing schemes due in that window.</p>')}
+  else el.innerHTML='<div class="ss-lock"><b>See the schemes behind the number.</b> <span style="color:#c9d3e3">Pro and Team show each competing scheme, its expected and worst-case finish and how many homes are for sale.</span> <a href="/account.html" style="color:var(--accent)">Sign in</a> · <a href="/#pricing" style="color:var(--accent)">See plans</a></div>'})}
+Promise.all([fetch("/data/exit.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}),fetch("/data/timeline.json").then(function(r){return r.ok?r.json():null})]).then(function(a){X=a[0];T=a[1];
+ if(!X||!X.cells){$("xo").innerHTML='<p class="pd-note">Exit data is being built. Please check back shortly.</p>';return}
+ $("xform").onsubmit=run;var d=new Date();d.setMonth(d.getMonth()+30);$("xf").placeholder=d.toISOString().slice(0,7);
+ var t=X.test;if(t&&t.summary){$("xt").innerHTML='<p style="color:#c9d3e3;line-height:1.6;margin:8px 0 0"><b>'+E(t.summary)+'</b></p>'+(t.fifths?'<div class="ex-fifths">'+t.fifths.map(function(f,i){var mx=Math.max.apply(0,t.fifths.map(function(x){return Math.abs(x.rel_change_pts)}))||1;return '<div><span>'+(f.rel_change_pts>=0?"+":"")+f.rel_change_pts+'</span><i class="'+(f.rel_change_pts<0?"neg":"")+'" style="height:'+Math.max(4,Math.abs(f.rel_change_pts)/mx*100)+'px"></i>'+["Lowest","2nd","3rd","4th","Highest"][i]+' fifth</div>'}).join("")+'</div><p class="pd-note">New-build price change over the next year, minus the local resale change, in percentage points, by fifth of competing supply. '+E(t.n.toLocaleString("en-GB"))+' sector-years, '+E(t.years)+'. Rank correlation '+E(t.spearman)+'.</p>':'')}
+ else $("xt").innerHTML='<p class="pd-note">The first test is running. Its result will appear here.</p>'}).catch(function(){});
+})();</script>"""
+
+
+def exit_tool(pages_mod, CSS):
+    x = _load("exit.json")
+    P = x.get("pipeline") or {}
+    body = f'''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/exit/">Exit Intelligence</a> › Exit check</div>
+<span class="st-chip st-beta">Beta · free while in beta</span> <span class="eyebrow" style="margin-left:10px">Terrayne Exit Intelligence</span>
+<h1>When your homes finish, who else will be selling?</h1>
+<p class="ap-lead">A scheme can finish on time and still struggle to sell. Exit counts the for-sale homes forecast to finish near yours around the same time, against how many new homes the area actually sells, and publishes a test of whether that has mattered before.</p></div></section>
+<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
+<form id="xform" class="ex-f"><label>Postcode or place<input id="xq" value="CR0 1LF" required></label>
+<label>Homes in your scheme<input id="xh" type="number" min="10" max="5000" value="120"></label>
+<label>Stage<select id="xs"><option value="approved">Approved, not started</option><option value="started">Under construction</option></select></label>
+<label>Finish month (optional)<input id="xf" type="month"></label><button class="btn" type="submit">Check exit pressure</button></form>
+<p class="pd-note" style="margin-top:10px">Leave the finish month empty and Terrayne Timeline estimates it from what similar schemes in the borough actually took.</p></div>
+<div id="xo" style="margin-top:14px"></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="lv-k">
+<div><b>{P.get("sale", 0):,}</b><span>for-sale homes in London schemes approved or under construction</span></div>
+<div><b>{P.get("rent", 0):,}</b><span>build-to-rent homes (counted separately)</span></div>
+<div><b>{P.get("schemes", 0):,}</b><span>schemes with a forecast finish</span></div>
+<div><b>{P.get("started", 0):,}</b><span>of them already under construction</span></div></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">The test · has competing supply mattered before?</div>
+<div id="xt"><p class="pd-note">Loading…</p></div>
+<div class="eyebrow" style="margin-top:16px">What it takes to leave beta</div><ul class="pd-list">
+<li>The historical test shows a clear effect: the gap between the highest and lowest fifth, with a 95% range that excludes zero.</li>
+<li>A year of logged forward reads that confirm it, published here whatever they show.</li></ul></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">How it works</div><ul class="pd-list">
+<li><b>Competing supply</b>: for-sale homes (market sale and discount market sale, from each scheme’s recorded unit tenures) in every London scheme of 10+ homes that is approved or under construction, with a Terrayne Timeline finish date. Approved schemes count at their borough’s 3-year start rate.</li>
+<li><b>Absorption</b>: new-build homes sold within 1.5 km, from HM Land Registry, per year.</li>
+<li><b>Pressure</b> is the first over the second, for the year either side of your finish, compared with the same measure across London’s pipeline: low (below the middle), moderate, high (top quarter), very high (top tenth).</li></ul></div>
+<div class="apc"><div class="eyebrow">Limits, honestly</div><ul class="pd-list">
+<li>Land Registry records new-build sales months after completion and leaves out bulk and build-to-rent sales, so absorption is understated everywhere. Read the bands, not the raw ratio.</li>
+<li>Finish dates are forecasts; boroughs record starts and completions late.</li>
+<li>It doesn’t yet know reservation rates, prices achieved or incentives. It is information, not advice, and not a valuation.</li></ul></div></div></section>'''
+    return pages_mod.page("Exit Intelligence (beta): competing new homes when your London scheme finishes | Terrayne",
+                          "How many for-sale homes will finish near your London scheme around the same time, against how many new homes the area sells. Free beta, with a published test.",
+                          "/exit/", CSS + SS_CSS + body + EXIT_JS)
+
+
+# ---------------------------------------------------------------------------------------------- product pages
+def product_pages(pages_mod, CSS, hero, today_next, more, e_):
+    out = {}
+    d = _load("stalled.json"); T = d.get("totals") or {}
+    x = _load("exit.json"); P = x.get("pipeline") or {}; t = x.get("test") or {}
+
+    body = hero(e_, "stalled-sites", "For developers, land agents and funds", "Find the London sites that have permission and haven’t started.",
+                "Every approved London scheme of 10+ homes with no start recorded, ranked by how close its permission is to running out and whether anything has happened on the site since approval. Rebuilt every week from the boroughs’ own records.",
+                '<a class="btn" href="/stalled-sites/" data-ev="stalled_open">See this week’s stalled sites</a><a class="btn ghost" href="/#pricing">See plans</a>')
+    body += f'''<section class="ap-s" style="padding-top:8px"><div class="wrap"><div class="pd-k">
+<div><b>{T.get("sites", 0):,}</b><span>approved schemes with no start recorded</span></div>
+<div><b>{T.get("homes", 0):,}</b><span>homes with permission waiting</span></div>
+<div><b>{T.get("expiring12", 0):,}</b><span>permissions expiring within 12 months</span></div>
+<div><b>{T.get("high", 0):,}</b><span>high priority this week</span></div></div></div></section>'''
+    body += today_next(["<b>Every stalled site</b> (Pro and Team), filterable by borough, expiry, size, activity and priority, with a CSV",
+                        "<b>Expiry</b> from the borough’s recorded lapse date, or 3 years from the decision where none is recorded",
+                        "<b>What has happened on the site since approval</b>: conditions discharged, reserved matters, amendments, a lawful-start certificate or a new scheme",
+                        "<b>A plain-English read</b> for each site, with its borough’s start rate and links to the council record and the Land Registry",
+                        "<b>The free 10</b>, every week, for anyone"],
+                       ["<b>Owners</b>: matching sites to HM Land Registry’s company ownership data, where a company owns the land",
+                        "<b>Alerts</b> when a site near your watchlist stalls, nears expiry or shows signs of life",
+                        "<b>Company signals</b>: owners and their lenders from Companies House, where a match is clear"], "Live today")
+    body += '<section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">No start recorded doesn’t mean not started: a lawful start can be small, and boroughs record starts late. Councils can set time limits other than 3 years; the decision notice is the legal word. Information, not advice.</p></div></section>'
+    body += more(e_, "stalled-sites")
+    out["/products/stalled-sites/"] = pages_mod.page("Terrayne Stalled Sites: London permissions with no start | Terrayne",
+                                                     "Every approved London scheme of 10+ homes with no recorded start, ranked by expiry and activity on the site. Top 10 free every week.",
+                                                     "/products/stalled-sites/", CSS + body)
+
+    body = hero(e_, "early-warning", "For development lenders", "Know which loans are turning before your borrower tells you.",
+                "Early Warning checks every site in your loan book every morning: its permission, what has been applied for on the site, Terrayne’s expected and worst-case finish against yours, the borrower at Companies House, and exit pressure when the homes finish. Every warning shows its source and date.",
+                '<a class="btn" href="/demo/" data-ev="ew_demo">Book a demo</a><a class="btn ghost" href="mailto:charlie@terrayne.co?subject=Benchmark%20our%20London%20schemes" data-ev="ew_benchmark">Run it on your schemes, free</a>')
+    body += '''<section class="ap-s" style="padding-top:8px"><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">What it checks, every morning</div><ul class="pd-list">
+<li><b>The permission</b>: matched by your planning reference, or the nearest approved scheme of the same size. Start or completion recorded, expiry with no start, superseded, the developer’s own intended start passed.</li>
+<li><b>The site</b>: every application on or next to it: conditions discharged (good), amendments, reserved matters, a lawful-start certificate, a new scheme; committee dates and appeals.</li>
+<li><b>The programme</b>: Terrayne’s expected and worst-case finish against your finish date, and grade moves.</li>
+<li><b>The borrower</b> (with its company number): status, overdue accounts or confirmation statement, insolvency, new or satisfied charges, director resignations, Gazette notices.</li>
+<li><b>The exit</b> (beta): competing for-sale homes finishing nearby around the same time, with the largest schemes named.</li></ul></div>
+<div class="apc"><div class="eyebrow">How it reads</div>
+<div class="ew-card"><span class="ew-l ew-act">Act</span><b>Permission expires within 6 months, no start recorded</b><small>Example · Borough planning record (GLA Planning London Datahub) · ref and date shown</small></div>
+<div class="ew-card"><span class="ew-l ew-watch">Watch</span><b>Your finish date is 7 months earlier than the typical London scheme like this</b><small>Example · Terrayne Timeline</small></div>
+<div class="ew-card"><span class="ew-l ew-watch">Watch</span><b>Borrower’s accounts are overdue</b><small>Example · Companies House · due date shown</small></div>
+<div class="ew-card"><span class="ew-l ew-good">Good</span><b>Conditions being discharged (getting ready to start)</b><small>Example · Borough planning record · ref shown</small></div>
+<p class="pd-note">Examples of the format. Real warnings link to their source.</p></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">What you get</div><ul class="pd-list">
+<li><b>Your book on one screen</b> in the Dashboard: every site’s warnings, grade, finish and exit pressure</li>
+<li><b>An email</b> the morning something new needs acting on or watching</li>
+<li><b>A portfolio report</b> (A4 PDF) for credit committee: what changed, what needs review, and why</li>
+<li><b>CSV upload</b> with planning reference, borrower company number and your finish date (all optional)</li></ul></div>
+<div class="apc"><div class="eyebrow">Built to sit beside your systems</div><ul class="pd-list">
+<li>Terrayne doesn’t manage loans, drawdowns or monitoring surveyors. It tells you what public records say about the development and the borrower</li>
+<li>Independent: Terrayne doesn’t lend, build or broker</li>
+<li>Honest about limits: “no start recorded” isn’t “not started”, and a charge at Companies House may not relate to your site</li>
+<li>Included in Team (£99 a month) and every institutional licence (from £6,000 a year)</li></ul></div></div></section>'''
+    body += more(e_, "early-warning")
+    out["/products/early-warning/"] = pages_mod.page("Terrayne Early Warning: daily warnings on every site in a London loan book | Terrayne",
+                                                     "Every morning: each site's permission, applications on the site, expected vs your finish, the borrower at Companies House and exit pressure, with sources.",
+                                                     "/products/early-warning/", CSS + SS_CSS + body)
+
+    verdict = {"supports": "So far the test supports it.", "contradicts": "So far the test goes against it, and the page says so.",
+               "inconclusive": "So far the test is inconclusive, and the page says so.", "insufficient": "The test needs more data."}.get(t.get("verdict"), "The first test is running.")
+    body = hero(e_, "exit", "For lenders, developers and investors", "Will the homes sell when they finish?",
+                "Exit Intelligence counts the for-sale homes forecast to finish near a scheme around the same time, against how many new homes the area actually sells. It is in beta, free, and published with a test of whether competing supply has mattered before. " + verdict,
+                '<a class="btn" href="/exit/" data-ev="exit_open">Check a site, free</a>')
+    body += f'''<section class="ap-s" style="padding-top:8px"><div class="wrap"><div class="pd-k">
+<div><b>{P.get("sale", 0):,}</b><span>for-sale homes in London’s approved and started schemes</span></div>
+<div><b>{P.get("schemes", 0):,}</b><span>schemes with a forecast finish</span></div>
+<div><b>{t.get("n", 0):,}</b><span>sector-years in the published test</span></div>
+<div><b>1.5 km</b><span>radius, a year either side of your finish</span></div></div></div></section>'''
+    body += today_next(["<b>Exit check</b> (free beta): competing for-sale homes around your finish, under construction and approved, by quarter",
+                        "<b>Local new-build sales and prices</b> from HM Land Registry, with the premium on resales",
+                        "<b>The competing schemes by name</b> (Pro and Team): expected and worst-case finish, for-sale and build-to-rent homes",
+                        "<b>In Early Warning</b>: exit pressure on every site in a loan book",
+                        "<b>A published test</b>, re-run monthly, of whether high competing supply came before weaker new-build prices"],
+                       ["<b>Reservation and price evidence</b> from lenders and agents in pilots, where open data runs out",
+                        "<b>A logged forward record</b> of every Exit read against what new-build prices did next"], "Live in beta")
+    body += more(e_, "exit")
+    out["/products/exit/"] = pages_mod.page("Terrayne Exit Intelligence (beta): competing supply when a London scheme finishes | Terrayne",
+                                            "Competing for-sale homes finishing near a London scheme around the same time, against local new-build sales. Free beta with a published test.",
+                                            "/products/exit/", CSS + body)
+    return out
+
+
+def build(pages_mod, CSS, LIVE_CSS, hero, today_next, more, e_):
+    out = {"/stalled-sites/": stalled_tool(pages_mod, CSS + LIVE_CSS), "/exit/": exit_tool(pages_mod, CSS + LIVE_CSS)}
+    out.update(product_pages(pages_mod, CSS, hero, today_next, more, e_))
+    return out

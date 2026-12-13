@@ -15,8 +15,11 @@ PRODUCTS = [
     ("property", "Terrayne Property", "live", "Where London is changing, and what’s planned around any site."),
     ("live", "Terrayne Odds", "beta", "Approval odds for London schemes, and the reasons they move."),
     ("timeline", "Terrayne Timeline", "live", "How long a London scheme will really take, and what delay will cost."),
+    ("stalled-sites", "Terrayne Stalled Sites", "live", "London sites with permission and no start, ranked by expiry."),
     ("grades", "Terrayne Grades", "live", "An A to D timeline grade for any London development site."),
     ("monitor", "Terrayne Monitor", "live", "Every site or loan you care about, watched every day."),
+    ("early-warning", "Terrayne Early Warning", "live", "Daily warnings on every site in a loan book, with sources."),
+    ("exit", "Terrayne Exit Intelligence", "beta", "Competing new homes when your scheme finishes, tested."),
     ("signals", "Terrayne Signals", "live", "London pipeline data for investors in developers and housebuilders."),
     ("api", "Terrayne Index & API", "live", "The Momentum Index and Terrayne data, in your own systems."),
 ]
@@ -87,7 +90,8 @@ def today_next(today, nxt, title_today="Live today", title_next="Being built"):
 
 
 def more(e, slug):
-    return f'<section class="ap-s"><div class="wrap"><h2>One engine, seven products</h2><p class="ap-sub">Every Terrayne product runs on the same official London data, read every week.</p>{catalogue(e, slug)}</div></section>'
+    words = {7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
+    return f'<section class="ap-s"><div class="wrap"><h2>One engine, {words.get(len(PRODUCTS), len(PRODUCTS))} products</h2><p class="ap-sub">Every Terrayne product runs on the same official London data, read every week.</p>{catalogue(e, slug)}</div></section>'
 
 
 # Questions shown on each product page (and as FAQPage data for search). Keep them true to what is live.
@@ -267,10 +271,9 @@ def build(pages_mod, pub, cm, feed, tline=None):
     body += today_next(["<b>Loan-book upload</b> (Team): a CSV of sites with homes, stage, loan and rate",
                         "<b>One dashboard</b> for every loan: Terrayne Grade, expected and worst-case finish, delay cost per month",
                         "<b>Grade changes</b> flagged when a site’s timeline risk moves, plus CSV export for credit committees",
-                        "<b>Same-day alerts</b> (Team) for big filings, approvals and refusals near every site, and the Monday Brief"],
-                       ["<b>Grade-change emails</b>, not just on-screen flags",
-                        "<b>Matching each loan to its own planning application</b>, so the stage updates itself",
-                        "<b>Portfolio PDFs</b> for monitoring reports"], "Live today")
+                        "<b>Same-day alerts</b> (Team) for big filings, approvals and refusals near every site, and the Monday Brief",
+                        "<b>Early Warning</b> (Team): each loan matched to its own planning permission and checked every morning, with emailed warnings and a portfolio PDF. <a href=\"/products/early-warning/\">More →</a>"],
+                       ["<b>Owners and lenders</b> on matched sites, where Land Registry and Companies House records make a clear match"], "Live today")
     body += more(e, "monitor")
     out["/products/monitor/"] = page("Terrayne Monitor: alerts for every London site or loan | Terrayne",
                                      "Saved places, same-day planning alerts and the Monday Brief today; a whole-loan-book dashboard for development lenders next.",
@@ -325,11 +328,11 @@ resource=usage      your calls today and your daily limit</div>
     body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Solutions</div><div class="eyebrow">Solutions</div>
 <h1>One engine, built around your decision.</h1><p class="ap-lead">Every Terrayne product runs on the same official London data. Pick what you’re deciding.</p></div></section><section class="ap-s" style="padding-top:0"><div class="wrap">'''
     body += sol("lenders", "Development lenders", "Price and monitor timeline risk.",
-                "How long will this scheme really take, and what will delay cost? Timeline and Grades give each deal a likely finish, a worst case and the cost of delay, with a Timeline Report as an A4 PDF for credit papers. Monitor turns your book into grades and delay costs, and the free lender benchmark compares your past loans with the London market. <a href=\"/lenders/\" style=\"color:var(--accent)\">The lenders page →</a>", ["timeline", "grades", "monitor"])
+                "How long will this scheme really take, and what will delay cost? Timeline and Grades give each deal a likely finish, a worst case and the cost of delay, with a Timeline Report as an A4 PDF for credit papers. Monitor turns your book into grades and delay costs, Early Warning checks every site and borrower each morning, Exit (beta) shows the competing homes when yours finish, and the free lender benchmark compares your past loans with the London market. <a href=\"/lenders/\" style=\"color:var(--accent)\">The lenders page →</a>", ["timeline", "grades", "monitor", "early-warning", "exit"])
     body += sol("developers", "Developers & planning consultants", "Find sites, judge the odds, plan the programme.",
-                "See what’s planned around any site, how the borough decides office-to-home (Class MA) and larger schemes, the odds for pending schemes, and a Terrayne Grade you can share with lenders. <a href=\"/developers/\" style=\"color:var(--accent)\">How developers use Terrayne →</a>", ["property", "live", "timeline", "grades"])
+                "See what’s planned around any site, how the borough decides office-to-home (Class MA) and larger schemes, the odds for pending schemes, every stalled site with permission and no start, and a Terrayne Grade you can share with lenders. <a href=\"/developers/\" style=\"color:var(--accent)\">How developers use Terrayne →</a>", ["property", "live", "timeline", "stalled-sites", "grades", "exit"])
     body += sol("funds", "Funds & investors", "Read the London pipeline early.",
-                "Momentum and price headroom show where London is changing. Signals shows London’s housing pipeline, homes approved, started and completed, alongside the government’s own counts of new homes. Developer-level pipelines are being built, and the full data is available under licence.", ["property", "signals", "api"])
+                "Momentum and price headroom show where London is changing. Signals shows London’s housing pipeline, homes approved, started and completed, alongside the government’s own counts of new homes. Developer-level pipelines are being built, and the full data is available under licence.", ["property", "stalled-sites", "exit", "signals", "api"])
     body += sol("agents", "Estate & letting agents", "Know your patch better than anyone.",
                 "Back up valuations and listings with what’s planned within walking distance, and hear about new schemes in your Monday Brief before your clients do.", ["property", "monitor"])
     body += sol("retail", "Retail, leisure & services", "Open where customers are about to arrive.",
@@ -358,6 +361,12 @@ resource=usage      your calls today and your daily limit</div>
         _h = index_page(pages_mod, _k)
         if _h:
             out[_u] = _h
+    try:  # Stalled Sites, Exit Intelligence (beta) and Early Warning: tool and product pages (scripts/radar_pages.py)
+        import radar_pages
+        out.update(radar_pages.build(pages_mod, CSS, LIVE_CSS, hero, today_next, more, e))
+    except Exception as ex:  # noqa: BLE001
+        import traceback; traceback.print_exc()
+        print(f"site engine pages skipped: {ex}")
     try:  # one page per London planning authority, /borough/<slug>/
         import boroughs
         out.update(boroughs.build(pages_mod, CSS))
@@ -707,7 +716,7 @@ DEMO_BODY = """<section class="pd-h"><div class="wrap"><div class="crumb"><a hre
 <script>(function(){var f=document.getElementById("dmf"),m=document.getElementById("dmm"),b=document.getElementById("dmb"),C=window.TERRAYNE||{};
 f.addEventListener("submit",async function(e){e.preventDefault();var v=function(k){return (f.elements[k].value||"").trim()};
  if(v("web")){m.textContent="Thanks, we’ll be in touch.";return}
- if(!v("name")||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email"))){m.textContent="Please add your name and a valid email.";return}
+ if(!v("name")||!/^[^@\\s]+@[^@\\s]+\.[^@\\s]+$/.test(v("email"))){m.textContent="Please add your name and a valid email.";return}
  b.disabled=true;b.textContent="Sending…";m.textContent="";
  try{var r=await fetch(C.supabaseUrl+"/rest/v1/access_requests",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey,Prefer:"return=minimal"},
    body:JSON.stringify({name:v("name"),email:v("email"),company:v("company"),interest:("Demo · "+v("role")+(v("msg")?" · "+v("msg"):"")).slice(0,1990)})});

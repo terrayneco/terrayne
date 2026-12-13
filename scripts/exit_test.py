@@ -109,8 +109,11 @@ def main():
 
     done = {}
     for s in schemes:
-        y = int(s["complete"][:4])
-        done.setdefault(y, []).append((s["lat"], s["lon"], s["homes"]))
+        try:
+            la, lo = float(s["lat"]), float(s["lon"])
+        except (TypeError, ValueError):
+            continue
+        done.setdefault(int(s["complete"][:4]), []).append((la, lo, s["homes"]))
 
     def area(d, sec, y):
         out = []
