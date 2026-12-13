@@ -96,7 +96,21 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  var a=c.querySelectorAll("a");if(!a.length)return;var p=a[a.length-1],t=p.textContent.trim();
  var b=document.createElement("a");b.className="tyback";b.href=p.getAttribute("href");b.textContent="← "+(t==="Terrayne"?"Home":"Back to "+t);
  c.parentNode.insertBefore(b,c)})}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+  /* "Who it's for" menu dropdown (#dd0); the Products (#dd) and Tools (#dd2) dropdowns have their own scripts */
+  (function () { function dd0() {
+    var d = document.getElementById("dd0"); if (!d) return;
+    var b = d.querySelector("button"), others = ["dd", "dd2"].map(function (i) { return document.getElementById(i) }).filter(Boolean);
+    function shut() { d.classList.remove("open"); b.setAttribute("aria-expanded", false) }
+    b.addEventListener("click", function (e) {
+      e.stopPropagation(); var o = d.classList.toggle("open"); b.setAttribute("aria-expanded", o);
+      others.forEach(function (x) { x.classList.remove("open"); var xb = x.querySelector("button"); if (xb) xb.setAttribute("aria-expanded", false) });
+    });
+    document.addEventListener("click", shut);
+    others.forEach(function (x) { var xb = x.querySelector("button"); if (xb) xb.addEventListener("click", shut) });
+    d.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { shut(); var n = document.querySelector("nav"); if (n) n.classList.remove("open") }) });
+  } if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dd0); else dd0(); })();
+})();
 /* Borough name -> its page (/borough/<slug>/), same rules as scripts/boroughs.py key(). Used by planning.html, /live/ and others. */
 window.tyBorough=function(n){var S=["barking-and-dagenham", "barnet", "bexley", "brent", "bromley", "camden", "city-of-london", "croydon", "ealing", "enfield", "greenwich", "hackney", "hammersmith-and-fulham", "haringey", "harrow", "havering", "hillingdon", "hounslow", "islington", "kensington-and-chelsea", "kingston-upon-thames", "lambeth", "lewisham", "lldc", "merton", "newham", "opdc", "redbridge", "richmond-upon-thames", "southwark", "sutton", "tower-hamlets", "waltham-forest", "wandsworth", "westminster"],A={"kingston": "kingston-upon-thames", "richmond": "richmond-upon-thames", "london-legacy-development-corporation": "lldc", "old-oak-and-park-royal-development-corporation": "opdc", "london": "city-of-london", "city": "city-of-london"};
  var s=String(n||"").toLowerCase().replace(/&/g," and ").trim().replace(/^(london borough of|royal borough of|lb|rb)\s+/,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");s=A[s]||s;return S.indexOf(s)>=0?"/borough/"+s+"/":null};
