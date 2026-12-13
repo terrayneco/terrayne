@@ -149,26 +149,36 @@ def match_site(s, titles, near):
         return []
     pcs = {own_pc} if own_pc else set()
     pcs |= set(near(s.get("lat"), s.get("lon")))
-    found = []
+    cands = []
     for pc in pcs:
         for t in titles.get(pc, []):
             tw = distinctive(t["a"])
-            common = dw & tw
-            if not common:
-                continue
-            tn = numbers(t["a"])
-            if nums and tn and not (nums & tn):
-                continue  # both give house numbers and none agree: a neighbour, not the site
-            same = pc == own_pc
-            score = 3 * same + 2 * len(common) + (1 if nums and nums & tn else 0) + (1 if t["ten"].lower() == "freehold" else 0) \
-                + (1 if re.match(r"\s*(land|site|plot)\b", t["a"], re.I) else 0)
-            if score < 4:
-                continue
-            conf = "high" if same and t["ten"].lower() == "freehold" and (len(common) >= 2 or (nums and nums & tn)) else "medium"
-            how = ("same postcode" if same else "postcode within 150 m") + ", address words: " + ", ".join(sorted(common))
-            if nums and nums & tn:
-                how += ", house number"
-            found.append((score, conf, how, t))
+            if dw & tw:
+                cands.append((pc, t, tw))
+    # a word in many nearby titles is the street or area name ("Addington", "Hayes"): it can't identify a site on its own
+    df = {}
+    for _, _, tw in cands:
+        for w in tw & dw:
+            df[w] = df.get(w, 0) + 1
+    weak = {w for w, n in df.items() if n >= 4 and n / len(cands) >= 0.25} if cands else set()
+    found = []
+    for pc, t, tw in cands:
+        common = dw & tw
+        strong = common - weak
+        tn = numbers(t["a"])
+        if nums and tn and not (nums & tn):
+            continue  # both give house numbers and none agree: a neighbour, not the site
+        num_ok = bool(nums and nums & tn)
+        same = pc == own_pc
+        landish = bool(re.match(r"\s*(land|site|plot)\b", t["a"], re.I))
+        if not ((strong and (len(strong) >= 2 or num_ok or (landish and same))) or (num_ok and same)):
+            continue
+        score = 3 * same + 2 * len(strong) + len(common - strong) + 2 * num_ok + (1 if t["ten"].lower() == "freehold" else 0) + landish
+        conf = "high" if same and t["ten"].lower() == "freehold" and (len(strong) >= 2 or (strong and num_ok)) else "medium"
+        how = ("same postcode" if same else "postcode within 150 m") + ", address words: " + ", ".join(sorted(common))
+        if num_ok:
+            how += ", house number"
+        found.append((score, conf, how, t))
     if not found:
         return []
     found.sort(key=lambda x: (-x[0], x[3]["ten"].lower() != "freehold"))
@@ -177,7 +187,7 @@ def match_site(s, titles, near):
     owners = {}
     for score, conf, how, t in found:
         for p in t["props"]:
-            k = p["co"] or p["name"].upper()
+            k = re.sub(r"\W+", " ", p["name"].upper()).strip()
             o = owners.setdefault(k, {"name": p["name"], "co": p["co"], "cat": p["cat"], "country": p["country"], "overseas": t["os"],
                                       "conf": conf, "how": how, "score": score, "titles": []})
             if conf == "high":
@@ -185,7 +195,8 @@ def match_site(s, titles, near):
             o["score"] = max(o["score"], score)
             if len(o["titles"]) < 5 and t["t"] not in [x["t"] for x in o["titles"]]:
                 o["titles"].append({"t": t["t"], "ten": t["ten"], "a": t["a"][:160], "d": t["d"]})
-    out = sorted(owners.values(), key=lambda o: (o["conf"] != "high", -o["score"]))[:3]
+    top = max(o["score"] for o in owners.values())
+    out = sorted([o for o in owners.values() if o["score"] >= top - 2], key=lambda o: (o["conf"] != "high", -o["score"]))[:3]
     for o in out:
         o.pop("score", None)
         if o["co"]:
