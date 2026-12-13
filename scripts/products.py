@@ -13,18 +13,18 @@ API_URL = "https://wpkfxynevyaxmiikzgsb.supabase.co/functions/v1/api"
 # slug, name, status ("live" | "beta" | "build"), one-line promise
 PRODUCTS = [
     ("property", "Terrayne Property", "live", "Where London is changing, and what’s planned around any site."),
-    ("supply", "Terrayne Supply Outlook", "live", "London’s housing pipeline: homes approved, started and completed, and a forecast (beta) of what finishes next."),
+    ("supply", "Terrayne Supply Outlook", "livebeta", "London’s housing pipeline: homes approved, started and completed, and a forecast (beta) of what finishes next."),
     ("live", "Terrayne Odds", "beta", "Approval odds for London schemes, and the reasons they move."),
     ("timeline", "Terrayne Timeline", "live", "How long a London scheme will really take, what delay will cost, and an A to D grade."),
     ("stalled-sites", "Terrayne Stalled Sites", "live", "London sites with permission and no start, ranked by expiry."),
-    ("monitor", "Terrayne Monitor", "live", "Every site or loan watched every day, with Early Warning on each one."),
+    ("monitor", "Terrayne Monitor & Early Warning", "live", "Your whole loan book, checked every morning, with sourced warnings and stress tests."),
     ("exit", "Terrayne Exit Intelligence", "beta", "Competing new homes when your scheme finishes, tested."),
     ("api", "Terrayne Index & API", "live", "The Momentum Index and Terrayne data, in your own systems."),
 ]
 # Merged in Dec 2026; old addresses redirect to the section that now holds them
 MERGED = {"/products/grades/": "/products/timeline/#grades", "/products/early-warning/": "/products/monitor/#early-warning",
           "/products/signals/": "/products/supply/#pipeline"}
-STATUS = {"live": ("st-live", "Live"), "beta": ("st-beta", "Beta"), "build": ("st-build", "In build")}
+STATUS = {"live": ("st-live", "Live"), "livebeta": ("st-live", "Live · forecast beta"), "beta": ("st-beta", "Beta"), "build": ("st-build", "In build")}
 
 CSS = """<style>
 .pd-h{padding:clamp(36px,7vh,80px) 0 10px}.pd-h h1{font-size:clamp(36px,6vw,66px);max-width:980px;margin:14px 0 18px;line-height:1.06}
