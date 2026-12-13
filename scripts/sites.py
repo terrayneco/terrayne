@@ -324,25 +324,44 @@ def backtest_supply(recs, stage, rate, today):
             if r["complete"] and C.isoformat() <= r["complete"] < end.isoformat():
                 act += r["homes"]; ab[r["lpa"]] = ab.get(r["lpa"], 0) + r["homes"]
         return pred, act, pb, ab, n
+    def bfac(pb, ab, f, m=1500):
+        """Each borough's own delivery factor, pulled towards London's where its record is thin (m homes of prior)."""
+        return {b: (ab.get(b, 0) + m * f) / (pb[b] + m) for b in pb}
+
+    def berr(pb, ab, fac):
+        e = sorted(abs(pb.get(b, 0) * fac(b) - ab[b]) / ab[b] for b in ab if ab[b] >= 300)
+        return e[len(e) // 2] if e else None
     try:
         y = lambda k: today - dt.timedelta(days=round(k * 365.25))  # noqa: E731
-        pA, aA, _, _, nA = window(y(7), y(4))
+        # choose the method on an earlier pair of windows, before looking at the test window
+        p0, a0, pb0, ab0, _ = window(y(10), y(7))
+        p1, a1, pb1, ab1, _ = window(y(7), y(4))
+        f0 = (a0 / p0) if p0 else 1.0
+        bf0 = bfac(pb0, ab0, f0)
+        v_lon, v_bor = berr(pb1, ab1, lambda b: f0), berr(pb1, ab1, lambda b: bf0.get(b, f0))
+        use_bor = v_lon is not None and v_bor is not None and v_bor < v_lon
+        print(f"supply method check (learn {y(10)}..{y(7)}, check {y(7)}..{y(4)}): London factor {v_lon}, borough factors {v_bor}", file=sys.stderr)
+        pA, aA, pbA, abA, nA = p1, a1, pb1, ab1, len(recs)
         f = (aA / pA) if pA else 1.0
+        bf = bfac(pbA, abA, f) if use_bor else {}
         pB, aB, pbB, abB, nB = window(y(4), y(1))
-        errs = sorted(abs(pbB.get(b, 0) * f - abB[b]) / abB[b] for b in abB if abB[b] >= 300)
+        fb = (lambda b: bf.get(b, f))
+        predB = sum(v * fb(b) for b, v in pbB.items())
+        errs = sorted(abs(pbB.get(b, 0) * fb(b) - abB[b]) / abB[b] for b in abB if abB[b] >= 300)
         raw = sorted(abs(pbB.get(b, 0) - abB[b]) / abB[b] for b in abB if abB[b] >= 300)
         return ({"learn": {"from": y(7).isoformat(), "to": y(4).isoformat(), "forecast": round(pA), "recorded": aA, "schemes": nA},
-                 "test": {"from": y(4).isoformat(), "to": y(1).isoformat(), "schemes": nB, "forecast_raw": round(pB), "forecast": round(pB * f), "recorded": aB,
-                          "london_error_pct": round((pB * f - aB) / aB * 100, 1) if aB else None,
+                 "test": {"from": y(4).isoformat(), "to": y(1).isoformat(), "schemes": nB, "forecast_raw": round(pB), "forecast": round(predB), "recorded": aB,
+                          "london_error_pct": round((predB - aB) / aB * 100, 1) if aB else None,
                           "london_error_raw_pct": round((pB - aB) / aB * 100, 1) if aB else None,
                           "borough_median_error_pct": round(errs[len(errs) // 2] * 100, 1) if errs else None,
                           "borough_median_error_raw_pct": round(raw[len(raw) // 2] * 100, 1) if raw else None, "boroughs_tested": len(errs)},
-                 "factor": round(f, 3),
+                 "factor": round(f, 3), "method": "borough" if use_bor else "london",
+                 "borough_factors": {b: round(v, 3) for b, v in bf.items()},
                  "note": "Calibrated on the older window, tested on the newer one it never saw. Boroughs record completions late, so "
-                         "recorded figures are floors; read the error as indicative."}, f)
+                         "recorded figures are floors; read the error as indicative."}, (bf, f))
     except Exception as e:  # noqa: BLE001
         print("supply test skipped:", e, file=sys.stderr)
-        return None, 1.0
+        return None, ({}, 1.0)
 
 
 def supply_outlook(pipe, recs, stage, rate, today, qs):
@@ -354,7 +373,7 @@ def supply_outlook(pipe, recs, stage, rate, today, qs):
         return [[0, 0, 0, 0, 0, 0] for _ in qs]
     lon, bor, dis = blank(), {}, {}
     overdue = sum(p["sale"] + p["rent"] + p["aff"] for p in pipe if p.get("overdue"))
-    test, f = backtest_supply(recs, stage, rate, today)
+    test, (bf, f0) = backtest_supply(recs, stage, rate, today)
     for p in pipe:
         if p.get("overdue"):
             continue   # past its expected finish with no completion recorded: most of these are built but not yet recorded
@@ -362,6 +381,7 @@ def supply_outlook(pipe, recs, stage, rate, today, qs):
         if k not in qs:
             continue
         i, w = qs.index(k), (1 if p["state"] == "started" else p["w"])
+        f = bf.get(p["lpa"], f0)
         off = 0 if p["state"] == "started" else 1
         for arr in (lon, bor.setdefault(p["lpa"], blank()), dis.setdefault(_district(p["postcode"]) or "?", blank())):
             arr[i][0 + off] += p["sale"] * w * f; arr[i][2 + off] += p["rent"] * w * f; arr[i][4 + off] += p["aff"] * w * f
