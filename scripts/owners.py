@@ -13,7 +13,8 @@ sites/stalled.json and sites/pipeline.json, written by scripts/sites.py) to the 
   - an owner is kept only when independent evidence agrees (see match_site): the site's own name words in the title
     address (not just the street or area), house numbers that agree, the owner named after the site; a nearby postcode
     needs two of the site's name words. Anything weaker is dropped, so fewer sites get an owner but those shown hold up.
-Writes private sites/owners.json ({"lpa|ref": [owner, ...]}), adds `owners` to private sites/stalled.json (sites.py
+Each owning company is checked at Companies House (CH_API_KEY): status, insolvency, overdue filings and the lenders
+holding outstanding charges. Writes private sites/owners.json ({"lpa|ref": [owner, ...]}), adds `owners` to private sites/stalled.json (sites.py
 carries them over each week), and public data/owners.json with counts only.
 
 Honest limits: these datasets list company and corporate owners only (no private individuals, who are never shown);
@@ -277,6 +278,48 @@ def nearby_fn():
     return near
 
 
+def companies(out):
+    """Companies House for each owning company (CH_API_KEY): status, insolvency, overdue filings, and the lenders
+    holding outstanding charges, i.e. who has lent against the company. A charge may not relate to this site."""
+    if not os.environ.get("CH_API_KEY"):
+        print("CH_API_KEY not set: owners kept without Companies House checks", file=sys.stderr)
+        return
+    import early_warning as EW
+    ch, seen = EW.Companies(), {}
+    for lst in out.values():
+        for o in lst:
+            n = re.sub(r"\s+", "", o.get("co") or "").upper()
+            if not n:
+                continue
+            if n.isdigit():
+                n = n.zfill(8)
+            if not re.fullmatch(r"[A-Z0-9]{8}", n):
+                continue
+            if n not in seen:
+                prof = ch.get(f"/company/{n}")
+                info = None
+                if prof:
+                    acc, cs = prof.get("accounts") or {}, prof.get("confirmation_statement") or {}
+                    chg = (ch.get(f"/company/{n}/charges?items_per_page=100") or {}).get("items", [])
+                    outst = [c for c in chg if c.get("status") == "outstanding"]
+                    lenders = []
+                    for c in sorted(outst, key=lambda c: c.get("created_on") or "", reverse=True):
+                        for pe in c.get("persons_entitled") or []:
+                            nm = (pe.get("name") or "").strip()
+                            if nm and nm.upper() not in [x.upper() for x in lenders]:
+                                lenders.append(nm)
+                    info = {"status": prof.get("company_status"), "insolvency": bool(prof.get("has_insolvency_history")),
+                            "accounts_overdue": bool(acc.get("overdue")), "confirmation_overdue": bool(cs.get("overdue")),
+                            "created": prof.get("date_of_creation"), "charges_outstanding": len(outst), "lenders": lenders[:4],
+                            "latest_charge": (outst[0].get("created_on") if outst else None)}
+                seen[n] = info
+            if seen[n]:
+                o["co"], o["ch"] = n, f"https://find-and-update.company-information.service.gov.uk/company/{n}"
+                o["company"] = seen[n]
+    bad = sum(1 for v in seen.values() if v and (v["status"] not in ("active", None) or v["insolvency"]))
+    print(f"companies house: {len(seen)} owning companies checked, {bad} not active or with insolvency history", file=sys.stderr)
+
+
 def private(name):
     import private_data
     raw = private_data.download_file(name, folder="sites")
@@ -320,14 +363,23 @@ def main():
         print("  ", k, "|", sites[k].get("site"), "|", sites[k].get("postcode"), "->", "; ".join(f"{o['name']} ({o['conf']}, {o['how']}; {o['titles'][0]['a']})" for o in out[k]), file=sys.stderr)
     if dry:
         return
+    companies(out)
     today = dt.date.today().isoformat()
     body = {"generated": today, "source": f"HM Land Registry {name_c}, {name_o}", "attribution": ATTR, "owners": out}
     PRIV.mkdir(parents=True, exist_ok=True)
     (PRIV / "sites-owners.json").write_text(json.dumps(body, separators=(",", ":"), ensure_ascii=False))
     for s in stalled.get("sites", []):
         o = out.get(f"{s['lpa']}|{s['ref']}")
+        s["reasons"] = [r for r in s.get("reasons", []) if not r.startswith("Land owner ")]
         if o:
             s["owners"] = o
+            for x in o:
+                c = x.get("company") or {}
+                st = (c.get("status") or "").replace("-", " ")
+                if c and (st not in ("active", "") or c.get("insolvency")):
+                    s["reasons"].append(f"Land owner {x['name'].title()} is {'recorded as ' + st if st not in ('active', '') else 'active but has an insolvency history'} at Companies House: the site may come to market.")
+                elif c.get("accounts_overdue"):
+                    s["reasons"].append(f"Land owner {x['name'].title()} is late filing its accounts at Companies House.")
         else:
             s.pop("owners", None)
     (PRIV / "sites-stalled.json").write_text(json.dumps(stalled, separators=(",", ":"), ensure_ascii=False))

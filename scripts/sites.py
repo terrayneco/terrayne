@@ -339,7 +339,9 @@ def backtest_supply(recs, stage, rate, today):
         f0 = (a0 / p0) if p0 else 1.0
         bf0 = bfac(pb0, ab0, f0)
         v_lon, v_bor = berr(pb1, ab1, lambda b: f0), berr(pb1, ab1, lambda b: bf0.get(b, f0))
-        use_bor = v_lon is not None and v_bor is not None and v_bor < v_lon
+        # Dec 2026: borough factors cut the typical borough miss only slightly (62% -> 59%) and made London's total
+        # 9% out instead of 0.5% on the unseen window, so the single London factor stays. Kept here to re-test.
+        use_bor = False and v_lon is not None and v_bor is not None and v_bor < v_lon
         print(f"supply method check (learn {y(10)}..{y(7)}, check {y(7)}..{y(4)}): London factor {v_lon}, borough factors {v_bor}", file=sys.stderr)
         pA, aA, pbA, abA, nA = p1, a1, pb1, ab1, len(recs)
         f = (aA / pA) if pA else 1.0
@@ -388,7 +390,7 @@ def supply_outlook(pipe, recs, stage, rate, today, qs):
     rnd = lambda a: [[round(x) for x in q] for q in a]  # noqa: E731
     public = {"generated": today.isoformat(), "quarters": qs, "fields": ["sale started", "sale approved (weighted)", "rent started", "rent approved (weighted)",
               "affordable started", "affordable approved (weighted)"], "london": rnd(lon), "boroughs": {b: rnd(v) for b, v in bor.items()},
-              "test": test, "calibration": round(f, 3), "overdue_homes": overdue, "schemes": len(pipe),
+              "test": test, "calibration": round(f0, 3), "borough_calibration": bool(bf), "overdue_homes": overdue, "schemes": len(pipe),
               "notes": "Terrayne Timeline forecasts for every approved or started London scheme of 10+ homes. Schemes under construction count in "
                        "full; approved schemes count at their borough's 3-year start rate; totals are then scaled by a calibration factor learned from an older period (see the test). Schemes past their expected finish with no completion recorded are left out (most are built but not yet recorded). Tenure from the borough's unit records (estimated "
                        "from the affordable share where missing). Homes in schemes not yet approved are not included, so later quarters understate supply."}

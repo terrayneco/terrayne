@@ -340,6 +340,11 @@ def check(pl, recs, by_ref, comp, ex, committee, appeals_refs, gazette, stage_fn
         if own:
             src = "HM Land Registry company ownership data"
             o0 = own[0]
+            oc = o0.get("company") or {}
+            ost = (oc.get("status") or "").replace("-", " ")
+            if oc and (ost not in ("active", "") or oc.get("insolvency")) and (o0.get("co") or "") != num:
+                warn("watch", "owner:status", "site", f"Land owner {o0['name'].title()}: {ost if ost not in ('active', '') else 'insolvency history'} at Companies House",
+                     "The company that appears to own the site isn't in good standing. Check who can deliver the land.", "Companies House", o0.get("ch"))
             if re.fullmatch(r"[A-Z0-9]{8}", num) and o0.get("co"):
                 if any((o.get("co") or "").upper() == num for o in own):
                     warn("good", "owner:borrower", "borrower", "The borrower appears as the registered owner of the land",

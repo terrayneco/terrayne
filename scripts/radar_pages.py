@@ -70,8 +70,14 @@ var SG={quiet:"No applications since approval",readying:"Being readied",replanni
 function bl(n){return window.tyBoroughLink?tyBoroughLink(n,E):E(n)}
 function gs(q){return "https://www.google.com/search?q="+encodeURIComponent(q)}
 function rdy(r){if(!r)return "Not checked";return E(r.label)+(r.discharges?" · "+r.discharges+" condition discharge"+(r.discharges>1?"s":"")+" ("+r.approved+" approved"+(r.pending?", "+r.pending+" pending":"")+(r.refused?", "+r.refused+" refused":"")+")":"")+(r.pre?" · "+r.pre+" pre-start conditions":"")+(r.s106?" · section 106 agreement":"")+' · <a href="/readiness/?ref='+encodeURIComponent(r.ref||"")+'">details →</a>'}
+function coh(c){if(!c)return '';var st=(c.status||'').replace(/-/g,' '),bad=(st&&st!=='active')||c.insolvency,x=[];
+ x.push(bad?'<span style="color:#ff8a7a">'+(st&&st!=='active'?E(st):'insolvency history')+'</span>':'active');
+ if(c.accounts_overdue)x.push('<span style="color:#ff8a7a">accounts overdue</span>');
+ if(c.lenders&&c.lenders.length)x.push('lent against by '+c.lenders.map(E).join(', ')+(c.charges_outstanding>c.lenders.length?' ('+c.charges_outstanding+' charges)':''));
+ else if(c.charges_outstanding===0)x.push('no outstanding charges');
+ return '<br><span style="font-size:13px">Company: '+x.join(' · ')+'</span>'}
 function own(L){if(!L||!L.length)return '<dt>Likely owner</dt><dd style="color:#9fb0c8">Not shown: no company owner could be confirmed from HM Land Registry’s data (the land may belong to a person, or the evidence wasn’t strong enough)</dd>';
- return '<dt>Likely owner</dt><dd>'+L.map(function(o){return '<b>'+E(o.name)+'</b>'+(o.overseas?' · overseas company'+(o.country?' ('+E(o.country)+')':''):'')+(o.ch?' · <a href="'+E(o.ch)+'" target="_blank" rel="noopener">Companies House '+E(o.co)+'</a>':'')+
+ return '<dt>Likely owner</dt><dd>'+L.map(function(o){return '<b>'+E(o.name)+'</b>'+(o.overseas?' · overseas company'+(o.country?' ('+E(o.country)+')':''):'')+(o.ch?' · <a href="'+E(o.ch)+'" target="_blank" rel="noopener">Companies House '+E(o.co)+'</a>':'')+coh(o.company)+
   '<br><span style="color:#9fb0c8;font-size:13px">Evidence: '+E(o.how)+' · freehold title'+(o.titles.length>1?'s ':' ')+o.titles.map(function(t){return E(t.t)}).join(", ")+'</span>'}).join("<br>")+
   '<br><span style="color:#9fb0c8;font-size:12px">From HM Land Registry’s company ownership data. Shown only where several pieces of evidence agree'+(L.length>1?'; the site may cover more than one title':'')+'. The title register (£7) is the legal record.</span></dd>'}
 function row(x){if(x.readiness)x.readiness.ref=x.ref;var dl=Math.round((new Date(x.expiry)-Date.now())/864e5),left=dl<0?'<span class="ss-pill exp">expired '+(dl>-45?(-dl)+' days':Math.round(-dl/30.44)+' mo')+' ago</span>':'<span class="ss-pill'+(dl<=183?' high':'')+'">'+(dl<45?dl+' days':Math.round(dl/30.44)+' mo')+' left</span>';
@@ -89,7 +95,7 @@ function draw(){var L=FULL||[],b=$("fb").value,s=$("fs").value,g=$("fg").value,p
  var R=L.filter(function(x){return(!b||x.lpa===b)&&(!s||x.stage===s)&&(!g||x.signal===g)&&(!p||x.priority===p)&&x.homes>=h&&(!q||(x.site+" "+x.ref+" "+(x.postcode||"")).toLowerCase().indexOf(q)>=0)});
  $("fn").textContent=R.length.toLocaleString("en-GB")+" of "+L.length.toLocaleString("en-GB")+" sites · "+R.reduce(function(a,x){return a+x.homes},0).toLocaleString("en-GB")+" homes";
  $("fl").innerHTML=R.slice(0,300).map(row).join("")+(R.length>300?'<p class="pd-note">Showing the first 300. Narrow the filters or download the CSV for all of them.</p>':'')}
-function csv(){var L=(FULL||[]).map(function(x){var o=(x.owners||[])[0];return Object.assign({},x,{owner:o?o.name:"",owner_company_no:o?o.co:"",owner_match:o?o.conf:""})}),cols=["priority","stage","months_left","lpa","ref","site","postcode","homes","type","decision","expiry","expiry_src","signal","ownership","owner","owner_company_no","owner_match","affordable_pct","lat","lon"];
+function csv(){var L=(FULL||[]).map(function(x){var o=(x.owners||[])[0];var c=(o&&o.company)||{};return Object.assign({},x,{owner:o?o.name:"",owner_company_no:o?o.co:"",owner_status:c.status||"",owner_lenders:(c.lenders||[]).join("; "),owner_evidence:o?o.how:""})}),cols=["priority","stage","months_left","lpa","ref","site","postcode","homes","type","decision","expiry","expiry_src","signal","ownership","owner","owner_company_no","owner_status","owner_lenders","owner_evidence","affordable_pct","lat","lon"];
  var t=[cols.join(",")].concat(L.map(function(x){return cols.map(function(c){var v=String(x[c]==null?"":x[c]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")})).join("\n");
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="terrayne-stalled-sites.csv";a.click();if(window.tyTrack)tyTrack("stalled_csv")}
 fetch("/data/stalled.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.totals)return;
