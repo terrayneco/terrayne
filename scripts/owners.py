@@ -267,8 +267,8 @@ def main():
     sk = {f"{s['lpa']}|{s['ref']}" for s in stalled.get("sites", [])}
     st_m = sum(1 for k in out if k in sk)
     print(f"owners: {len(out):,} of {len(sites):,} live permissions matched ({hi:,} high confidence); stalled {st_m:,} of {len(sk):,}", file=sys.stderr)
-    for k in list(out)[:8]:
-        print("  ", k, "->", "; ".join(f"{o['name']} ({o['conf']}, {o['how']})" for o in out[k]), file=sys.stderr)
+    for k in (list(out) if "--all" in sys.argv else list(out)[:8]):
+        print("  ", k, "|", sites[k].get("site"), "|", sites[k].get("postcode"), "->", "; ".join(f"{o['name']} ({o['conf']}, {o['how']}; {o['titles'][0]['a']})" for o in out[k]), file=sys.stderr)
     if dry:
         return
     today = dt.date.today().isoformat()

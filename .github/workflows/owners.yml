@@ -33,7 +33,7 @@ jobs:
         run: python3 scripts/owners.py --probe
       - name: Dry run
         if: inputs.mode == 'dry'
-        run: python3 scripts/owners.py --dry-run
+        run: python3 scripts/owners.py --dry-run --all
       - name: Match owners
         if: inputs.mode == 'run' || github.event_name == 'schedule'
         run: python3 scripts/owners.py
