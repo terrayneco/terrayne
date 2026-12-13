@@ -213,6 +213,8 @@ def match_site(s, titles, near):
         tn = numbers(t["a"])
         if nums and tn and not (nums & tn):
             continue  # both give house numbers and none agree: a neighbour, not the site
+        if not nums and re.match(r"\s*(land|site|development|former|part)\b", site, re.I) and re.match(r"\s*\d", t["a"]):
+            continue  # an unaddressed piece of land isn't the numbered house next to it
         num_ok = bool(nums and nums & tn)
         name_w = common & named - street_words(t["a"]) - weak
         street_ok = bool(common & sw)

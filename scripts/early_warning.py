@@ -338,19 +338,19 @@ def check(pl, recs, by_ref, comp, ex, committee, appeals_refs, gazette, stage_fn
     if r:
         own = owners().get(f"{r['lpa']}|{r['ref']}")
         if own:
-            src = "HM Land Registry company ownership data (matched by address)"
+            src = "HM Land Registry company ownership data"
             o0 = own[0]
             if re.fullmatch(r"[A-Z0-9]{8}", num) and o0.get("co"):
                 if any((o.get("co") or "").upper() == num for o in own):
                     warn("good", "owner:borrower", "borrower", "The borrower appears as the registered owner of the land",
-                         f"{o0['name'].title()} holds title {o0['titles'][0]['t']} ({o0['titles'][0]['ten'].lower()}). Matched by address: confirm with the title register.", src)
-                elif o0["conf"] == "high":
+                         f"{o0['name'].title()} holds title {o0['titles'][0]['t']} ({o0['titles'][0]['ten'].lower()}). Evidence: {o0['how']}.", src)
+                else:
                     warn("watch", "owner:other", "borrower", f"The land looks to be owned by {o0['name'].title()}, not the borrower",
                          f"HM Land Registry lists {o0['name'].title()} (company {o0['co']}) on title {o0['titles'][0]['t']} at this address. It may be a group company or the land may be under contract: check the title register and the facility documents.",
                          src, o0.get("ch"))
             else:
                 warn("info", "owner:likely", "site", f"Likely land owner: {o0['name'].title()}",
-                     f"{'Strong' if o0['conf'] == 'high' else 'Possible'} match ({o0['how']}); title {o0['titles'][0]['t']}. Check the title register before relying on it.", src, o0.get("ch"))
+                     f"Evidence: {o0['how']}; freehold title {o0['titles'][0]['t']}. The title register is the legal record.", src, o0.get("ch"))
     # exit (beta)
     exr = None
     finish = pl.get("finish") or (fin and fin["exp"])
