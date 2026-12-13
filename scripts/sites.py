@@ -333,7 +333,8 @@ def read(r, acts, today, rate):
     if stage == "expired":
         reasons.append(f"The permission’s {'recorded' if r['expiry_src'] == 'recorded' else 'estimated'} expiry passed {abs(round(left))} months ago with no start recorded. It may have lapsed, or started without the borough recording it.")
     else:
-        reasons.append(f"{round(left)} months left on the permission ({'the borough’s recorded lapse date' if r['expiry_src'] == 'recorded' else 'estimated as 3 years from the decision'}), approved {round(since)} months ago, with no start recorded.")
+        lt = f"{(exp - today).days} days" if left < 1 else f"{round(left)} months"
+        reasons.append(f"{lt} left on the permission ({'the borough’s recorded lapse date' if r['expiry_src'] == 'recorded' else 'estimated as 3 years from the decision'}), approved {round(since)} months ago, with no start recorded.")
     if r.get("intended_start") and r["intended_start"] < (today - dt.timedelta(days=183)).isoformat():
         reasons.append(f"The developer’s own intended start ({r['intended_start'][:7]}) has passed.")
     br = rate(r["lpa"])
