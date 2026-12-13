@@ -390,7 +390,7 @@ def sig_text(i, x, k, full):
                 f"{e(full)} scores {xv}: higher than about {xv}% of same-sized areas across London.")
     except (TypeError, ValueError):
         rank = ""
-    trend = {"u": "That’s higher than a year ago.", "d": "That’s lower than a year ago.", "f": "That’s about the same as a year ago."}.get(k, "")
+    trend = {"u": "It’s rising: higher than a year ago.", "d": "It’s falling: lower than a year ago.", "f": "It’s stable: about the same as a year ago."}.get(k, "")
     return " ".join(x_ for x_ in [e(what), rank, trend, e(why)] if x_)
 
 
@@ -411,13 +411,13 @@ def area_page(meta, a, rank, pub, cm, feed):
         labels = pub["labels"]
         def sgrow(i, x):
             k = tr[i] if i < len(tr) else ""
-            YR = {"u": "Higher", "d": "Lower", "f": "Similar"}
+            YR = {"u": "Rising", "d": "Falling", "f": "Stable"}
             return (f'<details class="sgd"><summary class="sg"><span>{e(labels[i])}<u class="sgq" aria-hidden="true"></u></span><span class="sgv">{x}</span>'
-                    f'<span class="sgt {TREND.get(k, ("", "", ""))[2]}" title="Compared with a year ago">{TREND.get(k, ("", "", ""))[1]} {YR.get(k, "—")}</span>'
+                    f'<span class="sgt {TREND.get(k, ("", "", ""))[2]}" title="Direction over the last 12 months">{TREND.get(k, ("", "", ""))[1]} {YR.get(k, "—")}</span>'
                     f'<div class="sgb"><i style="width:{max(2, min(100, x or 0))}%"></i></div></summary>'
                     f'<p class="sgx">{sig_text(i, x, k, full)}</p></details>')
         xs = a.get("x", [])
-        cols = '<div class="sgc"><span></span><span>Score</span><span>vs a year ago</span></div>'
+        cols = '<div class="sgc"><span></span><span>Score</span><span>12-month trend</span></div>'
         sig = ('<div class="sgh">What’s coming <span>planning filings, last 12 months</span></div>' + cols + "".join(sgrow(i, x) for i, x in enumerate(xs[:4]))
                + '<div class="sgh">What’s already changing <span>official statistics</span></div>' + cols + "".join(sgrow(i + 4, x) for i, x in enumerate(xs[4:])))
         B = pub.get("bench") or {}
@@ -450,7 +450,7 @@ def area_page(meta, a, rank, pub, cm, feed):
 <p class="small muted" style="margin:10px 0 0">A score from 0 to 100 for how fast an area is changing compared with the rest of London, from seven signals. It measures activity, not where prices will go. Price headroom {a.get('hd', '—')}/100: cheaper than {a.get('hd', '—')}% of London. <a href="/methodology.html" style="color:var(--accent)">How the score works</a>.</p>
 {cta}</div>
 <div class="apc"><div class="eyebrow" style="margin-bottom:4px">The seven signals</div>{sig}
-<p class="small muted" style="margin:10px 0 0">Tap any signal to see what it measures. “vs a year ago” compares each signal with the same time last year: higher means more activity than a year ago, not a better or worse area. Applications aren’t approvals: <a href="/methodology.html#signals" style="color:var(--accent)">how the signals work</a>.</p></div>
+<p class="small muted" style="margin:10px 0 0">Tap any signal to see what it measures. Rising or falling compares each signal with a year ago: rising means more activity than a year ago, not a better or worse area. Applications aren’t approvals: <a href="/methodology.html#signals" style="color:var(--accent)">how the signals work</a>.</p></div>
 </div></div></section>
 <section class="ap-s" style="padding-top:10px"><div class="wrap">
 <h2>The numbers</h2><p class="ap-sub">Each figure is for the area within about {radius} km of the centre, next to the median for every same-sized area of London.</p>
@@ -896,7 +896,7 @@ def stocks_board(pub, hist):
 <style>
 .sb{{border:1px solid #24365A;border-radius:14px;background:#101E35;overflow:hidden;max-width:620px}}.tvw{{display:inline-flex;gap:4px;padding:4px;border:1px solid #24365A;border-radius:12px;margin:4px 0 16px}}.tvw button{{background:none;border:0;color:#9FB0C8;font:600 13.5px Inter,system-ui,sans-serif;padding:7px 14px;border-radius:8px!important;cursor:pointer}}.tvw button[aria-pressed="true"]{{background:rgba(245,181,68,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(245,181,68,.4)}}
 .sb-r{{display:grid;grid-template-columns:minmax(0,1fr) 84px 68px;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #1E2C46;cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit;border-left:0;border-right:0;border-bottom:0;border-radius:0!important}}
-.sb-r:first-child{{border-top:0}}.sb-r:hover{{background:rgba(255,255,255,.025)}}
+.sb-c{{display:inline-block;width:7px;height:7px;margin-left:10px;border-right:1.6px solid #9FB0C8;border-bottom:1.6px solid #9FB0C8;transform:translateY(-3px) rotate(45deg);transition:transform .2s,border-color .2s}}.sb-r[aria-expanded="true"] .sb-c{{transform:translateY(1px) rotate(-135deg);border-color:#F5B544}}.sb-r:hover .sb-c{{border-color:#fff}}.sb-r:first-child{{border-top:0}}.sb-r:hover{{background:rgba(255,255,255,.025)}}
 .sb-n b{{display:block;color:#fff;font-size:14.5px;font-weight:600}}.sb-n span{{display:block;color:#9FB0C8;font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .sb-p{{justify-self:end;min-width:64px;text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;font-size:13px;padding:5px 8px;border-radius:6px!important;border-radius:8px;color:#0B1628;border:0;cursor:pointer}}
 .sb-p.pu{{background:#3DDC97}}.sb-p.pd{{background:#FF8A7A}}.sb-p.pf{{background:#8FA3C4}}.sb-p.ps{{background:#F5B544}}.sb .sb-p{{color:#0B1628!important}}
@@ -925,7 +925,7 @@ function line(h,w,ht,big){{h=h&&h.length?rec(h):h;if(!h||h.length<2)return"";var
 function wk(a){{var h=a.h&&a.h.length?rec(a.h):[];return h.length>1?h[h.length-1][1]-h[0][1]:null}}
 function pill(a){{if(M===2)return'<span class="sb-p ps">'+a.s+"</span>";var v=M===0?wk(a):a.c12;return'<span class="sb-p '+dir(v)+'">'+sg(v)+"</span>"}}
 var LBL=["six-week change","12-month change","Momentum score"],CF={{H:"High",M:"Medium",L:"Low"}};
-function draw(){{box.innerHTML=D.map(function(a,i){{var r='<div role="listitem"><button class="sb-r" data-i="'+i+'" aria-expanded="'+(O===i)+'"><span class="sb-n"><b>'+esc(a.n)+'</b><span>'+esc(a.b||a.f)+'</span></span><span>'+line(a.h,84,26,false)+'</span>'+pill(a).replace("<span ",'<span role="button" tabindex="0" title="Showing '+LBL[M]+' · tap to switch" ')+"</button>";
+function draw(){{box.innerHTML=D.map(function(a,i){{var r='<div role="listitem"><button class="sb-r" data-i="'+i+'" aria-expanded="'+(O===i)+'"><span class="sb-n"><b>'+esc(a.n)+'<i class="sb-c" aria-hidden="true"></i></b><span>'+esc(a.b||a.f)+'</span></span><span>'+line(a.h,84,26,false)+'</span>'+pill(a).replace("<span ",'<span role="button" tabindex="0" title="Showing '+LBL[M]+' · tap to switch" ')+"</button>";
  if(O===i)r+='<div class="sb-d"><div style="color:#9FB0C8;font-size:12.5px;margin-top:12px">'+esc(a.f)+' · Momentum score, last six weeks</div>'+line(a.h,Math.max(240,box.clientWidth-32),160,true)+'<div class="sb-k"><div><small>Score</small><b>'+a.s+'</b></div><div><small>6 weeks</small><b style="color:'+C[dir(wk(a))]+'">'+sg(wk(a))+'</b></div><div><small>12 months</small><b style="color:'+C[dir(a.c12)]+'">'+sg(a.c12)+'</b></div><div><small>Price headroom</small><b>'+(a.hd==null?"–":a.hd)+'</b></div></div><p class="small muted" style="margin:12px 0 0">Data confidence: '+(CF[a.cf]||"Medium")+(a.u?" · "+esc(a.u)+" net new homes proposed in 12 months":"")+'. '+(a.slug?'<a href="/london/'+a.slug+'/">Full '+esc(a.n)+' page →</a>':"")+"</p></div>";
  return r+"</div>"}}).join("")}}
 box.addEventListener("click",function(ev){{if(ev.target.closest(".sb-p")){{M=(M+1)%3;draw();return}}var b=ev.target.closest(".sb-r");if(!b)return;var i=+b.dataset.i;O=O===i?-1:i;draw()}});
@@ -1036,7 +1036,7 @@ def london_page(pub, hist=None):
 <div class="ap-cta"><a class="btn" href="/#check">Score any London postcode</a><a class="btn ghost" href="/compare.html">Open the interactive map</a></div>
 </div></section>
 <section class="ap-s" id="board"><div class="wrap">
-<h2>This week’s top 10</h2><p class="ap-sub">Two ways to read the same top 10. <b>Trends</b> shows which way each area is moving, with a six-week line: tap the coloured box to switch between the six-week change, the 12-month change and the score. <b>Full details</b> adds the verdict, data confidence, homes proposed and price headroom; tap a row for its signals and largest schemes.</p>
+<h2>This week’s top 10</h2><p class="ap-sub">Two ways to read the same top 10. <b>Trends</b> shows which way each area is moving, with a six-week line: tap the arrow beside a name for its chart, and tap the coloured box to switch between the six-week change, the 12-month change and the score. <b>Full details</b> adds the verdict, data confidence, homes proposed and price headroom; tap a row for its signals and largest schemes.</p>
 <div class="tvw" role="group" aria-label="View"><button type="button" data-v="b" aria-pressed="true">Trends</button><button type="button" data-v="t" aria-pressed="false">Full details</button></div>
 <div id="v-b">{stocks_board(pub, hist)}</div>
 <div id="v-t" hidden>{board}</div>
