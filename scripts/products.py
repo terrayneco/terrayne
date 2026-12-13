@@ -113,7 +113,7 @@ FAQS = {
     ],
     "/products/live/": [
         ("How are the odds worked out?", "A statistical model learns from London decisions on applications of 10+ homes since 2022 (earlier records hold almost only approvals): the borough, the scheme’s size, the type of application, whether it’s a tall building, and extras such as the borough’s recent approval rate when they’re shown to help. It’s retrained every week and scores the largest pending schemes."),
-        ("How good are they?", "Each week the model is tested on the last 12 months of decisions it never saw, and the result is published on the <a href=\"/live/\">odds page</a>. It does better than guessing London’s average approval rate, but only modestly, which is why Odds is in beta."),
+        ("How good are they?", "Each week the model is tested on the last 12 months of decisions it never saw, against simply guessing London’s average approval rate, and the result is published on the <a href=\"/live/\">odds page</a>, whatever it shows. On recent tests it hasn’t clearly beaten that simple guess, which is why Odds is in beta: use it to see what moves the odds, not as a forecast to rely on."),
         ("What doesn’t it know?", "Objections, officer recommendations, design changes and the politics of a committee. Treat the odds as a starting point and read the council record."),
         ("Does it cost anything?", "No. The odds, the test record and the office-to-home (Class MA) approval rates are free."),
     ],
@@ -315,11 +315,11 @@ resource=usage      your calls today and your daily limit</div>
     body += sol("lenders", "Development lenders", "Price and monitor timeline risk.", "Know how long each scheme will really take, what delay costs, and when something changes.", [
         ("Is the programme realistic?", "Likely and worst-case finish against similar London schemes, with the cost of each month of delay.", "Timeline calculator, free", "/timeline/"),
         ("What goes in the credit paper?", "An A–D timeline grade and an A4 report with the nearest completed comparables.", "Timeline Report and grades", "/products/timeline/#grades"),
-        ("What’s changed on my book?", "Every site and borrower checked each morning, with dated, sourced warnings.", "Early Warning", "/products/monitor/#early-warning"),
+        ("What’s changed on my book?", "Every site, land owner and borrower checked each morning, with dated, sourced warnings.", "Early Warning", "/products/monitor/#early-warning"),
         ("Will the homes sell?", "Competing for-sale homes finishing nearby when yours do.", "Exit check, beta", "/exit/")],
         [("The lenders page", "/lenders/"), ("Book a demo", "/demo/")])
     body += sol("developers", "Developers & planning consultants", "Find sites, judge the odds, plan the programme.", "From finding a site to getting it built, on the boroughs’ own records.", [
-        ("Where are the sites?", "London permissions with no start recorded, ranked by how soon they expire.", "Stalled Sites", "/stalled-sites/"),
+        ("Where are the sites?", "London permissions with no start recorded, ranked by how soon they expire, with the owning company where it can be confirmed.", "Stalled Sites", "/stalled-sites/"),
         ("Will it get approved?", "Odds for pending schemes, and what was approved or refused nearby and why.", "Odds and Precedent check", "/precedent/"),
         ("What’s blocking it?", "Conditions, discharges, reserved matters and section 106 for any permission.", "Readiness check, free", "/readiness/"),
         ("How long, and what do I tell the lender?", "A likely and worst-case finish and a grade lenders can read.", "Timeline calculator", "/timeline/")],
@@ -328,7 +328,7 @@ resource=usage      your calls today and your daily limit</div>
         ("How many homes are coming, and when?", "New homes forecast by quarter for London and every borough, by tenure.", "Supply Outlook, beta", "/supply/"),
         ("Where is London changing?", "A weekly score of how fast each neighbourhood is changing, with price headroom.", "Momentum Index", "/london/"),
         ("Which boroughs actually deliver?", "Planning speed, start rates and homes built, ranked.", "Delivery Index", "/delivery-index/"),
-        ("Where are the opportunities?", "Permissions with no start, nearing expiry.", "Stalled Sites", "/stalled-sites/")],
+        ("Where are the opportunities?", "Permissions with no start, nearing expiry, and the company that owns the land.", "Stalled Sites", "/stalled-sites/")],
         [("Data and API", "/products/api/"), ("Book a demo", "/demo/")])
     body += sol("agents", "Estate & letting agents", "Know your patch better than anyone.", "Back up valuations and listings with what’s planned nearby, and hear about it first.", [
         ("What’s planned near this home?", "Every significant scheme within walking distance, with constraints.", "Postcode check, free", "/#check"),
@@ -661,7 +661,7 @@ def lenders_page(pages_mod):
 <div class="pd-grid lnd lnd4">
 <div class="apc"><div class="eyebrow">1 · Screening</div><h3>Is the programme realistic, and will it sell?</h3><p>Run any site through Timeline: likely and worst-case finish by stage, against similar schemes in the same borough, with the cost of each month of delay on your loan. Then Exit (beta): the competing for-sale homes finishing nearby at the same time. Both free.</p><a href="/timeline/">Timeline calculator →</a> <a href="/exit/">Exit check →</a></div>
 <div class="apc"><div class="eyebrow">2 · Credit paper</div><h3>A grade and the evidence behind it</h3><p>A Terrayne Grade (A to D) for timeline risk, and a Timeline Report as an A4 PDF: the stage clock, the 10 nearest completed comparable schemes, the borough’s official planning record, constraints and appeals. £249, or included on Team and licences.</p><a href="/products/timeline/#grades">Grades →</a></div>
-<div class="apc"><div class="eyebrow">3 · Monitoring · Early Warning</div><h3>Your whole London book, checked every morning</h3><p>Upload your loan book as a CSV. Each site is matched to its own permission and checked daily: expiry with no start, applications on the site, your finish against ours, the borrower at Companies House and exit pressure. New warnings are emailed, with a portfolio PDF for committee.</p><a href="/products/monitor/#early-warning">Early Warning →</a></div>
+<div class="apc"><div class="eyebrow">3 · Monitoring · Early Warning</div><h3>Your whole London book, checked every morning</h3><p>Upload your loan book as a CSV. Each site is matched to its own permission and checked daily: expiry with no start, applications on the site, your finish against ours, who owns the land, the borrower at Companies House and exit pressure. New warnings are emailed, with a portfolio PDF for committee.</p><a href="/products/monitor/#early-warning">Early Warning →</a></div>
 <div class="apc"><div class="eyebrow">4 · Portfolio and data</div><h3>Into your own systems</h3><p>API keys and a written data licence for internal use: timelines, grades, the Momentum Index and official statistics, refreshed every week.</p><a href="/products/api/">Index &amp; API →</a></div>
 </div></div></section>
 
