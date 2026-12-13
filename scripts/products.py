@@ -325,7 +325,7 @@ resource=usage      your calls today and your daily limit</div>
     body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Solutions</div><div class="eyebrow">Solutions</div>
 <h1>One engine, built around your decision.</h1><p class="ap-lead">Every Terrayne product runs on the same official London data. Pick what you’re deciding.</p></div></section><section class="ap-s" style="padding-top:0"><div class="wrap">'''
     body += sol("lenders", "Development lenders", "Price and monitor timeline risk.",
-                "How long will this scheme really take, and what will delay cost? Timeline and Grades give each deal a likely finish, a worst case and the cost of delay, with a Timeline Report as an A4 PDF for credit papers. Monitor turns your book into grades and delay costs, and the free lender benchmark compares your past loans with the London market.", ["timeline", "grades", "monitor"])
+                "How long will this scheme really take, and what will delay cost? Timeline and Grades give each deal a likely finish, a worst case and the cost of delay, with a Timeline Report as an A4 PDF for credit papers. Monitor turns your book into grades and delay costs, and the free lender benchmark compares your past loans with the London market. <a href=\"/lenders/\" style=\"color:var(--accent)\">The lenders page →</a>", ["timeline", "grades", "monitor"])
     body += sol("developers", "Developers & planning consultants", "Find sites, judge the odds, plan the programme.",
                 "See what’s planned around any site, how the borough decides office-to-home (Class MA) and larger schemes, the odds for pending schemes, and a Terrayne Grade you can share with lenders. <a href=\"/developers/\" style=\"color:var(--accent)\">How developers use Terrayne →</a>", ["property", "live", "timeline", "grades"])
     body += sol("funds", "Funds & investors", "Read the London pipeline early.",
@@ -338,6 +338,7 @@ resource=usage      your calls today and your daily limit</div>
     out["/solutions/"] = page("Solutions: Terrayne for lenders, developers, investors and agents | Terrayne",
                               "Terrayne for development lenders, developers and planning consultants, funds, agents and retailers: one engine on official London data.",
                               "/solutions/", CSS + body)
+    out["/lenders/"] = lenders_page(pages_mod)
     out["/demo/"] = page("Book a demo | Terrayne", "Book a 20-minute Terrayne demo on your own London sites or loan book.", "/demo/", CSS + DEMO_BODY)
     out["/timeline/"] = timeline_tool(pages_mod)
     out["/live/"] = live_tool(pages_mod)
@@ -499,6 +500,7 @@ def timeline_tool(pages_mod):
 <span class="st-chip st-live">Live · free calculator</span> <span class="eyebrow" style="margin-left:10px">Terrayne Timeline</span>
 <h1>How long will this scheme take, and what will delay cost?</h1>
 <p class="ap-lead">Built from what thousands of London schemes actually took, as recorded by London boroughs in the GLA Planning London Datahub. Pick a borough and size; add your loan to price each month of slippage.</p>
+<p class="pd-note" style="margin-top:8px">Lending on this site? Turn the result into a Timeline Report for your credit paper, grade your whole book in Monitor, or <a href="/lenders/" style="color:var(--accent)">see everything for lenders →</a></p>
 <p class="pd-note" id="tmeta" style="margin-top:8px"></p></div></section>
 <section class="ap-s" style="padding-top:8px"><div class="wrap tt">
 <form class="tf" id="tform">
@@ -601,6 +603,76 @@ def _bl(name):
 def _gsearch(q):
     import urllib.parse
     return "https://www.google.com/search?q=" + urllib.parse.quote(q)
+
+
+def lenders_page(pages_mod):
+    """/lenders/: the page to send development lenders. Figures come from data/timeline.json and data/official.json."""
+    import json, pathlib, html as H
+    R = pathlib.Path(__file__).resolve().parent.parent / "data"
+    t = json.loads((R / "timeline.json").read_text()) if (R / "timeline.json").exists() else {}
+    L, bt, cal = t.get("london") or {}, (t.get("backtest") or {}).get("after") or {}, t.get("calibration") or {}
+    f = cal.get("p50_factor", 1) or 1
+    mo = lambda d: round(d * f / 30.44)
+    plan, pre, build = (L.get("planning") or {}), (L.get("prestart") or {}), (L.get("build") or {})
+    typ = mo(plan.get("p50", 0) + pre.get("p50", 0) + build.get("p50", 0)) if plan else None
+    worst = (mo(plan.get("p50", 0) + pre.get("p50", 0) + build.get("p50", 0)
+                + ((plan.get("p90", 0) - plan.get("p50", 0)) ** 2 + (pre.get("p90", 0) - pre.get("p50", 0)) ** 2 + (build.get("p90", 0) - build.get("p50", 0)) ** 2) ** .5)
+             if plan else None)
+    pc = lambda v: f"{round(v * 100)}%" if v is not None else "–"
+    sch = f'{L.get("schemes", 0):,}' if L.get("schemes") else "thousands of"
+    start = pc(L.get("start_rate_3y"))
+    gen = H.escape(t.get("generated", ""))
+    monthly = round(20_000_000 * 0.09 / 12 / 1000) * 1000
+    body = f'''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › For lenders</div>
+<span class="eyebrow">For development lenders and credit funds</span>
+<h1>Underwrite the timeline, not just the site.</h1>
+<p class="ap-lead">On a London development loan, time is the risk you carry: planning drags, starts slip, builds overrun, and interest keeps running. Terrayne prices that risk for every London scheme you lend on, from {sch} schemes London actually built, with every source dated.</p>
+<div class="ap-cta"><a class="btn" href="/demo/" data-ev="lenders_demo">Book a demo</a><a class="btn ghost" href="mailto:charlie@terrayne.co?subject=Benchmark%20our%20London%20schemes" data-ev="lenders_benchmark">Benchmark your schemes, free</a><a class="btn ghost" href="/timeline/">Try the Timeline calculator</a></div></div></section>
+
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="lv-k" style="margin-top:10px">
+<div><b>{sch}</b><span>London schemes of 10+ homes since 2010, timed from the boroughs’ own records</span></div>
+<div><b>{f"{typ} months" if typ else "–"}</b><span>typical time from a valid application to completion in London</span></div>
+<div><b>{f"{worst} months" if worst else "–"}</b><span>worst case we plan for, London-wide (each site is priced on its own borough and size)</span></div>
+<div><b>£{monthly:,}</b><span>interest carry per month of delay on a £20m loan at 9%</span></div></div></div></section>
+
+<section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Where it fits in a loan</h2>
+<div class="pd-grid lnd lnd4">
+<div class="apc"><div class="eyebrow">1 · Screening</div><h3>Is the programme realistic?</h3><p>Run any site through Timeline: likely and worst-case finish by stage, against similar schemes in the same borough, with the cost of each month of delay on your loan. Free, in under a minute.</p><a href="/timeline/">Timeline calculator →</a></div>
+<div class="apc"><div class="eyebrow">2 · Credit paper</div><h3>A grade and the evidence behind it</h3><p>A Terrayne Grade (A to D) for timeline risk, and a Timeline Report as an A4 PDF: the stage clock, the 10 nearest completed comparable schemes, the borough’s official planning record, constraints and appeals. £249, or included on Team and licences.</p><a href="/products/grades/">Grades →</a></div>
+<div class="apc"><div class="eyebrow">3 · Monitoring</div><h3>Your whole London book, watched</h3><p>Upload your loan book as a CSV. Monitor gives every site a grade, expected finish and delay cost, flags grade changes, and sends same-day alerts when something is filed, approved or refused nearby.</p><a href="/products/monitor/">Monitor →</a></div>
+<div class="apc"><div class="eyebrow">4 · Portfolio and data</div><h3>Into your own systems</h3><p>API keys and a written data licence for internal use: timelines, grades, the Momentum Index and official statistics, refreshed every week.</p><a href="/products/api/">Index &amp; API →</a></div>
+</div></div></section>
+
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">How accurate is it?</div>
+<h3 style="margin:6px 0 8px">We publish the test, including where it misses.</h3>
+<p>We predicted {bt.get("tested", "–")} London schemes decided in 2018 using only data from before 2016. <b>{pc(bt.get("within_worst"))}</b> finished within our worst-case date, and the typical error on the likely date was {round(bt["median_abs_error_months"]) if bt.get("median_abs_error_months") is not None else "–"} months. {start} of approved London schemes start on site within 3 years. Only schemes with a recorded completion can be checked, so treat the test as indicative. Every forecast we make now is logged and never overwritten, so the forward record builds week by week.</p>
+<p><a href="/track-record/">Full track record →</a> · <a href="/methodology.html">The method →</a> · <a href="/sources/">Every data source →</a></p></div></div></section>
+
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc lnd-b"><div><div class="eyebrow">Start with your own schemes, free</div>
+<h3 style="margin:6px 0 8px">Send us up to 20 London schemes.</h3>
+<p>Postcode, homes and stage are enough. We send back each one’s expected and worst-case finish against similar London schemes, and its grade. Your data stays private and isn’t used for anything else.</p></div>
+<div class="ap-cta"><a class="btn" href="mailto:charlie@terrayne.co?subject=Benchmark%20our%20London%20schemes" data-ev="lenders_benchmark">Benchmark your schemes</a><a class="btn ghost" href="/demo/">Book a demo</a></div></div></div></section>
+
+<section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Pricing</h2>
+<div class="pd-grid lnd">
+<div class="apc"><div class="eyebrow">Per deal</div><h3>Timeline Report <b class="mono" style="color:var(--accent)">£249</b></h3><p>One site, A4 PDF for the credit paper. No subscription.</p><a href="/timeline/">Get one from the calculator →</a></div>
+<div class="apc"><div class="eyebrow">Small teams</div><h3>Team <b class="mono" style="color:var(--accent)">£99</b><small> a month</small></h3><p>Up to 5 people, Monitor for up to 500 sites, Timeline Reports included, CSV export.</p><a href="/#pricing">See plans →</a></div>
+<div class="apc"><div class="eyebrow">Lenders and funds</div><h3>Institutional licence <small>from</small> <b class="mono" style="color:var(--accent)">£6,000</b><small> a year</small></h3><p>Your whole organisation, your book loaded and checked with you, quarterly reviews, API and a signed data licence.</p><a href="/demo/">Talk to us →</a></div>
+</div></div></section>
+
+<section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Questions lenders ask</h2><div class="xl apc">
+<details class="xd"><summary class="xs"><b>Is a Terrayne Grade a credit rating?</b></summary><div class="xb"><p>No. It grades timeline risk only: how a scheme’s worst-case programme compares with similar London schemes. It’s evidence for your credit paper, not a view on the borrower or the loan. Information, not advice.</p></div></details>
+<details class="xd"><summary class="xs"><b>Where does the data come from?</b></summary><div class="xb"><p>Start and completion dates come from the London Development Database in the GLA Planning London Datahub, which every borough feeds. Alongside it: government planning statistics and the Housing Delivery Test, Building Safety Regulator Gateway 2 times, Planning Inspectorate appeals, Companies House and HM Land Registry. <a href="/sources/">Every source, with dates →</a></p></div></details>
+<details class="xd"><summary class="xs"><b>What happens to our loan book?</b></summary><div class="xb"><p>It’s stored against your account only, protected by row-level security, and never shared or sold. You can export it or delete it at any time. <a href="/privacy.html">Privacy →</a></p></div></details>
+<details class="xd"><summary class="xs"><b>Does it cover tall buildings and Gateway 2?</b></summary><div class="xb"><p>Yes. Schemes of 7+ storeys or 18 m+ are timed separately, and the calculator adds the Building Safety Regulator’s published Gateway 2 times (median and complex cases).</p></div></details>
+<details class="xd"><summary class="xs"><b>Outside London?</b></summary><div class="xb"><p>Not yet. London is the only city with a full planning and completions record of this quality, so that’s where the numbers are reliable.</p></div></details>
+</div></div></section>
+<style>.lnd4{{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:720px){{.lnd4{{grid-template-columns:1fr!important}}}}.lnd .apc{{display:flex;flex-direction:column;gap:6px}}.lnd h3{{margin:4px 0 2px;font-size:18px;color:#fff}}.lnd p{{margin:0;color:#c9d3e3;line-height:1.6;font-size:14.5px;flex:1}}.lnd a,.lnd-b a:not(.btn),.ap-s .apc p a{{color:var(--accent)}}.lnd small{{font-size:13px;color:#9fb0c8;font-weight:400}}
+.lnd-b{{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:rgba(245,181,68,.45)!important;background:rgba(245,181,68,.06)!important}}.lnd-b>div:first-child{{flex:1 1 420px}}.lnd-b p{{color:#c9d3e3;margin:0}}</style>
+<p class="pd-note wrap" style="margin-top:0">Figures updated {gen}. Information, not advice.</p>'''
+    return pages_mod.page("Terrayne for development lenders: London timeline risk, grades and monitoring | Terrayne",
+                          "How long will a London scheme really take, and what will delay cost? Timeline, Grades and Monitor for development lenders, from the boroughs’ own records.",
+                          "/lenders/", CSS + LIVE_CSS + body)
 
 
 DEMO_BODY = """<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Book a demo</div>
