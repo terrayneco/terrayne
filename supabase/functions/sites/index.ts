@@ -27,9 +27,32 @@ const km = (a: number, b: number, c: number, d: number) => {
   return Math.sqrt(x * x + y * y) * 6371;
 };
 
+// Free lookups (readiness, precedent) are limited per visitor per day so the private records can't be scraped.
+const FREE_PER_DAY = Number(Deno.env.get("SITES_FREE_PER_DAY") ?? "60");
+async function sha(s: string) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s + (Deno.env.get("SUPABASE_URL") ?? "")));
+  return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+async function allow(req: Request) {
+  const me = await currentUser(req);
+  if (me) {
+    const { data: plan } = await admin.rpc("effective_plan", { uid: me.profile.id });
+    if ((plan && plan !== "free") || me.profile.api_access) return true;
+  }
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  const id = "s:" + await sha(ip + new Date().toISOString().slice(0, 10));
+  const { data } = await admin.from("score_usage").select("n").eq("id", id).maybeSingle();
+  const n: number = data?.n ?? 0;
+  if (n >= FREE_PER_DAY) return false;
+  await admin.from("score_usage").upsert({ id, n: n + 1, keys: [], updated_at: new Date().toISOString() });
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const b = await req.json().catch(() => ({}));
+  if ((b.mode === "readiness" || b.mode === "precedent") && !(await allow(req)))
+    return json({ ok: false, error: "You’ve reached today’s limit of free lookups. Sign in to a paid plan for more, or try again tomorrow." }, 429);
   if (b.mode === "readiness") {
     const f = await file("schemes.json");
     if (!f) return json({ ok: false, error: "Not available right now. Please try again shortly." }, 503);
