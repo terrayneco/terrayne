@@ -356,6 +356,12 @@ resource=usage      your calls today and your daily limit</div>
         _h = index_page(pages_mod, _k)
         if _h:
             out[_u] = _h
+    try:  # one page per London planning authority, /borough/<slug>/
+        import boroughs
+        out.update(boroughs.build(pages_mod, CSS))
+    except Exception as ex:  # noqa: BLE001
+        import traceback; traceback.print_exc()
+        print(f"borough pages skipped: {ex}")
     return out
 
 
@@ -532,7 +538,7 @@ LIVE_CSS = """<style>
 .lv-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 12px}
 .lv-bar select,.lv-bar input{background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:10px 12px;font:inherit;font-size:14px}
 .lv-list{display:grid;gap:10px}
-.lv-r{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;align-items:center}
+.lv-d{background:var(--panel);border:1px solid var(--line);border-radius:12px}.lv-d[open]{border-color:#2c3f66}.lv-r{padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;align-items:center;cursor:pointer;list-style:none}.lv-r::-webkit-details-marker{display:none}.lv-r:hover h3{color:var(--accent)}.lv-c{display:inline-block;width:7px;height:7px;margin-left:10px;border-right:1.6px solid #9fb0c8;border-bottom:1.6px solid #9fb0c8;transform:translateY(-3px) rotate(45deg);transition:transform .2s}.lv-d[open] .lv-c{transform:translateY(1px) rotate(-135deg);border-color:var(--accent)}.lv-x{padding:0 16px 16px;border-top:1px solid var(--line)}.lv-x p{margin:12px 0 0;font-size:13.5px;color:#c9d3e3;line-height:1.55}.lv-h{margin:14px 0 2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}@media(max-width:640px){.lv-r{grid-template-columns:1fr;gap:10px}}
 .lv-r h3{margin:0;font-family:var(--sans);font-size:16px;font-weight:600;color:#fff}.lv-r p{margin:4px 0 0;font-size:13px;color:#9fb0c8;line-height:1.5}
 .lv-r .ref{font-family:var(--mono);font-size:12px;color:#c9d3e3}
 .lv-o b{font-family:var(--mono);font-weight:500;font-size:24px}.lv-o .tr{height:8px;border-radius:4px;background:#1b2b47;margin-top:6px;overflow:hidden}.lv-o .tr i{display:block;height:8px;border-radius:4px}
@@ -551,8 +557,11 @@ function offl(b){var R=O&&O.boroughs&&O.boroughs[b];if(!R)return"";var m=R.major
  return t.length?'<p class="ref" style="margin-top:6px">Official record, '+E(b)+': '+E(t.join(" · "))+'</p>':""}
 function draw(){var b=$("lb").value,q=$("lq").value.toLowerCase(),rows=L.schemes.filter(function(r){return(!b||r.lpa===b)&&(!q||(r.site+" "+r.ref+" "+r.desc+" "+(r.pc||"")).toLowerCase().indexOf(q)>=0)});
  $("ll").innerHTML=rows.length?rows.map(function(r){var p=r.odds,mv=r.move?(r.move>0?' <span style="color:#3ddc97">▲'+Math.round(r.move*100)+'</span>':' <span style="color:#ff8a7a">▼'+Math.round(-r.move*100)+'</span>'):"";
-  return '<div class="lv-r"><div><h3>'+E(r.site||"Site")+'</h3><p><span class="ref">'+E(r.lpa)+' · '+E(r.ref)+'</span> · '+r.homes.toLocaleString("en-GB")+' homes'+(r.tall?' · tall building':'')+(r.cm&&/^https?:\/\//i.test(r.cm.page||"")?' · <a href="'+E(r.cm.page)+'" target="_blank" rel="noopener" style="color:var(--accent)">planning committee '+E(new Date(r.cm.date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))+'</a>':'')+' · '+E(r.type)+' application · valid '+E(r.valid||"")+'</p><p>'+E(r.desc)+'</p>'+(r.why&&r.why.length?'<ul class="lv-why">'+r.why.map(function(w){return "<li>"+E(w)+"</li>"}).join("")+'</ul>':'')+offl(r.lpa)+'</div>'+
-   '<div class="lv-o"><b style="color:'+col(p)+'">'+Math.round(p*100)+'%</b>'+mv+'<div class="tr"><i style="width:'+Math.round(p*100)+'%;background:'+col(p)+'"></i></div><small>approval odds</small></div></div>'}).join(""):'<p class="pd-note">No pending schemes match.</p>'}
+  var bl=(window.tyBoroughLink?tyBoroughLink(r.lpa,E):E(r.lpa)),cmt=(r.cm&&/^https?:\/\//i.test(r.cm.page||"")?'<li>Planning committee: <a href="'+E(r.cm.page)+'" target="_blank" rel="noopener" style="color:var(--accent)">'+E(new Date(r.cm.date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))+' →</a></li>':'');
+  return '<details class="lv-d"><summary class="lv-r"><div><h3>'+E(r.site||"Site")+'<i class="lv-c" aria-hidden="true"></i></h3><p>'+bl+' · '+r.homes.toLocaleString("en-GB")+' homes'+(r.tall?' · tall building':'')+(cmt?' · committee date set':'')+'</p></div>'+
+   '<div class="lv-o"><b style="color:'+col(p)+'">'+Math.round(p*100)+'%</b>'+mv+'<div class="tr"><i style="width:'+Math.round(p*100)+'%;background:'+col(p)+'"></i></div><small>approval odds</small></div></summary>'+
+   '<div class="lv-x"><p>'+E(r.desc)+'</p>'+(r.why&&r.why.length?'<div class="lv-h">Why the odds are what they are</div><ul class="lv-why">'+r.why.map(function(w){return "<li>"+E(w)+"</li>"}).join("")+'</ul>':'')+
+   '<div class="lv-h">The application</div><ul class="lv-why"><li>Reference <span class="ref">'+E(r.ref)+'</span> · '+E(r.type)+' application · valid from '+E(r.valid||"")+(r.pc?' · '+E(r.pc):'')+'</li>'+cmt+'<li><a href="https://www.google.com/search?q='+encodeURIComponent(r.ref+" "+r.lpa+" planning")+'" target="_blank" rel="noopener" style="color:var(--accent)">Search for the council’s record →</a></li></ul>'+offl(r.lpa)+'</div></details>'}).join(""):'<p class="pd-note">No pending schemes match.</p>'}
 fetch("/data/official.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){O=d;if(L)draw()}).catch(function(){});
 fetch("/data/live.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.schemes){$("ll").innerHTML='<p class="pd-note">The odds are being calculated. Please check back shortly.</p>';return}L=d;
  var t=d.test||{};$("k1").textContent=(d.pending_total||0).toLocaleString("en-GB");$("k2").textContent=(d.pending_homes||0).toLocaleString("en-GB");
@@ -807,7 +816,8 @@ def index_page(pages_mod, kind):
         cf = {"H": "High", "M": "Medium", "L": "Low"}[r["cf"]]
         rows += (f'<details class="ixr"><summary><span class="rk">{r["rank"]}</span><span class="nm">{H.escape(r["name"])}</span>'
                  f'<span class="bar"><b style="width:{r["score"]}%"></b></span><span class="sc">{r["score"]}</span><span class="mv">{mv}</span></summary>'
-                 f'<div class="ixd">{bars}<p class="pd-note">Data confidence: {cf} ({r["used"]} of {r["of"]} measures available).</p></div></details>')
+                 f'<div class="ixd">{bars}<p class="pd-note">Data confidence: {cf} ({r["used"]} of {r["of"]} measures available).'
+                 + (f' <a href="{_bu}" style="color:var(--accent)">Full {H.escape(r["name"])} page →</a>' if (_bu := __import__("boroughs").url(r["name"])) else "") + '</p></div></details>')
     weights = "".join(f'<li><b>{round(w * 100)}%</b> {H.escape(labels[k])}</li>' for k, w in ix["weights"].items())
     sources = "; ".join(H.escape(s) for s in ix["sources"])
     other = ('<a href="/activity-index/">London Construction Activity Index →</a>' if kind == "delivery" else '<a href="/delivery-index/">London Delivery Index →</a>')

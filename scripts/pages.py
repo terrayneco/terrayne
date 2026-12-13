@@ -330,6 +330,26 @@ def brief_box(area="", title="", sub=""):
 
 # ---------------------------------------------------------------- neighbourhood pages
 
+
+def _blink(name):
+    """A borough name linking to its /borough/ page."""
+    import boroughs
+    return boroughs.link(name)
+
+
+def _blabel(label):
+    """'LB Wandsworth / Lambeth' with each borough linked."""
+    import re as _re
+    import boroughs
+    parts = []
+    for x in str(label).split("/"):
+        x = x.strip()
+        m = _re.match(r"^(LB|RB)\s+(.*)$", x)
+        pre, nm = (m.group(1) + " ", m.group(2)) if m else ("", x)
+        u = boroughs.url(nm)
+        parts.append(e(pre) + (f'<a href="{u}" style="color:inherit;text-decoration:underline;text-underline-offset:3px">{e(nm)}</a>' if u else e(nm)))
+    return " / ".join(parts)
+
 def near_rows(feed, lat, lon, names, n=4):
     rows = [r for r in feed.get("rows", []) if r.get("lat") and km(lat, lon, r["lat"], r["lon"]) <= 2.5]
     if len(rows) < 2:
@@ -359,7 +379,7 @@ def classma_rows(cm, names):
     for b in rows:
         rate = f"{round(b['approval_rate'] * 100)}% approved" if b.get("approval_rate") is not None and b.get("decided_24m", 0) >= 5 else "too few decisions to rate"
         days = f", median decision {b['median_days']} days" if b.get("median_days") else ""
-        lines.append(f"<li><b>{e(b['borough'])}</b><p>{nf(b['filed_12m'])} office-to-home (Class MA) applications in the last 12 months, "
+        lines.append(f"<li><b>{_blink(b['borough'])}</b><p>{nf(b['filed_12m'])} office-to-home (Class MA) applications in the last 12 months, "
                      f"proposing {nf(b['homes_12m'])} homes. {rate.capitalize()}{days}.</p></li>")
     return ('<div class="apc"><div class="eyebrow" style="margin-bottom:8px">Office-to-home conversions in the borough</div><ul class="lst">'
             + "".join(lines) + '</ul><p class="small muted" style="margin:12px 0 0"><a href="/class-ma/" style="color:var(--accent)">See every borough in the Class MA tracker →</a></p></div>')
@@ -439,7 +459,7 @@ def area_page(meta, a, rank, pub, cm, feed):
             for x in schemes[:6]) + "</ul>") if schemes else '<p class="muted">No large live schemes in the last 12 months.</p>'
         conf = f'Data confidence: {CONF.get(cf[0], "Medium")}' + (f" ({e('; '.join(cf[1]))})" if cf[1] else "")
         top = f"""<section class="ap-h"><div class="wrap">{crumb}
-<div class="eyebrow">{e(borough)} · Updated {e(upd)}</div>
+<div class="eyebrow">{_blabel(borough)} · Updated {e(upd)}</div>
 <h1>{e(full)}: what’s changing</h1>
 <p class="ap-lead">Planning, new homes and property signals for the area within about {radius} km of {e(full)}, in plain English. Built from official data and updated every Monday.</p>
 <div class="apg">
@@ -475,7 +495,7 @@ def area_page(meta, a, rank, pub, cm, feed):
                 f"{homes(a)} net new homes proposed in the last 12 months. Updated {upd}.")
     else:
         top = f"""<section class="ap-h"><div class="wrap">{crumb}
-<div class="eyebrow">{e(borough)} · Updated {e(upd)}</div>
+<div class="eyebrow">{_blabel(borough)} · Updated {e(upd)}</div>
 <h1>{e(full)}: what’s changing</h1>
 <p class="ap-lead">Planning, new homes and property signals for {e(full)}, in plain English. Built from official data and updated every Monday.</p>
 <div class="apg">
@@ -1145,7 +1165,7 @@ def classma_page(cm):
     L = cm.get("london", {})
     upd = day(cm.get("generated", ""))
     rows = "".join(
-        f'<tr><td><b>{e(b["borough"])}</b></td><td class="n" data-l="Filed (12m)">{nf(b["filed_12m"])}</td><td class="n" data-l="Homes">{nf(b["homes_12m"])}</td>'
+        f'<tr><td><b>{_blink(b["borough"])}</b></td><td class="n" data-l="Filed (12m)">{nf(b["filed_12m"])}</td><td class="n" data-l="Homes">{nf(b["homes_12m"])}</td>'
         f'<td class="n" data-l="Approved">{(str(round(b["approval_rate"] * 100)) + "%") if b.get("approval_rate") is not None and b.get("decided_24m", 0) >= 5 else "—"}</td>'
         f'<td class="n" data-l="Median decision">{(str(b["median_days"]) + " days") if b.get("median_days") else "—"}</td><td class="n" data-l="Pending">{nf(b.get("pending", 0))}</td></tr>'
         for b in cm.get("boroughs", []))
@@ -1332,7 +1352,7 @@ def developers_page(pub, cm, feed):
     rate = f"{round(L['approval_rate'] * 100)}%" if L.get("approval_rate") is not None else "—"
     bs = sorted([b for b in cm.get("boroughs", []) if b.get("decided_24m", 0) >= 5 and b.get("approval_rate") is not None],
                 key=lambda b: -b.get("filed_12m", 0))[:6]
-    brow = "".join(f'<tr><td><b>{e(b["borough"])}</b></td><td class="n" data-l="Filed (12m)">{nf(b["filed_12m"])}</td><td class="n" data-l="Homes proposed">{nf(b["homes_12m"])}</td>'
+    brow = "".join(f'<tr><td><b>{_blink(b["borough"])}</b></td><td class="n" data-l="Filed (12m)">{nf(b["filed_12m"])}</td><td class="n" data-l="Homes proposed">{nf(b["homes_12m"])}</td>'
                    f'<td class="n" data-l="Approved">{round(b["approval_rate"] * 100)}%</td><td class="n" data-l="Median decision">{nf(b["median_days"])} days</td></tr>' for b in bs)
     qs = [("Where does the data come from?",
            "Planning applications, decisions, starts and completions from the GLA Planning London Datahub, which every London council feeds; council planning statistics "
@@ -1651,6 +1671,7 @@ def write_all():
         (d / "index.html").write_text(html_)
     lastmod = pub["generated"]
     urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/timeline/", "/live/", "/signals/", "/track-record/", "/delivery-index/", "/activity-index/", "/sources/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
+    urls += sorted(p for p in prod if p.startswith("/borough/"))
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /admin.html\nDisallow: /account.html\nDisallow: /unsubscribe.html\n\n"

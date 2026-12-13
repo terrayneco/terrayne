@@ -184,3 +184,5 @@ nav a.nfree{display:none!important}
 html.ty-in[data-sec] nav .nr .nsign,html.ty-in[data-sec] nav .nr a.nfree,html.ty-in nav .nsign,html.ty-in nav a.nfree{display:none!important}
 /* Back button above the breadcrumb trail (theme.js) */
 .tyback{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:7px 13px;border:1px solid #24365a;border-radius:99px;background:#101e35;color:#fff!important;font-size:13.5px;font-weight:500;text-decoration:none!important}.tyback:hover{border-color:var(--accent);color:var(--accent)!important}.tyback+.crumb{margin-top:0}
+/* Borough names that link to their borough page */
+a.blk{color:inherit!important;text-decoration:underline;text-decoration-color:rgba(245,181,68,.55);text-underline-offset:3px}a.blk:hover{color:var(--accent)!important}
