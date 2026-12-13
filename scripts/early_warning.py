@@ -234,8 +234,29 @@ def check(pl, recs, by_ref, comp, ex, committee, appeals_refs, gazette, stage_fn
         if not r["start"] and not r["complete"] and r.get("intended_start") and r["intended_start"] < (TODAY - dt.timedelta(days=183)).isoformat():
             warn("watch", "perm:intended", "programme", f"The developer’s intended start ({r['intended_start'][:7]}) has passed",
                  "The intended start date given in the planning record has passed by more than six months with no start recorded.", src, link)
-        # site activity since approval
+        # readiness: applications that name this permission (condition discharges, reserved matters, amendments)
+        rd = r.get("readiness")
+        if rd:
+            m["readiness"] = rd
+            lab = {"discharge": "Condition details", "reserved": "Reserved matters", "amend": "Change to the permission"}
+            for it in rd.get("items") or []:
+                if not it.get("date") or ago(it["date"]) > 120:
+                    continue
+                lvl = "watch" if (it["state"] == "refused" or it["k"] == "amend") else "good" if it["state"] == "approved" else "info"
+                cs = f" (condition{'s' if len(it['conds']) > 1 else ''} {', '.join(it['conds'][:6])})" if it.get("conds") else ""
+                warn(lvl, f"site:{it['ref']}", "site", f"{lab[it['k']]} {it['state']}{cs}: {it['ref']}", it.get("text", ""),
+                     f"{r['lpa']} planning record (GLA Planning London Datahub)", "https://www.google.com/search?q=" + urllib.parse.quote(f"{it['ref']} {r['lpa']} planning"), it["date"])
+            if not r["start"] and not r["complete"]:
+                if rd["stage"] == "ready":
+                    warn("good", "ready:cleared", "permission", "Pre-start conditions look cleared",
+                         f"Approved condition discharges cover the {rd['pre']} pre-start conditions we can see in the permission.", src, link)
+                elif rd["stage"] == "none" and ago(r["decision"]) > 365:
+                    warn("watch" if left <= 365 else "info", "ready:none", "permission", "No conditions discharged yet",
+                         f"No application to discharge conditions names {r['ref']}, {round(ago(r['decision']) / 30.44)} months after approval. Most permissions need some conditions cleared before a lawful start.", src, link)
+        # site activity since approval (on or next to the site; items already linked to the permission are skipped)
         acts = S.activity(r, max(dt.date.fromisoformat(r["decision"]), TODAY - dt.timedelta(days=365))) or []
+        seen_refs = {it["ref"] for it in (rd or {}).get("items") or []}
+        acts = [a for a in acts if a["ref"] not in seen_refs]
         for a in acts:
             if ago(a["date"]) > 120:
                 continue

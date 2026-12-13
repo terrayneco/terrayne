@@ -1680,7 +1680,7 @@ def write_all():
     lastmod = pub["generated"]
     urls = ["/", "/london/", "/developers/", "/monday-brief/", "/postcode-report/", "/planning-appraisal/", "/class-ma/", "/solutions/", "/timeline/", "/live/", "/signals/", "/track-record/", "/delivery-index/", "/activity-index/", "/sources/", "/compare.html", "/products/property/", "/products/live/", "/products/timeline/", "/products/grades/", "/products/monitor/", "/products/signals/", "/products/api/", "/planning.html", "/methodology.html", "/about.html", "/terms.html", "/privacy.html"] + [f"/london/{m[5]}/" for m in AREAS]
     urls += sorted(p for p in prod if p.startswith("/borough/"))
-    urls += [p for p in ("/lenders/", "/demo/", "/stalled-sites/", "/exit/", "/products/stalled-sites/", "/products/early-warning/", "/products/exit/") if p in prod]
+    urls += [p for p in ("/lenders/", "/demo/", "/stalled-sites/", "/exit/", "/readiness/", "/products/stalled-sites/", "/products/early-warning/", "/products/exit/") if p in prod]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /admin.html\nDisallow: /account.html\nDisallow: /unsubscribe.html\n\n"

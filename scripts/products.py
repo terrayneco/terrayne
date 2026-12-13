@@ -1028,7 +1028,7 @@ def index_page(pages_mod, kind):
 # (source, what we take from it, where it's used [(label, url)], how often we refresh it, data file whose date we show or None)
 SOURCES = [
     ("GLA Planning London Datahub", "Every planning application in London: filings, decisions, starts and completions",
-     [("Momentum Index", "/london/"), ("Planning tracker", "/planning.html"), ("Class MA", "/class-ma/"), ("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Stalled Sites", "/stalled-sites/"), ("Exit", "/exit/"), ("Early Warning", "/products/early-warning/"), ("Signals", "/signals/"), ("Delivery Index", "/delivery-index/"), ("Monday Brief", "/monday-brief/")],
+     [("Momentum Index", "/london/"), ("Planning tracker", "/planning.html"), ("Class MA", "/class-ma/"), ("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Stalled Sites", "/stalled-sites/"), ("Readiness", "/readiness/"), ("Exit", "/exit/"), ("Early Warning", "/products/early-warning/"), ("Signals", "/signals/"), ("Delivery Index", "/delivery-index/"), ("Monday Brief", "/monday-brief/")],
      "Every morning (feed), every Monday (scores)", "feed.json"),
     ("MHCLG planning statistics (PS1, PS2, P152)", "Major decisions made on time, approval rates, decisions overturned at appeal",
      [("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Delivery Index", "/delivery-index/")], "Quarterly, checked every Monday", "official.json"),

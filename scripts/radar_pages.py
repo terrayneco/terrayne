@@ -69,12 +69,14 @@ var ST={"6m":"Expires within 6 months","12m":"Expires in 6–12 months","24m":"E
 var SG={quiet:"No applications since approval",readying:"Being readied",replanning:"Being re-planned",claimed:"Start claimed",unknown:"Not checked"};
 function bl(n){return window.tyBoroughLink?tyBoroughLink(n,E):E(n)}
 function gs(q){return "https://www.google.com/search?q="+encodeURIComponent(q)}
-function row(x){var dl=Math.round((new Date(x.expiry)-Date.now())/864e5),left=dl<0?'<span class="ss-pill exp">expired '+(dl>-45?(-dl)+' days':Math.round(-dl/30.44)+' mo')+' ago</span>':'<span class="ss-pill'+(dl<=183?' high':'')+'">'+(dl<45?dl+' days':Math.round(dl/30.44)+' mo')+' left</span>';
+function rdy(r){if(!r)return "Not checked";return E(r.label)+(r.discharges?" · "+r.discharges+" condition discharge"+(r.discharges>1?"s":"")+" ("+r.approved+" approved"+(r.pending?", "+r.pending+" pending":"")+(r.refused?", "+r.refused+" refused":"")+")":"")+(r.pre?" · "+r.pre+" pre-start conditions":"")+(r.s106?" · section 106 agreement":"")+' · <a href="/readiness/?ref='+encodeURIComponent(r.ref||"")+'">details →</a>'}
+function row(x){if(x.readiness)x.readiness.ref=x.ref;var dl=Math.round((new Date(x.expiry)-Date.now())/864e5),left=dl<0?'<span class="ss-pill exp">expired '+(dl>-45?(-dl)+' days':Math.round(-dl/30.44)+' mo')+' ago</span>':'<span class="ss-pill'+(dl<=183?' high':'')+'">'+(dl<45?dl+' days':Math.round(dl/30.44)+' mo')+' left</span>';
  var acts=(x.activity||[]).map(function(a){return '<li>'+E(a.date)+' · '+E(a.label)+' · ref '+E(a.ref)+(a.text?'<br><span style="color:#9fb0c8">'+E(a.text)+'</span>':'')+'</li>'}).join("");
  return '<details class="xd"><summary class="xs"><b>'+E(x.site||x.ref)+'</b><span><span class="ss-pill '+E(x.priority)+'">'+E(x.priority)+' priority</span>'+left+bl(x.lpa)+' · '+Number(x.homes).toLocaleString("en-GB")+' homes · '+E(SG[x.signal]||x.signal)+'</span></summary>'+
   '<div class="xb"><ul class="ss-act">'+(x.reasons||[]).map(function(r){return "<li>"+E(r)+"</li>"}).join("")+'</ul>'+
   '<dl class="xdl"><dt>Permission</dt><dd>'+E(x.type)+' · ref <span class="mono">'+E(x.ref)+'</span> · decided '+E(x.decision)+'</dd><dt>Expiry</dt><dd>'+E(x.expiry)+' ('+(x.expiry_src==="recorded"?"the borough’s recorded lapse date":"estimated: 3 years from the decision")+')</dd>'+
   (x.postcode?'<dt>Postcode</dt><dd>'+E(x.postcode)+'</dd>':'')+(x.ownership?'<dt>Land</dt><dd>'+E(x.ownership)+' ownership (planning record)</dd>':'')+(x.affordable_pct!=null?'<dt>Affordable</dt><dd>'+E(x.affordable_pct)+'%</dd>':'')+(x.tall?'<dt>Height</dt><dd>Tall building (7+ storeys or 18 m+)</dd>':'')+
+  '<dt>Readiness</dt><dd>'+rdy(x.readiness)+'</dd>'+
   '<dt>Since approval</dt><dd>'+(acts?'<ul class="ss-act">'+acts+'</ul>':'No applications recorded on or next to the site')+'</dd></dl>'+
   (x.desc?'<p style="color:#9fb0c8">'+E(x.desc)+'</p>':'')+
   '<p><a href="'+gs(x.ref+" "+x.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="https://search-property-information.service.gov.uk/" target="_blank" rel="noopener">Find the owner: HM Land Registry title search →</a> · <a href="/timeline/">Time this scheme →</a></p></div></details>'}
@@ -271,6 +273,7 @@ def product_pages(pages_mod, CSS, hero, today_next, more, e_):
     body += today_next(["<b>Every stalled site</b> (Pro and Team), filterable by borough, expiry, size, activity and priority, with a CSV",
                         "<b>Expiry</b> from the borough’s recorded lapse date, or 3 years from the decision where none is recorded",
                         "<b>What has happened on the site since approval</b>: conditions discharged, reserved matters, amendments, a lawful-start certificate or a new scheme",
+                        "<b>Readiness</b> for each site: applications to discharge its conditions, reserved matters and changes that name the permission, with their outcome",
                         "<b>A plain-English read</b> for each site, with its borough’s start rate and links to the council record and the Land Registry",
                         "<b>The free 10</b>, every week, for anyone"],
                        ["<b>Owners</b>: matching sites to HM Land Registry’s company ownership data, where a company owns the land",
@@ -288,6 +291,7 @@ def product_pages(pages_mod, CSS, hero, today_next, more, e_):
     body += '''<section class="ap-s" style="padding-top:8px"><div class="wrap pd-two">
 <div class="apc"><div class="eyebrow">What it checks, every morning</div><ul class="pd-list">
 <li><b>The permission</b>: matched by your planning reference, or the nearest approved scheme of the same size. Start or completion recorded, expiry with no start, superseded, the developer’s own intended start passed.</li>
+<li><b>Readiness</b>: every condition discharge, reserved matters application and change that names the permission, and whether pre-start conditions look cleared.</li>
 <li><b>The site</b>: every application on or next to it: conditions discharged (good), amendments, reserved matters, a lawful-start certificate, a new scheme; committee dates and appeals.</li>
 <li><b>The programme</b>: Terrayne’s expected and worst-case finish against your finish date, and grade moves.</li>
 <li><b>The borrower</b> (with its company number): status, overdue accounts or confirmation statement, insolvency, new or satisfied charges, director resignations, Gazette notices.</li>
@@ -338,7 +342,78 @@ def product_pages(pages_mod, CSS, hero, today_next, more, e_):
     return out
 
 
+# ---------------------------------------------------------------------------------------------- Readiness check (free tool)
+READY_JS = r"""<script src="/assets/config.js"></script><script>
+(function(){var $=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var C=window.TERRAYNE||{},SC={none:"ex-veryhigh",submitted:"ex-high",progress:"ex-moderate",ready:"ex-low",started:"ex-low"};
+var KL={discharge:"Condition details",reserved:"Reserved matters",amend:"Change to the permission"};
+function bl(n){return window.tyBoroughLink?tyBoroughLink(n,E):E(n)}
+function gs(q){return "https://www.google.com/search?q="+encodeURIComponent(q)}
+async function call(b){try{var r=await fetch(C.supabaseUrl+"/functions/v1/sites",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey},body:JSON.stringify(Object.assign({mode:"readiness"},b))});return await r.json()}catch(e){return{ok:false,error:"offline"}}}
+async function geo(q){var pc=/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/.test(q.trim());
+ var r=await fetch(pc?"https://api.postcodes.io/postcodes/"+encodeURIComponent(q.trim()):"https://api.postcodes.io/places?limit=1&q="+encodeURIComponent(q)).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+ if(!r||!r.result)return null;var x=pc?r.result:r.result[0];return x?{lat:x.latitude,lon:x.longitude}:null}
+function card(p){var r=p.readiness,st=p.complete?"Completed "+p.complete:p.start?"Start recorded "+p.start:p.superseded?"Replaced by a later permission"+(p.superseded_by?" ("+p.superseded_by+")":""):p.lapsed?"Recorded as lapsed":"No start recorded";
+ var stage=p.complete||p.start?"started":r?r.stage:null,lab=p.complete?"Built":p.start?"Started":r?r.label:"Not checked";
+ var items=r&&r.items&&r.items.length?'<div class="xl" style="margin-top:8px">'+r.items.map(function(i){return '<details class="xd"><summary class="xs"><b>'+E(KL[i.k]||i.k)+' · '+E(i.state)+(i.conds&&i.conds.length?' · condition'+(i.conds.length>1?'s ':' ')+E(i.conds.join(", ")):'')+'</b><span>'+E(i.date||"")+' · ref '+E(i.ref)+'</span></summary><div class="xb"><p>'+E(i.text)+'</p><p><a href="'+gs(i.ref+" "+p.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a></p></div></details>'}).join("")+'</div>':'<p class="pd-note">No condition discharges, reserved matters or amendments name this permission yet.</p>';
+ var kp='<div class="lv-k" style="margin-top:10px">'+
+  '<div><b>'+(r&&r.conditions?r.conditions:"–")+'</b><span>conditions in the permission'+(r&&r.conditions?(r.pre!=null?" · "+r.pre+" before work starts":""):" (text not recorded by the borough)")+'</span></div>'+
+  '<div><b>'+(r?r.discharges:"–")+'</b><span>applications to discharge conditions'+(r&&r.discharges?" · "+r.approved+" approved, "+r.pending+" pending"+(r.refused?", "+r.refused+" refused":""):"")+'</span></div>'+
+  '<div><b>'+(r?r.cited_ok:"–")+'</b><span>conditions named in approved discharges</span></div>'+
+  '<div><b>'+E(p.expiry||"–")+'</b><span>'+(p.start||p.complete?"permission implemented":(p.expiry_src==="recorded"?"recorded expiry":"estimated expiry (3 years)"))+(r&&r.time_limit?" · time limit in the conditions: "+r.time_limit+" years":"")+'</span></div></div>';
+ var notes=[];if(p.s106)notes.push("A section 106 agreement is recorded: its obligations (affordable homes, payments, works) often have triggers before or during building.");
+ if(p.tall&&!p.start&&!p.complete)notes.push("Tall building: Building Safety Regulator approval at Gateway 2 is needed before building work starts (the Regulator doesn’t publish status by building; ask the developer).");
+ if(p.intended_start&&!p.start)notes.push("The developer’s intended start in the planning record was "+p.intended_start.slice(0,7)+".");
+ if(p.type&&p.type.indexOf("Outline")===0&&!(r&&r.reserved))notes.push("Outline permission: reserved matters must be approved before a start.");
+ return '<div class="apc" style="margin-top:12px"><div class="eyebrow">'+bl(p.lpa)+' · ref '+E(p.ref)+(p.km!=null?' · '+Math.round(p.km*1000)+' m away':'')+'</div>'+
+  '<h3 style="margin:6px 0 4px">'+E(p.site||p.ref)+'</h3><p class="pd-note" style="margin:0">'+Number(p.homes).toLocaleString("en-GB")+' homes · '+E(p.type)+' · decided '+E(p.decision)+' · '+E(st)+'</p>'+
+  '<p style="margin:10px 0 0"><span class="ex-band '+(SC[stage]||"")+'">'+E(lab)+'</span></p>'+kp+
+  (notes.length?'<ul class="pd-list" style="margin-top:10px">'+notes.map(function(n){return "<li>"+E(n)+"</li>"}).join("")+'</ul>':'')+
+  '<div class="eyebrow" style="margin-top:14px">Paperwork since approval</div>'+items+
+  '<p style="margin:12px 0 0"><a href="'+gs(p.ref+" "+p.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="/timeline/">Time this scheme →</a> · <a href="/products/early-warning/">Watch it with Early Warning →</a></p></div>'}
+async function run(ev){if(ev)ev.preventDefault();var v=$("rq").value.trim(),o=$("ro");if(!v)return;o.innerHTML='<p class="pd-note">Checking…</p>';
+ var isRef=!/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/.test(v)&&/\d/.test(v)&&/[\/\-]|\d{4,}/.test(v),r;
+ if(isRef)r=await call({ref:v});else{var g=await geo(v);if(!g){o.innerHTML='<p class="pd-note">Couldn’t find that place. Try a full London postcode or a planning reference.</p>';return}r=await call({lat:g.lat,lon:g.lon})}
+ if(!r||!r.ok){o.innerHTML='<p class="pd-note">'+(r&&r.error==="offline"?"Couldn’t reach Terrayne. Please try again.":"Readiness isn’t available right now. Please try again shortly.")+'</p>';return}
+ if(window.tyTrack)tyTrack("readiness_check",isRef?"ref":"place");
+ o.innerHTML=r.permissions.length?'<p class="pd-note">'+r.permissions.length+' permission'+(r.permissions.length>1?'s':'')+' of 10+ homes '+(isRef?'with that reference':'within 300 m, decided since 2016')+'. Updated '+E(r.generated)+'.</p>'+r.permissions.map(card).join(""):'<p class="pd-note">No permissions of 10+ homes found '+(isRef?'with that reference. Check it matches the council’s format.':'within 300 m.')+'</p>'}
+$("rform").onsubmit=run;var Q=new URLSearchParams(location.search);if(Q.get("ref")||Q.get("pc")){$("rq").value=Q.get("ref")||Q.get("pc");run()}
+})();</script>"""
+
+
+def readiness_tool(pages_mod, CSS):
+    d = _load("stalled.json")
+    R = d.get("readiness") or {}
+    sg = R.get("stages") or {}
+    body = f'''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Tools › Readiness check</div>
+<span class="st-chip st-live">Live · free</span> <span class="eyebrow" style="margin-left:10px">Readiness check</span>
+<h1>What stands between this permission and a start?</h1>
+<p class="ap-lead">Permission isn’t the same as ready to build. For any London permission of 10+ homes: its conditions, every application to discharge them, reserved matters and changes, the section 106 agreement and the expiry, in one place.</p></div></section>
+<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
+<form id="rform" class="ex-f" style="grid-template-columns:minmax(0,1fr) auto"><label>Postcode, place or planning reference<input id="rq" placeholder="e.g. NW10 6DN or 21/0214/FUMOPDC" required></label><button class="btn" type="submit">Check readiness</button></form>
+<p class="pd-note" style="margin-top:10px">Free, no account needed. Built into <a href="/stalled-sites/">Stalled Sites</a> and <a href="/products/early-warning/">Early Warning</a>.</p></div>
+<div id="ro" style="margin-top:6px"></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="lv-k">
+<div><b>{R.get("permissions", 0):,}</b><span>London permissions of 10+ homes since 2019 not yet completed</span></div>
+<div><b>{sg.get("none", 0):,}</b><span>with no start recorded and no conditions discharged yet</span></div>
+<div><b>{sg.get("progress", 0) + sg.get("submitted", 0):,}</b><span>clearing conditions</span></div>
+<div><b>{sg.get("ready", 0):,}</b><span>whose pre-start conditions look cleared</span></div></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">How it works</div><ul class="pd-list">
+<li><b>Linked applications</b>: every application whose description names the permission’s reference: condition discharges (with the condition numbers they cite), reserved matters and amendments, with their outcome.</li>
+<li><b>Conditions</b>: where the borough has recorded the permission’s conditions (about a quarter do), how many there are and how many must be met before work starts.</li>
+<li><b>Stage</b>: no conditions discharged yet; details submitted; clearing conditions; pre-start conditions look cleared (approved discharges cover every pre-start condition we can see); started.</li></ul></div>
+<div class="apc"><div class="eyebrow">Limits, honestly</div><ul class="pd-list">
+<li>Applications that don’t quote the reference, or quote it differently, are missed; councils word them in different ways.</li>
+<li>“Look cleared” only covers conditions we can read. The decision notice and the council’s condition log are the legal record.</li>
+<li>Section 106 obligations, CIL and Building Safety Regulator approvals aren’t published site by site, so they are flagged, not tracked. Information, not advice.</li></ul></div></div></section>'''
+    return pages_mod.page("Readiness check: what stands between a London permission and a start | Terrayne",
+                          "Free: conditions, condition discharges, reserved matters, changes, section 106 and expiry for any London permission of 10+ homes.",
+                          "/readiness/", CSS + SS_CSS + body + READY_JS)
+
+
 def build(pages_mod, CSS, LIVE_CSS, hero, today_next, more, e_):
-    out = {"/stalled-sites/": stalled_tool(pages_mod, CSS + LIVE_CSS), "/exit/": exit_tool(pages_mod, CSS + LIVE_CSS)}
+    out = {"/stalled-sites/": stalled_tool(pages_mod, CSS + LIVE_CSS), "/exit/": exit_tool(pages_mod, CSS + LIVE_CSS),
+           "/readiness/": readiness_tool(pages_mod, CSS + LIVE_CSS)}
     out.update(product_pages(pages_mod, CSS, hero, today_next, more, e_))
     return out
