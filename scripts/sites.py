@@ -304,30 +304,12 @@ def _district(pc):
     return m.group(1) if m else None
 
 
-def supply_outlook(pipe, recs, stage, rate, today, qs):
-    """Forecast completions by quarter for London, each borough (public) and each postcode district (private):
-    for sale, build-to-rent and affordable, split into schemes already under construction (counted in full) and
-    approved schemes not yet started (counted at the borough's 3-year start rate). Plus a back-test: forecast from four
-    years ago, using only what was recorded before then, against what boroughs have since recorded as completed."""
-    def blank():
-        return [[0, 0, 0, 0, 0, 0] for _ in qs]
-    lon, bor, dis = blank(), {}, {}
-    for p in pipe:
-        k = qkey(p["exp"])
-        if k not in qs:
-            continue
-        i, w = qs.index(k), (1 if p["state"] == "started" else p["w"])
-        off = 0 if p["state"] == "started" else 1
-        for arr in (lon, bor.setdefault(p["lpa"], blank()), dis.setdefault(_district(p["postcode"]) or "?", blank())):
-            arr[i][0 + off] += p["sale"] * w; arr[i][2 + off] += p["rent"] * w; arr[i][4 + off] += p["aff"] * w
-    rnd = lambda a: [[round(x) for x in q] for q in a]  # noqa: E731
-    # back-test
-    test = None
-    try:
-        C = today - dt.timedelta(days=4 * 365)
-        end = today - dt.timedelta(days=365)
-        pred, act, pb, ab = 0.0, 0, {}, {}
-        n = 0
+def backtest_supply(recs, stage, rate, today):
+    """Learn a calibration factor on an older three-year window (records now mature), then test it on the most recent
+    mature window: forecasts made as at each window's start, from the records before it, against completions since
+    recorded for the same schemes. Recorded completions run late, so both are floors; the factor absorbs that too."""
+    def window(C, end):
+        pred, act, pb, ab, n = 0.0, 0, {}, {}, 0
         for r in recs:
             if r["decision"] >= C.isoformat() or (r["complete"] and r["complete"] < C.isoformat()):
                 continue
@@ -341,19 +323,54 @@ def supply_outlook(pipe, recs, stage, rate, today, qs):
                 pred += r["homes"] * w; pb[r["lpa"]] = pb.get(r["lpa"], 0) + r["homes"] * w
             if r["complete"] and C.isoformat() <= r["complete"] < end.isoformat():
                 act += r["homes"]; ab[r["lpa"]] = ab.get(r["lpa"], 0) + r["homes"]
-        errs = sorted(abs(pb.get(b, 0) - ab[b]) / ab[b] for b in ab if ab[b] >= 300)
-        test = {"from": C.isoformat(), "to": end.isoformat(), "schemes": n, "forecast": round(pred), "recorded": act,
-                "london_error_pct": round((pred - act) / act * 100, 1) if act else None,
-                "borough_median_error_pct": round(errs[len(errs) // 2] * 100, 1) if errs else None, "boroughs_tested": len(errs),
-                "note": "Forecast made as at the start date from the records before it, against completions boroughs have since recorded "
-                        "for the same schemes. Boroughs record completions late, so the recorded figure is a floor."}
+        return pred, act, pb, ab, n
+    try:
+        y = lambda k: today - dt.timedelta(days=round(k * 365.25))  # noqa: E731
+        pA, aA, _, _, nA = window(y(7), y(4))
+        f = (aA / pA) if pA else 1.0
+        pB, aB, pbB, abB, nB = window(y(4), y(1))
+        errs = sorted(abs(pbB.get(b, 0) * f - abB[b]) / abB[b] for b in abB if abB[b] >= 300)
+        raw = sorted(abs(pbB.get(b, 0) - abB[b]) / abB[b] for b in abB if abB[b] >= 300)
+        return ({"learn": {"from": y(7).isoformat(), "to": y(4).isoformat(), "forecast": round(pA), "recorded": aA, "schemes": nA},
+                 "test": {"from": y(4).isoformat(), "to": y(1).isoformat(), "schemes": nB, "forecast_raw": round(pB), "forecast": round(pB * f), "recorded": aB,
+                          "london_error_pct": round((pB * f - aB) / aB * 100, 1) if aB else None,
+                          "london_error_raw_pct": round((pB - aB) / aB * 100, 1) if aB else None,
+                          "borough_median_error_pct": round(errs[len(errs) // 2] * 100, 1) if errs else None,
+                          "borough_median_error_raw_pct": round(raw[len(raw) // 2] * 100, 1) if raw else None, "boroughs_tested": len(errs)},
+                 "factor": round(f, 3),
+                 "note": "Calibrated on the older window, tested on the newer one it never saw. Boroughs record completions late, so "
+                         "recorded figures are floors; read the error as indicative."}, f)
     except Exception as e:  # noqa: BLE001
         print("supply test skipped:", e, file=sys.stderr)
+        return None, 1.0
+
+
+def supply_outlook(pipe, recs, stage, rate, today, qs):
+    """Forecast completions by quarter for London, each borough (public) and each postcode district (private):
+    for sale, build-to-rent and affordable, split into schemes already under construction (counted in full) and
+    approved schemes not yet started (counted at the borough's 3-year start rate). Plus a back-test: forecast from four
+    years ago, using only what was recorded before then, against what boroughs have since recorded as completed."""
+    def blank():
+        return [[0, 0, 0, 0, 0, 0] for _ in qs]
+    lon, bor, dis = blank(), {}, {}
+    overdue = sum(p["sale"] + p["rent"] + p["aff"] for p in pipe if p.get("overdue"))
+    test, f = backtest_supply(recs, stage, rate, today)
+    for p in pipe:
+        if p.get("overdue"):
+            continue   # past its expected finish with no completion recorded: most of these are built but not yet recorded
+        k = qkey(p["exp"])
+        if k not in qs:
+            continue
+        i, w = qs.index(k), (1 if p["state"] == "started" else p["w"])
+        off = 0 if p["state"] == "started" else 1
+        for arr in (lon, bor.setdefault(p["lpa"], blank()), dis.setdefault(_district(p["postcode"]) or "?", blank())):
+            arr[i][0 + off] += p["sale"] * w * f; arr[i][2 + off] += p["rent"] * w * f; arr[i][4 + off] += p["aff"] * w * f
+    rnd = lambda a: [[round(x) for x in q] for q in a]  # noqa: E731
     public = {"generated": today.isoformat(), "quarters": qs, "fields": ["sale started", "sale approved (weighted)", "rent started", "rent approved (weighted)",
               "affordable started", "affordable approved (weighted)"], "london": rnd(lon), "boroughs": {b: rnd(v) for b, v in bor.items()},
-              "test": test, "schemes": len(pipe),
+              "test": test, "calibration": round(f, 3), "overdue_homes": overdue, "schemes": len(pipe),
               "notes": "Terrayne Timeline forecasts for every approved or started London scheme of 10+ homes. Schemes under construction count in "
-                       "full; approved schemes count at their borough's 3-year start rate. Tenure from the borough's unit records (estimated "
+                       "full; approved schemes count at their borough's 3-year start rate; totals are then scaled by a calibration factor learned from an older period (see the test). Schemes past their expected finish with no completion recorded are left out (most are built but not yet recorded). Tenure from the borough's unit records (estimated "
                        "from the affordable share where missing). Homes in schemes not yet approved are not included, so later quarters understate supply."}
     return {"public": public, "districts": {k: rnd(v) for k, v in dis.items() if k != "?"}, "test": test}
 

@@ -107,6 +107,33 @@
       '<div style="margin:14px 0 0;padding:12px 14px;border:1px solid rgba(245,181,68,.35);border-radius:12px;background:rgba(245,181,68,.05);display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b>Early Warning</b> <span class="note">' + (lastCk ? 'checked ' + new Date(lastCk).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : 'every site is checked each morning; new sites appear after the next check') + '</span><div style="margin-top:4px">' +
       '<b style="color:#ff8a7a">' + nAct + ' to act on</b> · <b style="color:#F5B544">' + nWatch + ' to watch</b>' + (expo ? ' · ' + gbp(expo) + ' lent on them' : '') + (exHigh ? ' · ' + exHigh + ' with high exit pressure (beta)' : '') + '</div></div>' +
       '<a class="btn sm" href="/early-warning/report/" target="_blank" rel="noopener">Portfolio report (PDF)</a></div>';
+    function stressRun(k) {
+      var now = Date.now(), MO = 30.44 * 864e5, BAND = ["low", "moderate", "high", "very high"], out = [], tot = 0, late = 0, lateLoan = 0, exN = 0, exLoan = 0;
+      rows.forEach(function (r) {
+        var p = r[0], c = r[1]; if (!c) return;
+        var add = k === "6" ? 6 : k === "12" ? 12 : k === "worst" ? Math.max(0, (c.m90 || 0) - (c.m50 || 0)) : 0;
+        var cost = add * (c.cost || 0), loan = +p.loan || 0, fin = p.finish ? Date.parse(p.finish) : null;
+        var end = now + ((c.m50 || 0) + add) * MO, after = fin ? end > fin : null, ex = (CK[p.id] || {}).exit, exB = null;
+        if (k === "exit" && ex && ex.band) { exB = BAND[Math.min(3, BAND.indexOf(ex.band) + 1)]; if (exB === "high" || exB === "very high") { exN++; exLoan += loan } }
+        tot += cost; if (after) { late++; lateLoan += loan }
+        out.push({ p: p, add: add, cost: cost, after: after, end: end, exB: exB, exA: ex && ex.band });
+      });
+      var el = box.querySelector("#mon-st-out"); if (!el) return;
+      if (k === "exit") {
+        out.sort(function (a, b) { return (+b.p.loan || 0) - (+a.p.loan || 0) });
+        var hit = out.filter(function (o) { return o.exB === "high" || o.exB === "very high" });
+        el.innerHTML = '<p style="margin:10px 0 6px"><b>' + exN + ' of ' + out.length + ' sites</b> would face high or very high exit pressure (beta), with <b>' + gbp(exLoan) + '</b> lent on them' + (book ? ' (' + Math.round(exLoan / book * 100) + '% of the book)' : '') + '.</p>' +
+          (hit.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Site</th><th>Loan</th><th>Exit pressure now</th><th>One band higher</th></tr></thead><tbody>' + hit.slice(0, 8).map(function (o) { return '<tr><td>' + esc(o.p.label || o.p.postcode) + '</td><td style="font-family:var(--mono)">' + gbp(+o.p.loan || 0) + '</td><td>' + esc(o.exA || "–") + '</td><td><b>' + esc(o.exB) + '</b></td></tr>' }).join("") + '</tbody></table></div>' : '') +
+          '<p class="note">Uses each site’s exit pressure from Early Warning (beta). Sites without an exit read aren’t counted.</p>';
+        return;
+      }
+      out.sort(function (a, b) { return b.cost - a.cost });
+      el.innerHTML = '<p style="margin:10px 0 6px">Extra interest across the book: <b>' + gbp(tot) + '</b>' + (book ? ' (' + (tot / book * 100).toFixed(1) + '% of ' + gbp(book) + ' lent)' : '') + '. ' +
+        (out.some(function (o) { return o.after != null }) ? '<b>' + late + '</b> site' + (late === 1 ? '' : 's') + ' would finish after your finish date (' + gbp(lateLoan) + ' lent).' : 'Add your finish dates to see which sites would run past them.') + '</p>' +
+        '<div style="overflow-x:auto"><table><thead><tr><th>Most exposed</th><th>Loan</th><th>Extra months</th><th>Extra interest</th><th>Finish</th></tr></thead><tbody>' +
+        out.slice(0, 8).map(function (o) { return '<tr><td>' + esc(o.p.label || o.p.postcode) + '</td><td style="font-family:var(--mono)">' + gbp(+o.p.loan || 0) + '</td><td style="font-family:var(--mono)">' + o.add + '</td><td style="font-family:var(--mono)">' + gbp(o.cost) + '</td><td>' + new Date(o.end).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) + (o.after ? ' <b style="color:#ff8a7a">after yours</b>' : o.after === false ? ' <span style="color:#3ddc97">before yours</span>' : '') + '</td></tr>' }).join("") +
+        '</tbody></table></div><p class="note">Extra interest = extra months × each loan’s monthly interest (loan × rate). ' + (k === "worst" ? 'Worst case = each site’s Terrayne worst-case finish instead of its typical finish.' : 'Applies the same delay to every site.') + ' Illustration from Terrayne’s own figures, not a forecast of losses.</p>';
+    }
     function ewCell(p) {
       var w = WN[p.id] || [], k = CK[p.id];
       if (!k && !w.length) return '<span class="note">Next check</span>';
@@ -138,12 +165,18 @@
           '<td style="font-family:var(--mono)">' + (c && c.cost ? gbp(c.cost) : '–') + '</td>' +
           (ew ? '<td>' + ewCell(p) + '</td>' : '') +
           '<td style="text-align:right;white-space:nowrap">' + (ew && (WN[p.id] || CK[p.id]) ? '<button class="btn ghost sm" data-ew="' + p.id + '">Warnings</button> ' : '') + '<button class="btn ghost sm" data-ed="' + p.id + '">Details</button></td></tr>';
-      }).join("") + '</tbody></table></div>' : '<p class="note" style="margin-top:12px">Add a place below or upload a CSV to start.</p>');
+      }).join("") + '</tbody></table></div>' +
+      '<div style="margin:16px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px"><b>Stress test</b> <span class="note">What happens to the whole book if…</span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn ghost sm" data-st="6">Every site 6 months late</button><button class="btn ghost sm" data-st="12">Every site 12 months late</button><button class="btn ghost sm" data-st="worst">Worst case everywhere</button>' + (ew ? '<button class="btn ghost sm" data-st="exit">Exit pressure one band higher</button>' : '') +
+      '</div><div id="mon-st-out"></div></div>' : '<p class="note" style="margin-top:12px">Add a place below or upload a CSV to start.</p>');
     if (LAST && LAST[0] && /^(Added|Couldn|Upload failed|The CSV|That file|No file)/.test(LAST[0])) { var keep = LAST; say(keep[0], keep[1]); LAST = null }
     document.getElementById("mon-csv").onclick = function () { say("Choose your CSV file…", true) };
     document.getElementById("mon-exp").onclick = function () {
       dl("terrayne-monitor-" + today + ".csv", [["label", "postcode", "borough", "homes", "stage", "tall", "loan", "rate", "grade", "previous_grade", "grade_changed", "finish_typical_months", "finish_worst_months", "delay_cost_per_month", "your_finish", "planning_ref", "borrower", "company_number", "matched_permission", "permission_expiry", "start_recorded", "act", "watch", "top_warning", "exit_pressure_beta"]].concat(rows.map(function (r) { var p = r[0], c = r[1] || {}, k = CK[p.id] || {}, m = k.match || {}, w = WN[p.id] || []; return [p.label, p.postcode, p.borough, p.homes, p.stage, p.tall ? "yes" : "no", p.loan, p.rate, c.grade, p.grade_prev, p.grade_at, c.m50, c.m90, c.cost ? Math.round(c.cost) : "", p.finish || "", p.planning_ref || "", p.borrower || "", p.company_number || "", m.ref || "", m.expiry || "", m.start || "", w.filter(function (x) { return x.level === "act" }).length, w.filter(function (x) { return x.level === "watch" }).length, (w[0] && (w[0].level === "act" || w[0].level === "watch")) ? w[0].title : "", (k.exit && k.exit.band) || ""] })));
     };
+    box.querySelectorAll("[data-st]").forEach(function (b) {
+      b.onclick = function () { box.querySelectorAll("[data-st]").forEach(function (x) { x.classList.toggle("on", x === b); x.style.borderColor = x === b ? "var(--accent)" : "" }); stressRun(b.dataset.st) };
+    });
     box.querySelectorAll("[data-ew]").forEach(function (b) {
       b.onclick = function () {
         var tr = b.closest("tr"), nx = tr.nextElementSibling;
