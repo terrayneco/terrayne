@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12",
+ "generated": "2026-12-13",
  "boroughs": [
   {
    "borough": "Barnet",
@@ -13,18 +13,18 @@
   {
    "borough": "Croydon",
    "filed_12m": 31,
-   "homes_12m": 830,
-   "decided_24m": 69,
-   "approval_rate": 0.739,
-   "median_days": 88,
+   "homes_12m": 831,
+   "decided_24m": 68,
+   "approval_rate": 0.735,
+   "median_days": 84,
    "pending": 8
   },
   {
    "borough": "Islington",
-   "filed_12m": 26,
-   "homes_12m": 204,
-   "decided_24m": 68,
-   "approval_rate": 0.647,
+   "filed_12m": 24,
+   "homes_12m": 134,
+   "decided_24m": 66,
+   "approval_rate": 0.652,
    "median_days": 55,
    "pending": 10
   },
@@ -32,18 +32,18 @@
    "borough": "Wandsworth",
    "filed_12m": 22,
    "homes_12m": 115,
-   "decided_24m": 46,
-   "approval_rate": 0.804,
-   "median_days": 51,
+   "decided_24m": 45,
+   "approval_rate": 0.822,
+   "median_days": 52,
    "pending": 6
   },
   {
    "borough": "Hammersmith & Fulham",
    "filed_12m": 19,
    "homes_12m": 523,
-   "decided_24m": 58,
-   "approval_rate": 0.569,
-   "median_days": 74,
+   "decided_24m": 57,
+   "approval_rate": 0.579,
+   "median_days": 75,
    "pending": 25
   },
   {
@@ -65,15 +65,6 @@
    "pending": 3
   },
   {
-   "borough": "Haringey",
-   "filed_12m": 17,
-   "homes_12m": 37,
-   "decided_24m": 28,
-   "approval_rate": 0.857,
-   "median_days": 56,
-   "pending": 3
-  },
-  {
    "borough": "Ealing",
    "filed_12m": 15,
    "homes_12m": 399,
@@ -81,6 +72,15 @@
    "approval_rate": 0.842,
    "median_days": 56,
    "pending": 12
+  },
+  {
+   "borough": "Haringey",
+   "filed_12m": 15,
+   "homes_12m": 35,
+   "decided_24m": 27,
+   "approval_rate": 0.852,
+   "median_days": 56,
+   "pending": 3
   },
   {
    "borough": "Lambeth",
@@ -185,8 +185,8 @@
    "borough": "Hounslow",
    "filed_12m": 6,
    "homes_12m": 91,
-   "decided_24m": 34,
-   "approval_rate": 0.559,
+   "decided_24m": 33,
+   "approval_rate": 0.576,
    "median_days": 56,
    "pending": 4
   },
@@ -282,9 +282,9 @@
   }
  ],
  "london": {
-  "filed_12m": 323,
-  "homes_12m": 3267,
-  "approval_rate": 0.706,
+  "filed_12m": 319,
+  "homes_12m": 3196,
+  "approval_rate": 0.709,
   "median_days": 56
  },
  "latest": [
