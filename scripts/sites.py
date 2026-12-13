@@ -859,6 +859,14 @@ def main():
     except Exception as e:  # noqa: BLE001
         print("precedent skipped:", type(e).__name__, e, file=sys.stderr); decs = None
     PRIV.mkdir(parents=True, exist_ok=True)
+    try:  # keep last month's likely owners (scripts/owners.py, HM Land Registry) on each stalled site
+        import private_data
+        _ow = (json.loads(private_data.download_file("owners.json", folder="sites") or b"null") or {}).get("owners") or {}
+        for x in stalled:
+            if _ow.get(f"{x['lpa']}|{x['ref']}"):
+                x["owners"] = _ow[f"{x['lpa']}|{x['ref']}"]
+    except Exception as e:  # noqa: BLE001
+        print("owners carry-over skipped:", e, file=sys.stderr)
     files = {"stalled.json": {"generated": today.isoformat(), "sites": stalled},
              "pipeline.json": {"generated": today.isoformat(), "quarters": qs, "schemes": pipe},
              "schemes.json": {"generated": today.isoformat(), "schemes": recs}}

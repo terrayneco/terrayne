@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Likely land owners for London development sites, from HM Land Registry's company ownership data.
+
+  python3 scripts/owners.py [--probe | --dry-run]
+
+Reads the two free HM Land Registry datasets through the Use land and property data API (GitHub secret LR_API_KEY):
+  CCOD  UK companies that own property in England and Wales (the monthly full file)
+  OCOD  Overseas companies that own property in England and Wales (the monthly full file)
+keeps titles in Greater London, and matches each live permission of 10+ homes from the site engine (private
+sites/stalled.json and sites/pipeline.json, written by scripts/sites.py) to the company titles at its address:
+  - candidates: titles at the site's own postcode, or at postcodes whose centre is within 150 m (OS Code-Point Open);
+  - each needs a real address match: a distinctive word of the site's name or street (not "land", "road", "rear"...)
+    in the title's address, plus a shared house number where the site gives one;
+  - confidence "high" = same postcode + address words + freehold; otherwise "medium". Weaker matches are dropped.
+Writes private sites/owners.json ({"lpa|ref": [owner, ...]}), adds `owners` to private sites/stalled.json (sites.py
+carries them over each week), and public data/owners.json with counts only.
+
+Honest limits: these datasets list company and corporate owners only (no private individuals, who are never shown);
+matching is by address, so every owner is "likely", with its title number and how it matched; the title register
+(HM Land Registry, £7 a title) is the legal word. Title boundaries with title numbers are in the paid National Polygon
+Service, which Terrayne doesn't use. Standard library only, apart from the shared helpers.
+"""
+import csv, io, json, math, os, re, sys, time, zipfile, pathlib, datetime as dt, urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+API = "https://use-land-property-data.service.gov.uk/api/v1"
+CACHE = ROOT / ".cache" / "lr"
+PRIV = ROOT / ".cache" / "private"
+ATTR = ("Contains HM Land Registry data © Crown copyright and database right "
+        f"{dt.date.today().year}. This data is licensed under the Open Government Licence v3.0.")
+
+GENERIC = set("""land site sites plot plots part parts former rear adjoining adjacent to the of and at on in by with
+road rd street st lane ln avenue ave way place pl close gardens gdns garden square sq hill park terrace grove crescent
+drive walk row court ct mews yard parade green view rise gate end side north south east west upper lower new old
+london greater england house houses building buildings block blocks estate centre center unit units flat flats floor
+ground first second third basement land/buildings known as being lying formerly comprising including bounded between
+car parking garages garage depot works industrial premises property properties freehold leasehold title""".split())
+
+
+def norm_pc(p):
+    return re.sub(r"\s+", "", (p or "").upper())
+
+
+def words(s):
+    s = (s or "").lower().replace("&", " and ")
+    return re.findall(r"[a-z][a-z']+|\d+[a-z]?", s)
+
+
+def distinctive(s):
+    return {w for w in words(s) if not w[0].isdigit() and w not in GENERIC and len(w) >= 3}
+
+
+def numbers(s):
+    """House numbers in an address, expanding short ranges like 12-14."""
+    out = set()
+    for a, b in re.findall(r"\b(\d{1,4})[a-z]?(?:\s*(?:-|to|–)\s*(\d{1,4}))?\b", (s or "").lower()):
+        a = int(a)
+        if b and 0 < int(b) - a <= 60:
+            out.update(range(a, int(b) + 1))
+        else:
+            out.add(a)
+    return out
+
+
+def km(a, b, c, d):
+    r = math.radians
+    x = r(d - b) * math.cos(r((a + c) / 2))
+    return 6371 * math.hypot(x, r(c - a))
+
+
+# ---------- HM Land Registry API ----------
+def api(path):
+    key = os.environ.get("LR_API_KEY", "")
+    if not key:
+        raise SystemExit("LR_API_KEY is not set (GitHub secret).")
+    req = urllib.request.Request(f"{API}{path}", headers={"Authorization": key, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def full_file(ds):
+    """Download the latest full file of a dataset (ccod / ocod) into .cache/lr; reuse it for 20 days."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    meta = api(f"/datasets/{ds}")["result"]
+    res = [x for x in meta.get("resources", []) if "FULL" in (x.get("file_name") or "").upper()]
+    if not res:
+        raise RuntimeError(f"{ds}: no full file listed ({[x.get('file_name') for x in meta.get('resources', [])]})")
+    name = sorted(res, key=lambda x: x["file_name"])[-1]["file_name"]
+    p = CACHE / name
+    if p.exists() and time.time() - p.stat().st_mtime < 20 * 86400:
+        return p, name
+    url = api(f"/datasets/{ds}/{name}")["result"]["download_url"]  # signed, valid for 10 seconds: start at once
+    tmp = p.with_suffix(".part")
+    with urllib.request.urlopen(url, timeout=600) as r, open(tmp, "wb") as f:
+        while True:
+            b = r.read(1 << 20)
+            if not b:
+                break
+            f.write(b)
+    tmp.rename(p)
+    print(f"{ds}: downloaded {name} ({p.stat().st_size / 1e6:.0f} MB)", file=sys.stderr)
+    return p, name
+
+
+def rows(path):
+    z = zipfile.ZipFile(path)
+    n = next(x for x in z.namelist() if x.lower().endswith(".csv"))
+    yield from csv.DictReader(io.TextIOWrapper(z.open(n), encoding="utf-8-sig", errors="replace", newline=""))
+
+
+def london_titles(overseas=False, path=None):
+    """{postcode: [title, ...]} for Greater London titles in one file."""
+    out, n = {}, 0
+    for r in rows(path):
+        if (r.get("Region") or "").upper() != "GREATER LONDON":
+            continue
+        pc = norm_pc(r.get("Postcode"))
+        if not pc:
+            continue
+        props = []
+        for i in range(1, 5):
+            nm = (r.get(f"Proprietor Name ({i})") or "").strip()
+            if nm:
+                props.append({"name": nm, "co": (r.get(f"Company Registration No. ({i})") or "").strip().upper(),
+                              "cat": (r.get(f"Proprietorship Category ({i})") or "").strip(),
+                              "country": (r.get(f"Country Incorporated ({i})") or "").strip() if overseas else ""})
+        if not props:
+            continue
+        out.setdefault(pc, []).append({"t": (r.get("Title Number") or "").strip(), "ten": (r.get("Tenure") or "").strip(),
+                                       "a": (r.get("Property Address") or "").strip(), "d": (r.get("Date Proprietor Added") or "").strip(),
+                                       "props": props, "os": overseas})
+        n += 1
+    print(f"{'OCOD' if overseas else 'CCOD'}: {n:,} London titles at {len(out):,} postcodes", file=sys.stderr)
+    return out
+
+
+# ---------- matching ----------
+def match_site(s, titles, near):
+    """Likely company owners of one site. s needs site, postcode, lat, lon."""
+    own_pc = norm_pc(s.get("postcode"))
+    dw, nums = distinctive(s.get("site")), numbers(s.get("site"))
+    if not dw:
+        return []
+    pcs = {own_pc} if own_pc else set()
+    pcs |= set(near(s.get("lat"), s.get("lon")))
+    found = []
+    for pc in pcs:
+        for t in titles.get(pc, []):
+            tw = distinctive(t["a"])
+            common = dw & tw
+            if not common:
+                continue
+            tn = numbers(t["a"])
+            if nums and tn and not (nums & tn):
+                continue  # both give house numbers and none agree: a neighbour, not the site
+            same = pc == own_pc
+            score = 3 * same + 2 * len(common) + (1 if nums and nums & tn else 0) + (1 if t["ten"].lower() == "freehold" else 0) \
+                + (1 if re.match(r"\s*(land|site|plot)\b", t["a"], re.I) else 0)
+            if score < 4:
+                continue
+            conf = "high" if same and t["ten"].lower() == "freehold" and (len(common) >= 2 or (nums and nums & tn)) else "medium"
+            how = ("same postcode" if same else "postcode within 150 m") + ", address words: " + ", ".join(sorted(common))
+            if nums and nums & tn:
+                how += ", house number"
+            found.append((score, conf, how, t))
+    if not found:
+        return []
+    found.sort(key=lambda x: (-x[0], x[3]["ten"].lower() != "freehold"))
+    if any(f[3]["ten"].lower() == "freehold" for f in found):  # leaseholds only when there's no freehold match
+        found = [f for f in found if f[3]["ten"].lower() == "freehold"]
+    owners = {}
+    for score, conf, how, t in found:
+        for p in t["props"]:
+            k = p["co"] or p["name"].upper()
+            o = owners.setdefault(k, {"name": p["name"], "co": p["co"], "cat": p["cat"], "country": p["country"], "overseas": t["os"],
+                                      "conf": conf, "how": how, "score": score, "titles": []})
+            if conf == "high":
+                o["conf"] = "high"
+            o["score"] = max(o["score"], score)
+            if len(o["titles"]) < 5 and t["t"] not in [x["t"] for x in o["titles"]]:
+                o["titles"].append({"t": t["t"], "ten": t["ten"], "a": t["a"][:160], "d": t["d"]})
+    out = sorted(owners.values(), key=lambda o: (o["conf"] != "high", -o["score"]))[:3]
+    for o in out:
+        o.pop("score", None)
+        if o["co"]:
+            o["ch"] = f"https://find-and-update.company-information.service.gov.uk/company/{o['co']}"
+    return out
+
+
+def nearby_fn():
+    try:
+        import signals
+        pts = signals.postcode_points()
+    except Exception as e:  # noqa: BLE001
+        print("postcode points unavailable, own postcode only:", e, file=sys.stderr)
+        return lambda lat, lon: []
+    grid = {}
+    for pc, (la, lo) in pts.items():
+        grid.setdefault((round(la, 2), round(lo, 2)), []).append((pc, la, lo))
+
+    def near(lat, lon):
+        if lat is None or lon is None:
+            return []
+        out = []
+        for dla in (-0.01, 0, 0.01):
+            for dlo in (-0.01, 0, 0.01):
+                for pc, la, lo in grid.get((round(lat + dla, 2), round(lon + dlo, 2)), []):
+                    if km(lat, lon, la, lo) <= 0.15:
+                        out.append(pc)
+        return out
+    return near
+
+
+def private(name):
+    import private_data
+    raw = private_data.download_file(name, folder="sites")
+    if raw is None:
+        p = PRIV / f"sites-{name}"
+        raw = p.read_bytes() if p.exists() else None
+    return json.loads(raw) if raw else None
+
+
+def main():
+    probe, dry = "--probe" in sys.argv, "--dry-run" in sys.argv
+    if probe:
+        for ds in ("ccod", "ocod"):
+            meta = api(f"/datasets/{ds}")["result"]
+            print(ds, [x.get("file_name") for x in meta.get("resources", [])])
+        p, _ = full_file("ccod")
+        r = next(rows(p))
+        print("columns:", list(r.keys()))
+        return
+    (pc_c, name_c), (pc_o, name_o) = full_file("ccod"), full_file("ocod")
+    titles = london_titles(False, pc_c)
+    for pc, ts in london_titles(True, pc_o).items():
+        titles.setdefault(pc, []).extend(ts)
+    near = nearby_fn()
+    stalled = private("stalled.json") or {"sites": []}
+    pipe = (private("pipeline.json") or {}).get("schemes", [])
+    sites = {}
+    for s in stalled.get("sites", []) + pipe:
+        if s.get("ref") and s.get("lpa"):
+            sites.setdefault(f"{s['lpa']}|{s['ref']}", s)
+    out, hi = {}, 0
+    for k, s in sites.items():
+        o = match_site(s, titles, near)
+        if o:
+            out[k] = o
+            hi += any(x["conf"] == "high" for x in o)
+    sk = {f"{s['lpa']}|{s['ref']}" for s in stalled.get("sites", [])}
+    st_m = sum(1 for k in out if k in sk)
+    print(f"owners: {len(out):,} of {len(sites):,} live permissions matched ({hi:,} high confidence); stalled {st_m:,} of {len(sk):,}", file=sys.stderr)
+    for k in list(out)[:8]:
+        print("  ", k, "->", "; ".join(f"{o['name']} ({o['conf']}, {o['how']})" for o in out[k]), file=sys.stderr)
+    if dry:
+        return
+    today = dt.date.today().isoformat()
+    body = {"generated": today, "source": f"HM Land Registry {name_c}, {name_o}", "attribution": ATTR, "owners": out}
+    PRIV.mkdir(parents=True, exist_ok=True)
+    (PRIV / "sites-owners.json").write_text(json.dumps(body, separators=(",", ":"), ensure_ascii=False))
+    for s in stalled.get("sites", []):
+        o = out.get(f"{s['lpa']}|{s['ref']}")
+        if o:
+            s["owners"] = o
+        else:
+            s.pop("owners", None)
+    (PRIV / "sites-stalled.json").write_text(json.dumps(stalled, separators=(",", ":"), ensure_ascii=False))
+    import private_data
+    for n in ("owners.json", "stalled.json"):
+        try:
+            private_data.upload_file(PRIV / f"sites-{n}", n, folder="sites")
+        except Exception as e:  # noqa: BLE001
+            print(f"private upload of {n} failed:", e, file=sys.stderr)
+    ov = sum(1 for o in out.values() if any(x["overseas"] for x in o))
+    pub = {"generated": today, "source": "HM Land Registry: UK and overseas companies that own property (monthly)", "attribution": ATTR,
+           "live_permissions": len(sites), "matched": len(out), "high": hi, "stalled": len(sk), "stalled_matched": st_m, "overseas_owned": ov}
+    (ROOT / "data" / "owners.json").write_text(json.dumps(pub, separators=(",", ":"), ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,46 @@
+name: Land owners
+
+on:
+  schedule:
+    - cron: "20 9 * * 1"   # every Monday, after the site engine (Timeline data, 06:40): likely owners from HM Land Registry
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe = list files and columns; dry = match and print only; run = match, store privately, publish counts"
+        type: choice
+        options: [probe, dry, run]
+        default: dry
+
+permissions:
+  contents: write
+
+jobs:
+  owners:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LR_API_KEY: ${{ secrets.LR_API_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      OS_API_KEY: ${{ secrets.OS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe
+        if: inputs.mode == 'probe'
+        run: python3 scripts/owners.py --probe
+      - name: Dry run
+        if: inputs.mode == 'dry'
+        run: python3 scripts/owners.py --dry-run
+      - name: Match owners
+        if: inputs.mode == 'run' || github.event_name == 'schedule'
+        run: python3 scripts/owners.py
+      - name: Commit public counts
+        if: inputs.mode == 'run' || github.event_name == 'schedule'
+        run: |
+          git config user.name "terrayne-bot"
+          git config user.email "bot@terrayne.co"
+          git add data/owners.json || true
+          git diff --cached --quiet || (git commit -m "Land owner counts" && git pull --rebase && git push)
