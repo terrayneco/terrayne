@@ -246,7 +246,7 @@ def build(pages_mod, css=""):
         if EXB.get(slug):
             sec.append(("Homes for sale finishing soon", "From Terrayne Exit Intelligence (beta).",
                         f'<ul class="bl"><li><b>{nf(EXB[slug])}</b> for-sale homes forecast to finish in the next two years (approved schemes weighted by the borough’s start rate)</li></ul>'
-                        f'<p class="pd-note"><a href="/exit/">Check exit pressure for a site →</a></p>'))
+                        f'<p class="pd-note"><a href="/exit/">Check exit pressure for a site →</a> · <a href="/supply/?borough={e(name)}">Supply Outlook for {e(name)} →</a></p>'))
         fresh = [r for r in (fd.get("rows") or []) if key(r.get("borough")) == slug][:5]
         if fresh:
             li = "".join(f'<li><b>{e(r.get("site", "Site"))}</b><span>{e(r.get("summary", ""))} Filed {e(r.get("valid", ""))} · {e(r.get("status", ""))}</span></li>' for r in fresh)

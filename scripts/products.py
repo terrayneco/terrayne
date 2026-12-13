@@ -20,6 +20,7 @@ PRODUCTS = [
     ("monitor", "Terrayne Monitor", "live", "Every site or loan you care about, watched every day."),
     ("early-warning", "Terrayne Early Warning", "live", "Daily warnings on every site in a loan book, with sources."),
     ("exit", "Terrayne Exit Intelligence", "beta", "Competing new homes when your scheme finishes, tested."),
+    ("supply", "Terrayne Supply Outlook", "beta", "London's new homes, forecast by quarter, borough and tenure."),
     ("signals", "Terrayne Signals", "live", "London pipeline data for investors in developers and housebuilders."),
     ("api", "Terrayne Index & API", "live", "The Momentum Index and Terrayne data, in your own systems."),
 ]
@@ -314,6 +315,7 @@ resource=tiles      every map square with exact scores (city=london|manchester)
 resource=timeline   planning, pre-start and build times by borough and size
 resource=live       approval odds for big pending schemes + the model’s test record
 resource=classma    office-to-home (Class MA) approval rates by borough
+resource=supply     Supply Outlook: forecast completions by quarter (London, borough, postcode district)
 resource=usage      your calls today and your daily limit</div>
 <p class="pd-note">Errors come back as {"error": "..."} with status 401 (key), 403 (plan), 429 (daily limit). Data updates weekly. Credit “Terrayne” when you publish figures.</p></div></div></section>'''
     body += more(e, "api")
@@ -322,21 +324,49 @@ resource=usage      your calls today and your daily limit</div>
                                  "/products/api/", CSS + body)
 
     # ---------------- Solutions ----------------
-    def sol(id_, eyebrow, h, p, prods):
-        links = "".join(f'<a href="/products/{s}/">{e(n.replace("Terrayne ", ""))}</a>' for s, n, *_ in PRODUCTS if s in prods)
-        return f'<div class="sol" id="{id_}"><div><div class="eyebrow">{eyebrow}</div><h2>{h}</h2></div><div><p style="color:#c9d3e3;line-height:1.65;margin:8px 0 0">{p}</p><div class="chips">{links}</div></div></div>'
-    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Solutions</div><div class="eyebrow">Solutions</div>
-<h1>One engine, built around your decision.</h1><p class="ap-lead">Every Terrayne product runs on the same official London data. Pick what you’re deciding.</p></div></section><section class="ap-s" style="padding-top:0"><div class="wrap">'''
-    body += sol("lenders", "Development lenders", "Price and monitor timeline risk.",
-                "How long will this scheme really take, and what will delay cost? Timeline and Grades give each deal a likely finish, a worst case and the cost of delay, with a Timeline Report as an A4 PDF for credit papers. Monitor turns your book into grades and delay costs, Early Warning checks every site and borrower each morning, Exit (beta) shows the competing homes when yours finish, and the free lender benchmark compares your past loans with the London market. <a href=\"/lenders/\" style=\"color:var(--accent)\">The lenders page →</a>", ["timeline", "grades", "monitor", "early-warning", "exit"])
-    body += sol("developers", "Developers & planning consultants", "Find sites, judge the odds, plan the programme.",
-                "See what’s planned around any site, how the borough decides office-to-home (Class MA) and larger schemes, the odds for pending schemes, every stalled site with permission and no start, and a Terrayne Grade you can share with lenders. <a href=\"/developers/\" style=\"color:var(--accent)\">How developers use Terrayne →</a>", ["property", "live", "timeline", "stalled-sites", "grades", "exit"])
-    body += sol("funds", "Funds & investors", "Read the London pipeline early.",
-                "Momentum and price headroom show where London is changing. Signals shows London’s housing pipeline, homes approved, started and completed, alongside the government’s own counts of new homes. Developer-level pipelines are being built, and the full data is available under licence.", ["property", "stalled-sites", "exit", "signals", "api"])
-    body += sol("agents", "Estate & letting agents", "Know your patch better than anyone.",
-                "Back up valuations and listings with what’s planned within walking distance, and hear about new schemes in your Monday Brief before your clients do.", ["property", "monitor"])
-    body += sol("retail", "Retail, leisure & services", "Open where customers are about to arrive.",
-                "Count the homes and workspace planned within walking distance of any site, years before people move in, and watch your shortlist.", ["property", "monitor"])
+    def sol(id_, eyebrow, h, intro, jobs, ctas):
+        cards = "".join(f'<a class="sj" href="{u}"><b>{q}</b><span>{a}</span><em>{t} →</em></a>' for q, a, t, u in jobs)
+        cta = "".join(f'<a class="btn{"" if k == 0 else " ghost"}" href="{u}">{t}</a>' for k, (t, u) in enumerate(ctas))
+        return (f'<div class="sol" id="{id_}"><div><div class="eyebrow">{eyebrow}</div><h2>{h}</h2><p class="sol-i">{intro}</p>'
+                f'<div class="ap-cta" style="margin-top:14px">{cta}</div></div><div class="sjs">{cards}</div></div>')
+    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Solutions</div><div class="eyebrow">Who it’s for</div>
+<h1>One engine, built around your decision.</h1><p class="ap-lead">Every Terrayne product runs on the same official London data. Pick who you are; each card answers one question.</p></div></section>
+<style>.sol{gap:28px!important;padding:40px 0!important}.sol-i{color:#c9d3e3;line-height:1.6;margin:6px 0 0;font-size:16px;max-width:460px}
+.sjs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sj{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.sj:hover{border-color:var(--accent);transform:translateY(-2px)}.sj b{color:#fff;font-size:16px;line-height:1.3}.sj span{color:#9fb0c8;font-size:14px;line-height:1.5;flex:1}.sj em{font-style:normal;color:var(--accent);font-size:13.5px}
+@media(max-width:820px){.sjs{grid-template-columns:1fr}}</style>
+<section class="ap-s" style="padding-top:0"><div class="wrap">'''
+    body += sol("lenders", "Development lenders", "Price and monitor timeline risk.", "Know how long each scheme will really take, what delay costs, and when something changes.", [
+        ("Is the programme realistic?", "Likely and worst-case finish against similar London schemes, with the cost of each month of delay.", "Timeline calculator, free", "/timeline/"),
+        ("What goes in the credit paper?", "An A–D timeline grade and an A4 report with the nearest completed comparables.", "Timeline Report and Grades", "/products/timeline/"),
+        ("What’s changed on my book?", "Every site and borrower checked each morning, with dated, sourced warnings.", "Early Warning", "/products/early-warning/"),
+        ("Will the homes sell?", "Competing for-sale homes finishing nearby when yours do.", "Exit check, beta", "/exit/")],
+        [("The lenders page", "/lenders/"), ("Book a demo", "/demo/")])
+    body += sol("developers", "Developers & planning consultants", "Find sites, judge the odds, plan the programme.", "From finding a site to getting it built, on the boroughs’ own records.", [
+        ("Where are the sites?", "London permissions with no start recorded, ranked by how soon they expire.", "Stalled Sites", "/stalled-sites/"),
+        ("Will it get approved?", "Odds for pending schemes, and what was approved or refused nearby and why.", "Odds and Precedent check", "/precedent/"),
+        ("What’s blocking it?", "Conditions, discharges, reserved matters and section 106 for any permission.", "Readiness check, free", "/readiness/"),
+        ("How long, and what do I tell the lender?", "A likely and worst-case finish and a grade lenders can read.", "Timeline and Grades", "/timeline/")],
+        [("How developers use Terrayne", "/developers/"), ("Planning Appraisal", "/planning-appraisal/")])
+    body += sol("funds", "Funds & investors", "Read the London pipeline early.", "See where London’s new homes are coming, and where places are changing, before the market does.", [
+        ("How many homes are coming, and when?", "New homes forecast by quarter for London and every borough, by tenure.", "Supply Outlook, beta", "/supply/"),
+        ("Where is London changing?", "A weekly score of how fast each neighbourhood is changing, with price headroom.", "Momentum Index", "/london/"),
+        ("Which boroughs actually deliver?", "Planning speed, start rates and homes built, ranked.", "Delivery Index", "/delivery-index/"),
+        ("Where are the opportunities?", "Permissions with no start, nearing expiry.", "Stalled Sites", "/stalled-sites/")],
+        [("Data and API", "/products/api/"), ("Book a demo", "/demo/")])
+    body += sol("agents", "Estate & letting agents", "Know your patch better than anyone.", "Back up valuations and listings with what’s planned nearby, and hear about it first.", [
+        ("What’s planned near this home?", "Every significant scheme within walking distance, with constraints.", "Postcode check, free", "/#check"),
+        ("What’s new this week?", "New filings and decisions in your areas, by 7am every Monday.", "Monday Brief", "/monday-brief/"),
+        ("What new homes are coming to my patch?", "Completions forecast by borough and quarter.", "Supply Outlook, beta", "/supply/"),
+        ("Something to hand a client?", "A one-off A4 report for any postcode, £12.", "Postcode Report", "/postcode-report/")],
+        [("Start free", "/account.html?signup"), ("See plans", "/#pricing")])
+    body += sol("retail", "Retail, leisure & services", "Open where customers are about to arrive.", "Count the homes and workspace coming near any site, years before people move in.", [
+        ("How many people are coming?", "Homes and workspace planned within walking distance.", "Postcode check, free", "/#check"),
+        ("When will they arrive?", "New homes forecast to finish by quarter in each borough.", "Supply Outlook, beta", "/supply/"),
+        ("Which areas are taking off?", "Neighbourhoods changing fastest, weekly.", "Momentum Index", "/london/"),
+        ("Watch a shortlist", "Alerts when something big is filed or decided near your sites.", "Monitor", "/products/monitor/")],
+        [("Start free", "/account.html?signup"), ("See plans", "/#pricing")])
     body += '</div></section>' + more(e, None)
     out["/solutions/"] = page("Solutions: Terrayne for lenders, developers, investors and agents | Terrayne",
                               "Terrayne for development lenders, developers and planning consultants, funds, agents and retailers: one engine on official London data.",
@@ -1028,7 +1058,7 @@ def index_page(pages_mod, kind):
 # (source, what we take from it, where it's used [(label, url)], how often we refresh it, data file whose date we show or None)
 SOURCES = [
     ("GLA Planning London Datahub", "Every planning application in London: filings, decisions, starts and completions",
-     [("Momentum Index", "/london/"), ("Planning tracker", "/planning.html"), ("Class MA", "/class-ma/"), ("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Stalled Sites", "/stalled-sites/"), ("Readiness", "/readiness/"), ("Precedent", "/precedent/"), ("Exit", "/exit/"), ("Early Warning", "/products/early-warning/"), ("Signals", "/signals/"), ("Delivery Index", "/delivery-index/"), ("Monday Brief", "/monday-brief/")],
+     [("Momentum Index", "/london/"), ("Planning tracker", "/planning.html"), ("Class MA", "/class-ma/"), ("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Stalled Sites", "/stalled-sites/"), ("Readiness", "/readiness/"), ("Precedent", "/precedent/"), ("Supply Outlook", "/supply/"), ("Exit", "/exit/"), ("Early Warning", "/products/early-warning/"), ("Signals", "/signals/"), ("Delivery Index", "/delivery-index/"), ("Monday Brief", "/monday-brief/")],
      "Every morning (feed), every Monday (scores)", "feed.json"),
     ("MHCLG planning statistics (PS1, PS2, P152)", "Major decisions made on time, approval rates, decisions overturned at appeal",
      [("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Delivery Index", "/delivery-index/")], "Quarterly, checked every Monday", "official.json"),

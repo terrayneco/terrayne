@@ -3,6 +3,8 @@
 //                                                     within 300 m) with what stands between each and a start
 // POST { mode: "precedent", lat, lon | ref, homes?, tall? } -> decisions on comparable schemes nearby (approved and refused,
 //                                                     with refusal reasons and appeal results): 5 free, 15 signed in on a paid plan
+// POST { mode: "supply", district?, lpa? }           -> Supply Outlook detail (paid): a postcode district's forecast by quarter and
+//                                                     the schemes behind a district or borough
 // POST { mode: "stalled" }                         -> the full Stalled Sites list (Pro, Team or a data licence)
 // POST { mode: "exit", lat, lon, finish }          -> named competing for-sale schemes within 1.5 km finishing within a
 //                                                     year of `finish` (Pro, Team or a data licence; the free /exit/ page
@@ -91,6 +93,14 @@ Deno.serve(async (req) => {
     const f = await file("stalled.json");
     if (!f) return json({ ok: false, error: "Not available right now. Please try again shortly." }, 503);
     return json({ ok: true, generated: f.generated, sites: f.sites.map((s: any) => { const { desc, ...rest } = s; return { ...rest, desc: (desc || "").slice(0, 300) }; }) });
+  }
+  if (b.mode === "supply") {
+    const f = await file("supply.json");
+    if (!f) return json({ ok: false, error: "Not available right now." }, 503);
+    const dist = String(b.district || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), lpa = String(b.lpa || "");
+    const dOf = (pc: string) => (String(pc || "").toUpperCase().match(/^([A-Z]{1,2}\d[A-Z\d]?)\s*\d[A-Z]{2}$/) || [])[1] || "";
+    const schemes = f.schemes.filter((x: any) => (dist ? dOf(x.postcode) === dist : x.lpa === lpa)).sort((x: any, y: any) => x.exp < y.exp ? -1 : 1).slice(0, 200);
+    return json({ ok: true, generated: f.generated, quarters: f.quarters, series: dist ? (f.districts[dist] ?? null) : null, schemes });
   }
   if (b.mode === "exit") {
     const lat = Number(b.lat), lon = Number(b.lon), fin = String(b.finish || "");

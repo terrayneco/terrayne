@@ -318,6 +318,26 @@ def product_pages(pages_mod, CSS, hero, today_next, more, e_):
                                                      "Every morning: each site's permission, applications on the site, expected vs your finish, the borrower at Companies House and exit pressure, with sources.",
                                                      "/products/early-warning/", CSS + SS_CSS + body)
 
+    sp = _load("supply.json"); st_ = (sp.get("test") or {}).get("test") or {}
+    body = hero(e_, "supply", "For funds, build-to-rent operators, housebuilders, agents and lenders", "Know how many new homes are coming, where and when.",
+                "Supply Outlook forecasts the new homes finishing across London and in every borough, quarter by quarter, for sale, build to rent and affordable. It is built scheme by scheme from the boroughs’ own records and tested against what they later recorded.",
+                '<a class="btn" href="/supply/" data-ev="supply_open">See the outlook, free</a><a class="btn ghost" href="/demo/">Book a demo</a>')
+    body += f'''<section class="ap-s" style="padding-top:8px"><div class="wrap"><div class="pd-k">
+<div><b>{sp.get("schemes", 0):,}</b><span>approved or started schemes behind the forecast</span></div>
+<div><b>{st_.get("london_error_pct", "–")}%</b><span>London error on three years it never saw</span></div>
+<div><b>{st_.get("borough_median_error_pct", "–")}%</b><span>typical borough miss: read boroughs as rough</span></div>
+<div><b>5 years</b><span>ahead, by quarter</span></div></div></div></section>'''
+    body += today_next(["<b>London and every borough</b> (free): forecast completions by quarter and year, for sale, build to rent and affordable",
+                        "<b>The schemes behind it</b> (Pro and Team): each with expected and worst-case finish and its tenure split",
+                        "<b>Postcode districts</b> by API on licences, with the full scheme list",
+                        "<b>A published test</b>: calibrated on one period, tested on the next"],
+                       ["<b>A logged forward record</b> of every forecast against what completes",
+                        "<b>Schemes not yet approved</b>, from the planning pipeline, as a separate, lower-confidence layer"], "Live in beta")
+    body += more(e_, "supply")
+    out["/products/supply/"] = pages_mod.page("Terrayne Supply Outlook (beta): London's new homes, forecast | Terrayne",
+                                              "New homes forecast to finish across London and every borough, by quarter and tenure, built from the boroughs' own records, with a published test.",
+                                              "/products/supply/", CSS + body)
+
     verdict = {"supports": "So far the test supports it.", "contradicts": "So far the test goes against it, and the page says so.",
                "inconclusive": "So far the test is inconclusive, and the page says so.", "insufficient": "The test needs more data."}.get(t.get("verdict"), "The first test is running.")
     body = hero(e_, "exit", "For lenders, developers and investors", "Will the homes sell when they finish?",
@@ -479,8 +499,68 @@ def precedent_tool(pages_mod, CSS):
                           "/precedent/", CSS + SS_CSS + body + PREC_JS)
 
 
+# ---------------------------------------------------------------------------------------------- Supply Outlook (beta)
+SUPPLY_JS = r"""<script src="/assets/config.js"></script><script>
+(function(){var $=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+""" + TOKEN_JS + r"""
+var D=null,COLS=[["#F5B544","For sale"],["#8FA3C4","Build to rent"],["#3DDC97","Affordable"]];
+function n(x){return Math.round(x).toLocaleString("en-GB")}
+function sums(a){return a.map(function(q){return[q[0]+q[1],q[2]+q[3],q[4]+q[5],q[0]+q[2]+q[4]]})}
+function chart(arr,qs){var S=sums(arr),W=900,H=250,pl=52,pb=30,pt=12,nq=qs.length,mx=1;S.forEach(function(v){mx=Math.max(mx,v[0]+v[1]+v[2])});var bw=(W-pl-8)/nq,g="";
+ for(var t=0;t<=3;t++){var v=mx*t/3,y=pt+(H-pt-pb)*(1-v/mx);g+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#1e2c46"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" fill="#9fb0c8" font-size="11" font-family="JetBrains Mono,monospace">'+n(v)+'</text>'}
+ S.forEach(function(v,i){var x=pl+i*bw+bw*.16,w=bw*.68,yb=H-pb;[0,1,2].forEach(function(k){var h=(H-pt-pb)*v[k]/mx;g+='<rect x="'+x+'" y="'+(yb-h)+'" width="'+w+'" height="'+h+'" fill="'+COLS[k][0]+'"><title>'+qs[i]+': '+n(v[k])+' '+COLS[k][1].toLowerCase()+'</title></rect>';yb-=h});
+  if(/Q1$/.test(qs[i]))g+='<text x="'+(pl+i*bw)+'" y="'+(H-10)+'" fill="#9fb0c8" font-size="11" font-family="JetBrains Mono,monospace">'+qs[i].slice(0,4)+'</text>'});
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Forecast new homes by quarter">'+g+'</svg><p class="pd-note">'+COLS.map(function(c){return '<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+c[0]+';margin-right:5px"></span>'+c[1]}).join(" &nbsp; ")+'</p>'}
+function years(arr,qs){var y={};sums(arr).forEach(function(v,i){var k=qs[i].slice(0,4);y[k]=y[k]||[0,0,0,0];for(var j=0;j<4;j++)y[k][j]+=v[j]});return y}
+function show(name){var arr=name==="London"?D.london:D.boroughs[name];if(!arr)return;var Y=years(arr,D.quarters),ks=Object.keys(Y).slice(0,5);
+ $("sh").innerHTML=(name==="London"?"London":(window.tyBoroughLink?tyBoroughLink(name,E):E(name)))+": new homes forecast to finish";
+ $("sc").innerHTML=chart(arr,D.quarters);
+ $("sy").innerHTML='<table class="cal" style="width:100%"><tr><th>Year</th><th>For sale</th><th>Build to rent</th><th>Affordable</th><th>All</th></tr>'+ks.map(function(k){var v=Y[k];return '<tr><td>'+k+'</td><td class="n">'+n(v[0])+'</td><td class="n">'+n(v[1])+'</td><td class="n">'+n(v[2])+'</td><td class="n"><b>'+n(v[3])+'</b></td></tr>'}).join("")+'</table>';
+ var b=$("sd");if(name==="London"){b.innerHTML="";return}
+ tySites({mode:"supply",lpa:name}).then(function(r){if(r&&r.ok){b.innerHTML='<div class="eyebrow" style="margin-top:14px">The schemes behind it</div><div class="xl">'+r.schemes.slice(0,60).map(function(x){return '<details class="xd"><summary class="xs"><b>'+E(x.site||x.ref)+'</b><span>'+n(x.homes)+' homes · '+(x.state==="started"?"under construction":"approved, not started")+' · expected '+E(x.exp.slice(0,7))+'</span></summary><div class="xb"><dl class="xdl"><dt>Reference</dt><dd class="mono">'+E(x.ref)+'</dd><dt>For sale / rent / affordable</dt><dd>'+n(x.sale)+' / '+n(x.rent)+' / '+n(x.aff)+(x.est?' (estimated split)':'')+'</dd><dt>Worst case</dt><dd>'+E(x.worst)+'</dd>'+(x.intended_finish?'<dt>Developer’s intended finish</dt><dd>'+E(x.intended_finish)+'</dd>':'')+'</dl></div></details>'}).join("")+'</div>'}
+  else b.innerHTML='<div class="ss-lock" style="margin-top:14px"><b>See the schemes behind the forecast, and any postcode district.</b> <span style="color:#c9d3e3">Pro and Team list every scheme with its expected and worst-case finish; licences get it all by API.</span> <a href="/account.html">Sign in</a> · <a href="/#pricing">See plans</a></div>'})}
+fetch("/data/supply.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.london){$("sc").innerHTML='<p class="pd-note">The outlook is being built. Please check back shortly.</p>';return}D=d;
+ var sel=$("sb");sel.innerHTML='<option>London</option>'+Object.keys(d.boroughs).sort().map(function(b){return "<option>"+E(b)+"</option>"}).join("");sel.onchange=function(){show(sel.value)};
+ var Q=new URLSearchParams(location.search).get("borough"),K=null;if(Q){K=d.boroughs[Q]?Q:Object.keys(d.boroughs).filter(function(k){return window.tyBorough&&tyBorough(k)&&tyBorough(k)===tyBorough(Q)})[0]}if(K){sel.value=K;show(K)}else show("London");
+ var t=d.test&&d.test.test;if(t)$("st").innerHTML='<p style="color:#c9d3e3;line-height:1.6;margin:8px 0 0">A forecast made as at '+E(t.from)+', from the records before it and calibrated on the three years before that, put London’s completions in these schemes to '+E(t.to)+' at <b>'+n(t.forecast)+'</b>. Boroughs have since recorded <b>'+n(t.recorded)+'</b>: <b>'+(t.london_error_pct>0?"+":"")+t.london_error_pct+'%</b> for London. By borough the typical miss was <b>'+t.borough_median_error_pct+'%</b> ('+t.boroughs_tested+' boroughs), so read borough figures as rough.</p><p class="pd-note">Without calibration the forecast would have been '+(t.london_error_raw_pct>0?"+":"")+t.london_error_raw_pct+'%: boroughs record completions late and many approvals never get built as approved. Calibration factor '+E(d.calibration)+'.</p>'}).catch(function(){});
+})();</script>"""
+
+
+def supply_tool(pages_mod, CSS):
+    d = _load("supply.json")
+    L = d.get("london") or []
+    nxt = round(sum(sum(q) for q in L[:8])) if L else 0
+    body = f'''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/supply/">Supply Outlook</a> › The outlook</div>
+<span class="st-chip st-beta">Beta</span> <span class="eyebrow" style="margin-left:10px">Terrayne Supply Outlook</span>
+<h1>How many new homes London will finish, where, and when.</h1>
+<p class="ap-lead">A quarter-by-quarter forecast of new homes finishing across London and in every borough, split into for sale, build to rent and affordable, built scheme by scheme from the boroughs’ own records and tested against what they later recorded.</p></div></section>
+<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="lv-k">
+<div><b>{nxt:,}</b><span>homes forecast to finish in London over the next two years (schemes of 10+ homes)</span></div>
+<div><b>{d.get("schemes", 0):,}</b><span>approved or started schemes behind it</span></div>
+<div><b>{(d.get("overdue_homes") or 0):,}</b><span>homes past their expected finish with no completion recorded (left out)</span></div>
+<div><b>{(d.get("test") or {}).get("test", {}).get("london_error_pct", "–")}%</b><span>London error on the last three years it never saw</span></div></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3 id="sh" style="margin:0">London</h3>
+<select id="sb" aria-label="Borough" style="background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:9px 11px;font:inherit"></select></div>
+<div id="sc" style="margin-top:12px"><p class="pd-note">Loading…</p></div><div id="sy" style="overflow-x:auto"></div><div id="sd"></div></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="apc"><div class="eyebrow">The test</div><div id="st"><p class="pd-note">Loading…</p></div>
+<div class="eyebrow" style="margin-top:14px">What it takes to leave beta</div><ul class="pd-list"><li>Borough figures within 25% on the window they never saw, and a year of logged forecasts confirming it.</li></ul></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">How it works</div><ul class="pd-list">
+<li>Every approved or started London scheme of 10+ homes, with its finish forecast by <a href="/timeline/">Terrayne Timeline</a> from what similar schemes in the same borough actually took.</li>
+<li>Schemes under construction count in full; approved ones count at their borough’s 3-year start rate. Totals are scaled by a calibration factor learned on an older period.</li>
+<li>Tenure comes from each scheme’s recorded homes (market sale, market rent, affordable), estimated from its affordable share where missing.</li></ul></div>
+<div class="apc"><div class="eyebrow">Limits, honestly</div><ul class="pd-list">
+<li>Schemes not yet approved aren’t counted, so the later quarters understate supply.</li>
+<li>Small schemes (under 10 homes) and conversions outside the planning record aren’t included.</li>
+<li>London totals have tested well; borough figures are rough. Information, not advice.</li></ul></div></div></section>'''
+    return pages_mod.page("Supply Outlook (beta): London's new homes forecast by quarter and borough | Terrayne",
+                          "How many new homes London and each borough will finish, quarter by quarter: for sale, build to rent and affordable, with a published test.",
+                          "/supply/", CSS + SS_CSS + body + SUPPLY_JS)
+
+
 def build(pages_mod, CSS, LIVE_CSS, hero, today_next, more, e_):
     out = {"/stalled-sites/": stalled_tool(pages_mod, CSS + LIVE_CSS), "/exit/": exit_tool(pages_mod, CSS + LIVE_CSS),
-           "/readiness/": readiness_tool(pages_mod, CSS + LIVE_CSS), "/precedent/": precedent_tool(pages_mod, CSS + LIVE_CSS)}
+           "/readiness/": readiness_tool(pages_mod, CSS + LIVE_CSS), "/precedent/": precedent_tool(pages_mod, CSS + LIVE_CSS), "/supply/": supply_tool(pages_mod, CSS + LIVE_CSS)}
     out.update(product_pages(pages_mod, CSS, hero, today_next, more, e_))
     return out

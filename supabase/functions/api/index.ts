@@ -6,6 +6,7 @@
 //   ?resource=timeline                 Timeline aggregates (planning, pre-start and build times by borough and size)
 //   ?resource=live                     approval odds for the largest pending schemes, with the model's test record
 //   ?resource=classma                  office-to-home (Class MA) approval rates by borough
+//   ?resource=supply                   Supply Outlook: forecast completions by quarter, London, borough and postcode district
 //   ?resource=usage                    this key's calls today and its daily limit
 // Key management (signed-in user's token, from account.html): POST { action: "create", name } | { action: "list" } | { action: "revoke", id }
 // Keys: Team plan members, or anyone an admin gives profiles.api_access = true (a data licence).
@@ -101,5 +102,10 @@ Deno.serve(async (req) => {
   if (resource === "timeline") return out({ ...meta, data: await publicFile("timeline.json") });
   if (resource === "live") return out({ ...meta, data: await publicFile("live.json") });
   if (resource === "classma") return out({ ...meta, data: await publicFile("classma.json") });
-  return out({ error: "resource must be one of: index, tiles, timeline, live, classma, usage." }, 400);
+  if (resource === "supply") {
+    const { data } = await admin.storage.from("private-data").download("sites/supply.json");
+    const pub = await publicFile("supply.json");
+    return out({ ...meta, data: { ...((pub as Record<string, unknown>) ?? {}), districts: data ? JSON.parse(await data.text()).districts : undefined } });
+  }
+  return out({ error: "resource must be one of: index, tiles, timeline, live, classma, supply, usage." }, 400);
 });
