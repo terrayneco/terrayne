@@ -118,6 +118,9 @@ def rows(path):
     yield from csv.DictReader(io.TextIOWrapper(z.open(n), encoding="utf-8-sig", errors="replace", newline=""))
 
 
+HOLD = {}  # company number -> London titles it holds (all tenures)
+
+
 def london_titles(overseas=False, path=None):
     """{postcode: [title, ...]} for Greater London titles in one file."""
     out, n = {}, 0
@@ -136,7 +139,11 @@ def london_titles(overseas=False, path=None):
                               "country": (r.get(f"Country Incorporated ({i})") or "").strip() if overseas else ""})
         if not props:
             continue
-        out.setdefault(pc, []).append({"t": (r.get("Title Number") or "").strip(), "ten": (r.get("Tenure") or "").strip(),
+        for pr in props:
+            if pr["co"]:
+                HOLD[pr["co"]] = HOLD.get(pr["co"], 0) + 1
+        pp = re.sub(r"[^0-9]", "", r.get("Price Paid") or "")
+        out.setdefault(pc, []).append({"t": (r.get("Title Number") or "").strip(), "ten": (r.get("Tenure") or "").strip(), "p": int(pp) if pp else None,
                                        "a": (r.get("Property Address") or "").strip(), "d": (r.get("Date Proprietor Added") or "").strip(),
                                        "props": props, "os": overseas})
         n += 1
@@ -251,6 +258,7 @@ def match_site(s, titles, near):
         o.pop("score", None)
         if o["co"]:
             o["ch"] = f"https://find-and-update.company-information.service.gov.uk/company/{o['co']}"
+            o["london_titles"] = HOLD.get(o["co"], 0)
     return out
 
 
