@@ -8,10 +8,11 @@ Reads the two free HM Land Registry datasets through the Use land and property d
   OCOD  Overseas companies that own property in England and Wales (the monthly full file)
 keeps titles in Greater London, and matches each live permission of 10+ homes from the site engine (private
 sites/stalled.json and sites/pipeline.json, written by scripts/sites.py) to the company titles at its address:
-  - candidates: titles at the site's own postcode, or at postcodes whose centre is within 150 m (OS Code-Point Open);
-  - each needs a real address match: a distinctive word of the site's name or street (not "land", "road", "rear"...)
-    in the title's address, plus a shared house number where the site gives one;
-  - confidence "high" = same postcode + address words + freehold; otherwise "medium". Weaker matches are dropped.
+  - candidates: freehold titles of whole properties (never flats, units, floors or leases) at the site's own postcode,
+    or at postcodes whose centre is within 150 m (OS Code-Point Open);
+  - an owner is kept only when independent evidence agrees (see match_site): the site's own name words in the title
+    address (not just the street or area), house numbers that agree, the owner named after the site; a nearby postcode
+    needs two of the site's name words. Anything weaker is dropped, so fewer sites get an owner but those shown hold up.
 Writes private sites/owners.json ({"lpa|ref": [owner, ...]}), adds `owners` to private sites/stalled.json (sites.py
 carries them over each week), and public data/owners.json with counts only.
 
@@ -141,62 +142,93 @@ def london_titles(overseas=False, path=None):
 
 
 # ---------- matching ----------
+SUFFIX = set("""road rd street st lane ln avenue ave way place pl close gardens gdns square sq hill park terrace grove crescent
+drive walk row parade rise gate broadway mews green vale passage embankment approach""".split())
+PLACES = set("""london barking dagenham barnet bexley brent bromley camden croydon ealing enfield greenwich hackney hammersmith fulham
+haringey harrow havering hillingdon hounslow islington kensington chelsea kingston thames lambeth lewisham merton newham redbridge
+richmond southwark sutton tower hamlets waltham forest wandsworth westminster city stratford tottenham wembley leyton leytonstone
+walthamstow hornsey brixton streatham peckham deptford woolwich eltham sidcup erith romford ilford hayes uxbridge southall acton
+chiswick hanwell feltham twickenham wimbledon mitcham morden tooting battersea clapham balham putney hampstead kilburn willesden
+harlesden kingsbury edgware hendon finchley hornchurch upminster chingford edmonton dalston bow poplar canary wharf isle dogs
+whitechapel shoreditch holloway highbury archway kentish town catford norwood penge beckenham orpington barking dagenham surbiton
+thornton heath purley coulsdon greenford northolt ruislip wood green muswell crouch end forest gate east west north south ham""".split())
+
+
+def street_words(s):
+    """Words that are part of a street name in an address: the one to three words before Road, Street, Way..."""
+    w = words(s)
+    out = set()
+    for i, x in enumerate(w):
+        if x in SUFFIX:
+            for y in reversed(w[max(0, i - 3):i]):
+                if y[0].isdigit() or y in SUFFIX:
+                    break
+                out.add(y)
+    return out
+
+
+def whole(addr):
+    """False for titles that are only part of a building: a flat, unit, floor, suite or 'part of'."""
+    return not re.match(r"\s*(flat|apartment|unit|suite|room|shop|kiosk|store|office|offices|part|parts|ground|first|second|third|fourth|fifth|"
+                        r"lower|upper|basement|floor|car\s*park(ing)?\s*space|parking|garage|the\s+(ground|first|second|third|basement)|\d+(st|nd|rd|th)\s+floor)\b",
+                        addr or "", re.I)
+
+
 def match_site(s, titles, near):
-    """Likely company owners of one site. s needs site, postcode, lat, lon."""
+    """Owners of one site, only where several independent pieces of evidence agree (else nothing).
+
+    Evidence counted: the same postcode; building or site-name words in the title address that aren't the street or
+    the area ("Hambrough Tavern", "Police Station"); house numbers that agree; the owner's own name containing the
+    site's words (development companies are often named after their site). Freehold titles of whole properties only:
+    flats, units, floors and leases are never taken as the owner of a development site."""
     own_pc = norm_pc(s.get("postcode"))
-    dw, nums = distinctive(s.get("site")), numbers(s.get("site"))
+    site = s.get("site") or ""
+    dw, nums, sw = distinctive(site), numbers(site), street_words(site)
     if not dw:
         return []
+    named = dw - sw - PLACES  # the site's own name words
     pcs = {own_pc} if own_pc else set()
     pcs |= set(near(s.get("lat"), s.get("lon")))
-    cands = []
-    for pc in pcs:
-        for t in titles.get(pc, []):
-            tw = distinctive(t["a"])
-            if dw & tw:
-                cands.append((pc, t, tw))
-    # a word in many nearby titles is the street or area name ("Addington", "Hayes"): it can't identify a site on its own
-    df = {}
-    for _, _, tw in cands:
-        for w in tw & dw:
-            df[w] = df.get(w, 0) + 1
-    weak = {w for w, n in df.items() if n >= 4 and n / len(cands) >= 0.25} if cands else set()
     found = []
-    for pc, t, tw in cands:
-        common = dw & tw
-        strong = common - weak
-        tn = numbers(t["a"])
-        if nums and tn and not (nums & tn):
-            continue  # both give house numbers and none agree: a neighbour, not the site
-        num_ok = bool(nums and nums & tn)
-        same = pc == own_pc
-        landish = bool(re.match(r"\s*(land|site|plot)\b", t["a"], re.I))
-        if not ((strong and (len(strong) >= 2 or num_ok or (landish and same))) or (num_ok and same)):
-            continue
-        score = 3 * same + 2 * len(strong) + len(common - strong) + 2 * num_ok + (1 if t["ten"].lower() == "freehold" else 0) + landish
-        conf = "high" if same and t["ten"].lower() == "freehold" and (len(strong) >= 2 or (strong and num_ok)) else "medium"
-        how = ("same postcode" if same else "postcode within 150 m") + ", address words: " + ", ".join(sorted(common))
-        if num_ok:
-            how += ", house number"
-        found.append((score, conf, how, t))
+    for pc in pcs:
+        same = bool(own_pc) and pc == own_pc
+        for t in titles.get(pc, []):
+            if t["ten"].lower() != "freehold" or not whole(t["a"]):
+                continue
+            tw = distinctive(t["a"])
+            common = dw & tw
+            if not common:
+                continue
+            tn = numbers(t["a"])
+            if nums and tn and not (nums & tn):
+                continue  # both give house numbers and none agree: a neighbour, not the site
+            num_ok = bool(nums and nums & tn)
+            name_w = common & named
+            street_ok = bool(common & sw)
+            for p in t["props"]:
+                in_name = bool(distinctive(p["name"]) & (named | sw))
+                if same:
+                    ok = len(name_w) >= 2 or (name_w and num_ok) or (street_ok and num_ok) or (name_w and in_name) or (street_ok and in_name and (num_ok or not nums))
+                else:  # a nearby postcode needs more: two of the site's own name words, numbers not disagreeing
+                    ok = len(name_w) >= 2 or (name_w and num_ok and in_name)
+                if not ok:
+                    continue
+                ev = (["same postcode"] if same else ["postcode within 150 m"]) + \
+                     ([f"site name ({', '.join(sorted(name_w))})"] if name_w else []) + \
+                     ([f"street ({', '.join(sorted(common & sw))})"] if street_ok else []) + (["house number"] if num_ok else []) + \
+                     (["owner named after the site"] if in_name else [])
+                found.append((len(ev) + len(name_w), ev, t, p))
     if not found:
         return []
-    found.sort(key=lambda x: (-x[0], x[3]["ten"].lower() != "freehold"))
-    if any(f[3]["ten"].lower() == "freehold" for f in found):  # leaseholds only when there's no freehold match
-        found = [f for f in found if f[3]["ten"].lower() == "freehold"]
     owners = {}
-    for score, conf, how, t in found:
-        for p in t["props"]:
-            k = re.sub(r"\W+", " ", p["name"].upper()).strip()
-            o = owners.setdefault(k, {"name": p["name"], "co": p["co"], "cat": p["cat"], "country": p["country"], "overseas": t["os"],
-                                      "conf": conf, "how": how, "score": score, "titles": []})
-            if conf == "high":
-                o["conf"] = "high"
-            o["score"] = max(o["score"], score)
-            if len(o["titles"]) < 5 and t["t"] not in [x["t"] for x in o["titles"]]:
-                o["titles"].append({"t": t["t"], "ten": t["ten"], "a": t["a"][:160], "d": t["d"]})
+    for score, ev, t, p in sorted(found, key=lambda x: -x[0]):
+        k = re.sub(r"\W+", " ", p["name"].upper()).strip()
+        o = owners.setdefault(k, {"name": p["name"], "co": p["co"], "cat": p["cat"], "country": p["country"], "overseas": t["os"],
+                                  "conf": "high", "how": ", ".join(ev), "score": score, "titles": []})
+        if len(o["titles"]) < 5 and t["t"] not in [x["t"] for x in o["titles"]]:
+            o["titles"].append({"t": t["t"], "ten": t["ten"], "a": t["a"][:160], "d": t["d"]})
     top = max(o["score"] for o in owners.values())
-    out = sorted([o for o in owners.values() if o["score"] >= top - 2], key=lambda o: (o["conf"] != "high", -o["score"]))[:3]
+    out = sorted([o for o in owners.values() if o["score"] >= top - 1], key=lambda o: -o["score"])[:3]
     for o in out:
         o.pop("score", None)
         if o["co"]:
