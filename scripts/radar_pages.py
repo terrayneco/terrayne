@@ -48,7 +48,7 @@ SS_CSS = """<style>
 .ew-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:#0d1a2f}
 .ew-card b{color:#fff}.ew-card small{display:block;color:#9fb0c8;margin-top:3px}
 .ew-l{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-right:8px}
-#ro .apc a:not(.btn),#xo .apc a:not(.btn),#po .apc a:not(.btn){color:var(--accent)}.ew-act{color:#FF8A7A}.ew-watch{color:#F5B544}.ew-info{color:#8FA3C4}.ew-good{color:#3DDC97}
+#ro .apc a:not(.btn),#xo .apc a:not(.btn),#po .apc a:not(.btn),#sd a:not(.btn),.ss-lock a:not(.btn){color:var(--accent)}.ew-act{color:#FF8A7A}.ew-watch{color:#F5B544}.ew-info{color:#8FA3C4}.ew-good{color:#3DDC97}
 </style>"""
 
 
@@ -505,7 +505,7 @@ SUPPLY_JS = r"""<script src="/assets/config.js"></script><script>
 """ + TOKEN_JS + r"""
 var D=null,COLS=[["#F5B544","For sale"],["#8FA3C4","Build to rent"],["#3DDC97","Affordable"]];
 function n(x){return Math.round(x).toLocaleString("en-GB")}
-function sums(a){return a.map(function(q){return[q[0]+q[1],q[2]+q[3],q[4]+q[5],q[0]+q[2]+q[4]]})}
+function sums(a){return a.map(function(q){var x=q[0]+q[1],y=q[2]+q[3],z=q[4]+q[5];return[x,y,z,x+y+z]})}
 function chart(arr,qs){var S=sums(arr),W=900,H=250,pl=52,pb=30,pt=12,nq=qs.length,mx=1;S.forEach(function(v){mx=Math.max(mx,v[0]+v[1]+v[2])});var bw=(W-pl-8)/nq,g="";
  for(var t=0;t<=3;t++){var v=mx*t/3,y=pt+(H-pt-pb)*(1-v/mx);g+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#1e2c46"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" fill="#9fb0c8" font-size="11" font-family="JetBrains Mono,monospace">'+n(v)+'</text>'}
  S.forEach(function(v,i){var x=pl+i*bw+bw*.16,w=bw*.68,yb=H-pb;[0,1,2].forEach(function(k){var h=(H-pt-pb)*v[k]/mx;g+='<rect x="'+x+'" y="'+(yb-h)+'" width="'+w+'" height="'+h+'" fill="'+COLS[k][0]+'"><title>'+qs[i]+': '+n(v[k])+' '+COLS[k][1].toLowerCase()+'</title></rect>';yb-=h});
