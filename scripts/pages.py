@@ -162,7 +162,7 @@ EXTRA_CSS = """<style>
 .apt.up{color:#3ddc97}.apt.down{color:#ff8a7a}
 .muted{color:var(--mute)}.small{font-size:13px;line-height:1.55}
 .sg{display:grid;grid-template-columns:minmax(0,1fr) 54px 78px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(28,43,77,.7);font-size:14.5px}
-.sgd{border-bottom:1px solid rgba(28,43,77,.7)}.sgd:last-child{border-bottom:0}.sgd>summary.sg{list-style:none;cursor:pointer;border-bottom:0}.sgd>summary.sg::-webkit-details-marker{display:none}.sgd>summary.sg:hover>span:first-child{color:#fff}.sgq{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:8px;border:1px solid #24365a;border-radius:50%;font:600 10px/1 Inter,sans-serif;color:#9fb0c8;text-decoration:none;vertical-align:1px}.sgd[open] .sgq{border-color:var(--accent);color:var(--accent)}.sgx{margin:2px 0 12px!important;font-size:13.5px;line-height:1.6;color:#c9d3e3;background:#0d1a2f;border:1px solid #1e2c46;border-radius:10px;padding:10px 14px!important}.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#F5B544,#3ddc97);border-radius:9px}
+.sgd{border-bottom:1px solid rgba(28,43,77,.7)}.sgd:last-child{border-bottom:0}.sgd>summary.sg{list-style:none;cursor:pointer;border-bottom:0}.sgd>summary.sg::-webkit-details-marker{display:none}.sgd>summary.sg:hover>span:first-child{color:#fff}.sgq{display:inline-block;width:7px;height:7px;margin-left:10px;border-right:1.6px solid #9fb0c8;border-bottom:1.6px solid #9fb0c8;transform:translateY(-3px) rotate(45deg);transition:transform .2s,border-color .2s;text-decoration:none}.sgd[open] .sgq{transform:translateY(1px) rotate(-135deg);border-color:var(--accent)}.sgd>summary.sg:hover .sgq{border-color:#fff}.sgc{display:grid;grid-template-columns:minmax(0,1fr) 54px 78px;gap:10px;font-size:11px;color:var(--mute);letter-spacing:.02em;padding:6px 0 0}.sgc span:nth-child(n+2){text-align:right}.sgc span{white-space:nowrap}@media(max-width:600px){.sgc{grid-template-columns:minmax(0,1fr) 44px 70px;font-size:10.5px}}.sgx{margin:2px 0 12px!important;font-size:13.5px;line-height:1.6;color:#c9d3e3;background:#0d1a2f;border:1px solid #1e2c46;border-radius:10px;padding:10px 14px!important}.sg:last-child{border-bottom:0}.sg .sgb{grid-column:1/-1;height:5px;background:#16264a;border-radius:9px;overflow:hidden;margin-top:-2px}.sg .sgb i{display:block;height:100%;background:linear-gradient(90deg,#F5B544,#3ddc97);border-radius:9px}
 .sg .sgv{text-align:right;font-variant-numeric:tabular-nums}.sg .sgt{text-align:right;font-size:12.5px;color:var(--mute)}.sg .sgt.up{color:#3ddc97}.sg .sgt.down{color:#ff8a7a}
 .lst{list-style:none;margin:0;padding:0}.lst li{padding:14px 0;border-bottom:1px solid rgba(28,43,77,.7)}.lst li:last-child{border-bottom:0}
 .lst b{display:block;font-size:15.5px;margin-bottom:3px}.lst p{margin:6px 0 0;color:#c9d3e3;font-size:14.5px;line-height:1.55}
@@ -390,7 +390,7 @@ def sig_text(i, x, k, full):
                 f"{e(full)} scores {xv}: higher than about {xv}% of same-sized areas across London.")
     except (TypeError, ValueError):
         rank = ""
-    trend = {"u": "It’s higher than a year ago.", "d": "It’s lower than a year ago.", "f": "It’s about the same as a year ago."}.get(k, "")
+    trend = {"u": "That’s higher than a year ago.", "d": "That’s lower than a year ago.", "f": "That’s about the same as a year ago."}.get(k, "")
     return " ".join(x_ for x_ in [e(what), rank, trend, e(why)] if x_)
 
 
@@ -411,13 +411,15 @@ def area_page(meta, a, rank, pub, cm, feed):
         labels = pub["labels"]
         def sgrow(i, x):
             k = tr[i] if i < len(tr) else ""
-            return (f'<details class="sgd"><summary class="sg"><span>{e(labels[i])}<u class="sgq" aria-hidden="true">?</u></span><span class="sgv">{x}</span>'
-                    f'<span class="sgt {TREND.get(k, ("", "", ""))[2]}">{TREND.get(k, ("", "", ""))[1]} {TREND.get(k, ("—", "", ""))[0]}</span>'
+            YR = {"u": "Higher", "d": "Lower", "f": "Similar"}
+            return (f'<details class="sgd"><summary class="sg"><span>{e(labels[i])}<u class="sgq" aria-hidden="true"></u></span><span class="sgv">{x}</span>'
+                    f'<span class="sgt {TREND.get(k, ("", "", ""))[2]}" title="Compared with a year ago">{TREND.get(k, ("", "", ""))[1]} {YR.get(k, "—")}</span>'
                     f'<div class="sgb"><i style="width:{max(2, min(100, x or 0))}%"></i></div></summary>'
                     f'<p class="sgx">{sig_text(i, x, k, full)}</p></details>')
         xs = a.get("x", [])
-        sig = ('<div class="sgh">What’s coming <span>planning filings, last 12 months</span></div>' + "".join(sgrow(i, x) for i, x in enumerate(xs[:4]))
-               + '<div class="sgh">What’s already changing <span>official statistics</span></div>' + "".join(sgrow(i + 4, x) for i, x in enumerate(xs[4:])))
+        cols = '<div class="sgc"><span></span><span>Score</span><span>vs a year ago</span></div>'
+        sig = ('<div class="sgh">What’s coming <span>planning filings, last 12 months</span></div>' + cols + "".join(sgrow(i, x) for i, x in enumerate(xs[:4]))
+               + '<div class="sgh">What’s already changing <span>official statistics</span></div>' + cols + "".join(sgrow(i + 4, x) for i, x in enumerate(xs[4:])))
         B = pub.get("bench") or {}
         typ = lambda v: f'<em>Typical London area: {v}</em>'
         kn = [(nf(raw.get("act")), "significant planning applications in the last 12 months" + (typ(nf(B["act"])) if "act" in B else "")),
@@ -448,7 +450,7 @@ def area_page(meta, a, rank, pub, cm, feed):
 <p class="small muted" style="margin:10px 0 0">A score from 0 to 100 for how fast an area is changing compared with the rest of London, from seven signals. It measures activity, not where prices will go. Price headroom {a.get('hd', '—')}/100: cheaper than {a.get('hd', '—')}% of London. <a href="/methodology.html" style="color:var(--accent)">How the score works</a>.</p>
 {cta}</div>
 <div class="apc"><div class="eyebrow" style="margin-bottom:4px">The seven signals</div>{sig}
-<p class="small muted" style="margin:10px 0 0">Tap any signal to see what it measures. Arrows show the direction over the last 12 months. Applications aren’t approvals: <a href="/methodology.html#signals" style="color:var(--accent)">how the signals work</a>.</p></div>
+<p class="small muted" style="margin:10px 0 0">Tap any signal to see what it measures. “vs a year ago” compares each signal with the same time last year: higher means more activity than a year ago, not a better or worse area. Applications aren’t approvals: <a href="/methodology.html#signals" style="color:var(--accent)">how the signals work</a>.</p></div>
 </div></div></section>
 <section class="ap-s" style="padding-top:10px"><div class="wrap">
 <h2>The numbers</h2><p class="ap-sub">Each figure is for the area within about {radius} km of the centre, next to the median for every same-sized area of London.</p>
