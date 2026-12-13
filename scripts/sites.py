@@ -297,6 +297,114 @@ def rsum(rd):
                                "time_limit", "reserved", "amend", "s106", "gateway2", "last")} if rd else None
 
 
+# ---------- Planning Precedent: what was approved or refused nearby, and why ----------
+THEMES = [
+    ("height", "Height, scale and massing", r"height|tall|storey|scale|massing|bulk|overbearing|townscape|skyline|dominant"),
+    ("design", "Design and character", r"design|character|appearance|layout|over-?development|density|context|visual"),
+    ("heritage", "Heritage", r"heritage|conservation|listed|setting of"),
+    ("neighbours", "Effect on neighbours", r"daylight|sunlight|overlook|privacy|outlook|noise|enclosure|neighbour|residential amenity"),
+    ("quality", "Quality of the new homes", r"space standard|substandard|sub-standard|internal amenity|amenity space|aspect|housing mix|unit mix|family|play space|accommodation"),
+    ("affordable", "Affordable housing", r"affordable|viability"),
+    ("obligations", "No legal agreement (section 106)", r"legal agreement|s\.?106|section 106|planning obligation|absence of a|unilateral undertaking"),
+    ("transport", "Transport and parking", r"highway|parking|transport|access|servicing|\bcar\b|cycle|pedestrian"),
+    ("environment", "Trees, ecology and open land", r"\btrees?\b|ecolog|biodivers|green belt|metropolitan open land|\bmol\b|open space|flood|drainage|air quality"),
+    ("employment", "Loss of employment land", r"employment|industrial|\bsil\b|loss of (office|commercial|business)"),
+    ("principle", "Principle and land use", r"principle|land use|loss of (a )?(family|dwelling|3 ?bed|housing)|inappropriate (use|location)"),
+    ("energy", "Energy and sustainability", r"sustainab|energy|carbon|overheating|net zero"),
+    ("fire", "Fire safety", r"fire"),
+]
+THEME_RX = [(k, lbl, re.compile(rx, re.I)) for k, lbl, rx in THEMES]
+
+
+def reasons(raw):
+    items = raw if isinstance(raw, list) else [raw] if raw else []
+    txt = [re.sub(r"\s+", " ", str(x or "")).strip() for x in items]
+    txt = [t for t in txt if len(t) >= 3]
+    joined = " | ".join(txt)
+    return [k for k, _, rx in THEME_RX if rx.search(joined)], joined[:700]
+
+
+def decisions(since):
+    """Every London decision on 10+ net new homes since `since`, approved or refused, with refusal reasons and appeal result."""
+    f = lambda x: x.strftime("%d/%m/%Y")  # noqa: E731
+    out, a = [], since
+    while a <= dt.date.today():
+        b = min(dt.date(a.year + (a.month + 2) // 12, (a.month + 2) % 12 + 1, 1) - dt.timedelta(days=1), dt.date.today())
+        body = {"size": 5000, "_source": ["lpa_app_no", "lpa_name", "decision", "status", "decision_date", "application_type_full", "site_name", "street_name",
+                                          "centroid", "description", PROP, EXIST, "application_details.building_details", "decision_conditions"],
+                "query": {"bool": {"filter": [{"range": {"decision_date": {"gte": f(a), "lte": f(b), "format": "dd/MM/yyyy"}}}, {"range": {PROP: {"gte": 10}}}],
+                                   "must_not": [{"terms": {"application_type_full.raw": SKIP_TYPES}}]}}}
+        try:
+            hits = q(body).get("hits", {}).get("hits", [])
+        except Exception as e:  # noqa: BLE001
+            print("decisions", a, e, file=sys.stderr); hits = []
+        for h in hits:
+            x = h["_source"]
+            dec = (x.get("decision") or "").strip().lower()
+            outcome = "approved" if dec.startswith(("approv", "grant", "allow")) or dec == "parg" else "refused" if dec.startswith(("refus", "ref")) else None
+            if not outcome:
+                continue
+            try:
+                homes = int(num(get(x, PROP)) or 0) - int(num(get(x, EXIST)) or 0)
+            except (TypeError, ValueError):
+                continue
+            c = x.get("centroid") or {}
+            lat, lon = num(c.get("lat")), num(c.get("lon"))
+            if homes < 10 or lat is None or not (51.25 < lat < 51.72):
+                continue
+            storeys = 0
+            for bd in get(x, "application_details.building_details") or []:
+                try:
+                    storeys = max(storeys, int(float(bd.get("no_storeys") or 0)))
+                except (TypeError, ValueError, AttributeError):
+                    pass
+            st = (x.get("status") or "").lower()
+            appeal = "allowed" if "allowed" in st else "dismissed" if "dismiss" in st else "in progress" if "appeal" in st else None
+            th, why = reasons(x.get("decision_conditions")) if outcome == "refused" else ([], "")
+            dd = d(x.get("decision_date"))
+            out.append({"ref": x.get("lpa_app_no"), "lpa": x.get("lpa_name"), "outcome": outcome, "date": dd and dd.isoformat(), "homes": homes,
+                        "storeys": storeys or None, "tall": storeys >= 7, "type": kind(x.get("application_type_full")), "lat": round(lat, 5), "lon": round(lon, 5),
+                        "site": re.sub(r"\s*[\r\n]+\s*", ", ", (x.get("site_name") or x.get("street_name") or "").strip())[:120],
+                        "desc": re.sub(r"\s+", " ", x.get("description") or "")[:300], "themes": th, "reasons": why, "appeal": appeal})
+        a = b + dt.timedelta(days=1)
+    return out
+
+
+def precedent_summary(decs, today):
+    """Public aggregates: refusal themes by borough (last 5 years) and how each theme fared at appeal (London)."""
+    since = (today - dt.timedelta(days=5 * 365)).isoformat()
+    recent = [x for x in decs if (x["date"] or "") >= since]
+    lbl = {k: l for k, l, _ in THEME_RX}
+    bor = {}
+    for x in recent:
+        b = bor.setdefault(x["lpa"], {"decided": 0, "refused": 0, "with_reasons": 0, "themes": {}, "appealed": 0, "allowed": 0})
+        b["decided"] += 1
+        if x["outcome"] == "refused":
+            b["refused"] += 1
+            if x["themes"]:
+                b["with_reasons"] += 1
+            for t in x["themes"]:
+                b["themes"][t] = b["themes"].get(t, 0) + 1
+            if x["appeal"] in ("allowed", "dismissed"):
+                b["appealed"] += 1; b["allowed"] += x["appeal"] == "allowed"
+    lon = {}
+    for x in recent:
+        if x["outcome"] != "refused":
+            continue
+        for t in x["themes"]:
+            v = lon.setdefault(t, {"refusals": 0, "appealed": 0, "allowed": 0})
+            v["refusals"] += 1
+            if x["appeal"] in ("allowed", "dismissed"):
+                v["appealed"] += 1; v["allowed"] += x["appeal"] == "allowed"
+    ref = [x for x in recent if x["outcome"] == "refused"]
+    return {"generated": today.isoformat(), "since": since, "decided": len(recent), "refused": len(ref), "with_reasons": sum(1 for x in ref if x["themes"]),
+            "appealed": sum(1 for x in ref if x["appeal"] in ("allowed", "dismissed")), "allowed": sum(1 for x in ref if x["appeal"] == "allowed"),
+            "labels": lbl, "london": lon, "boroughs": bor,
+            "notes": "London decisions on 10+ net new homes in the last five years (GLA Planning London Datahub). Refusal reasons are recorded for "
+                     "about a third of refusals, sometimes in full and sometimes as topic labels; themes are read from that text. Appeal results come "
+                     "from the scheme's recorded status."}
+
+
 # ---------- activity on site since approval ----------
 ACT = [  # (key, label, test on application type + description), first match wins
     ("lawful", "Lawful start certificate applied for", re.compile(r"(lawful|certificate).{0,200}(commence|implement|material (start|operation)|works? (have|has) (begun|started))|(commence|implement).{0,120}(lawful|certificate)", re.I)),
@@ -649,13 +757,28 @@ def main():
     for x in stalled[:8]:
         print(" ", x["priority"], x["stage"], x["lpa"], x["ref"], x["homes"], x["site"][:40], "|", x["signal_label"], "|", [a["k"] for a in x["activity"]])
     if dry:
+        decs = decisions(dt.date(2016, 1, 1)); prec = precedent_summary(decs, today)
+        print("precedent:", len(decs), {k: prec[k] for k in ("decided", "refused", "with_reasons", "appealed", "allowed")})
+        print(json.dumps(prec["london"], indent=0)[:1500])
+        for x in [x for x in decs if x["outcome"] == "refused" and x["themes"]][:6]:
+            print("  ", x["lpa"], x["ref"], x["homes"], x["themes"], x["appeal"], "|", x["reasons"][:140])
         return
     (ROOT / "data" / "stalled.json").write_text(json.dumps(pub, separators=(",", ":"), ensure_ascii=False))
     (ROOT / "data" / "exit.json").write_text(json.dumps(ex, separators=(",", ":"), ensure_ascii=False))
+    try:
+        decs = decisions(dt.date(2016, 1, 1))
+        prec = precedent_summary(decs, today)
+        print(f"precedent: {len(decs)} decisions since 2016; last 5 years {prec['decided']} decided, {prec['refused']} refused, "
+              f"{prec['with_reasons']} with reasons, {prec['appealed']} appealed ({prec['allowed']} allowed)", file=sys.stderr)
+        (ROOT / "data" / "precedent.json").write_text(json.dumps(prec, separators=(",", ":"), ensure_ascii=False))
+    except Exception as e:  # noqa: BLE001
+        print("precedent skipped:", type(e).__name__, e, file=sys.stderr); decs = None
     PRIV.mkdir(parents=True, exist_ok=True)
     files = {"stalled.json": {"generated": today.isoformat(), "sites": stalled},
              "pipeline.json": {"generated": today.isoformat(), "quarters": qs, "schemes": pipe},
              "schemes.json": {"generated": today.isoformat(), "schemes": recs}}
+    if decs:
+        files["decisions.json"] = {"generated": today.isoformat(), "decisions": decs}
     import private_data
     for name, body in files.items():
         (PRIV / f"sites-{name}").write_text(json.dumps(body, separators=(",", ":"), ensure_ascii=False))

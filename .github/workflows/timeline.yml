@@ -62,5 +62,5 @@ jobs:
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          git add data/timeline.json data/pipeline.json data/official.json data/stalled.json data/exit.json || true
+          git add data/timeline.json data/pipeline.json data/official.json data/stalled.json data/exit.json data/precedent.json || true
           git diff --cached --quiet || (git commit -m "Timeline data refresh" && git pull --rebase && git push)
