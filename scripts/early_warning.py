@@ -302,7 +302,7 @@ def check(pl, recs, by_ref, comp, ex, committee, appeals_refs, gazette, stage_fn
     order = "ABCD"
     if pl.get("grade") and pl.get("grade_prev") and pl["grade"] in order and pl["grade_prev"] in order and order.index(pl["grade"]) > order.index(pl["grade_prev"]):
         warn("watch", f"prog:grade:{pl['grade_prev']}{pl['grade']}", "programme", f"Terrayne Grade moved from {pl['grade_prev']} to {pl['grade']}",
-             "The timeline risk for this kind of scheme in this borough has worsened with the latest records.", "Terrayne Grades", "https://terrayne.co/products/grades/", (pl.get("grade_at") or "")[:10] or None)
+             "The timeline risk for this kind of scheme in this borough has worsened with the latest records.", "Terrayne Grades", "https://terrayne.co/products/timeline/#grades", (pl.get("grade_at") or "")[:10] or None)
     if rate_fn and lpa and not (r and (r["start"] or r["complete"])):
         br = rate_fn(lpa)
         if br and br < 0.6:

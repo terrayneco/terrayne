@@ -97,10 +97,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  var b=document.createElement("a");b.className="tyback";b.href=p.getAttribute("href");b.textContent="← "+(t==="Terrayne"?"Home":"Back to "+t);
  c.parentNode.insertBefore(b,c)})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
-  /* "Who it's for" menu dropdown (#dd0); the Products (#dd) and Tools (#dd2) dropdowns have their own scripts */
-  (function () { function dd0() {
-    var d = document.getElementById("dd0"); if (!d) return;
-    var b = d.querySelector("button"), others = ["dd", "dd2"].map(function (i) { return document.getElementById(i) }).filter(Boolean);
+  /* "Who it's for" (#dd0) and Index (#dd3) menu dropdowns; Products (#dd) and Tools (#dd2) have their own scripts */
+  (function () { function dd0() { ["dd0", "dd3"].forEach(one) } function one(id) {
+    var d = document.getElementById(id); if (!d) return;
+    var b = d.querySelector("button"), others = ["dd0", "dd", "dd2", "dd3"].filter(function (i) { return i !== id }).map(function (i) { return document.getElementById(i) }).filter(Boolean);
     function shut() { d.classList.remove("open"); b.setAttribute("aria-expanded", false) }
     b.addEventListener("click", function (e) {
       e.stopPropagation(); var o = d.classList.toggle("open"); b.setAttribute("aria-expanded", o);

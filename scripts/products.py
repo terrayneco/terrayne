@@ -13,17 +13,17 @@ API_URL = "https://wpkfxynevyaxmiikzgsb.supabase.co/functions/v1/api"
 # slug, name, status ("live" | "beta" | "build"), one-line promise
 PRODUCTS = [
     ("property", "Terrayne Property", "live", "Where London is changing, and what’s planned around any site."),
+    ("supply", "Terrayne Supply Outlook", "live", "London’s housing pipeline: homes approved, started and completed, and a forecast (beta) of what finishes next."),
     ("live", "Terrayne Odds", "beta", "Approval odds for London schemes, and the reasons they move."),
-    ("timeline", "Terrayne Timeline", "live", "How long a London scheme will really take, and what delay will cost."),
+    ("timeline", "Terrayne Timeline", "live", "How long a London scheme will really take, what delay will cost, and an A to D grade."),
     ("stalled-sites", "Terrayne Stalled Sites", "live", "London sites with permission and no start, ranked by expiry."),
-    ("grades", "Terrayne Grades", "live", "An A to D timeline grade for any London development site."),
-    ("monitor", "Terrayne Monitor", "live", "Every site or loan you care about, watched every day."),
-    ("early-warning", "Terrayne Early Warning", "live", "Daily warnings on every site in a loan book, with sources."),
+    ("monitor", "Terrayne Monitor", "live", "Every site or loan watched every day, with Early Warning on each one."),
     ("exit", "Terrayne Exit Intelligence", "beta", "Competing new homes when your scheme finishes, tested."),
-    ("supply", "Terrayne Supply Outlook", "beta", "London's new homes, forecast by quarter, borough and tenure."),
-    ("signals", "Terrayne Signals", "live", "London pipeline data for investors in developers and housebuilders."),
     ("api", "Terrayne Index & API", "live", "The Momentum Index and Terrayne data, in your own systems."),
 ]
+# Merged in Dec 2026; old addresses redirect to the section that now holds them
+MERGED = {"/products/grades/": "/products/timeline/#grades", "/products/early-warning/": "/products/monitor/#early-warning",
+          "/products/signals/": "/products/supply/#pipeline"}
 STATUS = {"live": ("st-live", "Live"), "beta": ("st-beta", "Beta"), "build": ("st-build", "In build")}
 
 CSS = """<style>
@@ -91,7 +91,7 @@ def today_next(today, nxt, title_today="Live today", title_next="Being built"):
 
 
 def more(e, slug):
-    words = {7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
+    words = {6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
     return f'<section class="ap-s"><div class="wrap"><h2>One engine, {words.get(len(PRODUCTS), len(PRODUCTS))} products</h2><p class="ap-sub">Every Terrayne product runs on the same official London data, read every week.</p>{catalogue(e, slug)}</div></section>'
 
 
@@ -107,11 +107,9 @@ FAQS = {
         ("How accurate are they?", "Estimates are calibrated on how past schemes turned out, then tested on schemes the method never saw. The results, before and after calibration, are published on our <a href=\"/track-record/\">track record</a> page, good or bad."),
         ("What does the Timeline Report add?", "An A4 PDF for credit papers (£249, included in Team): the stage clock, worst case and delay cost, the borough’s official planning record, and the 10 nearest comparable completed schemes with their real dates and council references."),
         ("Is it advice?", "No. Timelines are statistical estimates from public records, a benchmark for your own judgement. A Terrayne Grade is a grade of timeline risk, not a credit rating."),
-    ],
-    "/products/grades/": [
         ("How is a grade worked out?", "The scheme’s worst-case timeline is compared with London’s for schemes of the same size: A is shorter, B about average, C longer and D much longer or less certain. It drops one grade if the borough starts noticeably fewer approved schemes within 3 years than London does."),
-        ("Where can I get one?", "Free on every result in the <a href=\"/timeline/\">Timeline calculator</a>, on every site in Monitor (Team), and in each Timeline Report."),
-        ("Is it a credit rating?", "No. It describes a site’s timeline risk from public planning and building records. It says nothing about a borrower’s ability to repay and isn’t financial advice."),
+        ("Where can I get a grade?", "Free on every result in the <a href=\"/timeline/\">Timeline calculator</a>, on every site in Monitor (Team), and in each Timeline Report."),
+        ("Is a grade a credit rating?", "No. It describes a site’s timeline risk from public planning and building records. It says nothing about a borrower’s ability to repay and isn’t financial advice."),
     ],
     "/products/live/": [
         ("How are the odds worked out?", "A statistical model learns from London decisions on applications of 10+ homes since 2022 (earlier records hold almost only approvals): the borough, the scheme’s size, the type of application, whether it’s a tall building, and extras such as the borough’s recent approval rate when they’re shown to help. It’s retrained every week and scores the largest pending schemes."),
@@ -123,13 +121,15 @@ FAQS = {
         ("Who is Monitor for?", "Development lenders, funds and developers who need to keep an eye on many sites. It’s part of Team (£99 a month), and of a Terrayne licence for lenders."),
         ("How do I add sites?", "Save places one by one, or upload a CSV of up to 500 sites with homes, stage, tall building, loan and rate (there’s a template in your Dashboard). Each site gets a grade, expected finish, worst case and delay cost."),
         ("Who can see my loan details?", "Only you and the colleagues on your Team. Loan details are never shown publicly or shared."),
-        ("How often does it update?", "Grades and timelines refresh with the weekly data, with any grade change flagged and dated. Same-day alerts for big filings and decisions near your sites run every afternoon from Tuesday to Friday."),
+        ("How often does it update?", "Early Warning checks every site each morning. Grades and timelines refresh with the weekly data, with any grade change flagged and dated. Same-day alerts for big filings and decisions near your sites run every afternoon from Tuesday to Friday."),
+        ("What does Early Warning check?", "Each loan’s own planning permission (expiry with no start, superseded, the developer’s intended start passed), applications on the site, Terrayne’s finish against yours, the borrower at Companies House and the Gazette, and exit pressure. Every warning shows its source and date."),
     ],
-    "/products/signals/": [
+    "/products/supply/": [
         ("Where does the data come from?", "Homes approved, started and completed in schemes of 10+ homes come from London boroughs’ records in the GLA Planning London Datahub. The government’s counts of new homes certified each quarter (EPC register) and net additional homes each year (MHCLG Live Table 122) cover every new home."),
         ("Why are recent quarters marked provisional?", "Boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later. Comparisons use settled years only."),
+        ("How good is the forecast?", "It was calibrated on one period and tested on the next three years, which it never saw: London’s total came within about 1%, but a typical borough was off by more than half, so borough figures are rough and the forecast is in beta. The test is on the <a href=\"/supply/\">outlook page</a>."),
         ("Can I see it by developer?", "Not yet. The planning data doesn’t name applicants, so company-level pipelines need council records and Companies House. They’re being built."),
-        ("Is it investment advice?", "No. Signals is data and analysis only and makes no recommendations to buy or sell any investment."),
+        ("Is it investment advice?", "No. Supply Outlook is data and analysis only and makes no recommendations to buy or sell any investment."),
     ],
     "/products/api/": [
         ("What’s free?", "The public top 10 of the Momentum Index, as open JSON updated every Monday, free to use with a credit to Terrayne."),
@@ -149,7 +149,7 @@ def build(pages_mod, pub, cm, feed, tline=None):
         if qs:
             sec = ('<section class="ap-s" style="padding-top:0"><div class="wrap"><div class="eyebrow">Questions</div><h2 style="margin:6px 0 14px">Good to know.</h2>'
                    + pages_mod.faq_html(qs) + '</div></section>')
-            mark = '<section class="ap-s"><div class="wrap"><h2>One engine, seven products</h2>'
+            mark = '<section class="ap-s"><div class="wrap"><h2>One engine, '
             body = body.replace(mark, sec + mark, 1) if mark in body else body + sec
             if not a and "jsonld" not in k:
                 k["jsonld"] = pages_mod.faq_ld(qs)
@@ -224,6 +224,12 @@ def build(pages_mod, pub, cm, feed, tline=None):
 <section class="ap-s"><div class="wrap"><div class="apc"><div class="eyebrow">Free lender benchmark</div><h2 style="margin-top:6px">See how your book compares with the London market.</h2>
 <p class="ap-sub">Share your past schemes’ timelines, anonymised, and get a free benchmark of how your loans compared with similar London schemes. Every lender who joins makes the forecasts sharper for all members. Individual lenders’ data is never shown to anyone else.</p>
 <div class="ap-cta">''' + ask("Terrayne lender benchmark", "Join the benchmark") + '''</div></div></div></section>'''
+    body += '''<section class="ap-s" id="grades" style="padding-top:8px"><div class="wrap"><div class="eyebrow">Terrayne Grades</div><h2 style="margin:6px 0 8px">One letter for a site’s timeline risk.</h2><p class="ap-sub">Every Timeline result carries a grade, A to D: how a scheme’s worst case compares with similar London schemes, one notch worse where its borough’s approved schemes start noticeably less often. Free on every calculator result, in Monitor and in every Timeline Report.</p><div class="pd-scale">
+<div><b>A</b><p>Comparable schemes usually finish close to plan. Few known causes of delay.</p></div>
+<div><b>B</b><p>Some slippage is normal here. Risks are known and manageable.</p></div>
+<div><b>C</b><p>Delays are common for schemes like this. Plan contingency into the loan.</p></div>
+<div><b>D</b><p>Long, uncertain timelines are likely: tall-building gateways, refusals, appeals or stalled neighbours.</p></div></div>
+<p class="pd-note">A Terrayne Grade describes a site’s timeline risk from public planning and building records. It isn’t a credit rating, says nothing about a borrower’s ability to repay, and isn’t financial advice.  and the timeline forecasts behind each grade are tested on our <a href="/track-record/">track record</a>.</p></div></section>'''
     tl = tline.get("london", {}) if tline else {}
     if tl:
         m = lambda x: f"{x / 30.44:.0f}" if x else "–"
@@ -246,55 +252,23 @@ def build(pages_mod, pub, cm, feed, tline=None):
                                       "The independent benchmark for London development timelines: likely finish, worst case and delay cost, from what thousands of past schemes actually took.",
                                       "/products/timeline/", CSS + body)
 
-    # ---------------- Grades ----------------
-    body = hero(e, "grades", "A to D", "One letter for a site’s timeline risk.",
-                "Every Timeline result carries a Terrayne Grade: A to D, for how a scheme’s likely timeline compares with similar London schemes, adjusted for how often its borough’s approved schemes actually start. One shorthand a lender, developer and adviser can all use.",
-                '<a class="btn" href="/timeline/">Grade a site now</a>')
-    body += '''<section class="ap-s" style="padding-top:8px"><div class="wrap"><div class="pd-scale">
-<div><b>A</b><p>Comparable schemes usually finish close to plan. Few known causes of delay.</p></div>
-<div><b>B</b><p>Some slippage is normal here. Risks are known and manageable.</p></div>
-<div><b>C</b><p>Delays are common for schemes like this. Plan contingency into the loan.</p></div>
-<div><b>D</b><p>Long, uncertain timelines are likely: tall-building gateways, refusals, appeals or stalled neighbours.</p></div></div>
-<p class="pd-note">A Terrayne Grade describes a site’s timeline risk from public planning and building records. It isn’t a credit rating, says nothing about a borrower’s ability to repay, and isn’t financial advice. The method is set out above, and the timeline forecasts behind each grade are tested on our <a href="/track-record/">track record</a>.</p></div></section>'''
-    body += today_next(["Grades on every Timeline result, with the reasons behind each one",
-                        "Grades in Monitor (Team), with each change flagged and dated",
-                        "In every <a href=\"/timeline/\">Timeline Report</a> (£249), which developers can share with lenders"],
-                       ["A published track record of grades against what actually happened, alongside the <a href=\"/track-record/\">timeline track record</a>"], "Live today")
-    body += more(e, "grades")
-    out["/products/grades/"] = page("Terrayne Grades: an A to D timeline grade for London development sites | Terrayne",
-                                    "One letter for a site’s timeline risk, compared with similar London schemes. Built from public planning and building records.",
-                                    "/products/grades/", CSS + body)
-
     # ---------------- Monitor ----------------
-    body = hero(e, "monitor", "Watch every site", "Every site or loan you care about, watched every day.",
-                "Save the places that matter and Terrayne watches them: new filings, approvals and refusals nearby, in your Monday Brief and, on Team, the same afternoon. Lenders on Team can upload a whole loan book and see every site’s grade, expected finish and delay cost on one screen.",
-                '<a class="btn" href="/account.html?signup" data-ev="signup">Start free</a><a class="btn ghost" href="/#pricing">See Team</a>')
+    body = hero(e, "monitor", "For development lenders and anyone watching sites", "Your whole London book, checked every morning.",
+                "Upload a loan book, or save the sites you care about. Every site gets a grade, an expected and worst-case finish and a delay cost, Early Warning checks each one every morning, and a stress test shows what a late year would do to the whole book. Anyone can save places for the Monday Brief; the loan book is on Team and licences.",
+                '<a class="btn" href="/demo/" data-ev="monitor_demo">Book a demo</a><a class="btn ghost" href="#early-warning">How Early Warning works</a><a class="btn ghost" href="/#pricing">See Team</a>')
     body += today_next(["<b>Loan-book upload</b> (Team): a CSV of sites with homes, stage, loan and rate",
                         "<b>One dashboard</b> for every loan: Terrayne Grade, expected and worst-case finish, delay cost per month",
                         "<b>Grade changes</b> flagged when a site’s timeline risk moves, plus CSV export for credit committees",
                         "<b>Same-day alerts</b> (Team) for big filings, approvals and refusals near every site, and the Monday Brief",
-                        "<b>Early Warning</b> (Team): each loan matched to its own planning permission and checked every morning, with emailed warnings and a portfolio PDF. <a href=\"/products/early-warning/\">More →</a>"],
+                        "<b>Early Warning</b> (Team): each loan matched to its own planning permission and checked every morning, with emailed warnings and a portfolio PDF. <a href=\"#early-warning\">More below</a>",
+                        "<b>Stress test</b> (Team): every site 6 or 12 months late, the worst case everywhere, or tougher exits, in one click"],
                        ["<b>Owners and lenders</b> on matched sites, where Land Registry and Companies House records make a clear match"], "Live today")
+    import radar_pages as _rp
+    body += _rp.early_warning_section()
     body += more(e, "monitor")
-    out["/products/monitor/"] = page("Terrayne Monitor: alerts for every London site or loan | Terrayne",
-                                     "Saved places, same-day planning alerts and the Monday Brief today; a whole-loan-book dashboard for development lenders next.",
-                                     "/products/monitor/", CSS + body)
-
-    # ---------------- Signals ----------------
-    body = hero(e, "signals", "For investors", "See a developer’s London pipeline move before the results do.",
-                "Signals turns borough records into a quarterly view of London’s housing pipeline: homes approved, started and completed, for London and every borough. Next: the same view for each listed housebuilder and developer. Data, not tips.",
-                '<a class="btn" href="/signals/" data-ev="signals_open">See the London pipeline</a>' + ask("Terrayne Signals company data", "Ask about company-level data", True))
-    body += today_next(["<b>London pipeline</b> (free): homes approved, started and completed per quarter, London and by borough",
-                        "<b>Official counts</b>: new homes certified each quarter (EPC register) and net additional homes per year, London and by borough",
-                        "Every significant London filing and decision, weekly, in the planning tracker"],
-                       ["Filings matched to listed housebuilders and developers (the planning data doesn’t name applicants, so this needs council records and Companies House)",
-                        "A back-tested record for each company measure before it’s sold",
-                        "Pipeline data through the API"], "Live today")
-    body += '<section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">Signals provides data and analysis only. It doesn’t make recommendations to buy or sell any investment.</p></div></section>'
-    body += more(e, "signals")
-    out["/products/signals/"] = page("Terrayne Signals: London planning pipeline data for investors | Terrayne",
-                                     "London’s housing pipeline: homes approved, started and completed, by borough, with official counts of new homes. Data, not tips.",
-                                     "/products/signals/", CSS + body)
+    out["/products/monitor/"] = page("Terrayne Monitor and Early Warning: every London site or loan, checked daily | Terrayne",
+                                     "Upload a loan book: every site's grade, expected finish and delay cost, Early Warning each morning with sources, stress tests and same-day planning alerts.",
+                                     "/products/monitor/", CSS + _rp.SS_CSS + body)
 
     # ---------------- Index & API ----------------
     ex = top[0] if top else {"n": "Ilford", "s": 81, "c12": -6}
@@ -339,15 +313,15 @@ resource=usage      your calls today and your daily limit</div>
 <section class="ap-s" style="padding-top:0"><div class="wrap">'''
     body += sol("lenders", "Development lenders", "Price and monitor timeline risk.", "Know how long each scheme will really take, what delay costs, and when something changes.", [
         ("Is the programme realistic?", "Likely and worst-case finish against similar London schemes, with the cost of each month of delay.", "Timeline calculator, free", "/timeline/"),
-        ("What goes in the credit paper?", "An A–D timeline grade and an A4 report with the nearest completed comparables.", "Timeline Report and Grades", "/products/timeline/"),
-        ("What’s changed on my book?", "Every site and borrower checked each morning, with dated, sourced warnings.", "Early Warning", "/products/early-warning/"),
+        ("What goes in the credit paper?", "An A–D timeline grade and an A4 report with the nearest completed comparables.", "Timeline Report and grades", "/products/timeline/#grades"),
+        ("What’s changed on my book?", "Every site and borrower checked each morning, with dated, sourced warnings.", "Early Warning", "/products/monitor/#early-warning"),
         ("Will the homes sell?", "Competing for-sale homes finishing nearby when yours do.", "Exit check, beta", "/exit/")],
         [("The lenders page", "/lenders/"), ("Book a demo", "/demo/")])
     body += sol("developers", "Developers & planning consultants", "Find sites, judge the odds, plan the programme.", "From finding a site to getting it built, on the boroughs’ own records.", [
         ("Where are the sites?", "London permissions with no start recorded, ranked by how soon they expire.", "Stalled Sites", "/stalled-sites/"),
         ("Will it get approved?", "Odds for pending schemes, and what was approved or refused nearby and why.", "Odds and Precedent check", "/precedent/"),
         ("What’s blocking it?", "Conditions, discharges, reserved matters and section 106 for any permission.", "Readiness check, free", "/readiness/"),
-        ("How long, and what do I tell the lender?", "A likely and worst-case finish and a grade lenders can read.", "Timeline and Grades", "/timeline/")],
+        ("How long, and what do I tell the lender?", "A likely and worst-case finish and a grade lenders can read.", "Timeline calculator", "/timeline/")],
         [("How developers use Terrayne", "/developers/"), ("Planning Appraisal", "/planning-appraisal/")])
     body += sol("funds", "Funds & investors", "Read the London pipeline early.", "See where London’s new homes are coming, and where places are changing, before the market does.", [
         ("How many homes are coming, and when?", "New homes forecast by quarter for London and every borough, by tenure.", "Supply Outlook, beta", "/supply/"),
@@ -393,10 +367,18 @@ resource=usage      your calls today and your daily limit</div>
             out[_u] = _h
     try:  # Stalled Sites, Exit Intelligence (beta) and Early Warning: tool and product pages (scripts/radar_pages.py)
         import radar_pages
-        out.update(radar_pages.build(pages_mod, CSS, LIVE_CSS, hero, today_next, more, e))
+        import types
+        _pm = types.SimpleNamespace(**{k: getattr(pages_mod, k) for k in dir(pages_mod) if not k.startswith("__")})
+        _pm.page = page  # adds each product's questions
+        out.update(radar_pages.build(_pm, CSS, LIVE_CSS, hero, today_next, more, e))
     except Exception as ex:  # noqa: BLE001
         import traceback; traceback.print_exc()
         print(f"site engine pages skipped: {ex}")
+    for _old, _new in MERGED.items():  # merged products keep their old addresses working
+        out[_old] = ('<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Moved | Terrayne</title>'
+                     f'<meta name="robots" content="noindex"><link rel="canonical" href="https://terrayne.co{_new.split("#")[0]}">'
+                     f'<meta http-equiv="refresh" content="0; url={_new}"></head><body style="background:#0B1628;color:#C9D3E3;font-family:sans-serif;padding:40px">'
+                     f'<p>This page has moved: <a style="color:#F5B544" href="{_new}">continue</a>.</p></body></html>')
     try:  # one page per London planning authority, /borough/<slug>/
         import boroughs
         out.update(boroughs.build(pages_mod, CSS))
@@ -563,7 +545,7 @@ def timeline_tool(pages_mod):
 <div class="slip2" id="slip"></div>
 <ul class="why" id="why"></ul>
 <div id="off"></div>
-<div class="slip2" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b style="color:#fff;font-family:var(--sans)">Timeline Report · £<span id="tprice">249</span></b><br><span style="font-size:13px">An A4 PDF for credit papers, with the comparable past schemes behind it. Included in Team.</span></div>
+<div class="slip2" id="report" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b style="color:#fff;font-family:var(--sans)">Timeline Report · £<span id="tprice">249</span></b><br><span style="font-size:13px">An A4 PDF for credit papers, with the comparable past schemes behind it. Included in Team.</span></div>
 <form id="tbuy" style="display:flex;gap:8px;flex-wrap:wrap"><input id="tpc" placeholder="Site postcode" maxlength="9" required style="background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:10px 12px;font:inherit;width:150px;text-transform:uppercase"><button class="btn" type="submit">Get the report</button></form></div>
 <p class="ckmsg" id="tbmsg" role="status"></p>
 <p class="pd-note">Estimates are calibrated on how London schemes actually turned out (see our <a href="/track-record/">track record</a>): about half finish by the typical date and about 9 in 10 by the worst case. Delay cost assumes the whole loan is drawn for every extra month; development loans usually draw down during construction. Start and completion dates are as recorded by boroughs; some schemes start without it being recorded. <a href="/products/timeline/">How Timeline works</a></p>
@@ -677,8 +659,8 @@ def lenders_page(pages_mod):
 <section class="ap-s" style="padding-top:0"><div class="wrap"><h2>Where it fits in a loan</h2>
 <div class="pd-grid lnd lnd4">
 <div class="apc"><div class="eyebrow">1 · Screening</div><h3>Is the programme realistic, and will it sell?</h3><p>Run any site through Timeline: likely and worst-case finish by stage, against similar schemes in the same borough, with the cost of each month of delay on your loan. Then Exit (beta): the competing for-sale homes finishing nearby at the same time. Both free.</p><a href="/timeline/">Timeline calculator →</a> <a href="/exit/">Exit check →</a></div>
-<div class="apc"><div class="eyebrow">2 · Credit paper</div><h3>A grade and the evidence behind it</h3><p>A Terrayne Grade (A to D) for timeline risk, and a Timeline Report as an A4 PDF: the stage clock, the 10 nearest completed comparable schemes, the borough’s official planning record, constraints and appeals. £249, or included on Team and licences.</p><a href="/products/grades/">Grades →</a></div>
-<div class="apc"><div class="eyebrow">3 · Monitoring · Early Warning</div><h3>Your whole London book, checked every morning</h3><p>Upload your loan book as a CSV. Each site is matched to its own permission and checked daily: expiry with no start, applications on the site, your finish against ours, the borrower at Companies House and exit pressure. New warnings are emailed, with a portfolio PDF for committee.</p><a href="/products/early-warning/">Early Warning →</a></div>
+<div class="apc"><div class="eyebrow">2 · Credit paper</div><h3>A grade and the evidence behind it</h3><p>A Terrayne Grade (A to D) for timeline risk, and a Timeline Report as an A4 PDF: the stage clock, the 10 nearest completed comparable schemes, the borough’s official planning record, constraints and appeals. £249, or included on Team and licences.</p><a href="/products/timeline/#grades">Grades →</a></div>
+<div class="apc"><div class="eyebrow">3 · Monitoring · Early Warning</div><h3>Your whole London book, checked every morning</h3><p>Upload your loan book as a CSV. Each site is matched to its own permission and checked daily: expiry with no start, applications on the site, your finish against ours, the borrower at Companies House and exit pressure. New warnings are emailed, with a portfolio PDF for committee.</p><a href="/products/monitor/#early-warning">Early Warning →</a></div>
 <div class="apc"><div class="eyebrow">4 · Portfolio and data</div><h3>Into your own systems</h3><p>API keys and a written data licence for internal use: timelines, grades, the Momentum Index and official statistics, refreshed every week.</p><a href="/products/api/">Index &amp; API →</a></div>
 </div></div></section>
 
@@ -710,7 +692,7 @@ def lenders_page(pages_mod):
 .lnd-b{{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:rgba(245,181,68,.45)!important;background:rgba(245,181,68,.06)!important}}.lnd-b>div:first-child{{flex:1 1 420px}}.lnd-b p{{color:#c9d3e3;margin:0}}</style>
 <p class="pd-note wrap" style="margin-top:0">Figures updated {gen}. Information, not advice.</p>'''
     return pages_mod.page("Terrayne for development lenders: London timeline risk, grades and monitoring | Terrayne",
-                          "How long will a London scheme really take, what will delay cost, and will it sell? Timeline, Grades, Early Warning and Exit for development lenders, from the boroughs’ own records.",
+                          "How long will a London scheme really take, what will delay cost, and will it sell? Timeline with grades, Monitor with Early Warning, and Exit for development lenders, from the boroughs’ own records.",
                           "/lenders/", CSS + LIVE_CSS + body)
 
 
@@ -731,7 +713,7 @@ DEMO_BODY = """<section class="pd-h"><div class="wrap"><div class="crumb"><a hre
 </form>
 <div class="apc"><div class="eyebrow">In the call</div><ul class="dm-l">
 <li><b>Your sites, timed.</b> Expected and worst-case finish for each scheme, from what thousands of London schemes actually took.</li>
-<li><b>Grades and Monitor.</b> Upload a loan book as a CSV and see grades, delay cost and alerts on every site.</li>
+<li><b>Monitor and Early Warning.</b> Upload a loan book as a CSV and see grades, delay cost and alerts on every site.</li>
 <li><b>Approval odds and the planning record.</b> Pending schemes near you, with odds, committee dates and appeals.</li>
 <li><b>Data and licences.</b> The API, team access and lender licences, if they fit.</li></ul>
 <p class="pd-note">Prefer to look first? <a href="/timeline/">Try the free timeline calculator</a> or <a href="/solutions/">see the solutions</a>.</p></div>
@@ -839,7 +821,7 @@ function draw(){var b=$("sgb").value,sr=b?(D.boroughs[b]||D.london):D.london;$("
  $("sgk").innerHTML=["approved","started","completed"].map(function(k){var a=sum4(sr[k]),p=sr[k].slice(-16,-12).reduce(function(x,y){return x+y},0),ch=p?Math.round((a/p-1)*100):null;
   return '<div><b style="color:'+C[k]+'">'+a.toLocaleString("en-GB")+'</b><span>homes '+k+' in the latest settled year'+(ch!=null?' · <span style="color:'+(ch>=0?"#3ddc97":"#ff8a7a")+'">'+(ch>=0?"▲":"▼")+Math.abs(ch)+'%</span> on the year before':'')+'</span></div>'}).join("")}
 fetch("/data/official.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){O=d;if(D)drawOff()}).catch(function(){});
-fetch("/data/pipeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.london){$("sgc").innerHTML='<p class="pd-note">Signals are being built. Please check back shortly.</p>';return}D=d;
+fetch("/data/pipeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.london){$("sgc").innerHTML='<p class="pd-note">The pipeline data is being refreshed. Please check back shortly.</p>';return}D=d;
  $("sgb").innerHTML='<option value="">All London</option>'+Object.keys(d.boroughs).sort().map(function(b){return "<option>"+E(b)+"</option>"}).join("");$("sgb").onchange=draw;draw();
  var m=[],row=function(x){return '<tr><td>'+E(x.lpa)+'</td><td>'+x.started_12m.toLocaleString("en-GB")+'</td><td>'+x.started_prev_12m.toLocaleString("en-GB")+'</td><td style="color:'+(x.change>=0?"#3ddc97":"#ff8a7a")+'">'+(x.change>=0?"▲":"▼")+Math.abs(Math.round(x.change*100))+'%</td></tr>'};
  if($("sgm"))$("sgm").innerHTML='<tr><th>Borough</th><th>Homes started, latest settled year</th><th>Year before</th><th>Change</th></tr>'+m.slice(0,6).map(row).join("")+(m.length>6?'<tr><td colspan="4" style="color:#9fb0c8;font-family:var(--sans)">…</td></tr>'+m.slice(-6).map(row).join(""):'');
@@ -925,8 +907,8 @@ def affordable_section():
 
 def signals_tool(pages_mod):
     page = pages_mod.page
-    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/signals/">Signals</a> › London pipeline</div>
-<span class="st-chip st-live">Live · free</span> <span class="eyebrow" style="margin-left:10px">Terrayne Signals</span>
+    body = '''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › <a href="/products/supply/">Supply Outlook</a> › London pipeline</div>
+<span class="st-chip st-live">Live · free</span> <span class="eyebrow" style="margin-left:10px">Terrayne Supply Outlook</span>
 <h1>London’s housing pipeline, quarter by quarter.</h1>
 <p class="ap-lead">Homes approved, started and completed in schemes of 10+ homes, as recorded by London boroughs. When approvals keep coming but starts fall, schemes are stalling. Data, not investment advice.</p><p class="pd-note" id="sgg"></p></div></section>
 <section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
@@ -936,7 +918,7 @@ def signals_tool(pages_mod):
 <h2 style="margin:28px 0 6px;font-size:22px">Official counts, up to date</h2><p class="pd-note" style="margin:0 0 12px">Two government counts of finished homes. They cover all new homes, not only schemes of 10+, and arrive sooner than borough records.</p>
 <div id="sgo"></div></div></section>
 <section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">The last eight quarters are provisional: boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later and single quarters jump around. Comparisons use settled years only. Developers at appeal and their lenders are listed below.</p></div></section>'''
-    return page("Signals: London housing pipeline, homes approved, started and completed | Terrayne",
+    return page("London housing pipeline: homes approved, started and completed | Terrayne",
                 "Free: quarterly London pipeline of homes approved, started and completed, by borough, from borough records. Data, not advice.",
                 "/signals/", CSS + LIVE_CSS + body + affordable_section() + developers_section() + insolvency_section() + SIG_JS)
 
@@ -1058,14 +1040,14 @@ def index_page(pages_mod, kind):
 # (source, what we take from it, where it's used [(label, url)], how often we refresh it, data file whose date we show or None)
 SOURCES = [
     ("GLA Planning London Datahub", "Every planning application in London: filings, decisions, starts and completions",
-     [("Momentum Index", "/london/"), ("Planning tracker", "/planning.html"), ("Class MA", "/class-ma/"), ("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Stalled Sites", "/stalled-sites/"), ("Readiness", "/readiness/"), ("Precedent", "/precedent/"), ("Supply Outlook", "/supply/"), ("Exit", "/exit/"), ("Early Warning", "/products/early-warning/"), ("Signals", "/signals/"), ("Delivery Index", "/delivery-index/"), ("Monday Brief", "/monday-brief/")],
+     [("Momentum Index", "/london/"), ("Planning tracker", "/planning.html"), ("Class MA", "/class-ma/"), ("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Stalled Sites", "/stalled-sites/"), ("Readiness", "/readiness/"), ("Precedent", "/precedent/"), ("Supply Outlook", "/supply/"), ("Exit", "/exit/"), ("Early Warning", "/products/monitor/#early-warning"), ("London pipeline", "/signals/"), ("Delivery Index", "/delivery-index/"), ("Monday Brief", "/monday-brief/")],
      "Every morning (feed), every Monday (scores)", "feed.json"),
     ("MHCLG planning statistics (PS1, PS2, P152)", "Major decisions made on time, approval rates, decisions overturned at appeal",
      [("Timeline", "/timeline/"), ("Approval odds", "/live/"), ("Delivery Index", "/delivery-index/")], "Quarterly, checked every Monday", "official.json"),
     ("MHCLG Housing Delivery Test", "Homes delivered against need, by borough", [("Timeline", "/timeline/"), ("Delivery Index", "/delivery-index/")], "Yearly, checked every Monday", "official.json"),
-    ("MHCLG Live Table 122", "Net additional homes per year", [("Signals", "/signals/"), ("Delivery Index", "/delivery-index/")], "Yearly, checked every Monday", "official.json"),
+    ("MHCLG Live Table 122", "Net additional homes per year", [("London pipeline", "/signals/"), ("Delivery Index", "/delivery-index/")], "Yearly, checked every Monday", "official.json"),
     ("Energy Performance Certificates (MHCLG)", "New homes certified each quarter; commercial energy ratings by postcode sector",
-     [("Signals", "/signals/"), ("Construction Activity Index", "/activity-index/"), ("Postcode check", "/#check")], "Quarterly (new homes), weekly (commercial)", "epc.json"),
+     [("London pipeline", "/signals/"), ("Construction Activity Index", "/activity-index/"), ("Postcode check", "/#check")], "Quarterly (new homes), weekly (commercial)", "epc.json"),
     ("Building Safety Regulator", "Gateway 2 approval times for tall buildings", [("Timeline", "/timeline/")], "Each BSR release", None),
     ("HM Land Registry", "Resale and new-build sale prices; UK House Price Index", [("Momentum Index", "/london/"), ("Postcode check", "/#check"), ("Exit", "/exit/")], "Monthly sales, checked weekly", "newbuild.json"),
     ("TfL and Office of Rail and Road", "Station entries and exits; public transport access (PTAL)", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Yearly", None),
@@ -1074,14 +1056,14 @@ SOURCES = [
     ("planning.data.gov.uk (MHCLG)", "Conservation areas, Article 4, listed buildings, flood zones, green belt, tree preservation, nature sites, brownfield land",
      [("Postcode check", "/#check"), ("Postcode Report", "/postcode-report/")], "Every Sunday", None),
     ("Greater London Authority (London Datastore)", "Opportunity Areas, Housing Zones, CAZ, industrial land, 2026 housing land sites, protected views, air quality, affordable housing",
-     [("Postcode check", "/#check"), ("Signals", "/signals/")], "Every Sunday", "affordable.json"),
+     [("Postcode check", "/#check"), ("London pipeline", "/signals/")], "Every Sunday", "affordable.json"),
     ("Planning Inspectorate", "Planning appeals and their outcomes", [("Approval odds", "/live/"), ("Postcode check", "/#check")], "Every Sunday", "appeals.json"),
     ("London councils’ committee papers", "Planning committee dates for pending schemes", [("Approval odds", "/live/")], "Tuesday, Thursday and Saturday", "committee.json"),
     ("Valuation Office Agency", "Offices, shops and industrial units, now and ten years ago", [("Postcode check", "/#check")], "Every Sunday", None),
     ("English Indices of Deprivation 2025", "Deprivation, crime and living environment by small area", [("Postcode check", "/#check")], "Fixed release", None),
     ("Department for Transport, Street Manager", "Street licences for scaffolding, hoarding, cranes and site compounds", [("Construction Activity Index", "/activity-index/"), ("Postcode check", "/#check")], "Every Sunday", "streetworks.json"),
-    ("Companies House", "New businesses by postcode sector; developer company status and charges; borrower checks for Early Warning", [("Signals", "/signals/"), ("Postcode check", "/#check"), ("Early Warning", "/products/early-warning/")], "Every Sunday", "business.json"),
-    ("The Gazette", "Insolvency notices for property and construction companies", [("Signals", "/signals/"), ("Early Warning", "/products/early-warning/")], "Every Sunday", "insolvency.json"),
+    ("Companies House", "New businesses by postcode sector; developer company status and charges; borrower checks for Early Warning", [("London pipeline", "/signals/"), ("Postcode check", "/#check"), ("Early Warning", "/products/monitor/#early-warning")], "Every Sunday", "business.json"),
+    ("The Gazette", "Insolvency notices for property and construction companies", [("London pipeline", "/signals/"), ("Early Warning", "/products/monitor/#early-warning")], "Every Sunday", "insolvency.json"),
     ("Find a Tender and Contracts Finder", "Council development and regeneration opportunities", [("For developers", "/developers/")], "Every Sunday", "tenders.json"),
     ("UK Power Networks", "Spare electricity network capacity near a site", [("Postcode check", "/#check")], "Every Sunday", "grid.json"),
     ("MHCLG, DESNZ and Bank of England", "Land values, empty homes, waiting lists, heat network zones, Bank Rate", [("Postcode check", "/#check")], "Every Sunday", "borough.json"),

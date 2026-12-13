@@ -5,7 +5,7 @@ Early Warning. Built by products.build every time pages.py runs.
                                `sites` Edge Function (mode "stalled")
   /exit/                       free beta tool: competing for-sale homes around your finish date, the published test
   /products/stalled-sites/     product pages (status chips must stay honest)
-  /products/early-warning/
+  /products/monitor/#early-warning
   /products/exit/
 The Early Warning portfolio report is hand-written at /early-warning/report/ (light A4, tyPDF), not generated here.
 """
@@ -257,6 +257,36 @@ def exit_tool(pages_mod, CSS):
 
 
 # ---------------------------------------------------------------------------------------------- product pages
+
+def early_warning_section():
+    """Early Warning, shown on the Monitor product page (/products/monitor/#early-warning)."""
+    return '''<section class="ap-s" id="early-warning" style="padding-top:8px"><div class="wrap"><div class="eyebrow">Early Warning · Team and licences</div><h2 style="margin:6px 0 8px">Know which loans are turning before your borrower tells you.</h2><p class="ap-sub">Every site in your book is matched to its own planning permission and checked every morning. Every warning shows its source and date.</p></div><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">What it checks, every morning</div><ul class="pd-list">
+<li><b>The permission</b>: matched by your planning reference, or the nearest approved scheme of the same size. Start or completion recorded, expiry with no start, superseded, the developer’s own intended start passed.</li>
+<li><b>Readiness</b>: every condition discharge, reserved matters application and change that names the permission, and whether pre-start conditions look cleared.</li>
+<li><b>The site</b>: every application on or next to it: conditions discharged (good), amendments, reserved matters, a lawful-start certificate, a new scheme; committee dates and appeals.</li>
+<li><b>The programme</b>: Terrayne’s expected and worst-case finish against your finish date, and grade moves.</li>
+<li><b>The borrower</b> (with its company number): status, overdue accounts or confirmation statement, insolvency, new or satisfied charges, director resignations, Gazette notices.</li>
+<li><b>The exit</b> (beta): competing for-sale homes finishing nearby around the same time, with the largest schemes named.</li></ul></div>
+<div class="apc"><div class="eyebrow">How it reads</div>
+<div class="ew-card"><span class="ew-l ew-act">Act</span><b>Permission expires within 6 months, no start recorded</b><small>Example · Borough planning record (GLA Planning London Datahub) · ref and date shown</small></div>
+<div class="ew-card"><span class="ew-l ew-watch">Watch</span><b>Your finish date is 7 months earlier than the typical London scheme like this</b><small>Example · Terrayne Timeline</small></div>
+<div class="ew-card"><span class="ew-l ew-watch">Watch</span><b>Borrower’s accounts are overdue</b><small>Example · Companies House · due date shown</small></div>
+<div class="ew-card"><span class="ew-l ew-good">Good</span><b>Conditions being discharged (getting ready to start)</b><small>Example · Borough planning record · ref shown</small></div>
+<p class="pd-note">Examples of the format. Real warnings link to their source.</p></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">What you get</div><ul class="pd-list">
+<li><b>Your book on one screen</b> in the Dashboard: every site’s warnings, grade, finish and exit pressure</li>
+<li><b>An email</b> the morning something new needs acting on or watching</li>
+<li><b>A portfolio report</b> (A4 PDF) for credit committee: what changed, what needs review, and why</li>
+<li><b>CSV upload</b> with planning reference, borrower company number and your finish date (all optional)</li></ul></div>
+<div class="apc"><div class="eyebrow">Built to sit beside your systems</div><ul class="pd-list">
+<li>Terrayne doesn’t manage loans, drawdowns or monitoring surveyors. It tells you what public records say about the development and the borrower</li>
+<li>Independent: Terrayne doesn’t lend, build or broker</li>
+<li>Honest about limits: “no start recorded” isn’t “not started”, and a charge at Companies House may not relate to your site</li>
+<li>Included in Team (£99 a month) and every institutional licence (from £6,000 a year)</li></ul></div></div></section>'''
+
+
 def product_pages(pages_mod, CSS, hero, today_next, more, e_):
     out = {}
     d = _load("stalled.json"); T = d.get("totals") or {}
@@ -285,42 +315,10 @@ def product_pages(pages_mod, CSS, hero, today_next, more, e_):
                                                      "Every approved London scheme of 10+ homes with no recorded start, ranked by expiry and activity on the site. Top 10 free every week.",
                                                      "/products/stalled-sites/", CSS + body)
 
-    body = hero(e_, "early-warning", "For development lenders", "Know which loans are turning before your borrower tells you.",
-                "Early Warning checks every site in your loan book every morning: its permission, what has been applied for on the site, Terrayne’s expected and worst-case finish against yours, the borrower at Companies House, and exit pressure when the homes finish. Every warning shows its source and date.",
-                '<a class="btn" href="/demo/" data-ev="ew_demo">Book a demo</a><a class="btn ghost" href="mailto:charlie@terrayne.co?subject=Benchmark%20our%20London%20schemes" data-ev="ew_benchmark">Run it on your schemes, free</a>')
-    body += '''<section class="ap-s" style="padding-top:8px"><div class="wrap pd-two">
-<div class="apc"><div class="eyebrow">What it checks, every morning</div><ul class="pd-list">
-<li><b>The permission</b>: matched by your planning reference, or the nearest approved scheme of the same size. Start or completion recorded, expiry with no start, superseded, the developer’s own intended start passed.</li>
-<li><b>Readiness</b>: every condition discharge, reserved matters application and change that names the permission, and whether pre-start conditions look cleared.</li>
-<li><b>The site</b>: every application on or next to it: conditions discharged (good), amendments, reserved matters, a lawful-start certificate, a new scheme; committee dates and appeals.</li>
-<li><b>The programme</b>: Terrayne’s expected and worst-case finish against your finish date, and grade moves.</li>
-<li><b>The borrower</b> (with its company number): status, overdue accounts or confirmation statement, insolvency, new or satisfied charges, director resignations, Gazette notices.</li>
-<li><b>The exit</b> (beta): competing for-sale homes finishing nearby around the same time, with the largest schemes named.</li></ul></div>
-<div class="apc"><div class="eyebrow">How it reads</div>
-<div class="ew-card"><span class="ew-l ew-act">Act</span><b>Permission expires within 6 months, no start recorded</b><small>Example · Borough planning record (GLA Planning London Datahub) · ref and date shown</small></div>
-<div class="ew-card"><span class="ew-l ew-watch">Watch</span><b>Your finish date is 7 months earlier than the typical London scheme like this</b><small>Example · Terrayne Timeline</small></div>
-<div class="ew-card"><span class="ew-l ew-watch">Watch</span><b>Borrower’s accounts are overdue</b><small>Example · Companies House · due date shown</small></div>
-<div class="ew-card"><span class="ew-l ew-good">Good</span><b>Conditions being discharged (getting ready to start)</b><small>Example · Borough planning record · ref shown</small></div>
-<p class="pd-note">Examples of the format. Real warnings link to their source.</p></div></div></section>
-<section class="ap-s" style="padding-top:0"><div class="wrap pd-two">
-<div class="apc"><div class="eyebrow">What you get</div><ul class="pd-list">
-<li><b>Your book on one screen</b> in the Dashboard: every site’s warnings, grade, finish and exit pressure</li>
-<li><b>An email</b> the morning something new needs acting on or watching</li>
-<li><b>A portfolio report</b> (A4 PDF) for credit committee: what changed, what needs review, and why</li>
-<li><b>CSV upload</b> with planning reference, borrower company number and your finish date (all optional)</li></ul></div>
-<div class="apc"><div class="eyebrow">Built to sit beside your systems</div><ul class="pd-list">
-<li>Terrayne doesn’t manage loans, drawdowns or monitoring surveyors. It tells you what public records say about the development and the borrower</li>
-<li>Independent: Terrayne doesn’t lend, build or broker</li>
-<li>Honest about limits: “no start recorded” isn’t “not started”, and a charge at Companies House may not relate to your site</li>
-<li>Included in Team (£99 a month) and every institutional licence (from £6,000 a year)</li></ul></div></div></section>'''
-    body += more(e_, "early-warning")
-    out["/products/early-warning/"] = pages_mod.page("Terrayne Early Warning: daily warnings on every site in a London loan book | Terrayne",
-                                                     "Every morning: each site's permission, applications on the site, expected vs your finish, the borrower at Companies House and exit pressure, with sources.",
-                                                     "/products/early-warning/", CSS + SS_CSS + body)
 
     sp = _load("supply.json"); st_ = (sp.get("test") or {}).get("test") or {}
     body = hero(e_, "supply", "For funds, build-to-rent operators, housebuilders, agents and lenders", "Know how many new homes are coming, where and when.",
-                "Supply Outlook forecasts the new homes finishing across London and in every borough, quarter by quarter, for sale, build to rent and affordable. It is built scheme by scheme from the boroughs’ own records and tested against what they later recorded.",
+                "Supply Outlook shows London’s housing pipeline: what has been approved, started and finished each quarter, and a forecast (in beta) of the new homes finishing across London and in every borough, for sale, build to rent and affordable. Built scheme by scheme from the boroughs’ own records and tested against what they later recorded.",
                 '<a class="btn" href="/supply/" data-ev="supply_open">See the outlook, free</a><a class="btn ghost" href="/demo/">Book a demo</a>')
     body += f'''<section class="ap-s" style="padding-top:8px"><div class="wrap"><div class="pd-k">
 <div><b>{sp.get("schemes", 0):,}</b><span>approved or started schemes behind the forecast</span></div>
@@ -332,10 +330,21 @@ def product_pages(pages_mod, CSS, hero, today_next, more, e_):
                         "<b>Postcode districts</b> by API on licences, with the full scheme list",
                         "<b>A published test</b>: calibrated on one period, tested on the next"],
                        ["<b>A logged forward record</b> of every forecast against what completes",
-                        "<b>Schemes not yet approved</b>, from the planning pipeline, as a separate, lower-confidence layer"], "Live in beta")
+                        "<b>Schemes not yet approved</b>, from the planning pipeline, as a separate, lower-confidence layer"], "The forecast (beta)")
+    body += '''<section class="ap-s" id="pipeline" style="padding-top:0"><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">The pipeline so far · Live</div><h3 style="margin:6px 0 4px">What has been approved, started and finished.</h3><ul class="pd-list">
+<li><b>London pipeline</b> (free): homes approved, started and completed per quarter since 2012, London and by borough</li>
+<li><b>Official counts</b>: new homes certified each quarter (EPC register) and net additional homes per year (MHCLG), London and by borough</li>
+<li><b>Affordable homes</b> started and completed by borough, and developers at appeal with their Companies House status</li>
+<li><b>Insolvency notices</b> for property and construction companies from the Gazette</li></ul>
+<p style="margin:12px 0 0"><a href="/signals/" data-ev="signals_open">See the London pipeline →</a></p></div>
+<div class="apc"><div class="eyebrow">Being built</div><ul class="pd-list dim">
+<li>Filings matched to listed housebuilders and developers (the planning data doesn’t name applicants, so this needs council records and Companies House)</li>
+<li>A back-tested record for each company measure before it’s sold</li></ul>
+<p class="pd-note">Data and analysis only: no recommendations to buy or sell any investment.</p></div></div></section>'''
     body += more(e_, "supply")
-    out["/products/supply/"] = pages_mod.page("Terrayne Supply Outlook (beta): London's new homes, forecast | Terrayne",
-                                              "New homes forecast to finish across London and every borough, by quarter and tenure, built from the boroughs' own records, with a published test.",
+    out["/products/supply/"] = pages_mod.page("Terrayne Supply Outlook: London's housing pipeline and new-homes forecast | Terrayne",
+                                              "London's housing pipeline by quarter and borough, and a tested forecast (beta) of new homes finishing, by tenure, from the boroughs' own records.",
                                               "/products/supply/", CSS + body)
 
     verdict = {"supports": "So far the test supports it.", "contradicts": "So far the test goes against it, and the page says so.",
@@ -390,7 +399,7 @@ function card(p){var r=p.readiness,st=p.complete?"Completed "+p.complete:p.start
   '<p style="margin:10px 0 0"><span class="ex-band '+(SC[stage]||"")+'">'+E(lab)+'</span></p>'+kp+
   (notes.length?'<ul class="pd-list" style="margin-top:10px">'+notes.map(function(n){return "<li>"+E(n)+"</li>"}).join("")+'</ul>':'')+
   '<div class="eyebrow" style="margin-top:14px">Paperwork since approval</div>'+items+
-  '<p style="margin:12px 0 0"><a href="'+gs(p.ref+" "+p.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="/precedent/?ref='+encodeURIComponent(p.ref)+'&homes='+p.homes+'">Precedents nearby →</a> · <a href="/timeline/">Time this scheme →</a> · <a href="/products/early-warning/">Watch it with Early Warning →</a></p></div>'}
+  '<p style="margin:12px 0 0"><a href="'+gs(p.ref+" "+p.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="/precedent/?ref='+encodeURIComponent(p.ref)+'&homes='+p.homes+'">Precedents nearby →</a> · <a href="/timeline/">Time this scheme →</a> · <a href="/products/monitor/#early-warning">Watch it with Early Warning →</a></p></div>'}
 async function run(ev){if(ev)ev.preventDefault();var v=$("rq").value.trim(),o=$("ro");if(!v)return;o.innerHTML='<p class="pd-note">Checking…</p>';
  var isRef=!/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/.test(v)&&/\d/.test(v)&&/[\/\-]|\d{4,}/.test(v),r;
  if(isRef)r=await call({ref:v});else{var g=await geo(v);if(!g){o.innerHTML='<p class="pd-note">Couldn’t find that place. Try a full London postcode or a planning reference.</p>';return}r=await call({lat:g.lat,lon:g.lon})}
@@ -411,7 +420,7 @@ def readiness_tool(pages_mod, CSS):
 <p class="ap-lead">Permission isn’t the same as ready to build. For any London permission of 10+ homes: its conditions, every application to discharge them, reserved matters and changes, the section 106 agreement and the expiry, in one place.</p></div></section>
 <section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
 <form id="rform" class="ex-f" style="grid-template-columns:minmax(0,1fr) auto"><label>Postcode, place or planning reference<input id="rq" placeholder="e.g. NW10 6DN or 21/0214/FUMOPDC" required></label><button class="btn" type="submit">Check readiness</button></form>
-<p class="pd-note" style="margin-top:10px">Free, no account needed. Built into <a href="/stalled-sites/">Stalled Sites</a> and <a href="/products/early-warning/">Early Warning</a>.</p></div>
+<p class="pd-note" style="margin-top:10px">Free, no account needed. Built into <a href="/stalled-sites/">Stalled Sites</a> and <a href="/products/monitor/#early-warning">Early Warning</a>.</p></div>
 <div id="ro" style="margin-top:6px"></div></div></section>
 <section class="ap-s" style="padding-top:0"><div class="wrap"><div class="lv-k">
 <div><b>{R.get("permissions", 0):,}</b><span>London permissions of 10+ homes since 2019 not yet completed</span></div>

@@ -138,6 +138,11 @@ When giving Charlie the Mac copy command, pin it to the pushed commit (`https://
 - Supabase JS is self-hosted (`assets/vendor/supabase/`, v2.45.4, loaded with SRI); no third-party script CDN. Every page's CSP allows scripts only from 'self' + Cloudflare analytics (+ Turnstile on account), and connects only to our own Supabase project host (never `*.supabase.co`). Links built from outside data (tenders, Gazette, committee pages, borough documents) must pass an http(s) check (pages.py `web()`).
 - No secrets in the repo or its history (checked Dec 2026). Edge Functions: CORS locked to SITE; RLS on every table; Stripe webhook signature verified. `/.well-known/security.txt` gives the contact.
 
+## Product line-up (Dec 2026 tidy-up)
+- Eight products (products.py PRODUCTS): Property, Supply Outlook (pipeline so far, Live; forecast, Beta), Odds (Beta), Timeline (with Grades, `/products/timeline/#grades`), Stalled Sites, Monitor (with Early Warning, `#early-warning`, section from radar_pages `early_warning_section()`, and the stress test), Exit Intelligence (Beta), Index & API. Grades, Early Warning and Signals are features now, not products; their old /products/ pages are redirect stubs (products.py `MERGED`). The free /signals/ page is called "London pipeline".
+- Menus: Tools (#dd2) has three groups: Check a site · free, Watch the market · free, Briefs and reports (incl. Timeline Report → /timeline/#report). Index is a dropdown (#dd3, script in theme.js with #dd0): Momentum Index, Compare areas, Delivery Index, Construction Activity Index, London pipeline, Borough pages. Mobile/desktop #dd3 CSS mirrors #dd0 in each hand-written page.
+- Don't add products; improve the ones there (next: Land Registry owners in Stalled Sites and Early Warning).
+
 ## Don't
 - Don't delete or rename `CNAME` — it connects the site to terrayne.co.
 - Don't create other branches; push to `main`.

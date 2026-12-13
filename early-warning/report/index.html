@@ -66,7 +66,7 @@ var sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
  var s=await sb.auth.getSession();if(!s.data.session){msg('Please <a href="/account.html">sign in</a> to see your portfolio report, then open it again from your loan book.');return}
  var uid=s.data.session.user.id,pr=(await sb.from("profiles").select("full_name,company,api_access").eq("id",uid).single()).data||{};
  var plan=(await sb.rpc("effective_plan",{uid:uid})).data;
- if(plan!=="enterprise"&&!pr.api_access){msg('Early Warning comes with Team and institutional licences. <a href="/products/early-warning/">See what it does</a>.');return}
+ if(plan!=="enterprise"&&!pr.api_access){msg('Early Warning comes with Team and institutional licences. <a href="/products/monitor/#early-warning">See what it does</a>.');return}
  var P=(await sb.from("saved_places").select("*").order("created_at",{ascending:true})).data||[];
  if(!P.length){msg('Your loan book is empty. <a href="/account.html#places">Add sites or upload a CSV</a> first.');return}
  var ids=P.map(function(p){return p.id}),ck=await sb.from("site_checks").select("*").in("place_id",ids),wn=await sb.from("site_warnings").select("*").in("place_id",ids).is("cleared_at",null);
