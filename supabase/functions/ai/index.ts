@@ -150,6 +150,21 @@ async function contextFacts(lat: number, lon: number, district: string): Promise
   if (ai) out.push(`Terrayne London Construction Activity Index: ${ai.score}, rank ${ai.rank} of ${IX.activity.boroughs.length}.`);
   const tb = pick(TL?.boroughs, district), f = TL?.calibration?.p50_factor ?? 1;
   if (tb) out.push(`Typical times for London schemes of 10+ homes in ${district} (Terrayne Timeline, calibrated): planning ${days(tb.planning?.p50, f)}, approval to start ${days(tb.prestart?.p50, f)}, build ${days(tb.build?.p50, f)}; ${tb.start_rate_3y != null ? Math.round(tb.start_rate_3y * 100) + "% of approved schemes started within 3 years" : ""} (London ${TL.london?.start_rate_3y != null ? Math.round(TL.london.start_rate_3y * 100) + "%" : "n/a"}).`);
+  // Planning precedent: the closest decisions on 10+ homes in the last 8 years, with recorded refusal reasons and appeals
+  // (private-data/sites/decisions.json, written weekly by scripts/sites.py).
+  try {
+    const { data } = await admin.storage.from("private-data").download("sites/decisions.json");
+    if (data) {
+      const D = JSON.parse(await data.text()), since = new Date(Date.now() - 8 * 365 * 864e5).toISOString().slice(0, 10);
+      const near = (D.decisions ?? []).filter((x: any) => x.date >= since && metres(lat, lon, x.lat, x.lon) <= 1500)
+        .sort((a: any, b: any) => metres(lat, lon, a.lat, a.lon) - metres(lat, lon, b.lat, b.lon)).slice(0, 10);
+      if (near.length) {
+        const ref = near.filter((x: any) => x.outcome === "refused");
+        out.push(`Planning precedent within 1.5 km (decisions on 10+ homes since ${since.slice(0, 4)}, closest first): ${near.length - ref.length} approved, ${ref.length} refused. ` +
+          near.map((x: any) => `[${x.ref}] ${x.site || ""}: ${x.homes} homes${x.storeys ? `, ${x.storeys} storeys` : ""}, ${x.outcome} ${String(x.date).slice(0, 7)}${x.appeal ? `, appeal ${x.appeal}` : ""}${x.outcome === "refused" && x.reasons ? `; reasons recorded: ${String(x.reasons).slice(0, 220)}` : ""}`).join(" | "));
+      }
+    }
+  } catch (_) { /* precedent is optional context */ }
   return out;
 }
 
@@ -251,14 +266,14 @@ async function verdict(pc: string, R: number) {
   const f = await facts(pc, R);
   if ("error" in f) return f;
   const T = await fullTiles();
-  return { text: await cached(`verdict2:${pc}:${R}:${T?.generated}`, () => claude(RULES,
+  return { text: await cached(`verdict3:${pc}:${R}:${T?.generated}`, () => claude(RULES,
     `${f.txt}\n\nWrite "Terrayne's read" for the top of this Postcode Report: 3 or 4 sentences, under 110 words, no heading, no bullet points. Say what kind of change is happening around this postcode, how big the pipeline is and how much is approved, the single most important scheme (with its reference), and the one thing a buyer, investor or developer should check next (a planning designation at the postcode, if any, is often that thing). End with nothing else.`, MODEL, 400)) };
 }
 async function appraisal(pc: string, R: number) {
   const f = await facts(pc, R);
   if ("error" in f) return f;
   const T = await fullTiles();
-  const out = await cached(`appraisal2:${pc}:${R}:${T?.generated}`, async () => {
+  const out = await cached(`appraisal3:${pc}:${R}:${T?.generated}`, async () => {
     const raw = await claude(RULES, `${f.txt}
 
 Write a Planning Appraisal of this site's catchment for a developer or planning consultant deciding whether to pursue a scheme here.
@@ -268,7 +283,8 @@ Return ONLY a JSON object with these keys (strings unless stated; cite reference
 "constraints": 2-3 sentences on the planning designations at the postcode and what they mean for a scheme (say plainly if none apply), plus PTAL if given;
 "borough_record": 2-3 sentences on the borough's official planning record, appeals, Housing Delivery Test position and Delivery Index, and typical timescales;
 "precedents": array of up to 5 objects {"ref","what","why_it_matters"} for the most relevant approved or pending schemes;
-"refusals": array of up to 4 objects {"ref","what","lesson"} (empty if none; the reason for refusal is NOT in the data, so the lesson must only describe what was refused, e.g. its scale or use);
+"refusals": array of up to 4 objects {"ref","what","lesson"} (empty if none; use the recorded refusal reasons from the planning precedent facts where given, otherwise describe only what was refused, e.g. its scale or use, and say the reasons weren't recorded);
+"precedent": 2-3 sentences on the planning precedent within 1.5 km: how many comparable decisions were approved or refused, the recorded refusal reasons that recur, and any appeal results (say plainly if there is little precedent);
 "scale": 2-3 sentences on the largest and densest schemes nearby (homes, commercial floorspace) as a guide to what has been proposed or approved; do not state heights, which are not in the data;
 "class_ma": 1-2 sentences on the borough's office-to-home (Class MA) record;
 "market": 2 sentences on the Momentum signals and their trend;

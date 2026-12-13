@@ -105,6 +105,9 @@ def build(pages_mod, css=""):
     cm, ap, lv = _load("classma.json") or {}, _load("appeals.json") or {}, _load("live.json") or {}
     fd, bo = _load("feed.json") or {}, _load("borough.json") or {}
     stl, exd = _load("stalled.json") or {}, _load("exit.json") or {}
+    prj = _load("precedent.json") or {}
+    PRB = {key(k): v for k, v in (prj.get("boroughs") or {}).items()}
+    PLB = prj.get("labels") or {}
     STB = {key(b.get("lpa")): b for b in (stl.get("boroughs") or [])}
     EXB = {key(k): v for k, v in (exd.get("boroughs") or {}).items()}
     O, T, C, A = _by(off.get("boroughs")), _by(tl.get("boroughs")), _by(cm.get("boroughs"), "borough"), _by(ap.get("boroughs"))
@@ -231,6 +234,15 @@ def build(pages_mod, css=""):
                   + "".join(f'<li><b>{e(x.get("site") or x.get("ref"))}</b>: {nf(x.get("homes"))} homes, expires {e(x.get("expiry"))}</li>' for x in free[:3]))
             sec.append(("Stalled sites", "Permissions with no start recorded. No start recorded doesn’t always mean not started.",
                         f'<ul class="bl">{li}</ul><p class="pd-note"><a href="/stalled-sites/">Every stalled site in London →</a></p>'))
+        pb = PRB.get(slug)
+        if pb and pb.get("decided"):
+            top = sorted(pb["themes"].items(), key=lambda kv: -kv[1])[:4]
+            li = f'<li><b>{nf(pb["refused"])}</b> of {nf(pb["decided"])} decisions on 10+ homes refused in the last five years</li>'
+            li += "".join(f'<li>{e(PLB.get(k, k))}: cited in <b>{nf(v)}</b> refusal{"s" if v != 1 else ""}</li>' for k, v in top)
+            if pb.get("appealed"):
+                li += f'<li><b>{nf(pb["allowed"])}</b> of {nf(pb["appealed"])} appealed refusals were overturned</li>'
+            sec.append(("Why schemes are refused here", f'Reasons recorded for {nf(pb["with_reasons"])} of {nf(pb["refused"])} refusals.',
+                        f'<ul class="bl">{li}</ul><p class="pd-note"><a href="/precedent/">Find precedents for a site →</a></p>'))
         if EXB.get(slug):
             sec.append(("Homes for sale finishing soon", "From Terrayne Exit Intelligence (beta).",
                         f'<ul class="bl"><li><b>{nf(EXB[slug])}</b> for-sale homes forecast to finish in the next two years (approved schemes weighted by the borough’s start rate)</li></ul>'

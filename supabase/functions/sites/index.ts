@@ -1,6 +1,8 @@
 // Terrayne site engine data for signed-in customers (deploy with --no-verify-jwt).
 // POST { mode: "readiness", ref? , lat?, lon? }       -> free, no sign-in: the permissions at a site (by planning reference, or
 //                                                     within 300 m) with what stands between each and a start
+// POST { mode: "precedent", lat, lon | ref, homes?, tall? } -> decisions on comparable schemes nearby (approved and refused,
+//                                                     with refusal reasons and appeal results): 5 free, 15 signed in on a paid plan
 // POST { mode: "stalled" }                         -> the full Stalled Sites list (Pro, Team or a data licence)
 // POST { mode: "exit", lat, lon, finish }          -> named competing for-sale schemes within 1.5 km finishing within a
 //                                                     year of `finish` (Pro, Team or a data licence; the free /exit/ page
@@ -46,6 +48,39 @@ Deno.serve(async (req) => {
         .sort((x: any, y: any) => (x.complete ? 1 : 0) - (y.complete ? 1 : 0) || x.km - y.km).slice(0, 8);
     }
     return json({ ok: true, generated: f.generated, permissions: out.slice(0, 8) });
+  }
+  if (b.mode === "precedent") {
+    const f = await file("decisions.json");
+    if (!f) return json({ ok: false, error: "Not available right now. Please try again shortly." }, 503);
+    let lat = Number(b.lat), lon = Number(b.lon), homes = Number(b.homes) || 0, tall = !!b.tall, self: any = null;
+    const norm = (x: string) => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (b.ref) {
+      self = f.decisions.find((x: any) => norm(x.ref) === norm(b.ref));
+      if (!self) {
+        const sc = await file("schemes.json");
+        self = sc?.schemes.find((x: any) => norm(x.ref) === norm(b.ref) && x.lat != null) ?? null;
+      }
+      if (!self) return json({ ok: true, permissions: [], found: false });
+      lat = self.lat; lon = self.lon; homes = homes || self.homes; tall = tall || !!self.tall;
+    }
+    if (!(lat > 51.2 && lat < 51.75 && lon > -0.6 && lon < 0.4)) return json({ ok: false, error: "bad input" }, 400);
+    const since = new Date(Date.now() - 8 * 365 * 864e5).toISOString().slice(0, 10);
+    const scored = f.decisions
+      .filter((x: any) => x.date >= since && (!self || norm(x.ref) !== norm(self.ref)))
+      .map((x: any) => { const dk = km(lat, lon, x.lat, x.lon); return { x, dk, sc: dk / 1.2 + (homes ? Math.abs(Math.log(Math.max(10, homes) / x.homes)) : 0) + (x.tall !== tall ? 0.6 : 0) }; })
+      .filter((o: any) => o.dk <= 2.5).sort((p: any, q: any) => p.sc - q.sc);
+    const me = await currentUser(req);
+    let paid = false;
+    if (me) { const { data: plan } = await admin.rpc("effective_plan", { uid: me.profile.id }); paid = plan === "pro" || plan === "enterprise" || plan === "investor" || !!me.profile.api_access; }
+    const top = scored.slice(0, 40), lim = paid ? 15 : 5;
+    const pick = top.slice(0, lim).map((o: any) => ({ ...o.x, km: Math.round(o.dk * 100) / 100 }));
+    const n = top.slice(0, 20).map((o: any) => o.x);
+    const themes: Record<string, number> = {};
+    n.filter((x: any) => x.outcome === "refused").forEach((x: any) => x.themes.forEach((t: string) => { themes[t] = (themes[t] || 0) + 1; }));
+    return json({ ok: true, generated: f.generated, paid, more: Math.max(0, Math.min(15, top.length) - lim), self: self ? { ref: self.ref, lpa: self.lpa, site: self.site, homes: self.homes } : null,
+      summary: { compared: n.length, approved: n.filter((x: any) => x.outcome === "approved").length, refused: n.filter((x: any) => x.outcome === "refused").length,
+        appealed: n.filter((x: any) => x.appeal === "allowed" || x.appeal === "dismissed").length, allowed: n.filter((x: any) => x.appeal === "allowed").length, themes },
+      decisions: pick });
   }
   const me = await currentUser(req);
   if (!me) return json({ ok: false, error: "signin" }, 401);

@@ -306,7 +306,7 @@ THEMES = [
     ("quality", "Quality of the new homes", r"space standard|substandard|sub-standard|internal amenity|amenity space|aspect|housing mix|unit mix|family|play space|accommodation"),
     ("affordable", "Affordable housing", r"affordable|viability"),
     ("obligations", "No legal agreement (section 106)", r"legal agreement|s\.?106|section 106|planning obligation|absence of a|unilateral undertaking"),
-    ("transport", "Transport and parking", r"highway|parking|transport|access|servicing|\bcar\b|cycle|pedestrian"),
+    ("transport", "Transport and parking", r"highway|parking|car park|servicing|\bcar\b|cycle (parking|storage)|vehicular|traffic|trip generation|public transport|pedestrian safety|road safety"),
     ("environment", "Trees, ecology and open land", r"\btrees?\b|ecolog|biodivers|green belt|metropolitan open land|\bmol\b|open space|flood|drainage|air quality"),
     ("employment", "Loss of employment land", r"employment|industrial|\bsil\b|loss of (office|commercial|business)"),
     ("principle", "Principle and land use", r"principle|land use|loss of (a )?(family|dwelling|3 ?bed|housing)|inappropriate (use|location)"),

@@ -48,7 +48,7 @@ SS_CSS = """<style>
 .ew-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:#0d1a2f}
 .ew-card b{color:#fff}.ew-card small{display:block;color:#9fb0c8;margin-top:3px}
 .ew-l{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-right:8px}
-#ro .apc a:not(.btn),#xo .apc a:not(.btn){color:var(--accent)}.ew-act{color:#FF8A7A}.ew-watch{color:#F5B544}.ew-info{color:#8FA3C4}.ew-good{color:#3DDC97}
+#ro .apc a:not(.btn),#xo .apc a:not(.btn),#po .apc a:not(.btn){color:var(--accent)}.ew-act{color:#FF8A7A}.ew-watch{color:#F5B544}.ew-info{color:#8FA3C4}.ew-good{color:#3DDC97}
 </style>"""
 
 
@@ -370,7 +370,7 @@ function card(p){var r=p.readiness,st=p.complete?"Completed "+p.complete:p.start
   '<p style="margin:10px 0 0"><span class="ex-band '+(SC[stage]||"")+'">'+E(lab)+'</span></p>'+kp+
   (notes.length?'<ul class="pd-list" style="margin-top:10px">'+notes.map(function(n){return "<li>"+E(n)+"</li>"}).join("")+'</ul>':'')+
   '<div class="eyebrow" style="margin-top:14px">Paperwork since approval</div>'+items+
-  '<p style="margin:12px 0 0"><a href="'+gs(p.ref+" "+p.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="/timeline/">Time this scheme →</a> · <a href="/products/early-warning/">Watch it with Early Warning →</a></p></div>'}
+  '<p style="margin:12px 0 0"><a href="'+gs(p.ref+" "+p.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="/precedent/?ref='+encodeURIComponent(p.ref)+'&homes='+p.homes+'">Precedents nearby →</a> · <a href="/timeline/">Time this scheme →</a> · <a href="/products/early-warning/">Watch it with Early Warning →</a></p></div>'}
 async function run(ev){if(ev)ev.preventDefault();var v=$("rq").value.trim(),o=$("ro");if(!v)return;o.innerHTML='<p class="pd-note">Checking…</p>';
  var isRef=!/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/.test(v)&&/\d/.test(v)&&/[\/\-]|\d{4,}/.test(v),r;
  if(isRef)r=await call({ref:v});else{var g=await geo(v);if(!g){o.innerHTML='<p class="pd-note">Couldn’t find that place. Try a full London postcode or a planning reference.</p>';return}r=await call({lat:g.lat,lon:g.lon})}
@@ -412,8 +412,75 @@ def readiness_tool(pages_mod, CSS):
                           "/readiness/", CSS + SS_CSS + body + READY_JS)
 
 
+# ---------------------------------------------------------------------------------------------- Precedent check (free tool)
+PREC_JS = r"""<script src="/assets/config.js"></script><script>
+(function(){var $=function(i){return document.getElementById(i)},E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+""" + TOKEN_JS + r"""
+var C=window.TERRAYNE||{},PJ=null;
+function bl(n){return window.tyBoroughLink?tyBoroughLink(n,E):E(n)}
+function gs(q){return "https://www.google.com/search?q="+encodeURIComponent(q)}
+function lab(t){return(PJ&&PJ.labels&&PJ.labels[t])||t}
+async function call(b){var t=tyTok();try{var r=await fetch(C.supabaseUrl+"/functions/v1/sites",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+(t||C.supabaseAnonKey)},body:JSON.stringify(Object.assign({mode:"precedent"},b))});return await r.json()}catch(e){return{ok:false,error:"offline"}}}
+async function geo(q){var pc=/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/.test(q.trim());
+ var r=await fetch(pc?"https://api.postcodes.io/postcodes/"+encodeURIComponent(q.trim()):"https://api.postcodes.io/places?limit=1&q="+encodeURIComponent(q)).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+ if(!r||!r.result)return null;var x=pc?r.result:r.result[0];return x?{lat:x.latitude,lon:x.longitude}:null}
+function row(x){var ok=x.outcome==="approved",ap=x.appeal==="allowed"?' · <em style="font-style:normal;color:#3DDC97">won at appeal</em>':x.appeal==="dismissed"?' · <em style="font-style:normal;color:#FF8A7A">appeal dismissed</em>':x.appeal?' · appeal '+E(x.appeal):'';
+ return '<details class="xd"><summary class="xs"><b>'+E(x.site||x.ref)+'</b><span><em style="font-style:normal;color:'+(ok?"#3DDC97":"#FF8A7A")+'">'+(ok?"Approved":"Refused")+'</em> '+E((x.date||"").slice(0,7))+' · '+bl(x.lpa)+' · '+Number(x.homes).toLocaleString("en-GB")+' homes'+(x.storeys?' · '+x.storeys+' storeys':'')+' · '+x.km+' km'+ap+'</span></summary>'+
+  '<div class="xb">'+(x.themes&&x.themes.length?'<p>'+x.themes.map(function(t){return '<span class="ss-pill">'+E(lab(t))+'</span>'}).join(" ")+'</p>':'')+
+  (x.reasons?'<p><b>Refusal reasons as recorded:</b> '+E(x.reasons)+'</p>':(!ok?'<p style="color:#9fb0c8">The borough didn’t record the reasons in the planning data. The decision notice has them.</p>':''))+
+  '<p style="color:#9fb0c8">'+E(x.desc)+'</p><p><a href="'+gs(x.ref+" "+x.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="/readiness/?ref='+encodeURIComponent(x.ref)+'">Readiness →</a></p></div></details>'}
+async function run(ev){if(ev)ev.preventDefault();var v=$("pq").value.trim(),o=$("po");if(!v)return;o.innerHTML='<p class="pd-note">Finding comparable decisions…</p>';
+ var isRef=!/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/.test(v)&&/\d/.test(v)&&/[\/\-]|\d{4,}/.test(v),body={homes:+$("ph").value||0,tall:$("pt").checked},r;
+ if(isRef){body.ref=v;r=await call(body)}else{var g=await geo(v);if(!g){o.innerHTML='<p class="pd-note">Couldn’t find that place. Try a full London postcode or a planning reference.</p>';return}body.lat=g.lat;body.lon=g.lon;r=await call(body)}
+ if(!r||!r.ok){o.innerHTML='<p class="pd-note">'+(r&&r.error==="offline"?"Couldn’t reach Terrayne. Please try again.":"Precedents aren’t available right now. Please try again shortly.")+'</p>';return}
+ if(r.found===false){o.innerHTML='<p class="pd-note">No scheme of 10+ homes with that reference. Try the site’s postcode instead.</p>';return}
+ if(window.tyTrack)tyTrack("precedent_check",isRef?"ref":"place");
+ var S=r.summary,th=Object.keys(S.themes||{}).sort(function(a,b){return S.themes[b]-S.themes[a]});
+ var lpa=(r.self&&r.self.lpa)||(r.decisions[0]&&r.decisions[0].lpa),B=PJ&&PJ.boroughs&&PJ.boroughs[lpa],bth=B?Object.keys(B.themes).sort(function(a,b){return B.themes[b]-B.themes[a]}).slice(0,4):[];
+ var h='<div class="apc"><div class="eyebrow">'+(r.self?'Comparable to '+E(r.self.site||r.self.ref)+' ('+E(r.self.ref)+')':'Comparable decisions within 2.5 km')+'</div>'+
+  '<div class="lv-k" style="margin-top:10px"><div><b>'+S.compared+'</b><span>closest comparable decisions since '+(new Date().getFullYear()-8)+', by distance and size</span></div><div><b style="color:#3DDC97">'+S.approved+'</b><span>approved</span></div><div><b style="color:#FF8A7A">'+S.refused+'</b><span>refused</span></div><div><b>'+S.allowed+' of '+S.appealed+'</b><span>refusals overturned at appeal</span></div></div>'+
+  (th.length?'<p style="margin:12px 0 0;color:#c9d3e3">Refusals nearby cited: '+th.map(function(t){return '<span class="ss-pill">'+E(lab(t))+' · '+S.themes[t]+'</span>'}).join(" ")+'</p>':'')+
+  (B?'<p class="pd-note">Across '+bl(lpa)+' (last 5 years): '+B.refused+' of '+B.decided+' decisions on 10+ homes refused'+(bth.length?'; most cited: '+bth.map(function(t){return E(lab(t)).toLowerCase()}).join(", "):'')+(B.appealed?'; '+B.allowed+' of '+B.appealed+' appealed refusals won':'')+'.</p>':'')+
+  '<div class="xl" style="margin-top:10px">'+(r.decisions.length?r.decisions.map(row).join(""):'<p class="pd-note">No comparable decisions found nearby.</p>')+'</div>'+
+  (r.more?'<div class="ss-lock" style="margin-top:12px"><b>'+r.more+' more comparable decisions.</b> <span style="color:#c9d3e3">Pro and Team see 15, with refusal reasons and appeal results.</span> <a href="/account.html">Sign in</a> · <a href="/#pricing">See plans</a></div>':'')+'</div>';
+ o.innerHTML=h}
+$("pform").onsubmit=run;
+fetch("/data/precedent.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){PJ=d;if(!d)return;
+ var L=d.london||{},ks=Object.keys(L).filter(function(k){return L[k].refusals>=5}).sort(function(a,b){return L[b].refusals-L[a].refusals});
+ $("plon").innerHTML='<table class="cal" style="width:100%"><tr><th>Reason cited</th><th>Refusals</th><th>Appealed</th><th>Won at appeal</th></tr>'+ks.map(function(k){var v=L[k];return '<tr><td>'+E(lab(k))+'</td><td class="n">'+v.refusals+'</td><td class="n">'+v.appealed+'</td><td class="n">'+(v.appealed>=5?Math.round(v.allowed/v.appealed*100)+"%":"–")+'</td></tr>'}).join("")+'</table><p class="pd-note">'+d.refused.toLocaleString("en-GB")+' refusals of '+d.decided.toLocaleString("en-GB")+' London decisions on 10+ homes in the last five years; reasons recorded for '+d.with_reasons.toLocaleString("en-GB")+'. A refusal can cite several reasons. Won-at-appeal shown where 5+ were appealed.</p>';
+ var Q=new URLSearchParams(location.search);if(Q.get("ref")||Q.get("pc")){$("pq").value=Q.get("ref")||Q.get("pc");if(Q.get("homes"))$("ph").value=Q.get("homes");run()}}).catch(function(){});
+})();</script>"""
+
+
+def precedent_tool(pages_mod, CSS):
+    d = _load("precedent.json")
+    body = f'''<section class="pd-h"><div class="wrap"><div class="crumb"><a href="/">Terrayne</a> › Tools › Precedent check</div>
+<span class="st-chip st-live">Live · free</span> <span class="eyebrow" style="margin-left:10px">Precedent check</span>
+<h1>What got approved near here, what got refused, and why.</h1>
+<p class="ap-lead">The closest comparable London decisions to your site, by distance and size: approved or refused, the reasons the council gave, and whether refusals were overturned at appeal.</p></div></section>
+<section class="ap-s" style="padding-top:6px"><div class="wrap"><div class="apc">
+<form id="pform" class="ex-f" style="grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) auto auto"><label>Postcode, place or planning reference<input id="pq" placeholder="e.g. CR0 1LF or 22/00733/FUL" required></label>
+<label>Homes<input id="ph" type="number" min="10" max="5000" value="100"></label><label style="align-self:center;display:flex;gap:8px;align-items:center;margin-top:18px"><input id="pt" type="checkbox" style="width:auto"> Tall (7+ storeys)</label>
+<button class="btn" type="submit">Find precedents</button></form>
+<p class="pd-note" style="margin-top:10px">Free: the 5 closest. Pro and Team: 15. Also feeds the <a href="/planning-appraisal/">Planning Appraisal</a>.</p></div>
+<div id="po" style="margin-top:12px"></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap"><h2 style="margin:0">Why London refuses housing schemes, and what wins at appeal</h2>
+<div class="apc" id="plon" style="margin-top:12px;overflow-x:auto"><p class="pd-note">Loading…</p></div></div></section>
+<section class="ap-s" style="padding-top:0"><div class="wrap pd-two">
+<div class="apc"><div class="eyebrow">How it works</div><ul class="pd-list">
+<li>Every London decision on 10+ net new homes since 2016 from the GLA Planning London Datahub, approved or refused.</li>
+<li>Comparable means close (within 2.5 km), a similar number of homes, and the same height class (tall or not), from the last eight years.</li>
+<li>Reasons are the council’s own words where recorded, grouped into themes such as height, design, heritage, neighbours, quality of homes, affordable housing and transport.</li></ul></div>
+<div class="apc"><div class="eyebrow">Limits, honestly</div><ul class="pd-list">
+<li>Boroughs record refusal reasons for about a third of refusals, sometimes only as topic labels. The decision notice is the full record.</li>
+<li>A precedent shows what happened, not what will happen: policies change, and every scheme is judged on its own merits. Information, not advice.</li></ul></div></div></section>'''
+    return pages_mod.page("Precedent check: comparable London planning decisions, refusal reasons and appeals | Terrayne",
+                          "Free: the closest comparable London decisions to your site, approved or refused, the council's reasons and appeal results.",
+                          "/precedent/", CSS + SS_CSS + body + PREC_JS)
+
+
 def build(pages_mod, CSS, LIVE_CSS, hero, today_next, more, e_):
     out = {"/stalled-sites/": stalled_tool(pages_mod, CSS + LIVE_CSS), "/exit/": exit_tool(pages_mod, CSS + LIVE_CSS),
-           "/readiness/": readiness_tool(pages_mod, CSS + LIVE_CSS)}
+           "/readiness/": readiness_tool(pages_mod, CSS + LIVE_CSS), "/precedent/": precedent_tool(pages_mod, CSS + LIVE_CSS)}
     out.update(product_pages(pages_mod, CSS, hero, today_next, more, e_))
     return out

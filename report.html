@@ -191,7 +191,7 @@ async function aiRead(d){if(!$("ai-read"))return;
  catch(e){if($("ai-read"))$("ai-read").remove()}}
 function li2(a,f){return (a&&a.length)?'<ul>'+a.map(f).join("")+'</ul>':''}
 var VCL={Supportive:"g",Mixed:"a",Challenging:"r"};
-function appraisalPage(d){return '<div class="page">'+header(d,"Planning Appraisal",plan==="enterprise")+'<h1>'+esc(d.pc)+': Planning Appraisal</h1><p class="sub">'+esc([d.g.ward,d.g.district].filter(Boolean).join(", "))+' · catchment of '+(d.R*1000)+' m</p>'+summary(d)+
+function appraisalPage(d){window._apc=d.pc;return '<div class="page">'+header(d,"Planning Appraisal",plan==="enterprise")+'<h1>'+esc(d.pc)+': Planning Appraisal</h1><p class="sub">'+esc([d.g.ward,d.g.district].filter(Boolean).join(", "))+' · catchment of '+(d.R*1000)+' m</p>'+summary(d)+
  '<div class="ai" id="ap"><div class="aih">TERRAYNE / AI</div><p class="aiw"><i><b></b><b></b><b></b></i>Writing your Planning Appraisal: reading every application filed, approved and refused around '+esc(d.pc)+'. This takes about a minute, so keep this page open.</p><div class="aibar"><em></em></div></div>'+
  '<h2>Schemes nearby</h2>'+schemes(d,12)+sources(d)+'</div>'}
 function renderAppraisal(a){var h='';
@@ -200,6 +200,7 @@ function renderAppraisal(a){var h='';
  var sec=function(t,b){return b?'<h2>'+t+'</h2>'+b:''};
  h+=sec("Site constraints",a.constraints?'<p>'+aiText(a.constraints)+'</p>':'');
  h+=sec("The borough’s planning record",a.borough_record?'<p>'+aiText(a.borough_record)+'</p>':'');
+ h+=sec("Planning precedent nearby",a.precedent?'<p>'+aiText(a.precedent)+'</p><p class="note">Every comparable decision, with the council’s reasons: <a href="/precedent/?pc='+encodeURIComponent(window._apc||"")+'">Precedent check</a>.</p>':'');
  h+=sec("Precedents",li2(a.precedents,function(x){return '<li><span class="ref">'+esc(x.ref)+'</span> '+aiText(x.what)+(x.why_it_matters?' <span class="note">'+aiText(x.why_it_matters)+'</span>':'')+'</li>'}));
  h+=sec("Refused nearby",li2(a.refusals,function(x){return '<li><span class="ref">'+esc(x.ref)+'</span> '+aiText(x.what)+(x.lesson?' <span class="note">'+aiText(x.lesson)+'</span>':'')+'</li>'}));
  h+=sec("Scale of what’s proposed",a.scale?'<p>'+aiText(a.scale)+'</p>':'');
