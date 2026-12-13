@@ -446,7 +446,7 @@ footer .fl{align-items:center}footer .fl a.tmark{color:#fff}.tmark{display:inlin
 .mapexp{position:absolute;top:8px;right:8px;background:rgba(10,20,38,.85);border:1px solid rgba(255,255,255,.14);color:#c9d3e3;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
 .mapexp:hover{color:#fff;border-color:rgba(245,181,68,.4)}
 .mapctl{position:absolute;bottom:8px;right:8px;display:flex;flex-direction:column;gap:4px}
-.mapctl button{width:32px;height:32px;border-radius:10px;background:rgba(10,20,38,.85);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.mapctl button{width:38px;height:38px;touch-action:manipulation;border-radius:10px;background:rgba(10,20,38,.85);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer}
 .maphint{font-size:12.5px;color:var(--mute);margin:10px 0 0}
 .mapp.full{position:fixed;inset:12px;z-index:60;overflow:auto;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax rgba(3,7,15,.75)}
 .mapp.full .mapwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
@@ -479,7 +479,7 @@ html.mapopen{overflow:hidden}
 <script src="assets/config.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://terrayne.co/#org","name":"Terrayne","url":"https://terrayne.co/","logo":"https://terrayne.co/assets/icon-192.png","description":"London property intelligence: planning applications, station use, population and sale prices for developers, site finders and planning consultants.","email":"hello@terrayne.co","areaServed":"London","sameAs":["https://www.linkedin.com/company/terrayne"]},{"@type":"WebSite","@id":"https://terrayne.co/#site","name":"Terrayne","url":"https://terrayne.co/","publisher":{"@id":"https://terrayne.co/#org"}}]}</script>
 <script>function _h(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}</script>
-<script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=13388ffb"><script src="/assets/theme.js?v=b0fb0201"></script>
+<script src="/assets/mapzoom.js?v=ee5860ff"></script><script src="/assets/score.js?v=7b76c3a1"></script><link rel="stylesheet" href="/assets/theme.css?v=13388ffb"><script src="/assets/theme.js?v=b0fb0201"></script>
 <style>
 /* Midnight Ledger homepage (Dec 2026) */
 .lh{position:relative;overflow:hidden;padding:clamp(40px,8vh,84px) 0 clamp(32px,6vh,56px)}
@@ -796,23 +796,10 @@ tip.addEventListener("mouseenter",function(){clearTimeout(hv)});
 svg.addEventListener("click",function(e){var r=e.target.closest&&e.target.closest("rect.ht");if(r){e.stopPropagation();show(r,e)}else if(!(e.target.closest&&e.target.closest("g.mk")))hide()});
 svg.addEventListener("mouseleave",function(e){if(matchMedia("(hover:hover)").matches&&!(e.relatedTarget&&tip.contains(e.relatedTarget)))setTimeout(function(){if(!tip.matches(":hover"))hide()},250)});
 document.addEventListener("click",function(e){if(!tip.hidden&&!tip.contains(e.target)&&!svg.contains(e.target))hide()});
-/* zoom and pan (expanded view and +/- buttons) */
-function zoom(f,cx,cy){var w=VB[2]*f,h=VB[3]*f;if(w>640){w=640;h=440}if(w<120){w=120;h=82.5}cx=cx==null?VB[0]+VB[2]/2:cx;cy=cy==null?VB[1]+VB[3]/2:cy;
- VB=[Math.max(0,Math.min(640-w,cx-(cx-VB[0])*w/VB[2])),Math.max(0,Math.min(440-h,cy-(cy-VB[1])*h/VB[3])),w,h];setVB();hide()}
-function pt(e){var r=svg.getBoundingClientRect();return[VB[0]+(e.clientX-r.left)/r.width*VB[2],VB[1]+(e.clientY-r.top)/r.height*VB[3]]}
-document.getElementById("mapzin").onclick=function(){zoom(.7)};document.getElementById("mapzout").onclick=function(){zoom(1/.7)};
-svg.addEventListener("wheel",function(e){if(!wrap.classList.contains("full"))return;e.preventDefault();var q=pt(e);zoom(e.deltaY<0?.85:1/.85,q[0],q[1])},{passive:false});
-var P={},drag=null,pinch=null;
-svg.addEventListener("pointerdown",function(e){if(VB[2]>=640&&!wrap.classList.contains("full"))return;P[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(P);
- if(ids.length===1)drag={x:e.clientX,y:e.clientY,vb:VB.slice(),moved:false};else if(ids.length===2){var a=P[ids[0]],b=P[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:VB.slice()};drag=null}});
-svg.addEventListener("pointermove",function(e){if(!(e.pointerId in P))return;P[e.pointerId]=[e.clientX,e.clientY];var r=svg.getBoundingClientRect(),ids=Object.keys(P);
- if(pinch&&ids.length===2){var a=P[ids[0]],b=P[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);VB=pinch.vb.slice();zoom(pinch.d/d,VB[0]+VB[2]/2,VB[1]+VB[3]/2);e.preventDefault()}
- else if(drag){var dx=(e.clientX-drag.x)/r.width*VB[2],dy=(e.clientY-drag.y)/r.height*VB[3];if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.moved=true;
-  if(drag.moved){VB[0]=Math.max(0,Math.min(640-VB[2],drag.vb[0]-dx));VB[1]=Math.max(0,Math.min(440-VB[3],drag.vb[1]-dy));setVB();hide()}}});
-function up(e){delete P[e.pointerId];if(Object.keys(P).length<2)pinch=null;if(!Object.keys(P).length)drag=null}
-svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+/* zoom and pan: assets/mapzoom.js (pinch, drag, double-tap, trackpad, buttons) */
+var mz=window.tyMapZoom?tyMapZoom(svg,{wrap:svg.parentNode,onChange:hide,controls:false,zin:document.getElementById("mapzin"),zout:document.getElementById("mapzout"),isFull:function(){return wrap.classList.contains("full")}}):null;
 /* expand */
-var ex=document.getElementById("mapexp");function toggle(on){wrap.classList.toggle("full",on);document.documentElement.classList.toggle("mapopen",on);ex.setAttribute("aria-expanded",on);ex.textContent=on?"✕ Close":"⤢ Expand";if(!on){VB=[0,0,640,440];setVB()}hide()}
+var ex=document.getElementById("mapexp");function toggle(on){wrap.classList.toggle("full",on);document.documentElement.classList.toggle("mapopen",on);ex.setAttribute("aria-expanded",on);ex.textContent=on?"✕ Close":"⤢ Expand";if(!on&&mz)mz.reset(false);if(mz)mz.refresh();hide()}
 ex.onclick=function(){toggle(!wrap.classList.contains("full"))};document.addEventListener("keydown",function(e){if(e.key==="Escape"&&wrap.classList.contains("full"))toggle(false)});
 })();
 

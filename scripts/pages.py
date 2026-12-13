@@ -641,6 +641,7 @@ tip.addEventListener("mouseenter",function(){clearTimeout(hv)});
 svg.addEventListener("click",function(e){var r=e.target.closest&&e.target.closest("rect.ht");if(r){e.stopPropagation();show(r)}else if(!(e.target.closest&&e.target.closest(".mk")))hide()});
 svg.addEventListener("mouseleave",function(e){if(hoverOK()&&!(e.relatedTarget&&tip.contains(e.relatedTarget)))setTimeout(function(){if(!tip.matches(":hover"))hide()},250)});
 document.addEventListener("click",function(e){if(!tip.hidden&&!tip.contains(e.target)&&!svg.contains(e.target))hide()});
+if(window.tyMapZoom)tyMapZoom(svg,{wrap:svg.parentNode,onChange:hide,expand:true});
 })();</script>""")
 
 
@@ -1027,7 +1028,7 @@ def london_page(pub, hist=None):
 <p class="maphint">Every square is about 3 km across, coloured by its Momentum score: brighter means changing faster. Hover or tap one to explore.</p></div>
 {heat_summary()}
 <p class="small muted" style="margin:12px 0 0">Want the score for a specific street? <a href="/#check" style="color:var(--accent)">Check any London postcode</a> for its square’s score and every significant scheme within walking distance, or <a href="/compare.html" style="color:var(--accent)">open the interactive map</a> to zoom in.</p>
-{heat_js()}
+<script src="/assets/mapzoom.js"></script>{heat_js()}
 <h2 style="margin-top:44px">Also tracked</h2><p class="ap-sub">These neighbourhoods are outside this week’s top 10. Their scores, the signals behind them and their trends are included with Pro, and each page shows new planning filings nearby.</p>
 <div class="alist">{locked}</div>
 <div class="ap-cta"><a class="btn" href="/account.html?signup&amp;plan=pro">See every score with Pro</a></div>
