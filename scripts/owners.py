@@ -36,7 +36,9 @@ road rd street st lane ln avenue ave way place pl close gardens gdns garden squa
 drive walk row court ct mews yard parade green view rise gate end side north south east west upper lower new old
 london greater england house houses building buildings block blocks estate centre center unit units flat flats floor
 ground first second third basement land/buildings known as being lying formerly comprising including bounded between
-car parking garages garage depot works industrial premises property properties freehold leasehold title""".split())
+car parking garages garage depot works industrial premises property properties freehold leasehold title
+ltd limited llp plc inc incorporated company co holdings investments investment developments development management group
+spv propco uk nominee nominees trustee trustees services""".split())
 
 
 def norm_pc(p):
@@ -151,19 +153,21 @@ walthamstow hornsey brixton streatham peckham deptford woolwich eltham sidcup er
 chiswick hanwell feltham twickenham wimbledon mitcham morden tooting battersea clapham balham putney hampstead kilburn willesden
 harlesden kingsbury edgware hendon finchley hornchurch upminster chingford edmonton dalston bow poplar canary wharf isle dogs
 whitechapel shoreditch holloway highbury archway kentish town catford norwood penge beckenham orpington barking dagenham surbiton
+elephant castle kenton cricklewood southgate selsdon colindale fortune temple golders hackney bethnal nine elms vauxhall pimlico
 thornton heath purley coulsdon greenford northolt ruislip wood green muswell crouch end forest gate east west north south ham""".split())
 
 
 def street_words(s):
     """Words that are part of a street name in an address: the one to three words before Road, Street, Way..."""
-    w = words(s)
     out = set()
-    for i, x in enumerate(w):
-        if x in SUFFIX:
-            for y in reversed(w[max(0, i - 3):i]):
-                if y[0].isdigit() or y in SUFFIX:
-                    break
-                out.add(y)
+    for seg in re.split(r"[,;()\n]", s or ""):
+        w = words(seg)
+        for i, x in enumerate(w):
+            if x in SUFFIX and i > 0:
+                for y in reversed(w[max(0, i - 3):i]):
+                    if y[0].isdigit() or y in SUFFIX or y in ("the", "and", "of", "off", "at", "to", "land", "rear"):
+                        break
+                    out.add(y)
     return out
 
 
@@ -187,39 +191,50 @@ def match_site(s, titles, near):
     if not dw:
         return []
     named = dw - sw - PLACES  # the site's own name words
+    lead = " ".join(w for w in words(site)[:3] if w != "the")  # e.g. "griffin house"
     pcs = {own_pc} if own_pc else set()
     pcs |= set(near(s.get("lat"), s.get("lon")))
-    found = []
+    cands = []
     for pc in pcs:
-        same = bool(own_pc) and pc == own_pc
         for t in titles.get(pc, []):
-            if t["ten"].lower() != "freehold" or not whole(t["a"]):
+            if t["ten"].lower() == "freehold" and whole(t["a"]) and dw & distinctive(t["a"]):
+                cands.append((pc, t))
+    # a word found in many nearby titles is the street or area ("Temple Fortune", "Addington"): never a site name
+    df = {}
+    for _, t in cands:
+        for w in distinctive(t["a"]) & dw:
+            df[w] = df.get(w, 0) + 1
+    weak = {w for w, n in df.items() if n >= 4 and n / len(cands) >= 0.25}
+    found = []
+    for pc, t in cands:
+        same = bool(own_pc) and pc == own_pc
+        tw = distinctive(t["a"])
+        common = dw & tw
+        tn = numbers(t["a"])
+        if nums and tn and not (nums & tn):
+            continue  # both give house numbers and none agree: a neighbour, not the site
+        num_ok = bool(nums and nums & tn)
+        name_w = common & named - street_words(t["a"]) - weak
+        street_ok = bool(common & sw)
+        phrase = len(lead.split()) >= 2 and lead in " ".join(words(t["a"]))
+        for p in t["props"]:
+            in_name = bool(distinctive(p["name"]) & name_w)
+            if same:
+                ok = len(name_w) >= 2 or (name_w and num_ok) or (street_ok and num_ok) or (name_w and in_name and phrase)
+            else:  # a nearby postcode needs more: two of the site's own name words
+                ok = len(name_w) >= 2
+            if not ok:
                 continue
-            tw = distinctive(t["a"])
-            common = dw & tw
-            if not common:
-                continue
-            tn = numbers(t["a"])
-            if nums and tn and not (nums & tn):
-                continue  # both give house numbers and none agree: a neighbour, not the site
-            num_ok = bool(nums and nums & tn)
-            name_w = common & named
-            street_ok = bool(common & sw)
-            for p in t["props"]:
-                in_name = bool(distinctive(p["name"]) & (named | sw))
-                if same:
-                    ok = len(name_w) >= 2 or (name_w and num_ok) or (street_ok and num_ok) or (name_w and in_name) or (street_ok and in_name and (num_ok or not nums))
-                else:  # a nearby postcode needs more: two of the site's own name words, numbers not disagreeing
-                    ok = len(name_w) >= 2 or (name_w and num_ok and in_name)
-                if not ok:
-                    continue
-                ev = (["same postcode"] if same else ["postcode within 150 m"]) + \
-                     ([f"site name ({', '.join(sorted(name_w))})"] if name_w else []) + \
-                     ([f"street ({', '.join(sorted(common & sw))})"] if street_ok else []) + (["house number"] if num_ok else []) + \
-                     (["owner named after the site"] if in_name else [])
-                found.append((len(ev) + len(name_w), ev, t, p))
+            ev = (["same postcode"] if same else ["postcode within 150 m"]) + \
+                 ([f"site name ({', '.join(sorted(name_w))})"] if name_w else []) + \
+                 ([f"street ({', '.join(sorted(common & sw))})"] if street_ok else []) + (["house number"] if num_ok else []) + \
+                 (["owner named after the site"] if in_name else [])
+            found.append((len(ev) + len(name_w), ev, t, p))
     if not found:
         return []
+    best = max(f[0] for f in found)
+    if len({re.sub(r"\W+", " ", f[3]["name"].upper()) for f in found if f[0] == best}) > 2:
+        return []  # several different owners fit equally well (a business park, a parade): too uncertain to name one
     owners = {}
     for score, ev, t, p in sorted(found, key=lambda x: -x[0]):
         k = re.sub(r"\W+", " ", p["name"].upper()).strip()
