@@ -261,8 +261,9 @@ def build(pages_mod, pub, cm, feed, tline=None):
                         "<b>Grade changes</b> flagged when a site’s timeline risk moves, plus CSV export for credit committees",
                         "<b>Same-day alerts</b> (Team) for big filings, approvals and refusals near every site, and the Monday Brief",
                         "<b>Early Warning</b> (Team): each loan matched to its own planning permission and checked every morning, with emailed warnings and a portfolio PDF. <a href=\"#early-warning\">More below</a>",
+                        "<b>Likely land owner</b> on every matched site, from HM Land Registry, with a warning when it isn’t your borrower",
                         "<b>Stress test</b> (Team): every site 6 or 12 months late, the worst case everywhere, or tougher exits, in one click"],
-                       ["<b>Owners and lenders</b> on matched sites, where Land Registry and Companies House records make a clear match"], "Live today")
+                       ["<b>The owner’s lenders</b>: charges registered at Companies House against the company that owns each site"], "Live today")
     import radar_pages as _rp
     body += _rp.early_warning_section()
     body += more(e, "monitor")
@@ -1050,6 +1051,7 @@ SOURCES = [
      [("London pipeline", "/signals/"), ("Construction Activity Index", "/activity-index/"), ("Postcode check", "/#check")], "Quarterly (new homes), weekly (commercial)", "epc.json"),
     ("Building Safety Regulator", "Gateway 2 approval times for tall buildings", [("Timeline", "/timeline/")], "Each BSR release", None),
     ("HM Land Registry", "Resale and new-build sale prices; UK House Price Index", [("Momentum Index", "/london/"), ("Postcode check", "/#check"), ("Exit", "/exit/")], "Monthly sales, checked weekly", "newbuild.json"),
+    ("HM Land Registry: companies that own property", "Land in London owned by UK and overseas companies (title, tenure, owner, company number), matched to development sites by address", [("Stalled Sites", "/products/stalled-sites/"), ("Early Warning", "/products/monitor/#early-warning")], "Monthly, matched every Monday", "owners.json"),
     ("TfL and Office of Rail and Road", "Station entries and exits; public transport access (PTAL)", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Yearly", None),
     ("Office for National Statistics and Nomis", "Small-area population, Census 2021 tenure", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Yearly", None),
     ("GLA population projections", "Residents per borough, for per-person measures", [("Delivery Index", "/delivery-index/"), ("Construction Activity Index", "/activity-index/")], "Each GLA release", "borough.json"),

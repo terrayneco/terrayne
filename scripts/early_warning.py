@@ -12,7 +12,8 @@ planning reference and the borrower's Companies House number, all optional) it:
   3. checks the programme: Terrayne's expected and worst-case finish against the lender's finish date, and grade moves;
   4. checks the site: every application made on or next to it in the last year (conditions discharged, changes,
      reserved matters, a lawful-start certificate, a new scheme), committee dates and appeals;
-  5. checks the borrower (Companies House): status, overdue accounts or confirmation statement, insolvency, new or
+  5. reads the likely land owner (HM Land Registry company data, scripts/owners.py) and whether it is the borrower;
+  5b. checks the borrower (Companies House): status, overdue accounts or confirmation statement, insolvency, new or
      satisfied charges, director resignations, and Gazette insolvency notices;
   6. reads exit pressure (beta): for-sale homes forecast to finish within 1.5 km around the same time, per year of
      new-build sales in that area, with the largest competing schemes named.
@@ -49,6 +50,16 @@ def private(name):
         p = ROOT / ".cache" / "private" / f"sites-{name}"
         raw = p.read_bytes() if p.exists() else None
     return json.loads(raw) if raw else None
+
+
+_OWN = None
+
+
+def owners():
+    global _OWN
+    if _OWN is None:
+        _OWN = (private("owners.json") or {}).get("owners") or {}
+    return _OWN
 
 
 def ago(iso):
@@ -322,6 +333,24 @@ def check(pl, recs, by_ref, comp, ex, committee, appeals_refs, gazette, stage_fn
                     n0 = g["notices"][0]
                     warn("act", f"gazette:{n0.get('url')}", "borrower", f"Gazette notice: {n0['type']}", f"{g['name'].title()} appears in The Gazette’s insolvency notices.", "The Gazette", n0.get("url"), n0.get("date"))
         bor = {k: bor.get(k) for k in ("number", "name", "status", "created", "url", "charges", "error")}
+    # land owner (HM Land Registry company ownership data, matched by address in scripts/owners.py)
+    own = None
+    if r:
+        own = owners().get(f"{r['lpa']}|{r['ref']}")
+        if own:
+            src = "HM Land Registry company ownership data (matched by address)"
+            o0 = own[0]
+            if re.fullmatch(r"[A-Z0-9]{8}", num) and o0.get("co"):
+                if any((o.get("co") or "").upper() == num for o in own):
+                    warn("good", "owner:borrower", "borrower", "The borrower appears as the registered owner of the land",
+                         f"{o0['name'].title()} holds title {o0['titles'][0]['t']} ({o0['titles'][0]['ten'].lower()}). Matched by address: confirm with the title register.", src)
+                elif o0["conf"] == "high":
+                    warn("watch", "owner:other", "borrower", f"The land looks to be owned by {o0['name'].title()}, not the borrower",
+                         f"HM Land Registry lists {o0['name'].title()} (company {o0['co']}) on title {o0['titles'][0]['t']} at this address. It may be a group company or the land may be under contract: check the title register and the facility documents.",
+                         src, o0.get("ch"))
+            else:
+                warn("info", "owner:likely", "site", f"Likely land owner: {o0['name'].title()}",
+                     f"{'Strong' if o0['conf'] == 'high' else 'Possible'} match ({o0['how']}); title {o0['titles'][0]['t']}. Check the title register before relying on it.", src, o0.get("ch"))
     # exit (beta)
     exr = None
     finish = pl.get("finish") or (fin and fin["exp"])
@@ -337,7 +366,7 @@ def check(pl, recs, by_ref, comp, ex, committee, appeals_refs, gazette, stage_fn
                  f"Within 1.5 km, about {exr['competing']:,} for-sale homes are forecast to finish within a year of {finish[:7]}, against about {exr['sold_per_year']:,} new-build sales a year in the area. Beta: see the published test.",
                  "Terrayne Exit Intelligence (beta): GLA records + HM Land Registry", "https://terrayne.co/exit/")
     lv = {k: sum(1 for w in W if w["level"] == k) for k in LEVELS}
-    return {"match": m, "programme": fin, "borrower": bor, "exit": exr, "summary": lv}, W
+    return {"match": m, "programme": fin, "borrower": bor, "owners": own, "exit": exr, "summary": lv}, W
 
 
 def main():

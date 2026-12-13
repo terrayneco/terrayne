@@ -28,7 +28,7 @@ API = "https://use-land-property-data.service.gov.uk/api/v1"
 CACHE = ROOT / ".cache" / "lr"
 PRIV = ROOT / ".cache" / "private"
 ATTR = ("Contains HM Land Registry data © Crown copyright and database right "
-        f"{dt.date.today().year}. This data is licensed under the Open Government Licence v3.0.")
+        f"{dt.date.today().year}, used under HM Land Registry's licence for this data.")
 
 GENERIC = set("""land site sites plot plots part parts former rear adjoining adjacent to the of and at on in by with
 road rd street st lane ln avenue ave way place pl close gardens gdns garden square sq hill park terrace grove crescent

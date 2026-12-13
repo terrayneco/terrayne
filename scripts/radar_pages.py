@@ -70,22 +70,26 @@ var SG={quiet:"No applications since approval",readying:"Being readied",replanni
 function bl(n){return window.tyBoroughLink?tyBoroughLink(n,E):E(n)}
 function gs(q){return "https://www.google.com/search?q="+encodeURIComponent(q)}
 function rdy(r){if(!r)return "Not checked";return E(r.label)+(r.discharges?" · "+r.discharges+" condition discharge"+(r.discharges>1?"s":"")+" ("+r.approved+" approved"+(r.pending?", "+r.pending+" pending":"")+(r.refused?", "+r.refused+" refused":"")+")":"")+(r.pre?" · "+r.pre+" pre-start conditions":"")+(r.s106?" · section 106 agreement":"")+' · <a href="/readiness/?ref='+encodeURIComponent(r.ref||"")+'">details →</a>'}
+function own(L){if(!L||!L.length)return '<dt>Likely owner</dt><dd style="color:#9fb0c8">No company owner matched by address (the land may be owned by a person, or recorded under another address)</dd>';
+ return '<dt>Likely owner</dt><dd>'+L.map(function(o){return '<b>'+E(o.name)+'</b>'+(o.overseas?' · overseas company'+(o.country?' ('+E(o.country)+')':''):'')+(o.ch?' · <a href="'+E(o.ch)+'" target="_blank" rel="noopener">Companies House '+E(o.co)+'</a>':'')+
+  '<br><span style="color:#9fb0c8;font-size:13px">'+(o.conf==="high"?"Strong match":"Possible match")+': '+E(o.how)+' · title'+(o.titles.length>1?'s ':' ')+o.titles.map(function(t){return E(t.t)+' ('+E(t.ten.toLowerCase())+')'}).join(", ")+'</span>'}).join("<br>")+
+  '<br><span style="color:#9fb0c8;font-size:12px">From HM Land Registry’s company ownership data, matched by address: check the title register before relying on it.</span></dd>'}
 function row(x){if(x.readiness)x.readiness.ref=x.ref;var dl=Math.round((new Date(x.expiry)-Date.now())/864e5),left=dl<0?'<span class="ss-pill exp">expired '+(dl>-45?(-dl)+' days':Math.round(-dl/30.44)+' mo')+' ago</span>':'<span class="ss-pill'+(dl<=183?' high':'')+'">'+(dl<45?dl+' days':Math.round(dl/30.44)+' mo')+' left</span>';
  var acts=(x.activity||[]).map(function(a){return '<li>'+E(a.date)+' · '+E(a.label)+' · ref '+E(a.ref)+(a.text?'<br><span style="color:#9fb0c8">'+E(a.text)+'</span>':'')+'</li>'}).join("");
  return '<details class="xd"><summary class="xs"><b>'+E(x.site||x.ref)+'</b><span><span class="ss-pill '+E(x.priority)+'">'+E(x.priority)+' priority</span>'+left+bl(x.lpa)+' · '+Number(x.homes).toLocaleString("en-GB")+' homes · '+E(SG[x.signal]||x.signal)+'</span></summary>'+
   '<div class="xb"><ul class="ss-act">'+(x.reasons||[]).map(function(r){return "<li>"+E(r)+"</li>"}).join("")+'</ul>'+
   '<dl class="xdl"><dt>Permission</dt><dd>'+E(x.type)+' · ref <span class="mono">'+E(x.ref)+'</span> · decided '+E(x.decision)+'</dd><dt>Expiry</dt><dd>'+E(x.expiry)+' ('+(x.expiry_src==="recorded"?"the borough’s recorded lapse date":"estimated: 3 years from the decision")+')</dd>'+
-  (x.postcode?'<dt>Postcode</dt><dd>'+E(x.postcode)+'</dd>':'')+(x.ownership?'<dt>Land</dt><dd>'+E(x.ownership)+' ownership (planning record)</dd>':'')+(x.affordable_pct!=null?'<dt>Affordable</dt><dd>'+E(x.affordable_pct)+'%</dd>':'')+(x.tall?'<dt>Height</dt><dd>Tall building (7+ storeys or 18 m+)</dd>':'')+
+  (x.postcode?'<dt>Postcode</dt><dd>'+E(x.postcode)+'</dd>':'')+(FULL?own(x.owners):'<dt>Likely owner</dt><dd style="color:#9fb0c8">From HM Land Registry, with Pro and Team</dd>')+(x.ownership?'<dt>Land</dt><dd>'+E(x.ownership)+' ownership (planning record)</dd>':'')+(x.affordable_pct!=null?'<dt>Affordable</dt><dd>'+E(x.affordable_pct)+'%</dd>':'')+(x.tall?'<dt>Height</dt><dd>Tall building (7+ storeys or 18 m+)</dd>':'')+
   '<dt>Readiness</dt><dd>'+rdy(x.readiness)+'</dd>'+
   '<dt>Since approval</dt><dd>'+(acts?'<ul class="ss-act">'+acts+'</ul>':'No applications recorded on or next to the site')+'</dd></dl>'+
   (x.desc?'<p style="color:#9fb0c8">'+E(x.desc)+'</p>':'')+
-  '<p><a href="'+gs(x.ref+" "+x.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="https://search-property-information.service.gov.uk/" target="_blank" rel="noopener">Find the owner: HM Land Registry title search →</a> · <a href="/timeline/">Time this scheme →</a></p></div></details>'}
+  '<p><a href="'+gs(x.ref+" "+x.lpa+" planning")+'" target="_blank" rel="noopener">Council record (search) →</a> · <a href="https://search-property-information.service.gov.uk/" target="_blank" rel="noopener">HM Land Registry title search →</a> · <a href="/timeline/">Time this scheme →</a></p></div></details>'}
 var FULL=null;
 function draw(){var L=FULL||[],b=$("fb").value,s=$("fs").value,g=$("fg").value,p=$("fp").value,h=+$("fh").value||0,q=$("fq").value.trim().toLowerCase();
  var R=L.filter(function(x){return(!b||x.lpa===b)&&(!s||x.stage===s)&&(!g||x.signal===g)&&(!p||x.priority===p)&&x.homes>=h&&(!q||(x.site+" "+x.ref+" "+(x.postcode||"")).toLowerCase().indexOf(q)>=0)});
  $("fn").textContent=R.length.toLocaleString("en-GB")+" of "+L.length.toLocaleString("en-GB")+" sites · "+R.reduce(function(a,x){return a+x.homes},0).toLocaleString("en-GB")+" homes";
  $("fl").innerHTML=R.slice(0,300).map(row).join("")+(R.length>300?'<p class="pd-note">Showing the first 300. Narrow the filters or download the CSV for all of them.</p>':'')}
-function csv(){var L=FULL||[],cols=["priority","stage","months_left","lpa","ref","site","postcode","homes","type","decision","expiry","expiry_src","signal","ownership","affordable_pct","lat","lon"];
+function csv(){var L=(FULL||[]).map(function(x){var o=(x.owners||[])[0];return Object.assign({},x,{owner:o?o.name:"",owner_company_no:o?o.co:"",owner_match:o?o.conf:""})}),cols=["priority","stage","months_left","lpa","ref","site","postcode","homes","type","decision","expiry","expiry_src","signal","ownership","owner","owner_company_no","owner_match","affordable_pct","lat","lon"];
  var t=[cols.join(",")].concat(L.map(function(x){return cols.map(function(c){var v=String(x[c]==null?"":x[c]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")})).join("\n");
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="terrayne-stalled-sites.csv";a.click();if(window.tyTrack)tyTrack("stalled_csv")}
 fetch("/data/stalled.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.totals)return;
@@ -144,7 +148,7 @@ def stalled_tool(pages_mod, CSS):
 <li><b>No start recorded is not the same as not started.</b> A lawful start can be a small piece of work, and boroughs record starts late. Check before you act.</li>
 <li><b>Expiry</b> is the borough’s recorded lapse date where it has one, otherwise 3 years from the decision. Councils can set a different time limit: the decision notice is the legal word.</li>
 <li><b>Priority</b>: high means the permission expires within 12 months (or did in the last year), nothing has been applied for on the site since approval, and it has 20+ homes. Medium covers other quiet or re-planned sites within 2 years.</li>
-<li><b>Owners</b> aren’t in the planning data. The Land Registry link finds the registered owner of a title (a small fee).</li></ul></div>
+<li><b>Likely owners</b> (Pro and Team) come from HM Land Registry’s data on land owned by UK and overseas companies, matched to each site by address, with the title number. Land owned by people isn’t in that data and is never shown. Matching by address can be wrong, so check the title register (a small fee) before relying on it. Contains HM Land Registry data © Crown copyright and database right, used under HM Land Registry’s licence for this data.</li></ul></div>
 <div class="apc"><div class="eyebrow">Where it comes from</div><ul class="pd-list">
 <li>Every London permission of 10+ net new homes decided since 2013, from the GLA Planning London Datahub (London Development Database fields boroughs fill in)</li>
 <li>Recorded starts and completions for each scheme and for each home</li>
@@ -305,10 +309,11 @@ def product_pages(pages_mod, CSS, hero, today_next, more, e_):
                         "<b>What has happened on the site since approval</b>: conditions discharged, reserved matters, amendments, a lawful-start certificate or a new scheme",
                         "<b>Readiness</b> for each site: applications to discharge its conditions, reserved matters and changes that name the permission, with their outcome",
                         "<b>A plain-English read</b> for each site, with its borough’s start rate and links to the council record and the Land Registry",
+                        "<b>Likely owners</b> (Pro and Team): the company that owns the land, from HM Land Registry’s company ownership data, matched by address with its title number and Companies House link",
                         "<b>The free 10</b>, every week, for anyone"],
-                       ["<b>Owners</b>: matching sites to HM Land Registry’s company ownership data, where a company owns the land",
+                       [
                         "<b>Alerts</b> when a site near your watchlist stalls, nears expiry or shows signs of life",
-                        "<b>Company signals</b>: owners and their lenders from Companies House, where a match is clear"], "Live today")
+                        "<b>Owners’ lenders</b>: charges registered at Companies House against the owning company, where a match is clear"], "Live today")
     body += '<section class="ap-s" style="padding-top:0"><div class="wrap"><p class="pd-note">No start recorded doesn’t mean not started: a lawful start can be small, and boroughs record starts late. Councils can set time limits other than 3 years; the decision notice is the legal word. Information, not advice.</p></div></section>'
     body += more(e_, "stalled-sites")
     out["/products/stalled-sites/"] = pages_mod.page("Terrayne Stalled Sites: London permissions with no start | Terrayne",
