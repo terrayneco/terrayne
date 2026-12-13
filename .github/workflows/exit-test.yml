@@ -1,0 +1,30 @@
+name: Exit Intelligence test
+
+on:
+  schedule:
+    - cron: "10 3 2 * *"   # 2nd of each month: re-test whether competing supply has come before weaker new-build prices
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exit-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test Exit pressure against Land Registry prices
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 scripts/exit_test.py --force
+      - name: Commit the test result
+        run: |
+          git config user.name "terrayne-bot"
+          git config user.email "bot@terrayne.co"
+          git add data/exit-test.json || true
+          git diff --cached --quiet || (git commit -m "Exit Intelligence test refresh" && git pull --rebase && git push)

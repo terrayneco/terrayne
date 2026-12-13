@@ -1,6 +1,8 @@
 // Emails Terrayne briefs and alerts. Three ways in:
 //  1. Weekly GitHub Action: header "x-cron-secret: <CRON_SECRET>", body { week: "YYYY-MM-DD" } -> the Monday Brief for every paying user.
 //  2. Daily GitHub Action (scripts/instant.py): x-cron-secret, body { instant: [{ place_id, items }] } -> same-day alerts for Team.
+//  3. Daily GitHub Action (scripts/early_warning.py): x-cron-secret, body { early: [{ place_id, items }] } -> Early Warning emails
+//     (Team and data-licence accounts; same on/off switch as same-day alerts).
 //  3. A signed-in Pro/Team user (account page), body { first: true } -> this week's brief straight away, once per account.
 // Deploy with --no-verify-jwt (cron calls use CRON_SECRET; user calls are checked with their sign-in token).
 import { admin, SITE, cors } from "../_shared/common.ts";
@@ -221,6 +223,52 @@ async function instant(list: { place_id: number; items: Instant[] }[]) {
   return { sent, recipients: byUser.size };
 }
 
+type Early = { level: "act" | "watch"; area: string; title: string; detail?: string; source?: string; url?: string; dated?: string };
+function earlyHtml(name: string, groups: { label: string; items: Early[] }[]) {
+  const col = (l: string) => (l === "act" ? "#ff8a7a" : "#F5B544");
+  const li = (i: Early) => `<li style="margin-bottom:12px"><b style="color:${col(i.level)}">${i.level === "act" ? "Act" : "Watch"}</b> · <b style="color:#fff">${esc(i.title)}</b>` +
+    (i.detail ? `<br>${esc(i.detail)}` : "") + `<br><span style="color:#8c9ab3">${esc(i.source || "")}${i.dated ? ` · ${esc(i.dated)}` : ""}</span>` +
+    (i.url ? ` · <a href="${esc(i.url)}" style="color:#F5B544">source →</a>` : "") + `</li>`;
+  return `<div style="background:#060d1a;padding:32px 16px;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#fff"><div style="max-width:620px;margin:0 auto">
+<img src="https://terrayne.co/assets/email-logo.png" width="180" height="60" alt="Terrayne" style="display:block;border:0;color:#ffffff;font-size:18px;margin:0 0 14px">
+<p style="letter-spacing:.2em;font-size:11px;color:#F5B544;text-transform:uppercase;margin:0 0 8px">Early Warning</p>
+<h1 style="font-size:22px;margin:0 0 16px">${name ? esc(name.split(" ")[0]) + ", s" : "S"}omething changed on ${groups.length > 1 ? `${groups.length} sites in your book` : "a site in your book"}.</h1>
+${groups.map((g) => `<div style="background:#0d1830;border:1px solid #1c2b4d;border-radius:16px;padding:16px 18px;margin:0 0 12px"><p style="font-size:12px;color:#8c9ab3;margin:0 0 8px">${esc(g.label)}</p><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#c8d4e8">${g.items.map(li).join("")}</ul></div>`).join("")}
+<p style="font-size:13px;color:#8c9ab3;margin:20px 0 0"><a href="${SITE}/account.html#places" style="color:#F5B544">Open your loan book</a> · <a href="${SITE}/early-warning/report/" style="color:#F5B544">Portfolio report (PDF)</a> · <a href="${SITE}/account.html#profile" style="color:#F5B544">Turn alerts off</a></p>
+<p style="font-size:11px;color:#52617f">Every warning shows its source and date. “No start recorded” doesn’t mean not started; a Companies House charge may not relate to this site. Information, not advice.</p></div></div>`;
+}
+
+async function early(list: { place_id: number; items: Early[] }[]) {
+  const ids = list.map((x) => x.place_id);
+  const { data: places } = await admin.from("saved_places").select("id,owner,label,postcode").in("id", ids);
+  const byUser = new Map<string, { label: string; items: Early[] }[]>();
+  const users = new Map<string, { email: string; full_name: string }>();
+  for (const x of list) {
+    const p = (places ?? []).find((q) => q.id === x.place_id);
+    if (!p) continue;
+    const { data: team } = await admin.from("profiles").select("id,email,full_name,instant_email,api_access").or(`id.eq.${p.owner},team_owner.eq.${p.owner}`);
+    for (const u of team ?? []) {
+      if (u.instant_email === false || !u.email) continue;
+      const { data: plan } = await admin.rpc("effective_plan", { uid: u.id });
+      if (plan !== "enterprise" && !u.api_access) continue;
+      users.set(u.id, { email: u.email, full_name: u.full_name });
+      const g = byUser.get(u.id) ?? [];
+      g.push({ label: p.label ? `${p.label} (${p.postcode})` : p.postcode, items: x.items.filter((i) => i.level === "act" || i.level === "watch").slice(0, 8) });
+      byUser.set(u.id, g);
+    }
+  }
+  let sent = 0;
+  for (const [id, groups] of byUser) {
+    const u = users.get(id)!;
+    const all = groups.flatMap((g) => g.items);
+    if (!all.length) continue;
+    const acts = all.filter((i) => i.level === "act").length;
+    const subject = `Terrayne Early Warning: ${acts ? `${acts} to act on` : `${all.length} to watch`} · ${groups[0].label}` + (groups.length > 1 ? ` (+${groups.length - 1} more sites)` : "");
+    if (await send(u.email, subject, earlyHtml(u.full_name, groups))) sent++;
+  }
+  return { sent, recipients: byUser.size };
+}
+
 async function firstBrief(req: Request) {
   const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: who } = await admin.auth.getUser(jwt);
@@ -259,6 +307,7 @@ Deno.serve(async (req) => {
     return new Response("forbidden", { status: 403, headers: cors });
   }
   if (Array.isArray(body.instant)) return json(await instant(body.instant));
+  if (Array.isArray(body.early)) return json(await early(body.early));
   const { week } = body;
   const { data: briefs } = await admin.from("briefs").select("area,title,body,data").eq("week", week);
   if (!briefs?.length) return new Response(JSON.stringify({ sent: 0, reason: "no briefs" }));

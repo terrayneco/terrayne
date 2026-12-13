@@ -181,7 +181,7 @@ def record(s, today):
         lat = lon = None
     aff = num(get(s, RES + "affordable_percentage"))
     return {
-        "ref": s.get("lpa_app_no"), "lpa": s.get("lpa_name"), "site": (s.get("site_name") or s.get("street_name") or "").strip()[:120],
+        "ref": s.get("lpa_app_no"), "lpa": s.get("lpa_name"), "site": re.sub(r"\s*[\r\n]+\s*", ", ", (s.get("site_name") or s.get("street_name") or "").strip())[:120],
         "postcode": (s.get("postcode") or "").strip().upper()[:9], "lat": lat, "lon": lon, "homes": homes, "band": band(homes),
         "type": kind(s.get("application_type_full")), "status": status, "decision": dec.isoformat(),
         "valid": (d(s.get("valid_date")) or dec).isoformat(), "expiry": expiry.isoformat(), "expiry_src": exp_src,
@@ -198,7 +198,7 @@ def record(s, today):
 
 # ---------- activity on site since approval ----------
 ACT = [  # (key, label, test on application type + description), first match wins
-    ("lawful", "Lawful start certificate applied for", re.compile(r"lawful development.*existing|certificate of lawful(ness)? (of )?existing|commence(ment|d)? .*(lawful|implemented)|implementation of (planning )?permission|material (start|operation)", re.I)),
+    ("lawful", "Lawful start certificate applied for", re.compile(r"(lawful|certificate).{0,200}(commence|implement|material (start|operation)|works? (have|has) (begun|started))|(commence|implement).{0,120}(lawful|certificate)", re.I)),
     ("discharge", "Conditions being discharged (getting ready to start)", re.compile(r"discharge|details (reserved|pursuant)|pursuant to condition|approval of details|condition\s*\d+.*(details|submission)", re.I)),
     ("reserved", "Reserved matters submitted", re.compile(r"reserved matters", re.I)),
     ("amend", "Changes to the permission applied for", re.compile(r"non[- ]material amendment|minor material amendment|section 73|s\.?73|variation of condition|removal of condition", re.I)),
