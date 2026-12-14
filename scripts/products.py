@@ -459,7 +459,7 @@ function cal(g){var C=(T&&T.calibration)||{},f=C.p50_factor||1,k=C.spread_factor
 
 function run(e){if(e)e.preventDefault();if(!T)return;
   var b=$("tb").value,h=Math.max(10,+$("th").value||10),tall=$("tt").checked,st=$("ts").value,
-      loan=+$("tl").value||0,rate=(+$("tr").value||0)/100,oth=+$("to").value||0,g2=tall?(+$("tg").value||0)*7:0,bd=bandOf(h);
+      loan=+$("tl").value||0,rate=(+$("tr").value||0)/100,oth=+$("to").value||0,bc=+(($("tbc")||{}).value)||0,g2=tall?(+$("tg").value||0)*7:0,bd=bandOf(h);
   var stages=[["planning","Planning decision"],["prestart","Pre-start (conditions, funding, contracts)"],["gw2","Gateway 2 (tall buildings)"],["build","Construction to completion"]];
   var skip={"pre":0,"approved":1,"building":3}[st];
   var P50=0,V=0,html="",why=[];
@@ -475,7 +475,7 @@ function run(e){if(e)e.preventDefault();if(!T)return;
     if(x.n)why.push(s[1]+": typical "+f1(mo(x.p50))+" months, 1 in 10 take "+f1(mo(x.p90))+"+ ("+x.src+", "+x.n+" schemes).");
   });
   $("clock").innerHTML=html;var P90=P50+Math.sqrt(V);
-  var m50=mo(P50),m90=mo(P90),cost=loan*rate/12+oth;
+  var m50=mo(P50),m90=mo(P90),inf=(MK&&MK.build_costs&&MK.build_costs.change_12m_pct!=null)?MK.build_costs.change_12m_pct/100:0,infm=bc&&inf?bc*(Math.pow(1+inf,1/12)-1):0,cost=loan*rate/12+oth+infm;
   $("k50").textContent="Month "+Math.round(m50);$("k90").textContent="Month "+Math.round(m90);$("kc").textContent=cost?gbp(cost):"–";
   $("slip").innerHTML=cost?"If it runs to the worst case, the extra <b>"+f1(m90-m50)+" months</b> would cost about <b>"+gbp((m90-m50)*cost)+"</b> in interest and holding costs.":"Add your loan, rate and monthly costs to price each month of delay.";
   // Grade: this scheme's worst case against London's for the same size, then the borough's record of starting approved schemes
@@ -493,6 +493,7 @@ function run(e){if(e)e.preventDefault();if(!T)return;
   $("out").hidden=false;
   try{if(window.tyTrack)tyTrack("timeline_run",b+"|"+bd)}catch(_){}
 }
+var MK=null;fetch("/data/markets.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){MK=d;var b=d&&d.build_costs;if(b&&$("tbcs"))$("tbcs").textContent="New housing build prices rose "+b.change_12m_pct+"% in the 12 months to "+b.latest+" (ONS). Each month’s delay adds that inflation on what is still to spend.";if(T)run()}).catch(function(){});
 var OF=fetch("/data/official.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){O=d;if(d&&d.gateway2&&$("tg")&&!new URLSearchParams(location.search).get("g2")){$("tg").value=d.gateway2.median_weeks;$("tgs").textContent="The Building Safety Regulator’s latest median for new tall buildings is "+d.gateway2.median_weeks+" weeks (to "+fd(d.gateway2.as_of)+"); the statutory target is 12."}if(T)run()}).catch(function(){});
 fetch("/data/timeline.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){
   if(!d||!d.london){$("tmsg").textContent="The Timeline data is being built. Please check back shortly.";return}
@@ -533,7 +534,8 @@ def timeline_tool(pages_mod):
 <label id="tgw" hidden>Gateway 2 allowance, weeks<input id="tg" type="number" min="0" value="20"><small id="tgs">Building Safety Regulator median for new tall buildings, latest published figure. Use your own if you expect longer.</small></label>
 <div class="row2"><label>Loan (£)<input id="tl" type="number" min="0" step="10000" placeholder="e.g. 8000000" inputmode="numeric"></label>
 <label>Interest rate (% a year)<input id="tr" type="number" min="0" step="0.1" placeholder="e.g. 9.5"></label></div>
-<label>Other holding costs (£ a month)<input id="to" type="number" min="0" step="1000" placeholder="optional" inputmode="numeric"></label>
+<div class="row2"><label>Other holding costs (£ a month)<input id="to" type="number" min="0" step="1000" placeholder="optional" inputmode="numeric"></label>
+<label>Build costs still to spend (£)<input id="tbc" type="number" min="0" step="10000" placeholder="optional" inputmode="numeric"><small id="tbcs">Adds build-cost inflation to the cost of each month’s delay.</small></label></div>
 <button class="btn" type="submit">Work out the timeline</button>
 <small>Information, not advice. Figures are the typical time for similar schemes, and a worst case that only the slowest 1 in 10 exceed. Not a credit rating.</small>
 <p class="ckmsg" id="tmsg" role="status"></p>
@@ -549,7 +551,7 @@ def timeline_tool(pages_mod):
 <div class="slip2" id="report" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b style="color:#fff;font-family:var(--sans)">Timeline Report · £<span id="tprice">249</span></b><br><span style="font-size:13px">An A4 PDF for credit papers, with the comparable past schemes behind it. Included in Team.</span></div>
 <form id="tbuy" style="display:flex;gap:8px;flex-wrap:wrap"><input id="tpc" placeholder="Site postcode" maxlength="9" required style="background:#0b1628;border:1px solid #2c3f66;border-radius:8px;color:#fff;padding:10px 12px;font:inherit;width:150px;text-transform:uppercase"><button class="btn" type="submit">Get the report</button></form></div>
 <p class="ckmsg" id="tbmsg" role="status"></p>
-<p class="pd-note">Estimates are calibrated on how London schemes actually turned out (see our <a href="/track-record/">track record</a>): about half finish by the typical date and about 9 in 10 by the worst case. Delay cost assumes the whole loan is drawn for every extra month; development loans usually draw down during construction. Start and completion dates are as recorded by boroughs; some schemes start without it being recorded. <a href="/products/timeline/">How Timeline works</a></p>
+<p class="pd-note">Estimates are calibrated on how London schemes actually turned out (see our <a href="/track-record/">track record</a>): about half finish by the typical date and about 9 in 10 by the worst case. Delay cost assumes the whole loan is drawn for every extra month; development loans usually draw down during construction. Build-cost inflation, if you give the costs still to spend, uses the ONS construction output price index for new housing over the last 12 months: a national figure, not a quote. Start and completion dates are as recorded by boroughs; some schemes start without it being recorded. <a href="/products/timeline/">How Timeline works</a></p>
 </div></div></section>'''
     return page("Timeline calculator: how long a London development will take, and delay cost | Terrayne",
                 "Free: expected and worst-case timelines for London schemes from borough records, with the cost of each month of delay and an A to D timeline grade.",
@@ -1052,6 +1054,8 @@ SOURCES = [
     ("Building Safety Regulator", "Gateway 2 approval times for tall buildings", [("Timeline", "/timeline/")], "Each BSR release", None),
     ("HM Land Registry", "Resale and new-build sale prices; UK House Price Index", [("Momentum Index", "/london/"), ("Postcode check", "/#check"), ("Exit", "/exit/")], "Monthly sales, checked weekly", "newbuild.json"),
     ("HM Land Registry: companies that own property", "Land in London owned by UK and overseas companies (title, tenure, owner, company number), matched to development sites by address", [("Stalled Sites", "/products/stalled-sites/"), ("Early Warning", "/products/monitor/#early-warning")], "Monthly, matched every Monday", "owners.json"),
+    ("ONS construction output price indices", "How fast new-housing build costs are rising (12-month change)", [("Timeline calculator", "/timeline/")], "Quarterly, checked weekly", "markets.json"),
+    ("ONS Price Index of Private Rents", "Average private rent by London borough, by bedrooms, and its change on a year earlier (official statistics in development)", [("Borough pages", "/borough/"), ("Supply Outlook", "/supply/")], "Monthly, checked weekly", "markets.json"),
     ("TfL and Office of Rail and Road", "Station entries and exits; public transport access (PTAL)", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Yearly", None),
     ("Office for National Statistics and Nomis", "Small-area population, Census 2021 tenure", [("Momentum Index", "/london/"), ("Postcode check", "/#check")], "Yearly", None),
     ("GLA population projections", "Residents per borough, for per-person measures", [("Delivery Index", "/delivery-index/"), ("Construction Activity Index", "/activity-index/")], "Each GLA release", "borough.json"),

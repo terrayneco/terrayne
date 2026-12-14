@@ -106,6 +106,9 @@ def build(pages_mod, css=""):
     fd, bo = _load("feed.json") or {}, _load("borough.json") or {}
     stl, exd = _load("stalled.json") or {}, _load("exit.json") or {}
     prj = _load("precedent.json") or {}
+    mk = _load("markets.json") or {}
+    rents = (mk.get("rents") or {}).get("boroughs") or {}
+    rlon = (mk.get("rents") or {}).get("london") or {}
     PRB = {key(k): v for k, v in (prj.get("boroughs") or {}).items()}
     PLB = prj.get("labels") or {}
     STB = {key(b.get("lpa")): b for b in (stl.get("boroughs") or [])}
@@ -263,6 +266,12 @@ def build(pages_mod, css=""):
                 li.append(f"<li><b>{nf(b['vacant'])}</b> empty homes ({nf(b.get('vacant_long'))} empty for 6+ months, {e(b.get('vacant_year', ''))})</li>")
             if b.get("waiting_list"):
                 li.append(f"<li><b>{nf(b['waiting_list'])}</b> households on the housing waiting list ({e(b.get('waiting_year', ''))})</li>")
+            rr = rents.get(name)
+            if rr and rr.get("rent"):
+                beds = ", ".join(f"{lbl} £{nf(rr[k])}" for k, lbl in (("one", "1-bed"), ("two", "2-bed"), ("three", "3-bed")) if rr.get(k))
+                vs = f"; London £{nf(rlon['rent'])}" if rlon.get("rent") else ""
+                li.append(f"<li>Average private rent <b>£{nf(rr['rent'])}</b> a month" + (f" ({rr['change']:+.1f}% on a year earlier)" if rr.get("change") is not None else "") +
+                          (f": {beds}" if beds else "") + f"{vs} (ONS, {e((mk.get('rents') or {}).get('month', ''))}, official statistics in development)</li>")
             if b.get("pop_now") and b.get("pop_10y"):
                 py = b.get("pop_years") or ["now", "in 10 years"]
                 li.append(f"<li>Population <b>{nf(b['pop_now'])}</b>, projected <b>{nf(b['pop_10y'])}</b> by {e(py[-1])}</li>")
