@@ -345,19 +345,27 @@ def backtest_supply(recs, stage, rate, today):
         v = (_eh.get("boroughs") or {}).get(b)
         return sum(n for d, n in zip(EQ, v) if a <= d < e) if v else None
 
-    def blend(pb, C, w):
-        """Borough factors that keep London's pipeline total but share it out by w x pipeline + (1-w) x certificates."""
+    def blend(pb, C, w, prev=None):
+        """Borough factors that keep London's pipeline total but share it out by w x pipeline + (1-w) x certificates.
+        With prev (recorded completions in 10+ schemes over the previous three years), each borough's certificates are
+        scaled by how many of its certified homes came from such schemes then, pulled towards London's ratio."""
         if w >= 1 or not EQ:
             return {}
         three = dt.timedelta(days=round(3 * 365.25))
         E = {b: epc(b, C - three, C) for b in pb}
+        if prev is not None:
+            R = sum(prev.get(b, 0) for b in E if E[b]) / max(1, sum(v for v in E.values() if v))
+            E = {b: (v * (prev.get(b, 0) + 2000 * R) / (v + 2000) if v else v) for b, v in E.items()}
         have = [b for b in pb if E[b] and pb[b] > 0]
         tp, te = sum(pb[b] for b in have), sum(E[b] for b in have)
         if not tp or not te:
             return {}
         return {b: (w * pb[b] / tp + (1 - w) * E[b] / te) * tp / pb[b] for b in have}
 
-    WS = (1.0, 0.75, 0.5, 0.25, 0.0)
+    WS = (1.0, 0.75, 0.5, 0.25, 0.0, "0.5a", "0.0a")  # "a": certificates scaled by the borough's share from 10+ schemes
+
+    def wv(w):
+        return float(str(w).rstrip("a"))
     try:
         y = lambda k: today - dt.timedelta(days=round(k * 365.25))  # noqa: E731
         # choose the method on an earlier pair of windows, before looking at the test window
@@ -366,10 +374,10 @@ def backtest_supply(recs, stage, rate, today):
         f0 = (a0 / p0) if p0 else 1.0
         val = {}
         for w in WS:
-            m = blend(pb1, y(7), w)
+            m = blend(pb1, y(7), wv(w), ab0 if str(w).endswith("a") else None)
             val[w] = berr(pb1, ab1, lambda b: f0 * m.get(b, 1.0))
         okw = [w for w in WS if val[w] is not None]
-        w_best = min(okw, key=lambda w: val[w]) if okw else 1.0
+        w_best = min(okw, key=lambda w: val[w]) if okw else 1.0  # ties keep the earlier, simpler option
         print(f"supply borough check (learn {y(10)}..{y(7)}, check {y(7)}..{y(4)}): " +
               ", ".join(f"pipeline weight {w}: {val[w]}" for w in WS), file=sys.stderr)
         pA, aA, pbA, abA, nA = p1, a1, pb1, ab1, len(recs)
@@ -377,9 +385,9 @@ def backtest_supply(recs, stage, rate, today):
         pB, aB, pbB, abB, nB = window(y(4), y(1))
         tests = {}
         for w in WS:
-            m = blend(pbB, y(4), w)
+            m = blend(pbB, y(4), wv(w), ab1 if str(w).endswith("a") else None)
             tests[w] = berr(pbB, abB, lambda b: f * m.get(b, 1.0))
-        mB = blend(pbB, y(4), w_best)
+        mB = blend(pbB, y(4), wv(w_best), ab1 if str(w_best).endswith("a") else None)
         fb = (lambda b: f * mB.get(b, 1.0))
         predB = sum(v * fb(b) for b, v in pbB.items())
         errs = sorted(abs(pbB.get(b, 0) * fb(b) - abB[b]) / abB[b] for b in abB if abB[b] >= 300)
@@ -388,7 +396,7 @@ def backtest_supply(recs, stage, rate, today):
               f"; chosen {w_best}", file=sys.stderr)
         # the live forecast uses the same weight, with certificates from the last three years
         pF, _, pbF, _, _ = window(today, today + dt.timedelta(days=round(3 * 365.25)))
-        mF = blend(pbF, today, w_best)
+        mF = blend(pbF, today, wv(w_best), abB if str(w_best).endswith("a") else None)
         bf = {b: f * v for b, v in mF.items()}
         return ({"learn": {"from": y(7).isoformat(), "to": y(4).isoformat(), "forecast": round(pA), "recorded": aA, "schemes": nA},
                  "test": {"from": y(4).isoformat(), "to": y(1).isoformat(), "schemes": nB, "forecast_raw": round(pB), "forecast": round(predB), "recorded": aB,
@@ -397,8 +405,8 @@ def backtest_supply(recs, stage, rate, today):
                           "borough_median_error_pct": round(errs[len(errs) // 2] * 100, 1) if errs else None,
                           "borough_median_error_pipeline_only_pct": round(tests[1.0] * 100, 1) if tests.get(1.0) is not None else None,
                           "borough_median_error_raw_pct": round(raw[len(raw) // 2] * 100, 1) if raw else None, "boroughs_tested": len(errs)},
-                 "factor": round(f, 3), "method": "london" if w_best >= 1 else "certificates",
-                 "pipeline_weight": w_best,
+                 "factor": round(f, 3), "method": "london" if w_best == 1.0 else "certificates",
+                 "pipeline_weight": wv(w_best), "certificates_scaled": str(w_best).endswith("a"),
                  "weights_checked": {str(w): (round(val[w] * 100, 1) if val[w] is not None else None) for w in WS},
                  "weights_tested": {str(w): (round(tests[w] * 100, 1) if tests[w] is not None else None) for w in WS},
                  "borough_factors": {b: round(v, 3) for b, v in bf.items()},
