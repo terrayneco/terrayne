@@ -3,12 +3,13 @@ name: Costs and rents
 on:
   schedule:
     - cron: "40 7 * * 3"   # Wednesdays: ONS construction prices (quarterly) and private rents (monthly)
+    - cron: "10 6 2 * *"   # 2nd of each month: Environment Agency surface-water flood map
   workflow_dispatch:
     inputs:
       mode:
         description: "probe = list sheets; run = build data/markets.json"
         type: choice
-        options: [probe, run, swf-probe]
+        options: [probe, run, swf-probe, swf-test, swf]
         default: probe
 
 permissions:
@@ -17,7 +18,7 @@ permissions:
 jobs:
   markets:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,13 +31,19 @@ jobs:
       - name: Probe flood and schools
         if: inputs.mode == 'swf-probe'
         run: python3 scripts/swf_probe.py
+      - name: Surface water (test, 3 tiles)
+        if: inputs.mode == 'swf-test'
+        run: python3 scripts/swf.py --tiles 4093_2733,4094_2733 && ls -la data/swf && head -c 700 data/swf/4093_2733.json
+      - name: Surface water
+        if: inputs.mode == 'swf' || (github.event_name == 'schedule' && github.event.schedule == '10 6 2 * *')
+        run: python3 scripts/swf.py
       - name: Build
-        if: inputs.mode == 'run' || github.event_name == 'schedule'
+        if: inputs.mode == 'run' || (github.event_name == 'schedule' && github.event.schedule != '10 6 2 * *')
         run: python3 scripts/markets.py
       - name: Commit
-        if: inputs.mode == 'run' || github.event_name == 'schedule'
+        if: inputs.mode == 'run' || inputs.mode == 'swf' || github.event_name == 'schedule'
         run: |
           git config user.name "terrayne-bot"
           git config user.email "bot@terrayne.co"
-          git add data/markets.json || true
+          git add data/markets.json data/swf || true
           git diff --cached --quiet || (git commit -m "Costs and rents (ONS)" && git pull --rebase && git push)
