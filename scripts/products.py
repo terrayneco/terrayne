@@ -127,7 +127,7 @@ FAQS = {
     "/products/supply/": [
         ("Where does the data come from?", "Homes approved, started and completed in schemes of 10+ homes come from London boroughs’ records in the GLA Planning London Datahub. The government’s counts of new homes certified each quarter (EPC register) and net additional homes each year (MHCLG Live Table 122) cover every new home."),
         ("Why are recent quarters marked provisional?", "Boroughs often record starts and completions a year or more late, and big schemes start in a single quarter, so recent figures rise later. Comparisons use settled years only."),
-        ("How good is the forecast?", "It was calibrated on one period and tested on the next three years, which it never saw: London’s total came within about 1%, but a typical borough was off by more than half, so borough figures are rough and the forecast is in beta. The test is on the <a href=\"/supply/\">outlook page</a>."),
+        ("How good is the forecast?", "It was calibrated on one period and tested on the next three years, which it never saw: London’s total came within about 1%. Borough figures are shared out by each borough’s recent energy certificates for new homes, which cut the typical borough miss from about 62% to 45%; that is still too rough to rely on, so the forecast stays in beta. The test is on the <a href=\"/supply/\">outlook page</a>."),
         ("Can I see it by developer?", "Not yet. The planning data doesn’t name applicants, so company-level pipelines need council records and Companies House. They’re being built."),
         ("Is it investment advice?", "No. Supply Outlook is data and analysis only and makes no recommendations to buy or sell any investment."),
     ],
