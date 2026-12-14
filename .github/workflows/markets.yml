@@ -1,0 +1,39 @@
+name: Costs and rents
+
+on:
+  schedule:
+    - cron: "40 7 * * 3"   # Wednesdays: ONS construction prices (quarterly) and private rents (monthly)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe = list sheets; run = build data/markets.json"
+        type: choice
+        options: [probe, run]
+        default: probe
+
+permissions:
+  contents: write
+
+jobs:
+  markets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas openpyxl xlrd
+      - name: Probe
+        if: inputs.mode == 'probe'
+        run: python3 scripts/markets.py --probe
+      - name: Build
+        if: inputs.mode == 'run' || github.event_name == 'schedule'
+        run: python3 scripts/markets.py
+      - name: Commit
+        if: inputs.mode == 'run' || github.event_name == 'schedule'
+        run: |
+          git config user.name "terrayne-bot"
+          git config user.email "bot@terrayne.co"
+          git add data/markets.json || true
+          git diff --cached --quiet || (git commit -m "Costs and rents (ONS)" && git pull --rebase && git push)
