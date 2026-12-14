@@ -1548,6 +1548,8 @@ def report_page(pub, feed):
         "<b>The area’s Momentum score</b>, with all seven signals and whether each is rising or falling",
         "<b>Price headroom</b>: how local prices compare with the rest of London",
         "<b>Demand, opportunities and risks</b>, in plain English",
+        "<b>Site constraints</b>: conservation areas, listed buildings, river and surface-water flood risk, green belt, transport access and more",
+        "<b>The neighbourhood</b>: school places within 1 km, new-build sales, deprivation, local businesses and the borough’s rents and prices",
         "<b>A TERRAYNE / AI read</b> of the area at the top, citing the schemes that matter",
         "<b>17 languages</b>: Chinese, Arabic, French and more, for overseas buyers",
         "<b>Sources and dates</b> for every figure, and a clean A4 PDF to save"])}</div>
