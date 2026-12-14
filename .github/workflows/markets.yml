@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pandas openpyxl xlrd
+      - run: pip install pandas openpyxl xlrd pillow
       - name: Probe
         if: inputs.mode == 'probe'
         run: python3 scripts/markets.py --probe
