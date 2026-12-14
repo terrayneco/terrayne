@@ -406,6 +406,19 @@ def main():
                 continue
         df = pd.read_csv(io.BytesIO(raw), encoding="latin-1", low_memory=False)
         df = df[df["EstablishmentStatus (name)"].astype(str).str.startswith("Open")]
+        capm, capinfo = {}, None
+        try:  # DfE school capacity survey (Explore Education Statistics): places and pupils on roll, by URN
+            cp = pd.read_csv(io.BytesIO(fetch("https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/d99443e1-1258-4894-b705-5bfb51751a37/csv", tries=2)), low_memory=False)
+            cp = cp[cp["region_code"].astype(str) == "E12000007"]
+            cp = cp[cp["time_period"] == cp["time_period"].max()]
+            for _, c in cp.iterrows():
+                try:
+                    capm[int(c["school_urn"])] = (int(float(c["school_places"])), int(float(c["pupils_on_roll_count"])))
+                except (ValueError, TypeError):
+                    continue
+            capinfo = {"source": "DfE school capacity survey", "year": str(cp["time_period"].max()), "schools": len(capm)}
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"School capacity: {type(e).__name__} {e}")
         ofc = next((c for c in df.columns if c.lower().startswith("ofstedrating")), None)
         n = 0
         for _, r in df.iterrows():
@@ -419,9 +432,13 @@ def main():
             ph = "p" if "Primary" in ph else "s" if "Secondary" in ph or "All-through" in ph else "o"
             of = str(r.get(ofc) or "") if ofc else ""
             x, y = tile_xy(lat, lon)
-            put(x, y, "pt", "sc", [round(lat, 5), round(lon, 5), str(r.get("EstablishmentName") or "")[:80], ph, "" if of == "nan" else of])
+            try:
+                cpv = capm.get(int(r["URN"]))
+            except (ValueError, TypeError, KeyError):
+                cpv = None
+            put(x, y, "pt", "sc", [round(lat, 5), round(lon, 5), str(r.get("EstablishmentName") or "")[:80], ph, "" if of == "nan" else of] + (list(cpv) if cpv else []))
             n += 1
-        meta["sc"] = {"label": "Schools", "count": n, "source": "DfE Get Information About Schools"}
+        meta["sc"] = {"label": "Schools", "count": n, "source": "DfE Get Information About Schools", "capacity": capinfo}
     except Exception as e:  # noqa: BLE001
         errors.append(f"Schools: {type(e).__name__} {e}")
         print(f"Schools: FAILED {type(e).__name__} {e}", file=sys.stderr)

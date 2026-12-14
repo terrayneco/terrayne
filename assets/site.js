@@ -33,7 +33,7 @@
       ((d.pt || {}).har || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 250) f.har.push({ d: dd, n: p[2] }); });
       ((d.pt || {}).sw || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 500) f.sw.push({ d: dd, k: p[2], date: p[3] }); });
       (d.no2 || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd < bestN) { bestN = dd; f.no2 = p[2]; } });
-      ((d.pt || {}).sc || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 1000) f.sc.push({ d: dd, n: p[2], ph: p[3], of: p[4] }); });
+      ((d.pt || {}).sc || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 1000) f.sc.push({ d: dd, n: p[2], ph: p[3], of: p[4], pl: p[5], roll: p[6] }); });
       ((d.pt || {}).sh || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd <= 800) f.sh.push({ d: dd, n: p[2], homes: p[3] }); });
       (d.ptal || []).forEach(function (p) { var dd = m(lat, lon, p[0], p[1]); if (dd < best) { best = dd; f.ptal = p[2]; } });
     });
@@ -44,6 +44,18 @@
         .sort(function (a, b) { return a.d - b.d; }).slice(0, 2);
       f.gridDate = grid.generated;
     }
+    try { // surface-water flood risk (Environment Agency RoFSW), 128 x 128 grid per tile, run-length encoded
+      var sw = await J(base + "data/swf/" + t[0] + "_" + t[1] + ".json");
+      if (sw && sw.r) {
+        var N = sw.n, g = new Uint8Array(N * N), i = 0;
+        for (var q = 0; q < sw.r.length; q += 2) { g.fill(sw.r[q], i, i + sw.r[q + 1]); i += sw.r[q + 1]; }
+        var nn = Math.pow(2, Z), rr = lat * Math.PI / 180,
+          fx = ((lon + 180) / 360 * nn - t[0]) * N, fy = ((1 - Math.log(Math.tan(rr) + 1 / Math.cos(rr)) / Math.PI) / 2 * nn - t[1]) * N,
+          cx = Math.floor(fx), cy = Math.floor(fy), at = g[cy * N + cx] || 0, near = at;
+        for (var yy = cy - 2; yy <= cy + 2; yy++) for (var xx = cx - 2; xx <= cx + 2; xx++) if (xx >= 0 && yy >= 0 && xx < N && yy < N && g[yy * N + xx] > near) near = g[yy * N + xx];
+        f.swf = { at: at, near: near };
+      }
+    } catch (e) { }
     f.lb.sort(function (a, b) { return a.d - b.d; }); f.bf.sort(function (a, b) { return a.d - b.d; }); f.sh.sort(function (a, b) { return a.d - b.d; }); f.sc.sort(function (a, b) { return a.d - b.d; });
     return f;
   }
@@ -143,6 +155,10 @@
     var h = o.light ? '<div class="tysite light"><h2>Site constraints and designations</h2><small style="color:#5a6475;font-size:11px;letter-spacing:.08em">AT THE POSTCODE POINT</small>'
       : '<div class="panel tysite" style="margin-top:18px"><small class="mono" style="color:#9fb0c8;font-size:11px">SITE CONSTRAINTS AND DESIGNATIONS · AT THIS POINT</small>';
     h += '<div class="tys-g">';
+    if (f.swf) {
+      var SWB = ["Very low or none", "Low", "Medium", "High"], sv = Math.max(f.swf.at, f.swf.near);
+      h += '<div class="tys-k' + (sv >= 2 ? ' on' : '') + '"><span>Surface water flood risk</span><b>' + (f.swf.at ? SWB[f.swf.at] + ' at the site' : sv ? SWB[sv] + ' <em>within about 50 m</em>' : SWB[0]) + (f.swf.at && f.swf.near > f.swf.at ? ' <em>' + SWB[f.swf.near] + ' within about 50 m</em>' : '') + '</b><i>Environment Agency surface water map: high is more than a 3.3% chance each year, medium 1% to 3.3%, low 0.1% to 1%. Indicative, not for a single property; councils may ask for a drainage strategy where it is medium or high.</i></div>';
+    }
     h += '<div class="tys-k"><span>Public transport access (PTAL)</span><b>' + (f.ptal ? esc(f.ptal) + ' <em>' + (PTAL[f.ptal] || "") + '</em>' : '–') + '</b></div>';
     var on = ROWS.filter(function (r) { return f.inside[r[0]]; }), off = ROWS.filter(function (r) { var L = (f.layers || {})[r[0]]; return !f.inside[r[0]] && L && L.count > 0; });
     on.forEach(function (r) {
@@ -166,6 +182,9 @@
     if (f.sc.length) {
       var pr = f.sc.filter(function (o) { return o.ph === "p"; }), se = f.sc.filter(function (o) { return o.ph === "s"; });
       h += '<div class="tys-k"><span>Schools within 1 km</span><b>' + pr.length + ' primary, ' + se.length + ' secondary<em>nearest: ' + esc(f.sc[0].n) + ', ' + Math.round(f.sc[0].d) + ' m' + (f.sc[0].of ? ' · Ofsted ' + esc(f.sc[0].of) : '') + '</em></b></div>';
+      var cap = function (L) { var pl = 0, ro = 0, k = 0; L.forEach(function (o) { if (o.pl > 0 && o.roll != null) { pl += o.pl; ro += o.roll; k++; } }); return k ? { pl: pl, sp: pl - ro, k: k } : null; },
+        cp = cap(pr), cs = cap(se), pc = function (c) { return c.sp >= 0 ? c.sp.toLocaleString("en-GB") + ' spare places (' + Math.round(c.sp / c.pl * 100) + '% of ' + c.pl.toLocaleString("en-GB") + ')' : 'over capacity by ' + (-c.sp).toLocaleString("en-GB") + ' pupils'; };
+      if (cp || cs) h += '<div class="tys-k' + ((cp && cp.sp < 0.02 * cp.pl) || (cs && cs.sp < 0.02 * cs.pl) ? ' on' : '') + '"><span>School places within 1 km</span><b>' + (cp ? 'Primary: ' + pc(cp) : '') + (cp && cs ? '<br>' : '') + (cs ? 'Secondary: ' + pc(cs) : '') + '</b><i>DfE school capacity survey, latest year. Few spare places can mean a bigger education contribution in a section 106 agreement.</i></div>';
     }
     if (f.sh.length) { var tot = f.sh.reduce(function (a, o) { return a + (+o.homes || 0); }, 0); h += '<div class="tys-k"><span>London Plan housing sites (SHLAA)</span><b>' + f.sh.length + ' within 800 m' + (tot ? ' <em>about ' + tot.toLocaleString("en-GB") + ' homes of capacity; nearest ' + (f.sh[0].n && !isRef(f.sh[0].n) ? esc(tc(f.sh[0].n)) + ', ' : '') + Math.round(f.sh[0].d) + ' m</em>' : '') + '</b></div>'; }
     h += '</div>';
