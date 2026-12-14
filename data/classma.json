@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13",
+ "generated": "2026-12-14",
  "boroughs": [
   {
    "borough": "Barnet",
@@ -23,8 +23,8 @@
    "borough": "Islington",
    "filed_12m": 24,
    "homes_12m": 134,
-   "decided_24m": 66,
-   "approval_rate": 0.652,
+   "decided_24m": 65,
+   "approval_rate": 0.646,
    "median_days": 55,
    "pending": 10
   },
@@ -50,8 +50,8 @@
    "borough": "Richmond",
    "filed_12m": 19,
    "homes_12m": 37,
-   "decided_24m": 39,
-   "approval_rate": 0.821,
+   "decided_24m": 38,
+   "approval_rate": 0.816,
    "median_days": 50,
    "pending": 6
   },
@@ -77,8 +77,8 @@
    "borough": "Haringey",
    "filed_12m": 15,
    "homes_12m": 35,
-   "decided_24m": 27,
-   "approval_rate": 0.852,
+   "decided_24m": 26,
+   "approval_rate": 0.846,
    "median_days": 56,
    "pending": 3
   },
@@ -284,7 +284,7 @@
  "london": {
   "filed_12m": 319,
   "homes_12m": 3196,
-  "approval_rate": 0.709,
+  "approval_rate": 0.708,
   "median_days": 56
  },
  "latest": [

@@ -122,6 +122,21 @@
     "Hammersmith": 67,
     "Stratford": 66
    }
+  },
+  {
+   "d": "2026-12-14",
+   "a": {
+    "Ilford": 80,
+    "Wembley": 74,
+    "Nine Elms": 70,
+    "Croydon": 70,
+    "Elephant": 69,
+    "Tottenham Hale": 68,
+    "Brent Cross": 67,
+    "Hammersmith": 67,
+    "Stratford": 66,
+    "Old Kent Road": 66
+   }
   }
  ]
 }
