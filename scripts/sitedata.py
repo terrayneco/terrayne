@@ -409,7 +409,7 @@ def main():
         capm, capinfo = {}, None
         try:  # DfE school capacity survey (Explore Education Statistics): places and pupils on roll, by URN
             cp = pd.read_csv(io.BytesIO(fetch("https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/d99443e1-1258-4894-b705-5bfb51751a37/csv", tries=2)), low_memory=False)
-            cp = cp[cp["region_code"].astype(str) == "E12000007"]
+            cp = cp[cp["new_la_code"].astype(str).str.startswith("E09")]  # London boroughs (regions here are Inner/Outer London)
             cp = cp[cp["time_period"] == cp["time_period"].max()]
             for _, c in cp.iterrows():
                 try:
