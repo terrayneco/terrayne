@@ -51,9 +51,9 @@
         for (var q = 0; q < sw.r.length; q += 2) { g.fill(sw.r[q], i, i + sw.r[q + 1]); i += sw.r[q + 1]; }
         var nn = Math.pow(2, Z), rr = lat * Math.PI / 180,
           fx = ((lon + 180) / 360 * nn - t[0]) * N, fy = ((1 - Math.log(Math.tan(rr) + 1 / Math.cos(rr)) / Math.PI) / 2 * nn - t[1]) * N,
-          cx = Math.floor(fx), cy = Math.floor(fy), at = g[cy * N + cx] || 0, near = at;
-        for (var yy = cy - 2; yy <= cy + 2; yy++) for (var xx = cx - 2; xx <= cx + 2; xx++) if (xx >= 0 && yy >= 0 && xx < N && yy < N && g[yy * N + xx] > near) near = g[yy * N + xx];
-        f.swf = { at: at, near: near };
+          cx = Math.floor(fx), cy = Math.floor(fy), at = g[cy * N + cx] || 0, mh = 0, all = 0;
+        for (var yy = cy - 2; yy <= cy + 2; yy++) for (var xx = cx - 2; xx <= cx + 2; xx++) if (xx >= 0 && yy >= 0 && xx < N && yy < N) { all++; if (g[yy * N + xx] >= 2) mh++; }
+        f.swf = { at: at, share: all ? Math.round(mh / all * 100) : 0 };
       }
     } catch (e) { }
     f.lb.sort(function (a, b) { return a.d - b.d; }); f.bf.sort(function (a, b) { return a.d - b.d; }); f.sh.sort(function (a, b) { return a.d - b.d; }); f.sc.sort(function (a, b) { return a.d - b.d; });
@@ -156,8 +156,8 @@
       : '<div class="panel tysite" style="margin-top:18px"><small class="mono" style="color:#9fb0c8;font-size:11px">SITE CONSTRAINTS AND DESIGNATIONS · AT THIS POINT</small>';
     h += '<div class="tys-g">';
     if (f.swf) {
-      var SWB = ["Very low or none", "Low", "Medium", "High"], sv = Math.max(f.swf.at, f.swf.near);
-      h += '<div class="tys-k' + (sv >= 2 ? ' on' : '') + '"><span>Surface water flood risk</span><b>' + (f.swf.at ? SWB[f.swf.at] + ' at the site' : sv ? SWB[sv] + ' <em>within about 50 m</em>' : SWB[0]) + (f.swf.at && f.swf.near > f.swf.at ? ' <em>' + SWB[f.swf.near] + ' within about 50 m</em>' : '') + '</b><i>Environment Agency surface water map: high is more than a 3.3% chance each year, medium 1% to 3.3%, low 0.1% to 1%. Indicative, not for a single property; councils may ask for a drainage strategy where it is medium or high.</i></div>';
+      var SWB = ["Very low or none", "Low", "Medium", "High"], sh = f.swf.share;
+      h += '<div class="tys-k' + (f.swf.at >= 2 || sh >= 20 ? ' on' : '') + '"><span>Surface water flood risk</span><b>' + SWB[f.swf.at] + ' at the postcode point' + (sh >= 20 ? ' <em>medium or high across about ' + sh + '% of the land within 50 m</em>' : sh > 0 ? ' <em>some medium or high patches within 50 m</em>' : '') + '</b><i>Environment Agency surface water map: high is more than a 3.3% chance each year, medium 1% to 3.3%, low 0.1% to 1%. Indicative, not for a single property; councils may ask for a drainage strategy where it is medium or high.</i></div>';
     }
     h += '<div class="tys-k"><span>Public transport access (PTAL)</span><b>' + (f.ptal ? esc(f.ptal) + ' <em>' + (PTAL[f.ptal] || "") + '</em>' : '–') + '</b></div>';
     var on = ROWS.filter(function (r) { return f.inside[r[0]]; }), off = ROWS.filter(function (r) { var L = (f.layers || {})[r[0]]; return !f.inside[r[0]] && L && L.count > 0; });
