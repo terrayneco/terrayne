@@ -80,12 +80,21 @@ def api(path):
         raise SystemExit("LR_API_KEY is not set (GitHub secret).")
     req = urllib.request.Request(f"{API}{path}", headers={"Authorization": key, "Accept": "application/json",
                                                           "User-Agent": "Terrayne/1.0 (+https://terrayne.co; hello@terrayne.co)"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        body = e.read()[:400].decode("utf-8", "replace")
-        raise SystemExit(f"Land Registry API {path}: HTTP {e.code}: {body}")
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            body = e.read()[:400].decode("utf-8", "replace")
+            if e.code >= 500 and attempt < 4:  # Land Registry's gateway has brief outages: wait and retry
+                time.sleep(30 * (attempt + 1))
+                continue
+            raise SystemExit(f"Land Registry API {path}: HTTP {e.code}: {body}")
+        except (urllib.error.URLError, TimeoutError) as e:
+            if attempt < 4:
+                time.sleep(30 * (attempt + 1))
+                continue
+            raise SystemExit(f"Land Registry API {path}: {e}")
 
 
 def full_file(ds):
