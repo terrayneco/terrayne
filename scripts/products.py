@@ -325,7 +325,7 @@ resource=usage      your calls today and your daily limit</div>
         ("How long, and what do I tell the lender?", "A likely and worst-case finish and a grade lenders can read.", "Timeline calculator", "/timeline/")],
         [("How developers use Terrayne", "/developers/"), ("Planning Appraisal", "/planning-appraisal/")])
     body += sol("funds", "Funds & investors", "Read the London pipeline early.", "See where London’s new homes are coming, and where places are changing, before the market does.", [
-        ("How many homes are coming, and when?", "New homes forecast by quarter for London and every borough, by tenure.", "Supply Outlook, beta", "/supply/"),
+        ("How many homes are coming, and when?", "New homes forecast by quarter for London and every borough, by tenure.", "Supply Outlook", "/supply/"),
         ("Where is London changing?", "A weekly score of how fast each neighbourhood is changing, with price headroom.", "Momentum Index", "/london/"),
         ("Which boroughs actually deliver?", "Planning speed, start rates and homes built, ranked.", "Delivery Index", "/delivery-index/"),
         ("Where are the opportunities?", "Permissions with no start, nearing expiry, and the company that owns the land.", "Stalled Sites", "/stalled-sites/")],
@@ -333,12 +333,12 @@ resource=usage      your calls today and your daily limit</div>
     body += sol("agents", "Estate & letting agents", "Know your patch better than anyone.", "Back up valuations and listings with what’s planned nearby, and hear about it first.", [
         ("What’s planned near this home?", "Every significant scheme within walking distance, with constraints.", "Postcode check, free", "/#check"),
         ("What’s new this week?", "New filings and decisions in your areas, by 7am every Monday.", "Monday Brief", "/monday-brief/"),
-        ("What new homes are coming to my patch?", "Completions forecast by borough and quarter.", "Supply Outlook, beta", "/supply/"),
+        ("What new homes are coming to my patch?", "Completions forecast by borough and quarter.", "Supply Outlook", "/supply/"),
         ("Something to hand a client?", "A one-off A4 report for any postcode, £12.", "Postcode Report", "/postcode-report/")],
         [("Start free", "/account.html?signup"), ("See plans", "/#pricing")])
     body += sol("retail", "Retail, leisure & services", "Open where customers are about to arrive.", "Count the homes and workspace coming near any site, years before people move in.", [
         ("How many people are coming?", "Homes and workspace planned within walking distance.", "Postcode check, free", "/#check"),
-        ("When will they arrive?", "New homes forecast to finish by quarter in each borough.", "Supply Outlook, beta", "/supply/"),
+        ("When will they arrive?", "New homes forecast to finish by quarter in each borough.", "Supply Outlook", "/supply/"),
         ("Which areas are taking off?", "Neighbourhoods changing fastest, weekly.", "Momentum Index", "/london/"),
         ("Watch a shortlist", "Alerts when something big is filed or decided near your sites.", "Monitor", "/products/monitor/")],
         [("Start free", "/account.html?signup"), ("See plans", "/#pricing")])
