@@ -13,7 +13,7 @@ API_URL = "https://wpkfxynevyaxmiikzgsb.supabase.co/functions/v1/api"
 # slug, name, status ("live" | "beta" | "build"), one-line promise
 PRODUCTS = [
     ("property", "Terrayne Property", "live", "Where London is changing, and what’s planned around any site."),
-    ("supply", "Terrayne Supply Outlook", "livebeta", "London’s housing pipeline: homes approved, started and completed, and a forecast (beta) of what finishes next."),
+    ("supply", "Terrayne Supply Outlook", "live", "London’s housing pipeline: homes approved, started and completed, and a forecast (beta) of what finishes next."),
     ("live", "Terrayne Odds", "beta", "Approval odds for London schemes, and the reasons they move."),
     ("timeline", "Terrayne Timeline", "live", "How long a London scheme will really take, what delay will cost, and an A to D grade."),
     ("stalled-sites", "Terrayne Stalled Sites", "live", "London sites with permission and no start, ranked by expiry."),
