@@ -331,36 +331,80 @@ def backtest_supply(recs, stage, rate, today):
     def berr(pb, ab, fac):
         e = sorted(abs(pb.get(b, 0) * fac(b) - ab[b]) / ab[b] for b in ab if ab[b] >= 300)
         return e[len(e) // 2] if e else None
+    # Energy certificates for new homes (MHCLG/EPC table NB1, data/official.json epc_history) are recorded within weeks,
+    # so a borough's recent certified homes say how much it has really been finishing. Borough figures blend the
+    # pipeline's share of London's total with each borough's share of recent certificates; London's total stays the
+    # pipeline's (it tested within about 1%). The blend weight is chosen on an earlier window, then tested.
+    try:
+        _eh = json.loads((ROOT / "data" / "official.json").read_text()).get("epc_history") or {}
+    except Exception:  # noqa: BLE001
+        _eh = {}
+    EQ = [dt.date(int(q[:4]), 3 * int(q[-1]) - 2, 1) for q in _eh.get("quarters", [])]
+
+    def epc(b, a, e):
+        v = (_eh.get("boroughs") or {}).get(b)
+        return sum(n for d, n in zip(EQ, v) if a <= d < e) if v else None
+
+    def blend(pb, C, w):
+        """Borough factors that keep London's pipeline total but share it out by w x pipeline + (1-w) x certificates."""
+        if w >= 1 or not EQ:
+            return {}
+        three = dt.timedelta(days=round(3 * 365.25))
+        E = {b: epc(b, C - three, C) for b in pb}
+        have = [b for b in pb if E[b] and pb[b] > 0]
+        tp, te = sum(pb[b] for b in have), sum(E[b] for b in have)
+        if not tp or not te:
+            return {}
+        return {b: (w * pb[b] / tp + (1 - w) * E[b] / te) * tp / pb[b] for b in have}
+
+    WS = (1.0, 0.75, 0.5, 0.25, 0.0)
     try:
         y = lambda k: today - dt.timedelta(days=round(k * 365.25))  # noqa: E731
         # choose the method on an earlier pair of windows, before looking at the test window
         p0, a0, pb0, ab0, _ = window(y(10), y(7))
         p1, a1, pb1, ab1, _ = window(y(7), y(4))
         f0 = (a0 / p0) if p0 else 1.0
-        bf0 = bfac(pb0, ab0, f0)
-        v_lon, v_bor = berr(pb1, ab1, lambda b: f0), berr(pb1, ab1, lambda b: bf0.get(b, f0))
-        # Dec 2026: borough factors cut the typical borough miss only slightly (62% -> 59%) and made London's total
-        # 9% out instead of 0.5% on the unseen window, so the single London factor stays. Kept here to re-test.
-        use_bor = False and v_lon is not None and v_bor is not None and v_bor < v_lon
-        print(f"supply method check (learn {y(10)}..{y(7)}, check {y(7)}..{y(4)}): London factor {v_lon}, borough factors {v_bor}", file=sys.stderr)
+        val = {}
+        for w in WS:
+            m = blend(pb1, y(7), w)
+            val[w] = berr(pb1, ab1, lambda b: f0 * m.get(b, 1.0))
+        okw = [w for w in WS if val[w] is not None]
+        w_best = min(okw, key=lambda w: val[w]) if okw else 1.0
+        print(f"supply borough check (learn {y(10)}..{y(7)}, check {y(7)}..{y(4)}): " +
+              ", ".join(f"pipeline weight {w}: {val[w]}" for w in WS), file=sys.stderr)
         pA, aA, pbA, abA, nA = p1, a1, pb1, ab1, len(recs)
         f = (aA / pA) if pA else 1.0
-        bf = bfac(pbA, abA, f) if use_bor else {}
         pB, aB, pbB, abB, nB = window(y(4), y(1))
-        fb = (lambda b: bf.get(b, f))
+        tests = {}
+        for w in WS:
+            m = blend(pbB, y(4), w)
+            tests[w] = berr(pbB, abB, lambda b: f * m.get(b, 1.0))
+        mB = blend(pbB, y(4), w_best)
+        fb = (lambda b: f * mB.get(b, 1.0))
         predB = sum(v * fb(b) for b, v in pbB.items())
         errs = sorted(abs(pbB.get(b, 0) * fb(b) - abB[b]) / abB[b] for b in abB if abB[b] >= 300)
         raw = sorted(abs(pbB.get(b, 0) - abB[b]) / abB[b] for b in abB if abB[b] >= 300)
+        print(f"supply borough test ({y(4)}..{y(1)}): " + ", ".join(f"pipeline weight {w}: {tests[w]}" for w in WS) +
+              f"; chosen {w_best}", file=sys.stderr)
+        # the live forecast uses the same weight, with certificates from the last three years
+        pF, _, pbF, _, _ = window(today, today + dt.timedelta(days=round(3 * 365.25)))
+        mF = blend(pbF, today, w_best)
+        bf = {b: f * v for b, v in mF.items()}
         return ({"learn": {"from": y(7).isoformat(), "to": y(4).isoformat(), "forecast": round(pA), "recorded": aA, "schemes": nA},
                  "test": {"from": y(4).isoformat(), "to": y(1).isoformat(), "schemes": nB, "forecast_raw": round(pB), "forecast": round(predB), "recorded": aB,
                           "london_error_pct": round((predB - aB) / aB * 100, 1) if aB else None,
                           "london_error_raw_pct": round((pB - aB) / aB * 100, 1) if aB else None,
                           "borough_median_error_pct": round(errs[len(errs) // 2] * 100, 1) if errs else None,
+                          "borough_median_error_pipeline_only_pct": round(tests[1.0] * 100, 1) if tests.get(1.0) is not None else None,
                           "borough_median_error_raw_pct": round(raw[len(raw) // 2] * 100, 1) if raw else None, "boroughs_tested": len(errs)},
-                 "factor": round(f, 3), "method": "borough" if use_bor else "london",
+                 "factor": round(f, 3), "method": "london" if w_best >= 1 else "certificates",
+                 "pipeline_weight": w_best,
+                 "weights_checked": {str(w): (round(val[w] * 100, 1) if val[w] is not None else None) for w in WS},
+                 "weights_tested": {str(w): (round(tests[w] * 100, 1) if tests[w] is not None else None) for w in WS},
                  "borough_factors": {b: round(v, 3) for b, v in bf.items()},
-                 "note": "Calibrated on the older window, tested on the newer one it never saw. Boroughs record completions late, so "
-                         "recorded figures are floors; read the error as indicative."}, (bf, f))
+                 "note": "London's total comes from the pipeline, calibrated on the older window and tested on the newer one it never saw. "
+                         "Borough figures share that total out using each borough's recent energy certificates for new homes, with the mix "
+                         "chosen on an earlier window. Boroughs record completions late, so recorded figures are floors; read the error as indicative."}, (bf, f))
     except Exception as e:  # noqa: BLE001
         print("supply test skipped:", e, file=sys.stderr)
         return None, ({}, 1.0)

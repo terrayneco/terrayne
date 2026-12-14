@@ -206,6 +206,8 @@ def main():
         lon = [sum(v.get(q, 0) for v in series.values()) for q in last]
         out["epc_new_homes"] = {"quarters": last, "london": lon, "latest": qs[-1],
                                 "note": "Energy certificates lodged for new dwellings (new builds, conversions and changes of use). A certificate is needed before a new home is occupied, so this is the most up-to-date official count of homes being finished."}
+        hq = [q for q in qs if q >= "2012 Q1"]  # full history, used to test Supply Outlook's borough figures
+        out["epc_history"] = {"quarters": hq, "boroughs": {b: [v.get(q, 0) for q in hq] for b, v in series.items()}}
         for b, v in series.items():
             if b not in B:
                 continue
