@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14",
+ "generated": "2026-12-15",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
@@ -325,7 +325,7 @@
   },
   {
    "borough": "Kensington & Chelsea",
-   "site": "Royal Hospital, South Grounds",
+   "site": "South Grounds, Royal Hospital, Royal Hospital Road",
    "ref": "PP/26/06222",
    "kind": "major",
    "homes": 0,
@@ -335,9 +335,9 @@
    "summary": "9,900 m² of commercial space proposed.",
    "why": "9,900 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −6 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Temporary use of The South Grounds of the Royal Hospital Chelsea for an design event, to take place in September each year for five years (2027 – 2031…",
-   "lat": 51.48584,
-   "lon": -0.15524
+   "description": "Temporary use of The South Grounds of the Royal Hospital Chelsea for a design event, to take place in September each year for five years (2027 - 2031…",
+   "lat": 51.48585,
+   "lon": -0.15523
   },
   {
    "borough": "Barking & Dagenham",

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14",
+ "generated": "2026-12-15",
  "boroughs": [
   {
    "borough": "Barnet",
@@ -14,10 +14,10 @@
    "borough": "Croydon",
    "filed_12m": 31,
    "homes_12m": 831,
-   "decided_24m": 68,
-   "approval_rate": 0.735,
-   "median_days": 84,
-   "pending": 8
+   "decided_24m": 69,
+   "approval_rate": 0.739,
+   "median_days": 80,
+   "pending": 7
   },
   {
    "borough": "Islington",
@@ -57,12 +57,12 @@
   },
   {
    "borough": "Westminster",
-   "filed_12m": 17,
+   "filed_12m": 18,
    "homes_12m": 150,
    "decided_24m": 53,
    "approval_rate": 0.774,
    "median_days": 53,
-   "pending": 3
+   "pending": 4
   },
   {
    "borough": "Ealing",
@@ -282,7 +282,7 @@
   }
  ],
  "london": {
-  "filed_12m": 319,
+  "filed_12m": 320,
   "homes_12m": 3196,
   "approval_rate": 0.708,
   "median_days": 56
