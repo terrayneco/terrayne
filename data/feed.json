@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15",
+ "generated": "2026-12-16",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
@@ -269,7 +269,7 @@
    "status": "Pending",
    "valid": "2026-11-23",
    "summary": "350 new homes and 15,114 m² of commercial space proposed.",
-   "why": "If built, about 860 new residents. 15,114 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 65/100, −4 in 12 months).",
+   "why": "If built, about 860 new residents, one of the largest housing filings in London in the last two months. 15,114 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 65/100, −4 in 12 months).",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
    "description": "Redevelopment of the site, involving the demolition of all existing buildings, to provide three separate blocks ranging from 6 to 8 storeys comprising…",
    "lat": 51.48258,
@@ -338,22 +338,6 @@
    "description": "Temporary use of The South Grounds of the Royal Hospital Chelsea for a design event, to take place in September each year for five years (2027 - 2031…",
    "lat": 51.48585,
    "lon": -0.15523
-  },
-  {
-   "borough": "Barking & Dagenham",
-   "site": "Vicarage Field Shopping Centre",
-   "ref": "26/01518/OUTALL",
-   "kind": "major",
-   "homes": 1862,
-   "commercial_m2": 109910,
-   "status": "Pending",
-   "valid": "2026-11-19",
-   "summary": "1,862 new homes and 109,910 m² of commercial space proposed.",
-   "why": "If built, about 4,600 new residents, one of the largest housing filings in London in the last two months. 109,910 m² of new commercial space, which can bring jobs and footfall. It sits in one of London’s faster-changing areas (Momentum 75/100, +1 in 12 months).",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Outline planning application (all matters reserved) for demolition of existing buildings and structures and the comprehensive, phased, mixed-use development of…",
-   "lat": 51.53818,
-   "lon": 0.08181
   },
   {
    "borough": "Islington",
@@ -482,6 +466,22 @@
    "description": "Redevelopment of the site to provide a three to four storey building comprising fourteen apartments. The scheme includes private and communal amenity space…",
    "lat": 51.51711,
    "lon": 0.19152
+  },
+  {
+   "borough": "Lambeth",
+   "site": "Jennings House",
+   "ref": "26/03312/FUL",
+   "kind": "major",
+   "homes": 12,
+   "commercial_m2": 0,
+   "status": "Pending",
+   "valid": "2026-11-11",
+   "summary": "12 new homes proposed.",
+   "why": "If built, about 30 new residents. It sits in an area that is changing (Momentum 55/100, −5 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Change of use of existing hostel accommodation into a 12-bedroom residential House in Multiple Occupation (HMO) (sui generis). (Retrospective)",
+   "lat": 51.46325,
+   "lon": -0.12855
   }
  ]
 }
