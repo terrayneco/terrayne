@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-16",
+ "generated": "2026-12-17",
  "boroughs": [
   {
    "borough": "Croydon",
    "filed_12m": 32,
-   "homes_12m": 831,
+   "homes_12m": 832,
    "decided_24m": 70,
    "approval_rate": 0.743,
    "median_days": 76,
@@ -14,17 +14,17 @@
    "borough": "Barnet",
    "filed_12m": 32,
    "homes_12m": 283,
-   "decided_24m": 50,
-   "approval_rate": 0.76,
-   "median_days": 57,
-   "pending": 12
+   "decided_24m": 51,
+   "approval_rate": 0.765,
+   "median_days": 58,
+   "pending": 11
   },
   {
    "borough": "Islington",
-   "filed_12m": 25,
-   "homes_12m": 137,
-   "decided_24m": 66,
-   "approval_rate": 0.636,
+   "filed_12m": 23,
+   "homes_12m": 131,
+   "decided_24m": 65,
+   "approval_rate": 0.646,
    "median_days": 55,
    "pending": 10
   },
@@ -39,12 +39,12 @@
   },
   {
    "borough": "Hammersmith & Fulham",
-   "filed_12m": 19,
-   "homes_12m": 523,
-   "decided_24m": 58,
-   "approval_rate": 0.586,
-   "median_days": 76,
-   "pending": 24
+   "filed_12m": 20,
+   "homes_12m": 524,
+   "decided_24m": 57,
+   "approval_rate": 0.579,
+   "median_days": 75,
+   "pending": 25
   },
   {
    "borough": "Richmond",
@@ -59,10 +59,10 @@
    "borough": "Westminster",
    "filed_12m": 18,
    "homes_12m": 150,
-   "decided_24m": 53,
-   "approval_rate": 0.774,
+   "decided_24m": 54,
+   "approval_rate": 0.759,
    "median_days": 53,
-   "pending": 4
+   "pending": 3
   },
   {
    "borough": "Ealing",
@@ -74,15 +74,6 @@
    "pending": 12
   },
   {
-   "borough": "Lambeth",
-   "filed_12m": 15,
-   "homes_12m": 52,
-   "decided_24m": 18,
-   "approval_rate": 0.667,
-   "median_days": 161,
-   "pending": 8
-  },
-  {
    "borough": "Haringey",
    "filed_12m": 15,
    "homes_12m": 35,
@@ -90,6 +81,15 @@
    "approval_rate": 0.846,
    "median_days": 56,
    "pending": 3
+  },
+  {
+   "borough": "Lambeth",
+   "filed_12m": 13,
+   "homes_12m": 50,
+   "decided_24m": 17,
+   "approval_rate": 0.647,
+   "median_days": 140,
+   "pending": 8
   },
   {
    "borough": "Greenwich",
@@ -102,12 +102,12 @@
   },
   {
    "borough": "Kingston",
-   "filed_12m": 11,
-   "homes_12m": 42,
+   "filed_12m": 12,
+   "homes_12m": 45,
    "decided_24m": 19,
    "approval_rate": 0.684,
    "median_days": 56,
-   "pending": 0
+   "pending": 1
   },
   {
    "borough": "Hackney",
@@ -282,12 +282,20 @@
   }
  ],
  "london": {
-  "filed_12m": 323,
-  "homes_12m": 3200,
-  "approval_rate": 0.709,
+  "filed_12m": 321,
+  "homes_12m": 3197,
+  "approval_rate": 0.708,
   "median_days": 56
  },
  "latest": [
+  {
+   "borough": "Kingston",
+   "site": "Penrhyn Road",
+   "homes": 3,
+   "status": "Pending",
+   "valid": "2026-12-14",
+   "ref": "26/02638/PAMA"
+  },
   {
    "borough": "Croydon",
    "site": "2-2A Lower Road Kenley",
@@ -375,14 +383,6 @@
    "status": "Pending",
    "valid": "2026-10-20",
    "ref": "26/02971/GPDO"
-  },
-  {
-   "borough": "Lambeth",
-   "site": "Singer Mews Development Control Pseudo Street",
-   "homes": 6,
-   "status": "Refused",
-   "valid": "2026-10-16",
-   "ref": "26/03042/P3MA"
   }
  ]
 }
