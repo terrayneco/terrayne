@@ -1,8 +1,40 @@
 {
- "generated": "2026-12-18",
+ "generated": "2026-12-19",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
+  {
+   "borough": "Barnet",
+   "site": "Barnet Post Office",
+   "ref": "26/4553/PNE",
+   "kind": "ma",
+   "homes": 9,
+   "commercial_m2": 0,
+   "status": "Pending",
+   "valid": "2026-12-17",
+   "summary": "Offices or shops proposed for conversion to 9 homes.",
+   "why": "It sits in an area that is changing (Momentum 65/100, −9 in 12 months). Barnet approves 76% of office-to-home conversions, typically in 60 days. No decision yet: worth watching.",
+   "next": "Check the council record for the applicant and whether prior approval was granted.",
+   "description": "Change of use from commercial (Class E) to 9no. self-contained flats (Class C3). Associated refuse/recycling and cycle storage",
+   "lat": 51.65382,
+   "lon": -0.20197
+  },
+  {
+   "borough": "Westminster",
+   "site": "242-246 Woolworth House",
+   "ref": "26/08471/FULL",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 5115,
+   "status": "Pending",
+   "valid": "2026-12-11",
+   "summary": "5,115 m² of commercial space proposed.",
+   "why": "5,115 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, −3 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "The flexible use of part of the lower ground, ground and first floor levels of the building as either office (Class E(g)) or educational use (Class F1).",
+   "lat": 51.52143,
+   "lon": -0.16356
+  },
   {
    "borough": "Richmond",
    "site": "Kingston Road",
@@ -18,6 +50,22 @@
    "description": "Development comprising a two-storey detached building comprising seven flats and a two bedroom detached dwelling to the rear of the site with associated…",
    "lat": 51.42147,
    "lon": -0.31891
+  },
+  {
+   "borough": "Kingston",
+   "site": "Bryson House Horace Road",
+   "ref": "26/02563/FUL",
+   "kind": "major",
+   "homes": 40,
+   "commercial_m2": 0,
+   "status": "Pending",
+   "valid": "2026-12-09",
+   "summary": "40 new homes proposed.",
+   "why": "If built, about 100 new residents. It sits in an area that is changing (Momentum 68/100, +7 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Demolition of vacant building and redevelopment of the site to provide a 4-storey building comprising residential apartments (Use Class C3) together with…",
+   "lat": 51.40501,
+   "lon": -0.29641
   },
   {
    "borough": "Lewisham",
@@ -212,6 +260,22 @@
    "lon": -0.09906
   },
   {
+   "borough": "Brent",
+   "site": "20-22 Watkin Road, Wembley",
+   "ref": "26/2991",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 18100,
+   "status": "Pending",
+   "valid": "2026-11-30",
+   "summary": "18,100 m² of commercial space proposed.",
+   "why": "18,100 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 69/100, +3 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Demolition of existing buildings and redevelopment to provide a new mixed-use building, comprising Purpose Built Shared Living (Sui Generis) and industrial…",
+   "lat": 51.56016,
+   "lon": -0.27493
+  },
+  {
    "borough": "Westminster",
    "site": "Grosvenor Street",
    "ref": "26/08109/FULL",
@@ -242,22 +306,6 @@
    "description": "Partial demolition, comprehensive refurbishment, and extension of the existing Arlington House including the reconfiguration of existing residential (Class C3)…",
    "lat": 51.50652,
    "lon": -0.14092
-  },
-  {
-   "borough": "Brent",
-   "site": "20-22 Watkin Road, Wembley",
-   "ref": "26/2991",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 18100,
-   "status": "Pending",
-   "valid": "2026-11-30",
-   "summary": "18,100 m² of commercial space proposed.",
-   "why": "18,100 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 69/100, +3 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Demolition of existing buildings and redevelopment to provide a new mixed-use building, comprising Purpose Built Shared Living (Sui Generis) and industrial…",
-   "lat": 51.56016,
-   "lon": -0.27493
   },
   {
    "borough": "Kingston",
@@ -404,22 +452,6 @@
    "lon": 0.02114
   },
   {
-   "borough": "Kensington & Chelsea",
-   "site": "South Grounds, Royal Hospital, Royal Hospital Road",
-   "ref": "PP/26/06222",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 9900,
-   "status": "Pending",
-   "valid": "2026-11-20",
-   "summary": "9,900 m² of commercial space proposed.",
-   "why": "9,900 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −6 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Temporary use of The South Grounds of the Royal Hospital Chelsea for a design event, to take place in September each year for five years (2027 - 2031…",
-   "lat": 51.48585,
-   "lon": -0.15523
-  },
-  {
    "borough": "Newham",
    "site": "Crescent Wharf",
    "ref": "26/02411/FUL",
@@ -436,52 +468,20 @@
    "lon": 0.02729
   },
   {
-   "borough": "Islington",
-   "site": "Former Clerkenwell Fire Station",
-   "ref": "P2026/3025/LBC",
+   "borough": "Kensington & Chelsea",
+   "site": "South Grounds, Royal Hospital, Royal Hospital Road",
+   "ref": "PP/26/06222",
    "kind": "major",
    "homes": 0,
-   "commercial_m2": 4753,
+   "commercial_m2": 9900,
    "status": "Pending",
-   "valid": "2026-11-18",
-   "summary": "4,753 m² of commercial space proposed.",
-   "why": "4,753 m² of new commercial space, which can bring jobs and footfall. It sits in one of London’s faster-changing areas (Momentum 75/100, −1 in 12 months). No decision yet: worth watching.",
+   "valid": "2026-11-20",
+   "summary": "9,900 m² of commercial space proposed.",
+   "why": "9,900 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −6 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Restoration and refurbishment of the grade II* listed former fire station building, including internal and external alterations; the erection of an infill…",
-   "lat": 51.52459,
-   "lon": -0.11047
-  },
-  {
-   "borough": "Hounslow",
-   "site": "Edison Primary School",
-   "ref": "P/2026/3263",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 1307,
-   "status": "Pending",
-   "valid": "2026-11-18",
-   "summary": "1,307 m² of commercial space proposed.",
-   "why": "1,307 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 59/100, unchanged over 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Erection of two storey building for use as residential home (Use Class C2) for children with disabilities and a short-break facility with car parking…",
-   "lat": 51.47925,
-   "lon": -0.38078
-  },
-  {
-   "borough": "Westminster",
-   "site": "Beaumont Street",
-   "ref": "26/07806/FULL",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 7187,
-   "status": "Pending",
-   "valid": "2026-11-17",
-   "summary": "7,187 m² of commercial space proposed.",
-   "why": "7,187 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, −3 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Alterations at roof level including removal of existing plant and some roof structures and installation of consolidated new plant behind mansard and vertical…",
-   "lat": 51.52078,
-   "lon": -0.15032
+   "description": "Temporary use of The South Grounds of the Royal Hospital Chelsea for a design event, to take place in September each year for five years (2027 - 2031…",
+   "lat": 51.48585,
+   "lon": -0.15523
   }
  ]
 }
