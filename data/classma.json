@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19",
+ "generated": "2026-12-20",
  "boroughs": [
   {
    "borough": "Barnet",
@@ -66,10 +66,10 @@
   },
   {
    "borough": "Ealing",
-   "filed_12m": 16,
-   "homes_12m": 593,
-   "decided_24m": 39,
-   "approval_rate": 0.846,
+   "filed_12m": 14,
+   "homes_12m": 205,
+   "decided_24m": 37,
+   "approval_rate": 0.838,
    "median_days": 56,
    "pending": 12
   },
@@ -128,15 +128,6 @@
    "pending": 4
   },
   {
-   "borough": "Newham",
-   "filed_12m": 9,
-   "homes_12m": 226,
-   "decided_24m": 21,
-   "approval_rate": 0.429,
-   "median_days": 55,
-   "pending": 1
-  },
-  {
    "borough": "Bexley",
    "filed_12m": 9,
    "homes_12m": 41,
@@ -149,8 +140,8 @@
    "borough": "Sutton",
    "filed_12m": 9,
    "homes_12m": 34,
-   "decided_24m": 14,
-   "approval_rate": 0.786,
+   "decided_24m": 13,
+   "approval_rate": 0.769,
    "median_days": 56,
    "pending": 2
   },
@@ -164,22 +155,22 @@
    "pending": 4
   },
   {
-   "borough": "Redbridge",
-   "filed_12m": 8,
-   "homes_12m": 81,
-   "decided_24m": 13,
-   "approval_rate": 0.692,
-   "median_days": 49,
-   "pending": 2
-  },
-  {
    "borough": "Southwark",
    "filed_12m": 8,
    "homes_12m": 39,
-   "decided_24m": 10,
-   "approval_rate": 0.9,
-   "median_days": 36,
+   "decided_24m": 9,
+   "approval_rate": 0.889,
+   "median_days": 35,
    "pending": 3
+  },
+  {
+   "borough": "Newham",
+   "filed_12m": 7,
+   "homes_12m": 224,
+   "decided_24m": 20,
+   "approval_rate": 0.45,
+   "median_days": 55,
+   "pending": 1
   },
   {
    "borough": "Hounslow",
@@ -189,6 +180,15 @@
    "approval_rate": 0.576,
    "median_days": 56,
    "pending": 4
+  },
+  {
+   "borough": "Redbridge",
+   "filed_12m": 6,
+   "homes_12m": 59,
+   "decided_24m": 12,
+   "approval_rate": 0.667,
+   "median_days": 49,
+   "pending": 2
   },
   {
    "borough": "Camden",
@@ -221,8 +221,8 @@
    "borough": "Merton",
    "filed_12m": 1,
    "homes_12m": 0,
-   "decided_24m": 24,
-   "approval_rate": 0.792,
+   "decided_24m": 23,
+   "approval_rate": 0.783,
    "median_days": 55,
    "pending": 3
   },
@@ -282,9 +282,9 @@
   }
  ],
  "london": {
-  "filed_12m": 324,
-  "homes_12m": 3411,
-  "approval_rate": 0.706,
+  "filed_12m": 318,
+  "homes_12m": 2999,
+  "approval_rate": 0.705,
   "median_days": 56
  },
  "latest": [

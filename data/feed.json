@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19",
+ "generated": "2026-12-20",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
@@ -18,6 +18,22 @@
    "description": "Change of use from commercial (Class E) to 9no. self-contained flats (Class C3). Associated refuse/recycling and cycle storage",
    "lat": 51.65382,
    "lon": -0.20197
+  },
+  {
+   "borough": "Hammersmith & Fulham",
+   "site": "Lawn House Shepherd's Bush Green",
+   "ref": "P/2026/02706/FUL",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 2194,
+   "status": "Pending",
+   "valid": "2026-12-17",
+   "summary": "2,194 m² of commercial space proposed.",
+   "why": "2,194 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 67/100, +1 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Conversion and extension of existing office (Class E) building for a Hotel (Class C1) with an ancillary restaurant and bar at ground floor & basement and…",
+   "lat": 51.50506,
+   "lon": -0.22514
   },
   {
    "borough": "Westminster",
@@ -466,22 +482,6 @@
    "description": "Temporary change of use of the existing site from Class B8 and erection of enclosure over rear service yard to facilitate; padel courts and ancillary cafe…",
    "lat": 51.5017,
    "lon": 0.02729
-  },
-  {
-   "borough": "Kensington & Chelsea",
-   "site": "South Grounds, Royal Hospital, Royal Hospital Road",
-   "ref": "PP/26/06222",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 9900,
-   "status": "Pending",
-   "valid": "2026-11-20",
-   "summary": "9,900 m² of commercial space proposed.",
-   "why": "9,900 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −6 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Temporary use of The South Grounds of the Royal Hospital Chelsea for a design event, to take place in September each year for five years (2027 - 2031…",
-   "lat": 51.48585,
-   "lon": -0.15523
   }
  ]
 }
