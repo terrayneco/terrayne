@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20",
+ "generated": "2026-12-21",
  "boroughs": [
   {
    "borough": "Barnet",
@@ -59,8 +59,8 @@
    "borough": "Westminster",
    "filed_12m": 18,
    "homes_12m": 150,
-   "decided_24m": 54,
-   "approval_rate": 0.759,
+   "decided_24m": 52,
+   "approval_rate": 0.75,
    "median_days": 53,
    "pending": 3
   },
@@ -131,8 +131,8 @@
    "borough": "Bexley",
    "filed_12m": 9,
    "homes_12m": 41,
-   "decided_24m": 21,
-   "approval_rate": 0.667,
+   "decided_24m": 20,
+   "approval_rate": 0.65,
    "median_days": 55,
    "pending": 4
   },
@@ -221,8 +221,8 @@
    "borough": "Merton",
    "filed_12m": 1,
    "homes_12m": 0,
-   "decided_24m": 23,
-   "approval_rate": 0.783,
+   "decided_24m": 22,
+   "approval_rate": 0.773,
    "median_days": 55,
    "pending": 3
   },
@@ -284,7 +284,7 @@
  "london": {
   "filed_12m": 318,
   "homes_12m": 2999,
-  "approval_rate": 0.705,
+  "approval_rate": 0.703,
   "median_days": 56
  },
  "latest": [
