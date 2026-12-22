@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21",
+ "generated": "2026-12-22",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
@@ -31,13 +31,29 @@
    "summary": "2,194 m² of commercial space proposed.",
    "why": "2,194 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 67/100, +1 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Conversion and extension of existing office (Class E) building for a Hotel (Class C1) with an ancillary restaurant and bar at ground floor & basement and…",
+   "description": "Erection of a part one/part three storey extension plus plant to the main building at roof level following removal of existing plant; Erection of a part…",
    "lat": 51.50506,
    "lon": -0.22514
   },
   {
+   "borough": "Sutton",
+   "site": "H G Wells Ph Cheam Common Road",
+   "ref": "DM2026/01271",
+   "kind": "major",
+   "homes": 20,
+   "commercial_m2": 984,
+   "status": "Pending",
+   "valid": "2026-12-11",
+   "summary": "20 new homes and 984 m² of commercial space proposed.",
+   "why": "If built, about 50 new residents. It sits in a quieter area, so it could be an early sign of change (Momentum 44/100, −19 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Demolition of the existing buildings and erection of a detached two storey building with accommodation in the roof space including lift overruns and rooflights…",
+   "lat": 51.37279,
+   "lon": -0.23207
+  },
+  {
    "borough": "Westminster",
-   "site": "242-246 Woolworth House",
+   "site": "Woolworth House",
    "ref": "26/08471/FULL",
    "kind": "major",
    "homes": 0,
@@ -47,7 +63,7 @@
    "summary": "5,115 m² of commercial space proposed.",
    "why": "5,115 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 58/100, −2 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "The flexible use of part of the lower ground, ground and first floor levels of the building as either office (Class E(g)) or educational use (Class F1).",
+   "description": "Flexible use of part of the lower ground, ground and first floor levels of the building as either office (Class E(g)) or educational use (Class F1).",
    "lat": 51.52143,
    "lon": -0.16356
   },
@@ -466,22 +482,6 @@
    "description": "The construction of 258 residential dwellings comprising 238 apartments and 20 houses, with associated access, vehicle parking, cycle parking, landscaping…",
    "lat": 51.46024,
    "lon": 0.02114
-  },
-  {
-   "borough": "Newham",
-   "site": "Crescent Wharf",
-   "ref": "26/02411/FUL",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 2255,
-   "status": "Pending",
-   "valid": "2026-11-20",
-   "summary": "2,255 m² of commercial space proposed.",
-   "why": "2,255 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 63/100, −7 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Temporary change of use of the existing site from Class B8 and erection of enclosure over rear service yard to facilitate; padel courts and ancillary cafe…",
-   "lat": 51.5017,
-   "lon": 0.02729
   }
  ]
 }
