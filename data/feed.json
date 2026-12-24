@@ -1,8 +1,24 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-24",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
+  {
+   "borough": "Kingston",
+   "site": "Development At Thames Side Wharf",
+   "ref": "26/02668/FUL",
+   "kind": "major",
+   "homes": 145,
+   "commercial_m2": 456,
+   "status": "Pending",
+   "valid": "2026-12-23",
+   "summary": "145 new homes and 456 m² of commercial space proposed.",
+   "why": "If built, about 360 new residents. It sits in an area that is changing (Momentum 69/100, +8 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Comprehensive redevelopment of the site to provide a residential-led mixed-use development comprising residential accommodation (Use Class C3) and commercial…",
+   "lat": 51.4122,
+   "lon": -0.30708
+  },
   {
    "borough": "Barnet",
    "site": "Barnet Post Office",
@@ -13,7 +29,7 @@
    "status": "Pending",
    "valid": "2026-12-17",
    "summary": "Offices or shops proposed for conversion to 9 homes.",
-   "why": "It sits in an area that is changing (Momentum 67/100, −6 in 12 months). Barnet approves 76% of office-to-home conversions, typically in 60 days. No decision yet: worth watching.",
+   "why": "It sits in an area that is changing (Momentum 67/100, −6 in 12 months). Barnet approves 76% of office-to-home conversions, typically in 58 days. No decision yet: worth watching.",
    "next": "Check the council record for the applicant and whether prior approval was granted.",
    "description": "Change of use from commercial (Class E) to 9no. self-contained flats (Class C3). Associated refuse/recycling and cycle storage",
    "lat": 51.65382,
@@ -194,6 +210,22 @@
    "description": "Phased development for the demolition of all buildings and structures to existing basement slab level, erection of a new building comprising 1 basement level…",
    "lat": 51.51518,
    "lon": -0.07826
+  },
+  {
+   "borough": "Newham",
+   "site": "Newham Sixth Form College",
+   "ref": "26/02517/FUL",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 1081,
+   "status": "Pending",
+   "valid": "2026-12-07",
+   "summary": "1,081 m² of commercial space proposed.",
+   "why": "1,081 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −15 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Proposed demolition of Blocks B2, B3 and B4 and erection of new 3 storey teaching block, landscaped courtyard and additional cycle parking",
+   "lat": 51.52211,
+   "lon": 0.03005
   },
   {
    "borough": "Greenwich",
@@ -450,38 +482,6 @@
    "description": "Redevelopment of the site, involving the demolition of all existing buildings, to provide three separate blocks ranging from 6 to 8 storeys comprising…",
    "lat": 51.48258,
    "lon": -0.11526
-  },
-  {
-   "borough": "Lambeth",
-   "site": "Novotel Hotel Lambeth Road",
-   "ref": "26/03452/FUL",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 7375,
-   "status": "Pending",
-   "valid": "2026-11-23",
-   "summary": "7,375 m² of commercial space proposed.",
-   "why": "7,375 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 65/100, −1 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Removal of existing rooftop plant, extension of the existing hotel (Use Class C1) comprising a three-storey upward extension and new rooftop plant enclosure, a…",
-   "lat": 51.49449,
-   "lon": -0.11873
-  },
-  {
-   "borough": "Greenwich",
-   "site": "The Huntsman Sports Club, Manor Way, Blackheath, Greenwich",
-   "ref": "26/2314/F",
-   "kind": "major",
-   "homes": 258,
-   "commercial_m2": 27453,
-   "status": "Pending",
-   "valid": "2026-11-20",
-   "summary": "258 new homes and 27,453 m² of commercial space proposed.",
-   "why": "If built, about 640 new residents. 27,453 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 72/100, +10 in 12 months).",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "The construction of 258 residential dwellings comprising 238 apartments and 20 houses, with associated access, vehicle parking, cycle parking, landscaping…",
-   "lat": 51.46024,
-   "lon": 0.02114
   }
  ]
 }
