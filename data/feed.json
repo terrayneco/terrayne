@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
@@ -29,7 +29,7 @@
    "status": "Pending",
    "valid": "2026-12-17",
    "summary": "Offices or shops proposed for conversion to 9 homes.",
-   "why": "It sits in an area that is changing (Momentum 67/100, −6 in 12 months). Barnet approves 76% of office-to-home conversions, typically in 58 days. No decision yet: worth watching.",
+   "why": "It sits in an area that is changing (Momentum 67/100, −6 in 12 months). Barnet approves 76% of office-to-home conversions, typically in 60 days. No decision yet: worth watching.",
    "next": "Check the council record for the applicant and whether prior approval was granted.",
    "description": "Change of use from commercial (Class E) to 9no. self-contained flats (Class C3). Associated refuse/recycling and cycle storage",
    "lat": 51.65382,
@@ -52,6 +52,22 @@
    "lon": -0.22514
   },
   {
+   "borough": "Lambeth",
+   "site": "Herne Hill Road",
+   "ref": "26/03330/FUL",
+   "kind": "major",
+   "homes": 11,
+   "commercial_m2": 0,
+   "status": "Pending",
+   "valid": "2026-12-14",
+   "summary": "11 new homes proposed.",
+   "why": "If built, about 30 new residents. It sits in an area that is changing (Momentum 55/100, −5 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Change of use of the vacant commercial floorspace (Use Class E) at first floor level to 11 residential units (Use Class C3), with internal reconfiguration and…",
+   "lat": 51.46561,
+   "lon": -0.10114
+  },
+  {
    "borough": "Sutton",
    "site": "H G Wells Ph Cheam Common Road",
    "ref": "DM2026/01271",
@@ -66,6 +82,22 @@
    "description": "Demolition of the existing buildings and erection of a detached two storey building with accommodation in the roof space to provide 21 self contained…",
    "lat": 51.37279,
    "lon": -0.23207
+  },
+  {
+   "borough": "Redbridge",
+   "site": "Open Space And Sports Ground",
+   "ref": "0605/26",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 3120,
+   "status": "Pending",
+   "valid": "2026-12-11",
+   "summary": "3,120 m² of commercial space proposed.",
+   "why": "3,120 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 59/100, −4 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Proposed redevelopment of the Open Space Sports Ground to provide an enhanced community sports hub, including a new double storey clubhouse plus basement, car…",
+   "lat": 51.57359,
+   "lon": 0.04461
   },
   {
    "borough": "Westminster",
@@ -194,6 +226,22 @@
    "description": "Residential development comprising 16 dwellings within part 2, 3 and 4 storey blocks together with landscaping, cycle storage and amenity space",
    "lat": 51.58078,
    "lon": 0.18276
+  },
+  {
+   "borough": "Lewisham",
+   "site": "Land At New Cross Station, Amersham Vale",
+   "ref": "DC/26/146277",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 9132,
+   "status": "Pending",
+   "valid": "2026-12-07",
+   "summary": "9,132 m² of commercial space proposed.",
+   "why": "9,132 m² of new commercial space, which can bring jobs and footfall. It sits in one of London’s faster-changing areas (Momentum 75/100, −1 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Schedule 2 application for the demolition of existing buildings and structures and redevelopment of the site to provide a part eight-, part nine-storey…",
+   "lat": 51.4776,
+   "lon": -0.0326
   },
   {
    "borough": "City of London",
@@ -434,54 +482,6 @@
    "description": "Outline planning application for the demolition of the existing dwellings at 237 and 239 Hornchurch Road and the rear garage court, and the erection of up to…",
    "lat": 51.5649,
    "lon": 0.19428
-  },
-  {
-   "borough": "Havering",
-   "site": "Queens Hospital Rom Valley Way",
-   "ref": "P1242.26",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 1379,
-   "status": "Pending",
-   "valid": "2026-11-25",
-   "summary": "1,379 m² of commercial space proposed.",
-   "why": "1,379 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 62/100, −8 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Full Planning Application for a 32 bed ward including plant room, water plant and power substation",
-   "lat": 51.56865,
-   "lon": 0.17902
-  },
-  {
-   "borough": "Greenwich",
-   "site": "Land adjacent to and including the former Stone Foundries, 669A Woolwi",
-   "ref": "26/3214/O",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 82880,
-   "status": "Pending",
-   "valid": "2026-11-24",
-   "summary": "82,880 m² of commercial space proposed.",
-   "why": "82,880 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 63/100, −7 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Public Consultation for this application will commence in January 2027.Outline planning permission (with all matters reserved except for the retention of…",
-   "lat": 51.49224,
-   "lon": 0.03337
-  },
-  {
-   "borough": "Lambeth",
-   "site": "55-58 Kennington Oval",
-   "ref": "26/03210/FUL",
-   "kind": "major",
-   "homes": 350,
-   "commercial_m2": 15114,
-   "status": "Pending",
-   "valid": "2026-11-23",
-   "summary": "350 new homes and 15,114 m² of commercial space proposed.",
-   "why": "If built, about 860 new residents, one of the largest housing filings in London in the last two months. 15,114 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 65/100, −1 in 12 months).",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Redevelopment of the site, involving the demolition of all existing buildings, to provide three separate blocks ranging from 6 to 8 storeys comprising…",
-   "lat": 51.48258,
-   "lon": -0.11526
   }
  ]
 }

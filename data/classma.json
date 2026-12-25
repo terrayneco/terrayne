@@ -1,15 +1,6 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "boroughs": [
-  {
-   "borough": "Barnet",
-   "filed_12m": 34,
-   "homes_12m": 295,
-   "decided_24m": 51,
-   "approval_rate": 0.765,
-   "median_days": 58,
-   "pending": 12
-  },
   {
    "borough": "Croydon",
    "filed_12m": 32,
@@ -18,6 +9,15 @@
    "approval_rate": 0.739,
    "median_days": 62,
    "pending": 6
+  },
+  {
+   "borough": "Barnet",
+   "filed_12m": 32,
+   "homes_12m": 289,
+   "decided_24m": 50,
+   "approval_rate": 0.76,
+   "median_days": 60,
+   "pending": 12
   },
   {
    "borough": "Wandsworth",
@@ -50,8 +50,8 @@
    "borough": "Richmond",
    "filed_12m": 19,
    "homes_12m": 37,
-   "decided_24m": 36,
-   "approval_rate": 0.833,
+   "decided_24m": 35,
+   "approval_rate": 0.829,
    "median_days": 50,
    "pending": 5
   },
@@ -68,9 +68,9 @@
    "borough": "Ealing",
    "filed_12m": 14,
    "homes_12m": 205,
-   "decided_24m": 37,
-   "approval_rate": 0.838,
-   "median_days": 56,
+   "decided_24m": 36,
+   "approval_rate": 0.833,
+   "median_days": 57,
    "pending": 12
   },
   {
@@ -104,8 +104,8 @@
    "borough": "Kingston",
    "filed_12m": 11,
    "homes_12m": 42,
-   "decided_24m": 19,
-   "approval_rate": 0.684,
+   "decided_24m": 18,
+   "approval_rate": 0.722,
    "median_days": 56,
    "pending": 1
   },
@@ -176,8 +176,8 @@
    "borough": "Hounslow",
    "filed_12m": 6,
    "homes_12m": 91,
-   "decided_24m": 33,
-   "approval_rate": 0.576,
+   "decided_24m": 32,
+   "approval_rate": 0.594,
    "median_days": 56,
    "pending": 4
   },
@@ -282,9 +282,9 @@
   }
  ],
  "london": {
-  "filed_12m": 316,
-  "homes_12m": 2973,
-  "approval_rate": 0.706,
+  "filed_12m": 314,
+  "homes_12m": 2967,
+  "approval_rate": 0.707,
   "median_days": 56
  },
  "latest": [
