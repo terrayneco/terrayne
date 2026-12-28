@@ -1,6 +1,6 @@
 {
  "city": "manchester",
- "generated": "2026-12-21",
+ "generated": "2026-12-28",
  "window_days": 365,
  "radius_km": 1.72,
  "tiles": 184,
@@ -60,13 +60,13 @@
    "window": "2024-10-27→2026-10-27"
   },
   "brownfield": {
-   "sites": 2476,
-   "homes": 205136
+   "sites": 2539,
+   "homes": 209543
   }
  },
  "errors": {},
  "bench": {
-  "brownfield": 5.0,
+  "brownfield": 5.4,
   "newbuild": 0.0,
   "transport": 0.23066666666666658,
   "population": 0.022943066383537714,
@@ -313,7 +313,7 @@
    "c": null,
    "u": "7.6 ha",
    "x": [
-    63,
+    61,
     84,
     89,
     69,
@@ -942,7 +942,7 @@
    "c": null,
    "u": "19.4 ha",
    "x": [
-    83,
+    82,
     37,
     54,
     77,
@@ -1050,7 +1050,7 @@
    },
    "raw": {},
    "schemes": [],
-   "t": "Rochdale town centre scores highest on brownfield land identified for housing (top 17% of Greater Manchester). 38 brownfield register sites nearby (19.4 ha) could take about 1,034 homes, 204 of them with planning permission. 0 new-build homes sold in the last 12 months. Official statistics: population +4.4% (2022→2025); rail use +24.0%; resale prices +5.7% on a year earlier, median £150,125."
+   "t": "Rochdale town centre scores highest on brownfield land identified for housing (top 18% of Greater Manchester). 38 brownfield register sites nearby (19.4 ha) could take about 1,034 homes, 204 of them with planning permission. 0 new-build homes sold in the last 12 months. Official statistics: population +4.4% (2022→2025); rail use +24.0%; resale prices +5.7% on a year earlier, median £150,125."
   },
   {
    "n": "Ancoats",
@@ -1192,7 +1192,7 @@
    "c": null,
    "u": "9.3 ha",
    "x": [
-    66,
+    64,
     89,
     53,
     35,

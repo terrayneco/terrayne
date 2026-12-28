@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21",
+ "generated": "2026-12-28",
  "window_days": 365,
  "radius_km": 1.72,
  "tiles": 180,
@@ -61,10 +61,10 @@
  },
  "errors": {},
  "bench": {
-  "act": 88.5,
-  "pipe": 39.5,
+  "act": 89.0,
+  "pipe": 38.5,
   "ma": 0.0,
-  "com": 2306.4299879074097,
+  "com": 2171.465006828308,
   "transport": 0.06401123597069258,
   "population": 0.02247217395388157,
   "prices": -0.011438799394189668,
@@ -79,21 +79,21 @@
    "lat": 51.559,
    "lon": 0.07,
    "s": 81,
-   "c": -2,
+   "c": -1,
    "c12": -6,
    "tr": [
     "f",
-    "u",
     "f",
-    "u",
+    "f",
+    "f",
     "u",
     "u",
     "f"
    ],
-   "u": "136",
+   "u": "137",
    "x": [
-    76,
-    81,
+    77,
+    82,
     95,
     73,
     96,
@@ -102,10 +102,10 @@
    ],
    "hd": 81,
    "raw": {
-    "act": 165,
-    "pipe": 136,
+    "act": 171,
+    "pipe": 137,
     "ma": 50,
-    "com": 6837,
+    "com": 6871,
     "ma_n": 4
    },
    "off": {
@@ -192,20 +192,20 @@
      "valid": "03/03/2026"
     },
     {
-     "ref": "1484/26",
-     "lpa": "Redbridge",
-     "site": "Development At Waylands Court",
-     "units": 4,
-     "status": "Appeal Received",
-     "valid": "03/06/2026"
-    },
-    {
      "ref": "1059/26",
      "lpa": "Redbridge",
      "site": "Bedford Road",
      "units": 4,
      "status": "Application Received",
      "valid": "13/05/2026"
+    },
+    {
+     "ref": "1484/26",
+     "lpa": "Redbridge",
+     "site": "Development At Waylands Court",
+     "units": 4,
+     "status": "Appeal Received",
+     "valid": "03/06/2026"
     },
     {
      "ref": "2134/26",
@@ -264,7 +264,7 @@
      "sales": 219
     }
    },
-   "t": "Ilford town centre scores highest on growth in station use (top 4% of London). In the last 12 months: 165 significant applications, 136 net new homes proposed, 48 homes via Class MA and 6,837 m² of net commercial floorspace. Official statistics: station use +27.2% (TfL 2023→2025); population +4.6% (2022→2025); median sale price +0.2% on a year earlier, at £440,000. Largest live schemes: Development At Rigby Mews And 99 To 127 Cranbrook Road (44 homes, approved, ref 1801/26).",
+   "t": "Ilford town centre scores highest on growth in station use (top 4% of London). In the last 12 months: 171 significant applications, 137 net new homes proposed, 48 homes via Class MA and 6,871 m² of net commercial floorspace. Official statistics: station use +27.2% (TfL 2023→2025); population +4.6% (2022→2025); median sale price +0.2% on a year earlier, at £440,000. Largest live schemes: Development At Rigby Mews And 99 To 127 Cranbrook Road (44 homes, approved, ref 1801/26).",
    "cf": [
     "H",
     []
@@ -277,7 +277,7 @@
    "lat": 51.56,
    "lon": -0.2795,
    "s": 74,
-   "c": -2,
+   "c": -1,
    "c12": 2,
    "tr": [
     "u",
@@ -300,10 +300,10 @@
    ],
    "hd": 63,
    "raw": {
-    "act": 153,
+    "act": 151,
     "pipe": 808,
     "ma": 2,
-    "com": 53515,
+    "com": 53500,
     "ma_n": 1
    },
    "off": {
@@ -358,6 +358,14 @@
      "valid": "12/03/2026"
     },
     {
+     "ref": "26/3122",
+     "lpa": "Brent",
+     "site": "397A High Road, Wembley",
+     "units": 4,
+     "status": "Application Under Consideration",
+     "valid": "14/12/2026"
+    },
+    {
      "ref": "26/0457",
      "lpa": "Brent",
      "site": "155 Carlton Avenue East, Wembley",
@@ -372,22 +380,6 @@
      "units": 4,
      "status": "Application Under Consideration",
      "valid": "13/07/2026"
-    },
-    {
-     "ref": "26/3122",
-     "lpa": "Brent",
-     "site": "397A High Road, Wembley",
-     "units": 4,
-     "status": "Application Under Consideration",
-     "valid": "14/12/2026"
-    },
-    {
-     "ref": "26/0397",
-     "lpa": "Brent",
-     "site": "7 Chalfont Avenue, Wembley",
-     "units": 1,
-     "status": "Dismissed",
-     "valid": "26/02/2026"
     },
     {
      "ref": "26/2798",
@@ -406,12 +398,20 @@
      "valid": "12/10/2026"
     },
     {
-     "ref": "26/1652",
+     "ref": "26/0397",
      "lpa": "Brent",
-     "site": "5 Neeld Parade, Wembley Hill Road, Wembley",
-     "units": 2,
-     "status": "Appeal Received",
-     "valid": "29/06/2026"
+     "site": "7 Chalfont Avenue, Wembley",
+     "units": 1,
+     "status": "Dismissed",
+     "valid": "26/02/2026"
+    },
+    {
+     "ref": "26/3013",
+     "lpa": "Brent",
+     "site": "19 Mitchell Way",
+     "units": 1,
+     "status": "Application Under Consideration",
+     "valid": "03/12/2026"
     }
    ],
    "det": {
@@ -482,7 +482,7 @@
      "sales": 257
     }
    },
-   "t": "Wembley Park scores highest on population growth (top 4% of London). In the last 12 months: 153 significant applications, 808 net new homes proposed, 2 homes via Class MA and 53,515 m² of net commercial floorspace. Official statistics: station use +2.7% (TfL 2023→2025); population +7.9% (2022→2025); median sale price −0.7% on a year earlier, at £473,671. Largest live schemes: Glynns Skip Hire, Fifth Way, Wembley (425 homes, application under consideration, ref 26/0831); Land adjacent to Holiday Inn, Empire Way, Wembley (334 homes, application under consideration, ref 26/0967).",
+   "t": "Wembley Park scores highest on population growth (top 4% of London). In the last 12 months: 151 significant applications, 808 net new homes proposed, 2 homes via Class MA and 53,500 m² of net commercial floorspace. Official statistics: station use +2.7% (TfL 2023→2025); population +7.9% (2022→2025); median sale price −0.7% on a year earlier, at £473,671. Largest live schemes: Glynns Skip Hire, Fifth Way, Wembley (425 homes, application under consideration, ref 26/0831); Land adjacent to Holiday Inn, Empire Way, Wembley (334 homes, application under consideration, ref 26/0967).",
    "cf": [
     "H",
     []
@@ -496,7 +496,7 @@
    "lon": -0.129,
    "s": 70,
    "c": 0,
-   "c12": -1,
+   "c12": 0,
    "tr": [
     "f",
     "d",
@@ -506,7 +506,7 @@
     "u",
     "d"
    ],
-   "u": "972",
+   "u": "971",
    "x": [
     93,
     97,
@@ -518,11 +518,11 @@
    ],
    "hd": 30,
    "raw": {
-    "act": 433,
-    "pipe": 972,
+    "act": 436,
+    "pipe": 971,
     "ma": 54,
-    "com": 61411,
-    "ma_n": 7
+    "com": 61449,
+    "ma_n": 6
    },
    "off": {
     "transport": 0.0307,
@@ -592,6 +592,14 @@
      "valid": "03/09/2026"
     },
     {
+     "ref": "26/01998/LDCE",
+     "lpa": "Lambeth",
+     "site": "Burnley Road",
+     "units": 4,
+     "status": "Completed",
+     "valid": "08/07/2026"
+    },
+    {
      "ref": "2025/4038",
      "lpa": "Wandsworth",
      "site": "Unit A And B Prince Of Wales Drive",
@@ -614,14 +622,6 @@
      "units": 4,
      "status": "Completed",
      "valid": "29/06/2026"
-    },
-    {
-     "ref": "26/01998/LDCE",
-     "lpa": "Lambeth",
-     "site": "Burnley Road",
-     "units": 4,
-     "status": "Completed",
-     "valid": "08/07/2026"
     },
     {
      "ref": "26/00662/LDCE",
@@ -705,7 +705,7 @@
      "sales": 997
     }
    },
-   "t": "Nine Elms & Vauxhall scores highest on its housing pipeline (top 3% of London). In the last 12 months: 433 significant applications, 972 net new homes proposed, 51 homes via Class MA and 61,411 m² of net commercial floorspace. Official statistics: station use +3.1% (TfL 2023→2025); population +2.7% (2022→2025); median sale price −4.1% on a year earlier, at £590,000. Largest live schemes: Units 1-6 Citadel Place (522 homes, application under consideration, ref 26/00601/FUL); 55-58 Kennington Oval (350 homes, application under consideration, ref 26/03210/FUL).",
+   "t": "Nine Elms & Vauxhall scores highest on its housing pipeline (top 3% of London). In the last 12 months: 436 significant applications, 971 net new homes proposed, 51 homes via Class MA and 61,449 m² of net commercial floorspace. Official statistics: station use +3.1% (TfL 2023→2025); population +2.7% (2022→2025); median sale price −4.1% on a year earlier, at £590,000. Largest live schemes: Units 1-6 Citadel Place (522 homes, application under consideration, ref 26/00601/FUL); 55-58 Kennington Oval (350 homes, application under consideration, ref 26/03210/FUL).",
    "cf": [
     "H",
     []
@@ -719,7 +719,7 @@
    "lon": -0.0982,
    "s": 70,
    "c": -1,
-   "c12": -1,
+   "c12": -2,
    "tr": [
     "d",
     "d",
@@ -731,7 +731,7 @@
    ],
    "u": "1,174",
    "x": [
-    76,
+    75,
     99,
     100,
     7,
@@ -741,7 +741,7 @@
    ],
    "hd": 100,
    "raw": {
-    "act": 165,
+    "act": 163,
     "pipe": 1174,
     "ma": 694,
     "com": 0,
@@ -839,20 +839,20 @@
      "valid": "10/11/2026"
     },
     {
-     "ref": "26/01707/GPDO",
-     "lpa": "Croydon",
-     "site": "Altyre Road",
-     "units": 10,
-     "status": "Approved",
-     "valid": "11/06/2026"
-    },
-    {
      "ref": "26/01328/OUT",
      "lpa": "Croydon",
      "site": "Works Rear Of 209 - 225 Davidson Road",
      "units": 10,
      "status": "Application Under Consideration",
      "valid": "05/05/2026"
+    },
+    {
+     "ref": "26/01707/GPDO",
+     "lpa": "Croydon",
+     "site": "Altyre Road",
+     "units": 10,
+     "status": "Approved",
+     "valid": "11/06/2026"
     }
    ],
    "det": {
@@ -918,214 +918,7 @@
      "sales": 580
     }
    },
-   "t": "Croydon town centre scores highest on office-to-home (Class MA) conversions (top 1% of London). In the last 12 months: 165 significant applications, 1,174 net new homes proposed, 689 homes via Class MA. Official statistics: station use +11.3% (TfL 2023→2025); population +7.6% (2022→2025); median sale price −3.2% on a year earlier, at £324,000. Largest live schemes: Southern House (281 homes, application under consideration, ref 26/02309/GPDO); Addiscombe Road (250 homes, application under consideration, ref 26/01474/GPDO).",
-   "cf": [
-    "H",
-    []
-   ]
-  },
-  {
-   "n": "Elephant",
-   "f": "Elephant & Castle",
-   "b": "LB Southwark / Lambeth",
-   "lat": 51.4945,
-   "lon": -0.1,
-   "s": 69,
-   "c": 1,
-   "c12": 2,
-   "tr": [
-    "d",
-    "d",
-    "f",
-    "d",
-    "u",
-    "u",
-    "f"
-   ],
-   "u": "873",
-   "x": [
-    90,
-    96,
-    57,
-    93,
-    38,
-    37,
-    67
-   ],
-   "hd": 49,
-   "raw": {
-    "act": 295,
-    "pipe": 873,
-    "ma": 0,
-    "com": 54016,
-    "ma_n": 1
-   },
-   "off": {
-    "transport": 0.0287,
-    "stations": 9,
-    "population": 0.0141,
-    "prices": 0.0032,
-    "median_price": 515000.0,
-    "sales": 688,
-    "transport_span": "TfL 2023→2025",
-    "population_span": "2022→2025"
-   },
-   "schemes": [
-    {
-     "ref": "26/AP/1196",
-     "lpa": "Southwark",
-     "site": "Tanner Street",
-     "units": 3,
-     "status": "Approved",
-     "valid": "28/04/2026"
-    },
-    {
-     "ref": "26/AP/1144",
-     "lpa": "Southwark",
-     "site": "Walworth Road",
-     "units": 3,
-     "status": "Application Under Consideration",
-     "valid": "29/05/2026"
-    },
-    {
-     "ref": "26/01121/P3G",
-     "lpa": "Lambeth",
-     "site": "140 Lower Marsh",
-     "units": 2,
-     "status": "Approved",
-     "valid": "09/04/2026"
-    },
-    {
-     "ref": "26/AP/2924",
-     "lpa": "Southwark",
-     "site": "John Ruskin Street",
-     "units": 2,
-     "status": "Application Under Consideration",
-     "valid": "15/10/2026"
-    },
-    {
-     "ref": "26/AP/2932",
-     "lpa": "Southwark",
-     "site": "Bermondsey Street",
-     "units": 2,
-     "status": "Application Under Consideration",
-     "valid": "27/10/2026"
-    },
-    {
-     "ref": "25/AP/3461",
-     "lpa": "Southwark",
-     "site": "First Floor Front",
-     "units": 1,
-     "status": "Application Under Consideration",
-     "valid": "06/05/2026"
-    },
-    {
-     "ref": "26/AP/0090",
-     "lpa": "Southwark",
-     "site": "Flat 4 Tanner Street",
-     "units": 0,
-     "status": "Completed",
-     "valid": "14/01/2026"
-    },
-    {
-     "ref": "26/AP/2027",
-     "lpa": "Southwark",
-     "site": "Green Walk",
-     "units": 0,
-     "status": "Approved",
-     "valid": "14/07/2026"
-    },
-    {
-     "ref": "26/AP/2203",
-     "lpa": "Southwark",
-     "site": "The Chandlery Unit 1C",
-     "units": 1,
-     "status": "Application Under Consideration",
-     "valid": "02/10/2026"
-    },
-    {
-     "ref": "26/AP/1761",
-     "lpa": "Southwark",
-     "site": "Howell Walk",
-     "units": 0,
-     "status": "Approved",
-     "valid": "18/06/2026"
-    }
-   ],
-   "det": {
-    "transport": {
-     "now": 175423981,
-     "before": 170522378,
-     "top": [
-      [
-       "Waterloo",
-       74483879,
-       70329553
-      ],
-      [
-       "London Bridge",
-       56194070,
-       54765991
-      ],
-      [
-       "Elephant & Castle",
-       12991846,
-       14236050
-      ],
-      [
-       "Southwark",
-       8581018,
-       8508705
-      ],
-      [
-       "London Waterloo East",
-       7196590,
-       5676302
-      ],
-      [
-       "Oval",
-       4988300,
-       5615724
-      ]
-     ]
-    },
-    "population": {
-     "now": 125244,
-     "before": 123500,
-     "lsoas": 70
-    },
-    "prices": {
-     "types": [
-      [
-       "Flats",
-       616,
-       485000,
-       480000
-      ],
-      [
-       "Terraced",
-       65,
-       900000,
-       962500
-      ],
-      [
-       "Semi-detached",
-       3,
-       1250000,
-       null
-      ],
-      [
-       "Detached",
-       1,
-       755000,
-       null
-      ]
-     ],
-     "new_build": 3,
-     "sales": 688
-    }
-   },
-   "t": "Elephant & Castle scores highest on its housing pipeline (top 4% of London). In the last 12 months: 295 significant applications, 873 net new homes proposed, 0 homes via Class MA and 54,016 m² of net commercial floorspace. Official statistics: station use +2.9% (TfL 2023→2025); population +1.4% (2022→2025); median sale price +0.3% on a year earlier, at £515,000.",
+   "t": "Croydon town centre scores highest on office-to-home (Class MA) conversions (top 1% of London). In the last 12 months: 163 significant applications, 1,174 net new homes proposed, 689 homes via Class MA. Official statistics: station use +11.3% (TfL 2023→2025); population +7.6% (2022→2025); median sale price −3.2% on a year earlier, at £324,000. Largest live schemes: Southern House (281 homes, application under consideration, ref 26/02309/GPDO); Addiscombe Road (250 homes, application under consideration, ref 26/01474/GPDO).",
    "cf": [
     "H",
     []
@@ -1139,7 +932,7 @@
    "lon": -0.06,
    "s": 69,
    "c": -1,
-   "c12": 7,
+   "c12": 8,
    "tr": [
     "u",
     "u",
@@ -1211,14 +1004,6 @@
      "valid": "21/07/2026"
     },
     {
-     "ref": "HGY/2026/1111",
-     "lpa": "Haringey",
-     "site": "85 St Anns Road, Tottenham",
-     "units": 2,
-     "status": "Application Under Consideration",
-     "valid": "20/04/2026"
-    },
-    {
      "ref": "HGY/2025/3181",
      "lpa": "Haringey",
      "site": "512 High Road, Tottenham",
@@ -1233,6 +1018,14 @@
      "units": 2,
      "status": "Application Under Consideration",
      "valid": "29/12/2025"
+    },
+    {
+     "ref": "HGY/2026/1111",
+     "lpa": "Haringey",
+     "site": "85 St Anns Road, Tottenham",
+     "units": 2,
+     "status": "Application Under Consideration",
+     "valid": "20/04/2026"
     },
     {
      "ref": "HGY/2026/1887",
@@ -1251,20 +1044,20 @@
      "valid": "21/01/2026"
     },
     {
-     "ref": "HGY/2026/2278",
+     "ref": "HGY/2026/0199",
      "lpa": "Haringey",
-     "site": "229 Philip Lane, Tottenham",
-     "units": 0,
+     "site": "Rear of 159 Park Lane, Tottenham",
+     "units": 1,
      "status": "Application Under Consideration",
-     "valid": "13/08/2026"
+     "valid": "23/01/2026"
     },
     {
-     "ref": "HGY/2026/0677",
+     "ref": "HGY/2026/0385",
      "lpa": "Haringey",
-     "site": "17 Grovelands Road, Tottenham",
-     "units": -1,
+     "site": "32 Hillside Road, Tottenham",
+     "units": 1,
      "status": "Application Under Consideration",
-     "valid": "10/03/2026"
+     "valid": "12/02/2026"
     }
    ],
    "det": {
@@ -1362,8 +1155,8 @@
    "x": [
     77,
     84,
-    61,
-    68,
+    62,
+    67,
     97,
     29,
     48
@@ -1512,20 +1305,20 @@
    ],
    "u": "98",
    "x": [
-    67,
+    68,
     77,
     83,
-    85,
+    86,
     60,
     80,
     23
    ],
    "hd": 29,
    "raw": {
-    "act": 128,
+    "act": 129,
     "pipe": 98,
     "ma": 12,
-    "com": 15512,
+    "com": 15224,
     "ma_n": 3
    },
    "off": {
@@ -1580,12 +1373,12 @@
      "valid": "07/07/2026"
     },
     {
-     "ref": "25/5151/FUL",
+     "ref": "26/4582/FUL",
      "lpa": "Barnet",
-     "site": "Renters Avenue",
-     "units": 3,
-     "status": "Approved",
-     "valid": "23/12/2025"
+     "site": "The Ridgeway",
+     "units": 4,
+     "status": "Application Under Consideration",
+     "valid": "18/12/2026"
     },
     {
      "ref": "26/3803/FUL",
@@ -1628,12 +1421,12 @@
      "valid": "03/02/2026"
     },
     {
-     "ref": "25/5162/PNV",
+     "ref": "26/0622/191",
      "lpa": "Barnet",
-     "site": "Olympia House Armitage Road",
-     "units": 3,
-     "status": "Approved",
-     "valid": "24/12/2025"
+     "site": "Nicoll Place",
+     "units": 2,
+     "status": "Completed",
+     "valid": "20/02/2026"
     }
    ],
    "det": {
@@ -1704,7 +1497,7 @@
      "sales": 226
     }
    },
-   "t": "Brent Cross & Cricklewood scores highest on new commercial floorspace (top 15% of London). In the last 12 months: 128 significant applications, 98 net new homes proposed, 10 homes via Class MA and 15,512 m² of net commercial floorspace. Official statistics: station use +9.1% (TfL 2023→2025); population +4.4% (2022→2025); median sale price −3.4% on a year earlier, at £591,250.",
+   "t": "Brent Cross & Cricklewood scores highest on new commercial floorspace (top 14% of London). In the last 12 months: 129 significant applications, 98 net new homes proposed, 10 homes via Class MA and 15,224 m² of net commercial floorspace. Official statistics: station use +9.1% (TfL 2023→2025); population +4.4% (2022→2025); median sale price −3.4% on a year earlier, at £591,250.",
    "cf": [
     "H",
     []
@@ -1740,10 +1533,10 @@
    ],
    "hd": 15,
    "raw": {
-    "act": 583,
+    "act": 595,
     "pipe": 897,
     "ma": 492,
-    "com": 44658,
+    "com": 44646,
     "ma_n": 11
    },
    "off": {
@@ -1927,7 +1720,7 @@
      "sales": 803
     }
    },
-   "t": "Hammersmith & White City scores highest on office-to-home (Class MA) conversions (top 1% of London). In the last 12 months: 583 significant applications, 897 net new homes proposed, 487 homes via Class MA and 44,658 m² of net commercial floorspace. Official statistics: station use +5.4% (TfL 2023→2025); population +1.4% (2022→2025); median sale price −6.9% on a year earlier, at £650,000. Largest live schemes: Sussex Place (292 homes, application received, ref P/2026/00633/FUL); Griffin House Hammersmith Road (140 homes, approved, ref P/2026/01329/PACU1).",
+   "t": "Hammersmith & White City scores highest on office-to-home (Class MA) conversions (top 1% of London). In the last 12 months: 595 significant applications, 897 net new homes proposed, 487 homes via Class MA and 44,646 m² of net commercial floorspace. Official statistics: station use +5.4% (TfL 2023→2025); population +1.4% (2022→2025); median sale price −6.9% on a year earlier, at £650,000. Largest live schemes: Sussex Place (292 homes, application received, ref P/2026/00633/FUL); Griffin House Hammersmith Road (140 homes, approved, ref P/2026/01329/PACU1).",
    "cf": [
     "H",
     []
@@ -1940,7 +1733,7 @@
    "lat": 51.5416,
    "lon": -0.0034,
    "s": 66,
-   "c": -2,
+   "c": -1,
    "c12": -5,
    "tr": [
     "f",
@@ -1955,7 +1748,7 @@
    "x": [
     79,
     92,
-    28,
+    29,
     99,
     17,
     87,
@@ -1963,7 +1756,7 @@
    ],
    "hd": 72,
    "raw": {
-    "act": 199,
+    "act": 201,
     "pipe": 543,
     "ma": 0,
     "com": 190695,
@@ -2150,7 +1943,214 @@
      "sales": 536
     }
    },
-   "t": "Stratford & Olympic Park scores highest on new commercial floorspace (top 1% of London). In the last 12 months: 199 significant applications, 543 net new homes proposed and 190,695 m² of net commercial floorspace. Official statistics: station use −1.5% (TfL 2023→2025); population +5.2% (2022→2025); median sale price −1.0% on a year earlier, at £456,000. Largest live schemes: Land at Wansbeck Road, Fish Island (324 homes, application under consideration, ref PA/26/00765/A1); Land At 2 Bridge Terrace (179 homes, application under consideration, ref 26/02121/FUL).",
+   "t": "Stratford & Olympic Park scores highest on new commercial floorspace (top 1% of London). In the last 12 months: 201 significant applications, 543 net new homes proposed and 190,695 m² of net commercial floorspace. Official statistics: station use −1.5% (TfL 2023→2025); population +5.2% (2022→2025); median sale price −1.0% on a year earlier, at £456,000. Largest live schemes: Land at Wansbeck Road, Fish Island (324 homes, application under consideration, ref PA/26/00765/A1); Land At 2 Bridge Terrace (179 homes, application under consideration, ref 26/02121/FUL).",
+   "cf": [
+    "H",
+    []
+   ]
+  },
+  {
+   "n": "Elephant",
+   "f": "Elephant & Castle",
+   "b": "LB Southwark / Lambeth",
+   "lat": 51.4945,
+   "lon": -0.1,
+   "s": 66,
+   "c": 0,
+   "c12": -1,
+   "tr": [
+    "d",
+    "d",
+    "f",
+    "d",
+    "u",
+    "u",
+    "f"
+   ],
+   "u": "872",
+   "x": [
+    89,
+    96,
+    29,
+    93,
+    38,
+    37,
+    67
+   ],
+   "hd": 49,
+   "raw": {
+    "act": 293,
+    "pipe": 872,
+    "ma": 0,
+    "com": 54137,
+    "ma_n": 0
+   },
+   "off": {
+    "transport": 0.0287,
+    "stations": 9,
+    "population": 0.0141,
+    "prices": 0.0032,
+    "median_price": 515000.0,
+    "sales": 688,
+    "transport_span": "TfL 2023→2025",
+    "population_span": "2022→2025"
+   },
+   "schemes": [
+    {
+     "ref": "26/AP/1196",
+     "lpa": "Southwark",
+     "site": "Tanner Street",
+     "units": 3,
+     "status": "Approved",
+     "valid": "28/04/2026"
+    },
+    {
+     "ref": "26/AP/1144",
+     "lpa": "Southwark",
+     "site": "Walworth Road",
+     "units": 3,
+     "status": "Application Under Consideration",
+     "valid": "29/05/2026"
+    },
+    {
+     "ref": "26/01121/P3G",
+     "lpa": "Lambeth",
+     "site": "140 Lower Marsh",
+     "units": 2,
+     "status": "Approved",
+     "valid": "09/04/2026"
+    },
+    {
+     "ref": "26/AP/2924",
+     "lpa": "Southwark",
+     "site": "John Ruskin Street",
+     "units": 2,
+     "status": "Application Under Consideration",
+     "valid": "15/10/2026"
+    },
+    {
+     "ref": "26/AP/2932",
+     "lpa": "Southwark",
+     "site": "Bermondsey Street",
+     "units": 2,
+     "status": "Application Under Consideration",
+     "valid": "27/10/2026"
+    },
+    {
+     "ref": "26/AP/0505",
+     "lpa": "Southwark",
+     "site": "Bermondsey Exchange, Flat 7 Bermondsey Street",
+     "units": 1,
+     "status": "Completed",
+     "valid": "23/02/2026"
+    },
+    {
+     "ref": "25/AP/3461",
+     "lpa": "Southwark",
+     "site": "First Floor Front",
+     "units": 1,
+     "status": "Application Under Consideration",
+     "valid": "06/05/2026"
+    },
+    {
+     "ref": "26/AP/0090",
+     "lpa": "Southwark",
+     "site": "Flat 4 Tanner Street",
+     "units": 0,
+     "status": "Completed",
+     "valid": "14/01/2026"
+    },
+    {
+     "ref": "26/AP/2027",
+     "lpa": "Southwark",
+     "site": "Green Walk",
+     "units": 0,
+     "status": "Approved",
+     "valid": "14/07/2026"
+    },
+    {
+     "ref": "26/AP/1761",
+     "lpa": "Southwark",
+     "site": "Howell Walk",
+     "units": 0,
+     "status": "Approved",
+     "valid": "18/06/2026"
+    }
+   ],
+   "det": {
+    "transport": {
+     "now": 175423981,
+     "before": 170522378,
+     "top": [
+      [
+       "Waterloo",
+       74483879,
+       70329553
+      ],
+      [
+       "London Bridge",
+       56194070,
+       54765991
+      ],
+      [
+       "Elephant & Castle",
+       12991846,
+       14236050
+      ],
+      [
+       "Southwark",
+       8581018,
+       8508705
+      ],
+      [
+       "London Waterloo East",
+       7196590,
+       5676302
+      ],
+      [
+       "Oval",
+       4988300,
+       5615724
+      ]
+     ]
+    },
+    "population": {
+     "now": 125244,
+     "before": 123500,
+     "lsoas": 70
+    },
+    "prices": {
+     "types": [
+      [
+       "Flats",
+       616,
+       485000,
+       480000
+      ],
+      [
+       "Terraced",
+       65,
+       900000,
+       962500
+      ],
+      [
+       "Semi-detached",
+       3,
+       1250000,
+       null
+      ],
+      [
+       "Detached",
+       1,
+       755000,
+       null
+      ]
+     ],
+     "new_build": 3,
+     "sales": 688
+    }
+   },
+   "t": "Elephant & Castle scores highest on its housing pipeline (top 4% of London). In the last 12 months: 293 significant applications, 872 net new homes proposed and 54,137 m² of net commercial floorspace. Official statistics: station use +2.9% (TfL 2023→2025); population +1.4% (2022→2025); median sale price +0.3% on a year earlier, at £515,000.",
    "cf": [
     "H",
     []

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27",
+ "generated": "2026-12-28",
  "boroughs": [
   {
    "borough": "Croydon",
@@ -32,8 +32,8 @@
    "borough": "Islington",
    "filed_12m": 22,
    "homes_12m": 105,
-   "decided_24m": 60,
-   "approval_rate": 0.683,
+   "decided_24m": 59,
+   "approval_rate": 0.678,
    "median_days": 55,
    "pending": 9
   },
