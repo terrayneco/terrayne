@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28",
+ "generated": "2026-12-29",
  "boroughs": [
   {
    "borough": "Croydon",
@@ -65,6 +65,15 @@
    "pending": 3
   },
   {
+   "borough": "Haringey",
+   "filed_12m": 15,
+   "homes_12m": 36,
+   "decided_24m": 27,
+   "approval_rate": 0.815,
+   "median_days": 56,
+   "pending": 3
+  },
+  {
    "borough": "Ealing",
    "filed_12m": 14,
    "homes_12m": 205,
@@ -72,15 +81,6 @@
    "approval_rate": 0.833,
    "median_days": 57,
    "pending": 12
-  },
-  {
-   "borough": "Haringey",
-   "filed_12m": 14,
-   "homes_12m": 34,
-   "decided_24m": 26,
-   "approval_rate": 0.846,
-   "median_days": 56,
-   "pending": 3
   },
   {
    "borough": "Lambeth",
@@ -282,9 +282,9 @@
   }
  ],
  "london": {
-  "filed_12m": 314,
-  "homes_12m": 2967,
-  "approval_rate": 0.707,
+  "filed_12m": 315,
+  "homes_12m": 2969,
+  "approval_rate": 0.706,
   "median_days": 56
  },
  "latest": [
