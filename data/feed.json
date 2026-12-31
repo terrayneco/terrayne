@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30",
+ "generated": "2026-12-31",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
@@ -15,7 +15,7 @@
    "summary": "145 new homes and 456 m² of commercial space proposed.",
    "why": "If built, about 360 new residents. It sits in an area that is changing (Momentum 69/100, +8 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Comprehensive redevelopment of the site to provide a residential-led mixed-use development comprising residential accommodation (Use Class C3) and commercial…",
+   "description": "Redevelopment of the site to provide a residential-led mixed-use development comprising residential accommodation (Use Class C3) and commercial floorspace (Use…",
    "lat": 51.4122,
    "lon": -0.30708
   },
@@ -100,22 +100,6 @@
    "lon": -0.23207
   },
   {
-   "borough": "Redbridge",
-   "site": "Open Space And Sports Ground",
-   "ref": "0605/26",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 3120,
-   "status": "Pending",
-   "valid": "2026-12-11",
-   "summary": "3,120 m² of commercial space proposed.",
-   "why": "3,120 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 60/100, −4 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Proposed redevelopment of the Open Space Sports Ground to provide an enhanced community sports hub, including a new double storey clubhouse plus basement, car…",
-   "lat": 51.57359,
-   "lon": 0.04461
-  },
-  {
    "borough": "Westminster",
    "site": "Woolworth House",
    "ref": "26/08471/FULL",
@@ -130,6 +114,22 @@
    "description": "Flexible use of part of the lower ground, ground and first floor levels of the building as either office (Class E(g)) or educational use (Class F1).",
    "lat": 51.52143,
    "lon": -0.16356
+  },
+  {
+   "borough": "Redbridge",
+   "site": "Development At Open Space Rear Of Royston Gardens And Land On The Sout",
+   "ref": "0605/26",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 3120,
+   "status": "Pending",
+   "valid": "2026-12-11",
+   "summary": "3,120 m² of commercial space proposed.",
+   "why": "3,120 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 38/100, +2 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Redevelopment of Open Sports Ground to provide an enhanced community sports hub, including new two-storey clubhouse with basement and roof terrace, car parking…",
+   "lat": 51.5732,
+   "lon": 0.04328
   },
   {
    "borough": "Richmond",

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30",
+ "generated": "2026-12-31",
  "boroughs": [
   {
    "borough": "Croydon",
@@ -7,7 +7,7 @@
    "homes_12m": 832,
    "decided_24m": 69,
    "approval_rate": 0.739,
-   "median_days": 62,
+   "median_days": 69,
    "pending": 6
   },
   {
@@ -21,10 +21,10 @@
   },
   {
    "borough": "Wandsworth",
-   "filed_12m": 22,
-   "homes_12m": 115,
-   "decided_24m": 44,
-   "approval_rate": 0.818,
+   "filed_12m": 23,
+   "homes_12m": 116,
+   "decided_24m": 45,
+   "approval_rate": 0.822,
    "median_days": 51,
    "pending": 6
   },
@@ -38,15 +38,6 @@
    "pending": 9
   },
   {
-   "borough": "Richmond",
-   "filed_12m": 21,
-   "homes_12m": 42,
-   "decided_24m": 35,
-   "approval_rate": 0.829,
-   "median_days": 50,
-   "pending": 7
-  },
-  {
    "borough": "Hammersmith & Fulham",
    "filed_12m": 20,
    "homes_12m": 524,
@@ -54,6 +45,15 @@
    "approval_rate": 0.579,
    "median_days": 75,
    "pending": 25
+  },
+  {
+   "borough": "Richmond",
+   "filed_12m": 19,
+   "homes_12m": 34,
+   "decided_24m": 35,
+   "approval_rate": 0.829,
+   "median_days": 50,
+   "pending": 6
   },
   {
    "borough": "Westminster",
@@ -282,8 +282,8 @@
   }
  ],
  "london": {
-  "filed_12m": 315,
-  "homes_12m": 2970,
+  "filed_12m": 314,
+  "homes_12m": 2963,
   "approval_rate": 0.707,
   "median_days": 56
  },
