@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31",
+ "generated": "2027-01-01",
  "window_days": 60,
  "source": "GLA Planning London Datahub",
  "rows": [
@@ -244,20 +244,20 @@
    "lon": 0.18276
   },
   {
-   "borough": "Lewisham",
-   "site": "Land At New Cross Station, Amersham Vale",
-   "ref": "DC/26/146277",
+   "borough": "Newham",
+   "site": "Newham Sixth Form College",
+   "ref": "26/02517/FUL",
    "kind": "major",
    "homes": 0,
-   "commercial_m2": 9132,
+   "commercial_m2": 1081,
    "status": "Pending",
    "valid": "2026-12-07",
-   "summary": "9,132 m² of commercial space proposed.",
-   "why": "9,132 m² of new commercial space, which can bring jobs and footfall. It sits in one of London’s faster-changing areas (Momentum 75/100, −2 in 12 months). No decision yet: worth watching.",
+   "summary": "1,081 m² of commercial space proposed.",
+   "why": "1,081 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −15 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Schedule 2 application for the demolition of existing buildings and structures and redevelopment of the site to provide a part eight-, part nine-storey…",
-   "lat": 51.4776,
-   "lon": -0.0326
+   "description": "Proposed demolition of Blocks B2, B3 and B4 and erection of new 3 storey teaching block, landscaped courtyard and additional cycle parking",
+   "lat": 51.52211,
+   "lon": 0.03005
   },
   {
    "borough": "City of London",
@@ -276,20 +276,20 @@
    "lon": -0.07826
   },
   {
-   "borough": "Newham",
-   "site": "Newham Sixth Form College",
-   "ref": "26/02517/FUL",
+   "borough": "Lewisham",
+   "site": "Land At New Cross Station, Amersham Vale",
+   "ref": "DC/26/146277",
    "kind": "major",
    "homes": 0,
-   "commercial_m2": 1081,
+   "commercial_m2": 9132,
    "status": "Pending",
    "valid": "2026-12-07",
-   "summary": "1,081 m² of commercial space proposed.",
-   "why": "1,081 m² of new commercial space, which can bring jobs and footfall. It sits in a quieter area, so it could be an early sign of change (Momentum 49/100, −15 in 12 months). No decision yet: worth watching.",
+   "summary": "9,132 m² of commercial space proposed.",
+   "why": "9,132 m² of new commercial space, which can bring jobs and footfall. It sits in one of London’s faster-changing areas (Momentum 75/100, −2 in 12 months). No decision yet: worth watching.",
    "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Proposed demolition of Blocks B2, B3 and B4 and erection of new 3 storey teaching block, landscaped courtyard and additional cycle parking",
-   "lat": 51.52211,
-   "lon": 0.03005
+   "description": "Schedule 2 application for the demolition of existing buildings and structures and redevelopment of the site to provide a part eight-, part nine-storey…",
+   "lat": 51.4776,
+   "lon": -0.0326
   },
   {
    "borough": "Greenwich",
@@ -388,22 +388,6 @@
    "lon": -0.09906
   },
   {
-   "borough": "Brent",
-   "site": "20-22 Watkin Road, Wembley",
-   "ref": "26/2991",
-   "kind": "major",
-   "homes": 0,
-   "commercial_m2": 18100,
-   "status": "Pending",
-   "valid": "2026-11-30",
-   "summary": "18,100 m² of commercial space proposed.",
-   "why": "18,100 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 69/100, +3 in 12 months). No decision yet: worth watching.",
-   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
-   "description": "Demolition of existing buildings and redevelopment to provide a new mixed-use building, comprising Purpose Built Shared Living (Sui Generis) and industrial…",
-   "lat": 51.56016,
-   "lon": -0.27493
-  },
-  {
    "borough": "Westminster",
    "site": "Grosvenor Street",
    "ref": "26/08109/FULL",
@@ -418,6 +402,22 @@
    "description": "Refurbishment and extension of existing office building including new terraces, installation of plant and associated works.",
    "lat": 51.51171,
    "lon": -0.14582
+  },
+  {
+   "borough": "Brent",
+   "site": "20-22 Watkin Road, Wembley",
+   "ref": "26/2991",
+   "kind": "major",
+   "homes": 0,
+   "commercial_m2": 18100,
+   "status": "Pending",
+   "valid": "2026-11-30",
+   "summary": "18,100 m² of commercial space proposed.",
+   "why": "18,100 m² of new commercial space, which can bring jobs and footfall. It sits in an area that is changing (Momentum 69/100, +3 in 12 months). No decision yet: worth watching.",
+   "next": "Check the council record for the applicant, height, affordable housing and decision date.",
+   "description": "Demolition of existing buildings and redevelopment to provide a new mixed-use building, comprising Purpose Built Shared Living (Sui Generis) and industrial…",
+   "lat": 51.56016,
+   "lon": -0.27493
   },
   {
    "borough": "Westminster",

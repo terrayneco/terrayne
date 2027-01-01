@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31",
+ "generated": "2027-01-01",
  "boroughs": [
   {
    "borough": "Croydon",
@@ -20,15 +20,6 @@
    "pending": 12
   },
   {
-   "borough": "Wandsworth",
-   "filed_12m": 23,
-   "homes_12m": 116,
-   "decided_24m": 45,
-   "approval_rate": 0.822,
-   "median_days": 51,
-   "pending": 6
-  },
-  {
    "borough": "Islington",
    "filed_12m": 22,
    "homes_12m": 105,
@@ -36,6 +27,15 @@
    "approval_rate": 0.678,
    "median_days": 55,
    "pending": 9
+  },
+  {
+   "borough": "Wandsworth",
+   "filed_12m": 21,
+   "homes_12m": 114,
+   "decided_24m": 44,
+   "approval_rate": 0.818,
+   "median_days": 51,
+   "pending": 6
   },
   {
    "borough": "Hammersmith & Fulham",
@@ -74,6 +74,15 @@
    "pending": 12
   },
   {
+   "borough": "Haringey",
+   "filed_12m": 14,
+   "homes_12m": 32,
+   "decided_24m": 26,
+   "approval_rate": 0.846,
+   "median_days": 56,
+   "pending": 4
+  },
+  {
    "borough": "Lambeth",
    "filed_12m": 13,
    "homes_12m": 50,
@@ -90,15 +99,6 @@
    "approval_rate": 0.696,
    "median_days": 55,
    "pending": 1
-  },
-  {
-   "borough": "Haringey",
-   "filed_12m": 13,
-   "homes_12m": 32,
-   "decided_24m": 26,
-   "approval_rate": 0.846,
-   "median_days": 56,
-   "pending": 3
   },
   {
    "borough": "Kingston",
@@ -282,8 +282,8 @@
   }
  ],
  "london": {
-  "filed_12m": 314,
-  "homes_12m": 2963,
+  "filed_12m": 313,
+  "homes_12m": 2961,
   "approval_rate": 0.707,
   "median_days": 56
  },
