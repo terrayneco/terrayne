@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01",
+ "generated": "2027-01-02",
  "boroughs": [
   {
    "borough": "Croydon",
@@ -76,7 +76,7 @@
   {
    "borough": "Haringey",
    "filed_12m": 14,
-   "homes_12m": 32,
+   "homes_12m": 34,
    "decided_24m": 26,
    "approval_rate": 0.846,
    "median_days": 56,
@@ -283,11 +283,19 @@
  ],
  "london": {
   "filed_12m": 313,
-  "homes_12m": 2961,
+  "homes_12m": 2963,
   "approval_rate": 0.707,
   "median_days": 56
  },
  "latest": [
+  {
+   "borough": "Haringey",
+   "site": "126 Park Lane, Tottenham",
+   "homes": 2,
+   "status": "Pending",
+   "valid": "2026-12-31",
+   "ref": "HGY/2026/3340"
+  },
   {
    "borough": "Barnet",
    "site": "Barnet Post Office",
@@ -375,14 +383,6 @@
    "status": "Pending",
    "valid": "2026-10-21",
    "ref": "26/3024/PN2"
-  },
-  {
-   "borough": "Croydon",
-   "site": "Church Road",
-   "homes": 2,
-   "status": "Approved",
-   "valid": "2026-10-21",
-   "ref": "26/02737/GPDO"
   }
  ]
 }
